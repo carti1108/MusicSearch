@@ -37,14 +37,14 @@ public actor SpotifyArtistImageService: ArtistImageService {
 	}
 
 	private func getAccessToken() async throws -> String {
-		if let token = self.authService.getAccessToken() {
-			return token
-		}
-
 		do {
-			return try await self.authService.getClientCredentialsToken()
+			return try await self.authService.getValidAccessToken()
 		} catch {
-			throw SpotifyRepositoryError.unauthorized
+			do {
+				return try await self.authService.getClientCredentialsToken()
+			} catch {
+				throw SpotifyRepositoryError.unauthorized
+			}
 		}
 	}
 

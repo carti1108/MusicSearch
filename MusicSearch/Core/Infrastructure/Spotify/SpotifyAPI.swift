@@ -34,6 +34,7 @@ public struct DefaultSpotifyAPIConfiguration: SpotifyAPIConfiguration {
 
 public enum SpotifyAPI {
 	case exchangeToken(code: String, codeVerifier: String, config: SpotifyAPIConfiguration)
+	case refreshToken(refreshToken: String, config: SpotifyAPIConfiguration)
 	case clientCredentialsToken(config: SpotifyAPIConfiguration)
 	case search(query: String, type: String, limit: Int, offset: Int, token: String, config: SpotifyAPIConfiguration)
 	case artistSearch(query: String, token: String, limit: Int, config: SpotifyAPIConfiguration)
@@ -46,7 +47,7 @@ extension SpotifyAPI: Requestable {
 	public 
 	var cachePolicy: CachePolicy {
 		switch self {
-		case .exchangeToken, .clientCredentialsToken:
+		case .exchangeToken, .refreshToken, .clientCredentialsToken:
 			return .memory
 		case .search, .artistSearch, .me, .createPlaylist, .addItemsToPlaylist:
 			return .memory
@@ -55,7 +56,7 @@ extension SpotifyAPI: Requestable {
 
 	public var baseURL: URL {
 		switch self {
-		case .exchangeToken(_, _, let config), .clientCredentialsToken(let config):
+		case .exchangeToken(_, _, let config), .refreshToken(_, let config), .clientCredentialsToken(let config):
 			return URL(string: config.accountsBaseURL)!
 		case .search(_, _, _, _, _, let config), .artistSearch(_, _, _, let config), .me(_, let config), .createPlaylist(_, _, _, let config), .addItemsToPlaylist(_, _, _, let config):
 			return URL(string: config.apiBaseURL)!
@@ -64,7 +65,7 @@ extension SpotifyAPI: Requestable {
 
 	public var path: String {
 		switch self {
-		case .exchangeToken, .clientCredentialsToken:
+		case .exchangeToken, .refreshToken, .clientCredentialsToken:
 			return "/api/token"
 		case .search, .artistSearch:
 			return "/v1/search"
@@ -79,7 +80,7 @@ extension SpotifyAPI: Requestable {
 
 	public var method: HTTPMethod {
 		switch self {
-		case .exchangeToken, .clientCredentialsToken:
+		case .exchangeToken, .refreshToken, .clientCredentialsToken:
 			return .post
 		case .search, .artistSearch, .me:
 			return .get
@@ -90,7 +91,7 @@ extension SpotifyAPI: Requestable {
 
 	public var headers: [HTTPHeader.Field: String]? {
 		switch self {
-		case .exchangeToken:
+		case .exchangeToken, .refreshToken:
 			return [
 				.contentType: "application/x-www-form-urlencoded"
 			]
@@ -118,6 +119,15 @@ extension SpotifyAPI: Requestable {
 					"redirect_uri": config.redirectURI,
 					"client_id": config.clientId,
 					"code_verifier": codeVerifier
+				],
+				encoding: URLFormEncoder()
+			)
+		case .refreshToken(let refreshToken, let config):
+			return .requestParameters(
+				parameters: [
+					"grant_type": "refresh_token",
+					"refresh_token": refreshToken,
+					"client_id": config.clientId
 				],
 				encoding: URLFormEncoder()
 			)

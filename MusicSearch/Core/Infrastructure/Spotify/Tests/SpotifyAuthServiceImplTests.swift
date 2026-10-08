@@ -111,4 +111,129 @@ struct SpotifyAuthServiceImplTests {
         #expect(token == "new-client-token")
         #expect(mockStorage.string(forKey: "SpotifyClientToken") == "new-client-token")
     }
+
+    // MARK: - 1순위: Access Token 만료 확인 + Refresh Token 갱신
+
+    @Test("유효한 access token이 있으면 getValidAccessToken이 바로 반환하는가")
+    func testGetValidAccessTokenWithValidToken() async throws {
+        // Given
+        let mockNetwork = MockNetworkManager()
+        let mockKeychain = MockKeychainService(storage: ["SpotifyAccessToken": "valid-token"])
+        let mockStorage = MockKeyValueStorageService(storage: [
+            "SpotifyTokenExpiry": Date().addingTimeInterval(3600) // 1시간 후 만료
+        ])
+        let sut = SpotifyAuthServiceImpl(
+            networkManager: mockNetwork,
+            keychainService: mockKeychain,
+            keyValueStorage: mockStorage
+        )
+
+        // When
+        let token = try await sut.getValidAccessToken()
+
+        // Then
+        #expect(token == "valid-token")
+        #expect(mockNetwork.requestCount == 0) // 네트워크 요청 없음
+    }
+
+    @Test("만료된 access token → refresh token으로 자동 갱신")
+    func testGetValidAccessTokenRefreshesExpiredToken() async throws {
+        // Given
+        let refreshResponse = SpotifyTokenResponse(
+            access_token: "refreshed-token",
+            token_type: "Bearer",
+            expires_in: 3600,
+            refresh_token: "new-refresh-token"
+        )
+        let mockNetwork = MockNetworkManager(responseToReturn: refreshResponse)
+        let mockKeychain = MockKeychainService(storage: [
+            "SpotifyAccessToken": "expired-token",
+            "SpotifyRefreshToken": "old-refresh-token"
+        ])
+        let mockStorage = MockKeyValueStorageService(storage: [
+            "SpotifyTokenExpiry": Date().addingTimeInterval(-100) // 이미 만료
+        ])
+        let sut = SpotifyAuthServiceImpl(
+            networkManager: mockNetwork,
+            keychainService: mockKeychain,
+            keyValueStorage: mockStorage
+        )
+
+        // When
+        let token = try await sut.getValidAccessToken()
+
+        // Then
+        #expect(token == "refreshed-token")
+        #expect(mockKeychain.read(forKey: "SpotifyAccessToken") == "refreshed-token")
+        #expect(mockKeychain.read(forKey: "SpotifyRefreshToken") == "new-refresh-token")
+        #expect(mockNetwork.requestCount == 1)
+    }
+
+    @Test("access token이 없으면 getValidAccessToken이 에러를 던지는가")
+    func testGetValidAccessTokenFailsWithoutToken() async {
+        // Given
+        let mockNetwork = MockNetworkManager()
+        let mockKeychain = MockKeychainService()
+        let sut = SpotifyAuthServiceImpl(networkManager: mockNetwork, keychainService: mockKeychain)
+
+        // When & Then
+        await #expect(throws: URLError.self) {
+            _ = try await sut.getValidAccessToken()
+        }
+    }
+
+    @Test("refresh token이 없으면 갱신 시도 시 에러를 던지는가")
+    func testGetValidAccessTokenFailsWithoutRefreshToken() async {
+        // Given
+        let mockNetwork = MockNetworkManager()
+        let mockKeychain = MockKeychainService(storage: [
+            "SpotifyAccessToken": "expired-token"
+            // refresh token 없음
+        ])
+        let mockStorage = MockKeyValueStorageService(storage: [
+            "SpotifyTokenExpiry": Date().addingTimeInterval(-100) // 만료됨
+        ])
+        let sut = SpotifyAuthServiceImpl(
+            networkManager: mockNetwork,
+            keychainService: mockKeychain,
+            keyValueStorage: mockStorage
+        )
+
+        // When & Then
+        await #expect(throws: URLError.self) {
+            _ = try await sut.getValidAccessToken()
+        }
+    }
+
+    // MARK: - 2순위: 동시 요청 방지
+
+    @Test("동시에 client token 요청 시 네트워크 요청이 1회만 발생하는가")
+    func testConcurrentClientTokenRequestsCoalesce() async throws {
+        // Given
+        let mockResponse = SpotifyTokenResponse(
+            access_token: "shared-client-token",
+            token_type: "Bearer",
+            expires_in: 3600,
+            refresh_token: nil
+        )
+        let mockNetwork = MockNetworkManager(responseToReturn: mockResponse)
+        mockNetwork.delay = .milliseconds(50)
+        let mockStorage = MockKeyValueStorageService()
+        let sut = SpotifyAuthServiceImpl(
+            networkManager: mockNetwork,
+            keychainService: MockKeychainService(),
+            keyValueStorage: mockStorage
+        )
+
+        // When
+        async let token1 = sut.getClientCredentialsToken()
+        async let token2 = sut.getClientCredentialsToken()
+        async let token3 = sut.getClientCredentialsToken()
+
+        let results = try await [token1, token2, token3]
+
+        // Then
+        #expect(results.allSatisfy { $0 == "shared-client-token" })
+        #expect(mockNetwork.requestCount == 1)
+    }
 }

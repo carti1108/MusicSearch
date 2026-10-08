@@ -9,6 +9,7 @@ import Foundation
 
 public protocol MusicAuthService: Sendable {
     func getAccessToken() -> String?
+    func getValidAccessToken() async throws -> String
     func getClientCredentialsToken() async throws -> String
     func authorize() async throws
     func disconnect()
