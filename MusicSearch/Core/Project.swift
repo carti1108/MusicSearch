@@ -60,8 +60,7 @@ let project = Project(
             dependencies: [
                 .target(name: "MSDomain"),
                 .external(name: "NetworkLayer")
-            ,
-                .project(target: "ArchiveDomain", path: "../Features/Archive")],
+            ],
             settings: ProjectEnvironment.projectSettings
         ),
         .target(
@@ -76,8 +75,7 @@ let project = Project(
                 .target(name: "MSInfrastructure"),
                 .target(name: "MSDomain"),
                 .target(name: "MSTesting"),
-                .target(name: "MSUtil"),
-                .project(target: "ArchiveDomain", path: "../Features/Archive")
+                .target(name: "MSUtil")
             ],
             settings: ProjectEnvironment.projectSettings
         ),

@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import ArchiveDomain
+import MSDomain
 import NetworkLayer
 
 public final class SpotifyPlaylistExportService: PlaylistExportService {
