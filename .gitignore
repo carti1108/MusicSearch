@@ -72,7 +72,12 @@ Derived/
 build_log*.txt
 graph.png
 build_temp/
-.agents/
+
+# Local AI agent tooling (personal skills/plugins) — except the shared policy-manager skill
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/policy-manager/
 
 # macOS
 .DS_Store
