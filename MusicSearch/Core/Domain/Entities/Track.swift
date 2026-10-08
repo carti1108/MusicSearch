@@ -40,25 +40,4 @@ public struct Track: Identifiable, Equatable, Sendable, Hashable {
 		self.albumType = albumType
 		self.releaseDate = releaseDate
 	}
-
-	public init(
-		id: String = UUID().uuidString,
-		mbid: String? = nil,
-		title: String,
-		artist: String,
-		imageURL: URL?,
-		albumTitle: String? = nil,
-		albumType: String? = nil,
-		releaseDate: Date? = nil
-	) {
-		self.id = id
-		self.mbid = mbid
-		self.title = title
-		self.artist = artist
-		self.imageURL = imageURL
-		self.thumbnailURL = nil
-		self.albumTitle = albumTitle
-		self.albumType = albumType
-		self.releaseDate = releaseDate
-	}
 }
