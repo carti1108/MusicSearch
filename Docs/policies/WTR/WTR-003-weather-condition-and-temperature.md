@@ -1,0 +1,11 @@
+# WTR-003 OpenWeatherMap 8종 날씨 분류 및 온도 표기
+- 상태: 확정
+- 규칙: OpenWeatherMap API를 호출하여 위도/경도 기반 현재 날씨를 조회하고, 첫 번째 날씨 객체의 Condition ID를 도메인 엔티티 8종으로 매핑한다. 온도는 섭씨 단위를 사용하며 정수(Int°)로 표기한다.
+- 값: Condition ID 분류: 200..232(천둥), 300..321(이슬비), 500..531(비), 600..622(눈), 701..781(안개), 800(맑음), 801..804(구름), 그 외 unknown
+- 적용 범위: 날씨 API 및 뷰 (WeatherAPI, WeatherDTO, WeatherRecommendationViewController)
+- 예외: weather 배열이 비어있을 경우 ID 800(.clear)으로 기본 간주
+- 사용자 문구: 온도 표기 '\(Int(weather.temperature))°'
+- 근거: MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:19-28; MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherDTO.swift:18-50
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

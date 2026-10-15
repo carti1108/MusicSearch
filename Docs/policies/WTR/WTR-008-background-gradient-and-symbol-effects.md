@@ -1,0 +1,11 @@
+# WTR-008 날씨 상태별 배경 그라데이션 및 심볼 이펙트
+- 상태: 확정
+- 규칙: 조회된 WeatherCondition에 맞춰 화면 전체 배경 그라데이션(0.5초 애니메이션)과 상단 SF Symbols 아이콘 및 iOS 17 Symbol Effect를 동적으로 전환한다.
+- 값: 맑음(파랑 그라데이션, sun.max.fill pulse), 비(짙은 청회색, cloud.rain.fill variableColor) 등 5종
+- 적용 범위: 날씨 뷰 컨트롤러 (WeatherRecommendationViewController)
+- 예외: unknown 상태는 기본 배경색 및 questionmark.circle.fill
+- 사용자 문구: 카드 타이틀 '오늘 날씨와 어울리는 선곡 🎧'
+- 근거: MusicSearch/Features/WeatherRecommendation/Feature/Sources/Views/WeatherRecommendationViewController.swift:200-216, 244-311
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

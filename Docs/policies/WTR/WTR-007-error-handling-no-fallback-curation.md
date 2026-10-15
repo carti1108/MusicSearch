@@ -1,0 +1,11 @@
+# WTR-007 에러 발생 시 사용자 안내 및 대체 추천 부재
+- 상태: 확정
+- 규칙: 날씨, 위치, 네트워크 등 단계에서 에러 발생 시 WeatherError의 메시지를 알럿으로 띄우고 재시도 핸들러를 바인딩한다. 에러 시 노출할 대체 트랙 목록은 제공되지 않으며 화면은 빈 상태를 유지한다.
+- 값: 대체 추천 데이터: 없음 (tracks = [])
+- 적용 범위: 날씨 인터랙터 및 뷰 (WeatherRecommendationInteractor, WeatherRecommendationViewController)
+- 예외: 없음
+- 사용자 문구: 알럿 본문 '날씨 추천을 불러오지 못했습니다.' 또는 구체적 에러 사유
+- 근거: MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherError.swift:20-35; MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:91-99
+- 검증 방법: 없음
+- 비고: open-question OQ-WTR-005 관련 (대체 플레이리스트 부재)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
