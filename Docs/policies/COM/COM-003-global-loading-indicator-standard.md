@@ -1,0 +1,11 @@
+# COM-003 전역 로딩 인디케이터 표준 규격
+- 상태: 확정
+- 규칙: 비동기 로딩이 필요한 화면에서는 LoadingPresentable 프로토콜을 채택하여 표준 ActivityIndicator를 제어한다. 로딩 시작 시 애니메이션을 재생하고 종료 시 숨김(hidesWhenStopped = true) 처리한다.
+- 값: UIActivityIndicatorView(style: .medium), color: .white, hidesWhenStopped = true
+- 적용 범위: 앱 전역 UI (MusicSearch/Core/Util/LoadingPresentable.swift)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Core/Util/LoadingPresentable.swift:17-24
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

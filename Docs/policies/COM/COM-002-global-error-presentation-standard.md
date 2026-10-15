@@ -1,0 +1,11 @@
+# COM-002 전역 에러 알럿 프레젠테이션 표준
+- 상태: 확정
+- 규칙: 앱 전역의 UIViewController에서 ErrorPresentable 프로토콜을 채택하여 에러를 표시한다. 동일한 에러 메시지가 연속으로 중복 표시되는 것을 방지(lastPresentedErrorMessage)하며, 재시도 핸들러 전달 여부에 따라 [확인] 또는 [재시도 / 취소] 버튼을 구성한다.
+- 값: 기본 타이틀 '오류', 기본 확인 '확인', 기본 취소 '취소', 기본 재시도 '재시도'
+- 적용 범위: 앱 전역 UI (MusicSearch/Core/Util/ErrorPresentable.swift)
+- 예외: 이미 다른 모달 화면이 표시 중(presentedViewController != nil)이면 에러 표시를 건너뜀
+- 사용자 문구: 상기 기본 타이틀 및 버튼 문구 준수
+- 근거: MusicSearch/Core/Util/ErrorPresentable.swift:17-43
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
