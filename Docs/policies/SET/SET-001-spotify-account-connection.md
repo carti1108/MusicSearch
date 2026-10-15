@@ -1,0 +1,13 @@
+# SET-001 Spotify 계정 연동 및 연동 해제 동작
+- 상태: 확정
+- 규칙: 설정 화면에서 사용자는 Spotify 계정을 OAuth 방식으로 연동하거나 기존 연동을 즉시 해제할 수 있다. 미연동 시 "Spotify 계정 연동" 셀이 노출되며, 연동 성공 시 사용자의 프로필 이미지, 닉네임, "Connected" 녹색 뱃지가 노출된다. "연동 해제" 버튼을 누르면 별도의 확인 절차 없이 즉시 저장된 토큰이 파기되고 미연동 상태로 복귀한다.
+- 값: 해당 없음
+- 적용 범위: 설정 화면 (`Settings`)
+- 예외: 프로필 정보 조회 실패 시 미연동(`.disconnected`) 상태로 폴백
+- 사용자 문구:
+  - 미연동: "Spotify 계정 연동"
+  - 연동 완료: "Connected", "연동 해제"
+- 근거: MusicSearch/Features/Settings/Sources/SettingsFeature.swift:60-105; MusicSearch/Features/Settings/Sources/SettingsView.swift:21-88
+- 검증 방법: 없음
+- 비고: open-question OQ-SET-001 관련 (캐시 삭제/버전 등 일반 설정 부재)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
