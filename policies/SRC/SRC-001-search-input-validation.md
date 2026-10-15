@@ -1,0 +1,11 @@
+# SRC-001 검색어 입력 검증 및 공백 처리
+- 상태: 확정
+- 규칙: 사용자가 검색어를 입력하면 앞뒤 공백 및 개행 문자를 제거하여 정규화한다. 정규화된 검색어가 빈 문자열인 경우 진행 중인 모든 검색 및 추가 페이징 Task를 즉시 취소하고, 검색 결과 목록, 현재 오프셋, 총 결과 수, 로딩 인디케이터 상태를 초기화하여 빈 화면으로 전환한다.
+- 값: `keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true`
+- 적용 범위: 트랙 검색 화면 (`TrackSearch`)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:92-109; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/SearchTracksUseCaseImpl.swift:40-43
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

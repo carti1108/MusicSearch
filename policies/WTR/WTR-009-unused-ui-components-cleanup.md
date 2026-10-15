@@ -1,0 +1,11 @@
+# WTR-009 미사용 UI 컴포넌트 잔재 정리
+- 상태: 확정
+- 규칙: WeatherRecommendationViewController 내 미사용 라벨들(eyebrowLabel, heroTitleLabel, heroSubtitleLabel)이 빈 텍스트 상태로 오토레이아웃 제약을 차지하고 있는 현상을 규정한다.
+- 값: eyebrowLabel(상단 24pt 차지), heroTitleLabel(10pt 차지) 등 미사용
+- 적용 범위: 날씨 뷰 컨트롤러 (WeatherRecommendationViewController)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/WeatherRecommendation/Feature/Sources/Views/WeatherRecommendationViewController.swift:46-70, 334-336
+- 검증 방법: 없음
+- 비고: 기획 확인 후 바인딩 또는 Dead Code 제거 필요
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

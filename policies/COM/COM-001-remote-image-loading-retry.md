@@ -1,0 +1,11 @@
+# COM-001 원격 이미지 비동기 로딩 및 지연 재시도
+- 상태: 확정
+- 규칙: 앱 전역에서 원격 URL 이미지를 UIImageView에 바인딩할 때 Kingfisher 다운로드 태스크를 초기화하고 대상 크기에 맞춰 다운샘플링(DownsamplingImageProcessor)을 적용한다. 이미지 다운로드 실패 시 최대 3회까지 1초 간격으로 지연 재시도(DelayRetryStrategy)를 수행하며, 백그라운드 스레드에서 디코딩하여 메인 스레드 렌더링 프레임 드랍을 방지한다.
+- 값: 타겟 크기 미지정 시 fallback 크기 300x300pt, 최대 재시도 횟수 3회, 재시도 간격 1초, 페이드 애니메이션 전환 시간 0.2초
+- 적용 범위: 앱 전역 UI (`Core/Util/UIImageView+RemoteImage`)
+- 예외: URL이 nil인 경우 즉시 image를 nil로 초기화하고 작업 종료
+- 사용자 문구: 없음
+- 근거: MusicSearch/Core/Util/UIImageView+RemoteImage.swift:12-38
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

@@ -1,0 +1,11 @@
+# ARC-006 가상 스마트 폴더 4개 분류 체계
+- 상태: 확정
+- 규칙: 보관함은 사용자가 수동으로 폴더를 생성/관리하지 않고, 저장된 트랙 데이터를 기반으로 4개의 세그먼트 탭에 따라 실시간 자동 집계되는 가상 폴더 구조를 사용한다.
+- 값: 4개 탭: 발매연도('{year}년 발매'), 청취연도('{year}년 청취'), 장르별('{genre}'), 별점별('★★★★★')
+- 적용 범위: 폴더 화면 (ArchiveFolderFeature, ArchiveFolderView)
+- 예외: 없음
+- 사용자 문구: 서브타이틀 '{count} 곡'
+- 근거: MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/ArchiveFolderFeature.swift:60-106; MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/Views/ArchiveFolderView.swift:21-45
+- 검증 방법: 없음
+- 비고: open-question OQ-ARC-003 관련 (커스텀 폴더 미구현 잔재 확인)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

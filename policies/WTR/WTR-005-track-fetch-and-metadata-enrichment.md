@@ -1,0 +1,11 @@
+# WTR-005 추천 트랙 수신 및 메타데이터 보강
+- 상태: 확정
+- 규칙: 선택된 무드 태그를 Last.fm tag.gettoptracks API로 전달하여 상위 50곡을 가져온 후, 전량에 대해 최대 8개 동시 병렬로 Spotify 검색 API를 호출하여 고화질 앨범 아트 및 발매일 메타데이터를 보강한다.
+- 값: Last.fm 조회 기본 50곡, 메타데이터 보강 최대 동시 요청 수 8개
+- 적용 범위: 날씨 추천 트랙 보강 (TrackRepositoryImpl, EnrichTracksUseCaseImpl)
+- 예외: Spotify 검색 실패 시 Last.fm 원본 정보 유지
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:36-42; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift:24-65
+- 검증 방법: 없음
+- 비고: open-question OQ-WTR-004 관련 (초기 50곡 전량 보강에 따른 부하 과다)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

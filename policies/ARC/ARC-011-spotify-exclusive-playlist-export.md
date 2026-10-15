@@ -1,0 +1,11 @@
+# ARC-011 Spotify 단독 연동 및 인증 전제조건
+- 상태: 확정
+- 규칙: 플레이리스트 Export 기능은 현재 Spotify Web API 연동 전용으로만 구현되어 있다. 유효한 액세스 토큰이 없을 경우 내보내기가 차단되며, 로그인 유도 알럿을 표시한다.
+- 값: 대상 서비스: Spotify Web API 단독
+- 적용 범위: 플레이리스트 내보내기 (ArchiveFolderDetailFeature, SpotifyPlaylistExportService)
+- 예외: 없음
+- 사용자 문구: 알럿 타이틀 'Spotify 연동 필요', 메시지 '플레이리스트를 내보내려면 Spotify 로그인이 필요합니다.', 버튼 [취소], [로그인]
+- 근거: MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:107-142; MusicSearch/Core/Infrastructure/Spotify/SpotifyPlaylistExportService.swift:12-46
+- 검증 방법: 없음
+- 비고: open-question OQ-ARC-006 관련 (Apple Music 미지원 사양 확인)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

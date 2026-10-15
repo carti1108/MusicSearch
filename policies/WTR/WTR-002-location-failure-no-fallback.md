@@ -1,0 +1,11 @@
+# WTR-002 위치 정보 실패 시 Fallback 부재
+- 상태: 확정
+- 규칙: 위치 권한이 거부되었거나 GPS 수신에 실패한 경우, 대체 기본 도시(예: 서울 좌표)나 이전 캐시 위치로 폴백하는 로직 없이 즉시 에러 상태로 전환된다.
+- 값: 기본 Fallback 좌표: 없음 (nil), 기본 Fallback 도시: 없음 (nil)
+- 적용 범위: 위치 저장소 및 날씨 추천 (LocationRepositoryImpl, FetchCurrentWeatherUseCaseImpl)
+- 예외: 없음
+- 사용자 문구: 알럿 본문 '현재 위치를 찾을 수 없습니다. GPS 설정을 확인해 주세요.'
+- 근거: MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/LocationRepositoryImpl.swift:50-63; MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherError.swift:25-26
+- 검증 방법: 없음
+- 비고: open-question OQ-WTR-002 관련 (기본 도시 Fallback 도입 검토)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

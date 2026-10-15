@@ -1,0 +1,11 @@
+# ARC-012 플레이리스트 생성 명명 규칙 및 100곡 청크 전송
+- 상태: 확정
+- 규칙: 내보내기 시 Spotify 플레이리스트 이름은 'MusicSearch Archive - {폴더명}'으로 자동 생성된다. Spotify API 요청당 최대 제한에 맞춰 100곡 단위 청크(Chunk)로 분할하여 플레이리스트에 추가한다.
+- 값: 플레이리스트 이름 포맷 'MusicSearch Archive - \(title)', 청크 크기 100곡 단위
+- 적용 범위: 내보내기 UseCase (ExportPlaylistUseCaseImpl, ArchiveFolderDetailFeature)
+- 예외: 플랫폼 ID가 없으면 Spotify 검색으로 URI 탐색, 실패 트랙은 failedTracks에 적재 후 계속 진행
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:122-124; MusicSearch/Features/Archive/Shared/Domain/Sources/ExportPlaylistUseCaseImpl.swift:45-71
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
