@@ -1,0 +1,11 @@
+# ARC-009 보관함 메인 다중 조건 필터링 및 장르 교집합(AND)
+- 상태: 확정
+- 규칙: 보관함 메인 화면에서 곡 전개 평가 토글 및 장르 칩으로 목록을 필터링할 수 있다. 복수의 장르 칩 선택 시 선택된 모든 장르를 동시에 포함하고 있는 트랙만 노출된다(allSatisfy).
+- 값: 장르 필터: selectedGenreFilters.allSatisfy { track.genres.contains($0) }, 필터 시트 높이 300 고정
+- 적용 범위: 보관함 메인 필터 (ArchiveView, ArchiveFilterSheetView)
+- 예외: 필터 선택이 비어있으면 전체 트랙 노출
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveFilterSheetView.swift:21-33
+- 검증 방법: 없음
+- 비고: open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

@@ -1,0 +1,11 @@
+# ARC-015 13종 기본 추천 장르 및 곡 메타데이터 범위
+- 상태: 확정
+- 규칙: 앱에서 기본 제공하는 프리셋 장르는 13종으로 고정 정의되어 있으며, 사용자가 직접 추가한 커스텀 장르와 합쳐져 자동완성 추천 및 보관함 메인 필터 칩으로 제공된다. Spotify의 albumType은 국문('정규', '싱글', 'EP', '기타')으로 자동 매핑된다.
+- 값: 13종 기본 장르: Pop, Rock, Jazz, Classical, Hip-Hop, R&B, Electronic, Indie, K-Pop, J-Pop, City Pop, Acoustic, Ambient
+- 적용 범위: 장르 도메인 및 메타데이터 (PredefinedGenre, AddArchiveFeature)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/Archive/Shared/Domain/Sources/PredefinedGenre.swift:10-44; MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:123-134
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

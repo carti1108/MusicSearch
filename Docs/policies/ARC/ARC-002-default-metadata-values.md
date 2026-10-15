@@ -1,0 +1,11 @@
+# ARC-002 신규 트랙 기본 메타데이터 및 기본값 설정
+- 상태: 확정
+- 규칙: 트랙을 처음 수기 추가할 때 메타데이터 필드들에 기본값이 자동 부여된다.
+- 값: 기본 평점 3.0점 (범위 0.0~5.0, 0.5단위), 기본 앨범유형 '정규', 기본 청취일 현재일시(Date()), 평가 3요소 모두 false
+- 적용 범위: 트랙 추가 리듀서 (AddArchiveFeature)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:34-43; MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:101-106
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

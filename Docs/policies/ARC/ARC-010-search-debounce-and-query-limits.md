@@ -1,0 +1,11 @@
+# ARC-010 보관함 내 검색 및 외부 음원 메타데이터 검색 디바운스
+- 상태: 확정
+- 규칙: 보관함 내부 로컬 검색은 300ms 디바운스를 적용하며 곡명, 아티스트, 장르명을 부분 일치 검색한다. 곡 추가 시 외부 Spotify 트랙 검색은 500ms 디바운스 및 1회 최대 20건 조회를 적용한다.
+- 값: 로컬 검색 디바운스 300ms, 외부 검색 디바운스 500ms (1회 20건 제한, offset 0)
+- 적용 범위: 보관함 검색 (ArchiveSearchFeature, ArchiveTrackSearchFeature)
+- 예외: 없음
+- 사용자 문구: 결과 없음 '검색 결과가 없습니다.'
+- 근거: MusicSearch/Features/Archive/ArchiveSearch/Sources/TCA/ArchiveSearchFeature.swift:59-70; MusicSearch/Features/Archive/ArchiveTrackSearch/Sources/TCA/ArchiveTrackSearchFeature.swift:69-80
+- 검증 방법: 없음
+- 비고: open-question OQ-ARC-005 관련 (최근 검색어 추가 누락 버그)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
