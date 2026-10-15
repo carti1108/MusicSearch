@@ -1,0 +1,11 @@
+# CHT-005 순위 변동 트렌드 데이터 생성
+- 상태: 확정
+- 규칙: 차트 아이템 생성 시 1위는 변동 0('-'), 2위 이하는 -5에서 5 사이의 무작위 정수를 생성하여 순위 변동 트렌드로 표시한다.
+- 값: let mockTrend = (rank == 1) ? 0 : Int.random(in: -5...5)
+- 적용 범위: 차트 화면 (ChartInteractor, PodiumCell, RankListCell)
+- 예외: 없음
+- 사용자 문구: 상승 '▲ N', 하강 '▼ N', 보합 '-'
+- 근거: MusicSearch/Features/Chart/Feature/Sources/ChartInteractor.swift:181, 199; MusicSearch/Features/Chart/Feature/Sources/Views/Cells/PodiumCell.swift:176-186
+- 검증 방법: 없음
+- 비고: open-question OQ-CHT-003 관련 (임시 Mock 난수 생성 제거 및 고정값 전환 필요)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

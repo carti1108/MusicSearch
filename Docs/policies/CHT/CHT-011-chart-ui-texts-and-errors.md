@@ -1,0 +1,11 @@
+# CHT-011 차트 사용자 안내 및 에러 문구 규정
+- 상태: 확정
+- 규칙: 차트 화면의 상단 헤더, 네비게이션 타이틀, 에러 알럿 문구를 표준 규정한다.
+- 값: 네비게이션 타이틀: 'Chart', 헤더 타이틀: '지금 가장 뜨거운\n트랙과 아티스트', 알럿 본문: '차트 정보를 불러오지 못했습니다.', 버튼: '재시도', '취소'
+- 적용 범위: 차트 UI (ChartViewController, ChartInteractor)
+- 예외: 없음
+- 사용자 문구: 상기 정의 문구 준수
+- 근거: MusicSearch/Features/Chart/Feature/Sources/Views/ChartViewController.swift:120, 128, 202; MusicSearch/Features/Chart/Feature/Sources/ChartInteractor.swift:148
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

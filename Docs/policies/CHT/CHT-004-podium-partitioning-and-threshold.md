@@ -1,0 +1,11 @@
+# CHT-004 포디움(1~3위) 분할 및 최소 데이터 가드
+- 상태: 확정
+- 규칙: 차트 데이터 아이템이 최소 3개 이상이어야 화면에 표시되며, 3개 미만이면 포디움과 리스트 모두 빈 목록으로 처리한다. 1~3위는 포디움에 2위(좌), 1위(중앙), 3위(우) 순서로 배치되고, 4위부터는 하단 리스트로 표시된다.
+- 값: 최소 데이터 가드: allItems.count >= 3, 포디움 배치: [2위, 1위, 3위], 리스트 배치: 4위부터
+- 적용 범위: 차트 화면 (ChartInteractor, ChartViewController)
+- 예외: allItems.count < 3인 경우 ([], []) 반환
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/Chart/Feature/Sources/ChartInteractor.swift:158-169; MusicSearch/Features/Chart/Feature/Sources/Views/ChartViewController.swift:294-324
+- 검증 방법: 없음
+- 비고: open-question OQ-CHT-002 관련 (1~2개 곡 수신 시 화면 공백 문제)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
