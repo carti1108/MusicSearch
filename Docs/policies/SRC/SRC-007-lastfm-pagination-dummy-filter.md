@@ -1,0 +1,11 @@
+# SRC-007 Last.fm 페이징 변환 및 더미 이미지 필터
+- 상태: 확정
+- 규칙: Last.fm API 연동 시 0 기반 오프셋을 1 기반 페이지 번호로 변환(page = (offset/limit) + 1)한다. 앨범 아트 중 extralarge 이미지를 우선 채택하되, Last.fm 기본 플레이스홀더 스타 이미지 해시(2a96cbd8b46e442fc41c2b86b821562f)가 포함된 URL은 nil 처리하고 HTTPS를 강제한다.
+- 값: 제외 해시 '2a96cbd8b46e442fc41c2b86b821562f', 검색 API 캐시 .disk, 상세 API 캐시 .memory
+- 적용 범위: Last.fm 데이터 저장소 (TrackRepositoryImpl, LastFMAPI)
+- 예외: 유효 이미지가 없으면 썸네일 nil 유지
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:29, 74-76, 93-107; MusicSearch/Core/Infrastructure/LastFM/LastFMAPI.swift:47-54
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

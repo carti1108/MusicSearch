@@ -1,0 +1,11 @@
+# SRC-012 트랙 선택 시 디깅 화면 전환 라우팅
+- 상태: 확정
+- 규칙: 검색 결과에서 특정 트랙을 탭하면 MusicDigging Child RIB을 생성하여 해당 트랙을 씨앗 곡(seedTrack)으로 전달하고 네비게이션 스택에 푸시한다. 뒤로가기로 팝되면 detachPoppedChildrenIfNeeded를 통해 메모리에서 Child RIB을 자동 해제한다.
+- 값: router?.attachMusicDigging(seedTrack: track) -> pushViewController(animated: true)
+- 적용 범위: 검색 라우터 및 인터랙터 (TrackSearchRouter, TrackSearchInteractor)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:70-72; MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchRouter.swift:61-82
+- 검증 방법: 없음
+- 비고: 
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

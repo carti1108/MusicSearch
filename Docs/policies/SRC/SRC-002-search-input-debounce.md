@@ -1,0 +1,11 @@
+# SRC-002 검색어 디바운스 및 중복 방지
+- 상태: 확정
+- 규칙: 사용자의 검색 텍스트 입력 스트림에 대해 직전 검색어와 동일한 문자열은 제거(removeDuplicates())하고, 디바운스 시간 동안 추가 입력이 없을 때만 실제 검색을 수행한다.
+- 값: 디바운스 시간: 0.5초 (debounceSeconds = 0.5)
+- 적용 범위: 트랙 검색 화면 (TrackSearch)
+- 예외: 검색어가 비어있는 경우 즉시 리셋 (디바운스 미적용)
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:46, 51, 82-90
+- 검증 방법: 없음
+- 비고: open-question OQ-SRC-001 관련 (0.3초 단축 여부 검토 필요)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

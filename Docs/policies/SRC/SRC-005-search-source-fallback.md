@@ -1,0 +1,11 @@
+# SRC-005 검색 소스 폴백 (Spotify → Last.fm)
+- 상태: 확정
+- 규칙: 트랙 검색 실행 시 1차로 Spotify Web API를 호출하여 검색을 시도한다. Spotify 호출 중 에러가 발생하거나 검색 결과가 0건인 경우, 2차로 Last.fm API로 폴백하여 검색을 수행한다.
+- 값: 1차 MusicAppService(Spotify) -> 실패 또는 결과 0건 시 2차 TrackRepository(Last.fm)
+- 적용 범위: 트랙 검색 UseCase (SearchTracksUseCaseImpl)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Shared/Domain/Sources/SearchTracksUseCaseImpl.swift:45-63
+- 검증 방법: 없음
+- 비고: open-question OQ-SRC-002 관련 (결과 0건 시 폴백 여부 기획 확인)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록

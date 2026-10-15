@@ -1,0 +1,11 @@
+# SRC-008 UI DiffableDataSource 중복 트랙 필터링
+- 상태: 확정
+- 규칙: DiffableDataSource 스냅샷을 구성하기 전, seen Set을 사용하여 목록 내 중복된 Track 요소를 필터링한다.
+- 값: let uniqueTracks = tracks.filter { seen.insert($0).inserted }
+- 적용 범위: 트랙 검색 결과 뷰 컨트롤러 (TrackSearchViewController)
+- 예외: 없음
+- 사용자 문구: 없음
+- 근거: MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:128-130; MusicSearch/Core/Domain/Entities/Track.swift:10, 23
+- 검증 방법: 없음
+- 비고: open-question OQ-SRC-003 관련 (UUID 발급으로 인한 중복 필터 우회 버그)
+- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
