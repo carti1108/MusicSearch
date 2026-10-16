@@ -1,0 +1,48 @@
+server:
+  port: 8080
+  address: 0.0.0.0 # 같은 공유기의 iOS 기기에서 접속 허용
+
+spring:
+  application:
+    name: musicsearch-back
+  config:
+    # .env의 KEY=값을 설정으로 읽어 들임 (없어도 기동 가능, 필수 키는 아래 검증에서 걸러냄)
+    # 실행 위치가 프로젝트 루트이든 app 폴더이든 루트의 .env를 찾도록 두 경로를 모두 지정한다
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  http:
+    client:
+      # 외부 API 호출 타임아웃 (COM-006): 모든 RestClient에 공통 적용
+      connect-timeout: 2s
+      read-timeout: 3s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3000ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health # 상태 확인 URL만 외부 공개
+
+# 외부 API (COM-005): 키는 .env 또는 환경변수로만 주입
+weather:
+  base-url: https://api.openweathermap.org
+  api-key: ${OPENWEATHERMAP_API_KEY:}
+
+lastfm:
+  base-url: https://ws.audioscrobbler.com
+  api-key: ${LASTFM_API_KEY:}
+
+spotify:
+  accounts-url: https://accounts.spotify.com
+  api-url: https://api.spotify.com
+  client-id: ${SPOTIFY_CLIENT_ID:}
+  client-secret: ${SPOTIFY_CLIENT_SECRET:}
+
+logging:
+  level:
+    com.musicsearch: DEBUG
