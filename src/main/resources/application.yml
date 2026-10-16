@@ -8,6 +8,11 @@ spring:
   config:
     # .env의 KEY=값을 설정으로 읽어 들임 (없어도 기동 가능, 필수 키는 아래 검증에서 걸러냄)
     import: optional:file:.env[.properties]
+  http:
+    client:
+      # 외부 API 호출 타임아웃 (COM-006): 모든 RestClient에 공통 적용
+      connect-timeout: 2s
+      read-timeout: 3s
   data:
     redis:
       host: ${REDIS_HOST:localhost}
