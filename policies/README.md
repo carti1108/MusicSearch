@@ -41,11 +41,11 @@ flowchart TD
 | **`ARC`** | **보관함** (Archive) | `Features/Archive` | **15건** | SwiftData 영구 저장, 4대 스마트 폴더, Spotify Export | [**ARC 가이드 ➔**](./ARC/README.md) |
 | **`SRC`** | **트랙 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, Spotify→Last.fm 폴백, 무한스크롤 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`CHT`** | **음원 차트** (Chart) | `Features/Chart` | **12건** | 포디움 시상대(1~3위), 배경 블러 크로스페이드, 딥링크 | [**CHT 가이드 ➔**](./CHT/README.md) |
-| **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **9건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
+| **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **10건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **6건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉, 외부 API 타임아웃 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 교체 기반 연쇄 유사 음악 탐색 캐러셀 | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **1건** | Spotify OAuth 계정 연동 및 즉시 연동 해제 | [**SET 가이드 ➔**](./SET/README.md) |
-| **총계** | | | **57건** | 전수 표준화 및 가독성 개편 완료 | |
+| **총계** | | | **58건** | 전수 표준화 및 가독성 개편 완료 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -96,6 +96,7 @@ flowchart TD
 - [**WTR-007**](./WTR/WTR-007-error-handling-no-fallback-curation.md): 에러 발생 시 사용자 안내 및 대체 추천 부재
 - [**WTR-008**](./WTR/WTR-008-background-gradient-and-symbol-effects.md): 날씨 상태별 배경 그라데이션 및 심볼 이펙트
 - [**WTR-009**](./WTR/WTR-009-unused-ui-components-cleanup.md): 미사용 UI 컴포넌트 잔재 정리
+- [**WTR-010**](./WTR/WTR-010-lastfm-track-normalization-and-identity.md): Last.fm 수신 곡 정제 및 식별자 규칙 (결정적 id, 중복 제거, 0곡 실패)
 
 ### 📌 보관함 (`ARC`)
 - [**ARC-001**](./ARC/ARC-001-new-track-input-validation.md): 보관함 신규 트랙 필수 입력값 및 유효성 검증 (메모 500자, 이미지 5MB)

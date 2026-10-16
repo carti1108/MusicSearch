@@ -8,7 +8,7 @@
 ## 1. TrackSearch (`SRC`)
 - **[OQ-SRC-001] 검색 디바운스 시간 검토 ([SRC-002](./SRC/SRC-002-search-input-debounce.md))**: 현재 코드는 0.5초 디바운스로 설정되어 있음. 모바일 검색 표준 UX(0.3초) 대비 반응 지연이 체감될 수 있어 0.3초로 단축할지 검토 필요.
 - **[OQ-SRC-002] 검색 결과 0건 시 Last.fm 폴백 의도 ([SRC-005](./SRC/SRC-005-search-source-fallback.md))**: Spotify 호출 '에러'가 아니라 '정상 결과 0건'일 때도 Last.fm으로 자동 폴백하고 있음. Spotify에 결과가 없으면 Last.fm을 찾는 동작이 의도된 정책인지, 에러 시에만 폴백해야 하는지 확인 필요.
-- **[OQ-SRC-003] DiffableDataSource 중복 트랙 표시 버그 ([SRC-008](./SRC/SRC-008-ui-track-deduplication.md))**: Last.fm 검색 결과 매핑 시 `mbid`가 없으면 매번 임의 `UUID().uuidString`을 발급받음. 이로 인해 제목과 가수가 동일한 중복 트랙이라도 UI DiffableDataSource의 `seen` Set 필터를 통과하여 중복 노출되는 문제 발생. Track 식별 기준 정립 필요.
+- **[OQ-SRC-003] DiffableDataSource 중복 트랙 표시 버그 ([SRC-008](./SRC/SRC-008-ui-track-deduplication.md))**: Last.fm 검색 결과 매핑 시 `mbid`가 없으면 매번 임의 `UUID().uuidString`을 발급받음. 이로 인해 제목과 가수가 동일한 중복 트랙이라도 UI DiffableDataSource의 `seen` Set 필터를 통과하여 중복 노출되는 문제 발생. Track 식별 기준 정립 필요. (※ 날씨 추천 경로는 [WTR-010](./WTR/WTR-010-lastfm-track-normalization-and-identity.md)의 결정적 id 규칙으로 해소됨, 검색 경로는 미해결)
 - **[OQ-SRC-004] 무한 스크롤(loadMore) 실패 시 무음 처리 ([SRC-010](./SRC/SRC-010-silent-failure-on-loadmore.md))**: 첫 검색 실패는 알럿이 뜨지만 스크롤 중 추가 로드 실패 시 아무런 알럿/토스트 없이 에러가 무시됨. 재시도 토스트나 인디케이터 추가 검토.
 
 ---

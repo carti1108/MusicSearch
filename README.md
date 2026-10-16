@@ -17,7 +17,7 @@ MusicSearch-Docs/
 │   ├── ARC/               # 📦 보관함 (Archive) 정책 가이드 & 상세 15건
 │   ├── SRC/               # 🔍 트랙 검색 (TrackSearch) 정책 가이드 & 상세 12건
 │   ├── CHT/               # 📊 음원 차트 (Chart) 정책 가이드 & 상세 12건
-│   ├── WTR/               # 🌦️ 날씨 추천 (Weather) 정책 가이드 & 상세 9건
+│   ├── WTR/               # 🌦️ 날씨 추천 (Weather) 정책 가이드 & 상세 10건
 │   ├── DIG/               # 🎵 음악 디깅 (MusicDigging) 정책 가이드 & 상세 2건
 │   ├── SET/               # ⚙️ 설정 (Settings) 정책 가이드 & 상세 1건
 │   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 6건

@@ -16,8 +16,8 @@
 | :--- | :--- | :--- |
 | **1단계: 요청** | iOS ➔ BFF | `GET /api/v1/curation/weather?lat={위도}&lon={경도}` **1회 호출** |
 | **2단계: 날씨 조회 및 무드 결정** | BFF ➔ OpenWeatherMap | [WTR-003](./WTR-003-weather-condition-and-temperature.md) 8종 분류, [WTR-004](./WTR-004-weather-to-mood-tag-random-mapping.md) 무드 태그 매핑 규칙을 서버에서 수행 |
-| **3단계: 태그 트랙 조회** | BFF ➔ Last.fm | `tag.gettoptracks` 상위 **20곡** 조회 (`limit: 20`) |
-| **4단계: 메타데이터 보강** | BFF ➔ Spotify Web API | **20곡 전량 대상**, **최대 8개 동시 병렬** (`maxConcurrent: 8`) |
+| **3단계: 태그 트랙 조회** | BFF ➔ Last.fm | `tag.gettoptracks` 상위 **20곡** 조회 (`limit: 20`), 수신 곡은 [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md)에 따라 정제 |
+| **4단계: 메타데이터 보강** | BFF ➔ Spotify Web API | **20곡 전량 대상**, **최대 8개 동시 병렬** (`maxConcurrent: 8`), 곡 이미지는 **Spotify 값 우선** |
 | **5단계: 응답** | BFF ➔ iOS | 날씨 요약(`condition`, `temperature`, `cityName`, `description`, `iconCode`: [WTR-003](./WTR-003-weather-condition-and-temperature.md) 정의) + 정제된 **20곡** JSON (iOS `Track` 엔티티와 1:1 호환, 곡 세부 필드는 API 명세 단계에서 확정) |
 
 ---
@@ -34,6 +34,7 @@
 - **예외 사항**: 날씨·Last.fm 등 외부 API 장애 시 서버는 표준 에러 응답을 반환하며 대체 추천은 제공하지 않습니다. ([WTR-007](./WTR-007-error-handling-no-fallback-curation.md) 승계)
 - **연관 정책 / 안건**:
 - [WTR-006: 서버 Redis 캐시 및 GPS 격자화](./WTR-006-cache-policy-and-no-auto-refresh.md)
+- [WTR-010: Last.fm 수신 곡 정제 및 식별자 규칙](./WTR-010-lastfm-track-normalization-and-identity.md)
 - [COM-005: 외부 API 자격증명 서버 은닉](../COM/COM-005-external-api-credential-hiding.md)
 - [COM-006: 외부 API 호출 타임아웃 및 재시도 표준](../COM/COM-006-external-api-timeout-and-retry.md)
 - [SRC-006: 메타데이터 보강 동시성](../SRC/SRC-006-metadata-enrichment-concurrency.md)
@@ -63,4 +64,5 @@
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (클라이언트 직접 호출 50곡 → BFF 단일 엔드포인트 20곡)`
 - `2026-10-16 날씨 요약 응답 필드를 WTR-003 정의로 명확화, COM-006 연관 추가`
+- `2026-10-16 Last.fm 수신 곡 정제(WTR-010) 연결, 곡 이미지는 Spotify 우선으로 명시`
 </details>
