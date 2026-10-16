@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 태그 매퍼 (`WeatherTagMapper`, `FetchMusicForWeatherUseCaseImpl`) | `Features/WeatherRecommendation/Shared/Domain` | 2026-10-15 |
+| `확정 (개정)` | 태그 매퍼 (iOS `WeatherTagMapper`, BFF Last.fm 어댑터 구현 예정) | `Features/WeatherRecommendation/Shared/Domain`, `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -18,7 +18,9 @@
 | **비 (`.rain`, `.drizzle`)** | `jazz`, `blues`, `lofi`, `piano`, `sad` | **무작위 1개 선택** |
 | **흐림 (`.clouds`)** | `indie`, `chill`, `acoustic`, `r-n-b` | **무작위 1개 선택** |
 | **눈 (`.snow`)** | `acoustic`, `classical`, `warm`, `winter` | **무작위 1개 선택** |
-| **기타 / 알수없음** | `pop` 고정 | 단일 태그 |
+| **천둥 (`.thunderstorm`)** | `rock`, `metal`, `dark ambient`, `storm` | **무작위 1개 선택** |
+| **안개 (`.atmosphere`)** | `dream pop`, `shoegaze`, `ambient`, `electronic` | **무작위 1개 선택** |
+| **알 수 없음 (`.unknown`)** | `pop` 고정 | 단일 태그 |
 
 ---
 
@@ -42,16 +44,19 @@
 - `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherTagMapper.swift:16-42`
 
 ### 주요 값 및 원문 표현식
-- `맑음: ['pop', 'dance', 'summer', 'happy', 'driving'], 비: ['jazz', 'blues', 'lofi', 'piano', 'sad'] 등`
+- `맑음: ['pop', 'dance', 'summer', 'happy', 'driving'], 비·이슬비: ['jazz', 'blues', 'lofi', 'piano', 'sad'], 흐림: ['indie', 'chill', 'acoustic', 'r-n-b'], 눈: ['acoustic', 'classical', 'warm', 'winter'], 천둥: ['rock', 'metal', 'dark ambient', 'storm'], 안개: ['dream pop', 'shoegaze', 'ambient', 'electronic'], unknown: 'pop'`
 
 ### 검증 방법
 - `없음`
 
 ### 비고
 - `open-question OQ-WTR-003 관련 (겨울 영하 날씨에 summer 추천 등의 괴리 개선 논의 중)`
-- `BFF 도입 후 이 매핑은 서버에서 수행되며, 무작위 선택은 캐시 Cache Miss 시점에만 일어남 (WTR-006 참조). 매핑 규칙 자체는 변경 없음`
+- `BFF 도입 후 이 매핑은 서버에서 수행되며, 무작위 선택은 캐시 Cache Miss 시점에만 일어남 (WTR-006 참조)`
+- `초기 등록 시 WTR-003의 8종 중 천둥·안개 행이 빠져 있어 추가함. 두 풀은 iOS WeatherTagMapper의 기존 값을 채택`
+- `iOS WeatherTagMapper는 이슬비·흐림·눈 풀이 이 정책과 다름. 정책 기준으로 코드 수정 예정 (carti1108/MusicSearch#1)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 비고 갱신 (BFF 서버 수행 및 캐시 연동 명시)`
+- `2026-10-17 천둥·안개 행 추가, "기타 / 알수없음"을 unknown으로 명확화, 적용 범위에 BFF 추가`
 </details>

@@ -11,6 +11,10 @@
 - **ADR-0002 구조 전환 반영 (규칙 변경 없음)**
   - `WTR-003`, `COM-005`, `COM-006`: 실제 클래스명, 구현 근거 코드, 검증 테스트 기입.
   - `WTR-010`: 적용 범위를 Last.fm 어댑터(`:infrastructure`)로 갱신.
+- **`WTR-004` 개정: 천둥·안개 무드 태그 풀 추가**
+  - 초기 등록 시 빠진 천둥(`rock, metal, dark ambient, storm`)·안개(`dream pop, shoegaze, ambient, electronic`) 행 추가 (iOS 기존 값 채택).
+  - "기타 / 알수없음"을 `unknown`으로 명확화, 적용 범위에 BFF Last.fm 어댑터 추가.
+  - iOS `WeatherTagMapper`의 이슬비·흐림·눈 풀은 정책 기준으로 수정 예정 (carti1108/MusicSearch#1).
 
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
