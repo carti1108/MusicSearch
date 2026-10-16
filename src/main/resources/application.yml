@@ -1,0 +1,22 @@
+server:
+  port: 8080
+  address: 0.0.0.0 # 같은 공유기의 iOS 기기에서 접속 허용
+
+spring:
+  application:
+    name: musicsearch-back
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3000ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health # 상태 확인 URL만 외부 공개
+
+logging:
+  level:
+    com.musicsearch: DEBUG
