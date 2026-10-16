@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF 설정 및 외부 API 클라이언트 (`application.yml`, 구현 예정) | `MusicSearch-Back` | 2026-10-16 |
+| `확정` | BFF 설정 및 외부 API 어댑터 (`application.yml`, `ExternalApiProperties`) | `MusicSearch-Back` (`:app`, `:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -47,7 +47,9 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- `app/src/main/resources/application.yml` (`.env` import, `${환경변수}` 참조만 사용)
+- `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/config/ExternalApiProperties.kt` (`@NotBlank` 시작 시 검증, 로그 노출 방지를 위해 data class 미사용)
+- `.gitignore` (`.env` 제외), `.env.example` (이름만 있는 견본)
 
 ### 주요 값 및 원문 표현식
 - `환경변수 주입(${...}), .env는 .gitignore, 로그 키 마스킹`
@@ -61,4 +63,5 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 
 ### 변경 이력
 - `2026-10-16 BFF 도입에 따른 신설`
+- `2026-10-17 구현 근거 코드 기입 (ADR-0002 구조 반영)`
 </details>

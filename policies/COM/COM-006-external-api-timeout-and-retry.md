@@ -41,13 +41,14 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- `app/src/main/resources/application.yml` (`spring.http.client.connect-timeout: 2s`, `read-timeout: 3s`, 모든 RestClient에 공통 적용)
+- `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/weather/OpenWeatherMapWeatherRepository.kt` (실패를 도메인 에러 `SourceUnavailableException`으로 변환)
 
 ### 주요 값 및 원문 표현식
 - `연결 2초, 응답 대기 3초, 재시도 0회`
 
 ### 검증 방법
-- `BFF 테스트 (Phase 3): 가짜 서버가 응답을 지연시킬 때 타임아웃 후 에러 응답`
+- `app WeatherRepositoryTimeoutTests: 5초 지연 서버 호출 시 약 3초에 도메인 에러로 실패`
 
 ### 비고
 - `재시도, 서킷 브레이커 등은 현재 범위에서 제외 (필요해지면 정책 개정으로 도입)`
@@ -56,4 +57,5 @@
 ### 변경 이력
 - `2026-10-16 외부 API 연동(Phase 3) 정책 보강으로 신설`
 - `2026-10-16 실패 판정에 "HTTP 200 + 에러 본문" 추가 (Last.fm 대응)`
+- `2026-10-17 구현 근거 코드와 검증 테스트 기입 (ADR-0002 구조 반영)`
 </details>

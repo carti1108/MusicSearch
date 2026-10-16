@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF 날씨 클라이언트 (`WeatherClient`, 구현 예정), iOS 뷰 (`WeatherRecommendationViewController`) | `MusicSearch-Back`, `Features/WeatherRecommendation/Feature` | 2026-10-16 |
+| `확정 (개정)` | BFF 날씨 어댑터 (`OpenWeatherMapWeatherRepository`), iOS 뷰 (`WeatherRecommendationViewController`) | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-17 |
 
 ---
 
@@ -54,14 +54,15 @@ BFF가 OpenWeatherMap 응답의 Condition ID를 **8종 도메인 상태로 분�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/weather/WeatherCondition.kt` (8종 분류), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/weather/OpenWeatherResponse.kt` (빈 weather 배열 처리), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/weather/OpenWeatherMapWeatherRepository.kt` (호출, 격자 좌표 전달)
 - 이관 대상 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:19-28; MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherDTO.swift:18-50`
 
 ### 주요 값 및 원문 표현식
 - `Condition ID 분류: 200..232(천둥), 300..321(이슬비), 500..531(비), 600..622(눈), 701..781(안개), 800(맑음), 801..804(구름), 그 외 unknown`
 
 ### 검증 방법
-- `BFF 단위 테스트 (Phase 3): 범위 경계값(200/232/233, 800, 801/804 등), 빈 weather 배열 시 clear 처리`
+- `domain WeatherConditionTests: 범위 경계값 24건 (200/232/233, 800, 801/804 등)`
+- `infrastructure OpenWeatherMapWeatherRepositoryTests: 요청 파라미터, 빈 weather 배열 시 clear, 4xx/5xx/필수 필드 누락 시 도메인 에러`
 
 ### 비고
 - `기존 표의 넓은 범위(200 ..< 300 등)와 코드의 정확한 범위(200...232 등)가 달라 모호했던 부분을 코드 기준으로 정정 (실제 동작 변경 없음)`
@@ -70,4 +71,5 @@ BFF가 OpenWeatherMap 응답의 Condition ID를 **8종 도메인 상태로 분�
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (분류를 서버가 수행, 응답 필드 명세 추가, 범위 표기를 코드 기준으로 정정)`
+- `2026-10-17 BFF 구현 반영 (ADR-0002 구조의 실제 클래스명, 근거 코드, 검증 테스트 기입)`
 </details>

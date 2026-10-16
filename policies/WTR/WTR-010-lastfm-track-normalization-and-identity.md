@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF Last.fm 클라이언트 및 곡 정제 (`LastFmClient`, 구현 예정) | `MusicSearch-Back` | 2026-10-16 |
+| `확정` | BFF Last.fm 어댑터 및 곡 정제 (구현 예정) | `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -59,4 +59,5 @@ Last.fm에서 받은 태그별 인기곡을 앱에 내려주기 전에 **식별�
 
 ### 변경 이력
 - `2026-10-16 BFF 외부 API 연동(Phase 3-3) 정책 보강으로 신설`
+- `2026-10-17 적용 범위를 ADR-0002 구조(어댑터, :infrastructure)로 갱신`
 </details>

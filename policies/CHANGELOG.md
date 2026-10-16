@@ -8,6 +8,9 @@
 - **ADR-0002 신설** ([ADR-0002](../adr/ADR-0002-ports-and-adapters-multi-module.md))
   - 포트-어댑터 구조 및 Gradle 멀티모듈(`:domain`, `:infrastructure`, `:api`, `:app`) 채택.
   - 정책 내용 변경 없음. `ADR-0001` 향후 과제에 ADR-0002 연결.
+- **ADR-0002 구조 전환 반영 (규칙 변경 없음)**
+  - `WTR-003`, `COM-005`, `COM-006`: 실제 클래스명, 구현 근거 코드, 검증 테스트 기입.
+  - `WTR-010`: 적용 범위를 Last.fm 어댑터(`:infrastructure`)로 갱신.
 
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
