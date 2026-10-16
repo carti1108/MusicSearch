@@ -12,7 +12,7 @@ flowchart TD
         SRC["<b>SRC 트랙 검색</b><br/>Spotify/Last.fm 폴백<br/>디바운스 & 무한스크롤"]
         DIG["<b>DIG 음악 디깅</b><br/>Seed 곡 기반 연쇄 탐색"]
         CHT["<b>CHT 음원 차트</b><br/>포디움 시상대 & 패럴랙스<br/>Spotify 딥링크"]
-        WTR["<b>WTR 날씨 추천</b><br/>위치 기반 8종 날씨<br/>감성 무드 큐레이션"]
+        WTR["<b>WTR 날씨 추천</b><br/>위치 기반 8종 날씨<br/>BFF 20곡 큐레이션 & Redis 캐시"]
     end
 
     subgraph 보관및설정["📦 보관 및 연동"]
@@ -21,7 +21,7 @@ flowchart TD
     end
 
     subgraph 전역공통["⚙️ 전역 공통"]
-        COM["<b>COM 공통 인프라</b><br/>Kingfisher 이미지 다운샘플링/재시도<br/>ErrorPresentable 전역 알럿<br/>LoadingPresentable 인디케이터"]
+        COM["<b>COM 공통 인프라</b><br/>Kingfisher 이미지 다운샘플링/재시도<br/>ErrorPresentable 전역 알럿<br/>LoadingPresentable 인디케이터<br/>서버 외부 API 자격증명 은닉"]
     end
 
     SRC -->|트랙 선택| DIG
@@ -41,11 +41,11 @@ flowchart TD
 | **`ARC`** | **보관함** (Archive) | `Features/Archive` | **15건** | SwiftData 영구 저장, 4대 스마트 폴더, Spotify Export | [**ARC 가이드 ➔**](./ARC/README.md) |
 | **`SRC`** | **트랙 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, Spotify→Last.fm 폴백, 무한스크롤 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`CHT`** | **음원 차트** (Chart) | `Features/Chart` | **12건** | 포디움 시상대(1~3위), 배경 블러 크로스페이드, 딥링크 | [**CHT 가이드 ➔**](./CHT/README.md) |
-| **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **9건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra) | **4건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신 | [**COM 가이드 ➔**](./COM/README.md) |
+| **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **9건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
+| **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **5건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 교체 기반 연쇄 유사 음악 탐색 캐러셀 | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **1건** | Spotify OAuth 계정 연동 및 즉시 연동 해제 | [**SET 가이드 ➔**](./SET/README.md) |
-| **총계** | | | **55건** | 전수 표준화 및 가독성 개편 완료 | |
+| **총계** | | | **56건** | 전수 표준화 및 가독성 개편 완료 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -55,6 +55,7 @@ flowchart TD
 - [**COM-002**](./COM/COM-002-global-error-presentation-standard.md): 전역 에러 알럿 프레젠테이션 표준 (ErrorPresentable)
 - [**COM-003**](./COM/COM-003-global-loading-indicator-standard.md): 전역 로딩 인디케이터 표준 규격 (LoadingPresentable)
 - [**COM-004**](./COM/COM-004-spotify-token-refresh-and-fallback.md): Spotify 자격증명 토큰 자동 갱신 및 웹 Fallback
+- [**COM-005**](./COM/COM-005-external-api-credential-hiding.md): 외부 API 자격증명 서버 은닉 (Spotify Secret, OpenWeatherMap/Last.fm Key)
 
 ### 📌 트랙 검색 (`SRC`)
 - [**SRC-001**](./SRC/SRC-001-search-input-validation.md): 검색어 입력 검증 및 공백 처리
@@ -89,8 +90,8 @@ flowchart TD
 - [**WTR-002**](./WTR/WTR-002-location-failure-no-fallback.md): 위치 정보 실패 시 Fallback 부재
 - [**WTR-003**](./WTR/WTR-003-weather-condition-and-temperature.md): OpenWeatherMap 8종 날씨 분류 및 온도 정수 표기
 - [**WTR-004**](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md): 날씨 상태별 음악 무드 태그 무작위 매핑
-- [**WTR-005**](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md): 추천 트랙 수신 (50곡) 및 메타데이터 보강
-- [**WTR-006**](./WTR/WTR-006-cache-policy-and-no-auto-refresh.md): 화면 캐시, 네트워크 캐시 및 자동 갱신 부재
+- [**WTR-005**](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md): BFF 단일 엔드포인트를 통한 추천 트랙 수신 (20곡 정제)
+- [**WTR-006**](./WTR/WTR-006-cache-policy-and-no-auto-refresh.md): 서버 Redis 캐시(TTL 30분), GPS 격자화 및 갱신 주기
 - [**WTR-007**](./WTR/WTR-007-error-handling-no-fallback-curation.md): 에러 발생 시 사용자 안내 및 대체 추천 부재
 - [**WTR-008**](./WTR/WTR-008-background-gradient-and-symbol-effects.md): 날씨 상태별 배경 그라데이션 및 심볼 이펙트
 - [**WTR-009**](./WTR/WTR-009-unused-ui-components-cleanup.md): 미사용 UI 컴포넌트 잔재 정리
@@ -122,5 +123,6 @@ flowchart TD
 ---
 
 ## 3. 부속 문서
+- [아키텍처 결정 기록 (ADR)](../adr/ADR-0001-bff-and-redis-cache.md): BFF 서버 및 Redis 캐시 계층 채택 배경과 대안
 - [미해결 과제 및 검토 안건](./open-questions.md) (`open-questions.md`)
 - [정책 변경 이력](./CHANGELOG.md) (`CHANGELOG.md`)

@@ -1,6 +1,6 @@
 # ⚙️ COM (Common - 전역 공통) 정책 가이드
 
-MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터 및 Spotify 인프라 정책입니다.
+MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터, Spotify 인프라 및 **BFF 서버의 외부 API 자격증명 은닉** 정책입니다.
 
 ---
 
@@ -23,6 +23,12 @@ flowchart TD
         K[Spotify API 호출] --> L{토큰 만료?}
         L -- Yes --> M[Client Credentials 자동 재발급 & 웹 폴백<br/>COM-004]
     end
+
+    subgraph 자격증명은닉["3. 외부 API 자격증명 은닉"]
+        N[iOS 앱] -->|위경도만 전달| O[BFF 서버]
+        O --> P[환경변수에서 Key/Secret 조회<br/>COM-005]
+        P --> Q[OpenWeatherMap / Last.fm / Spotify 호출]
+    end
 ```
 
 ---
@@ -35,3 +41,9 @@ flowchart TD
 | **COM-002** | 전역 에러 알럿 표준 | ErrorPresentable 프로토콜 채택, 동일 메시지 연속 중복 차단 | 타이틀 '오류', [확인] 또는 [재시도/취소] | [상세보기](./COM-002-global-error-presentation-standard.md) |
 | **COM-003** | 전역 로딩 인디케이터 | LoadingPresentable 표준 ActivityIndicator, .medium 크기, 화이트 | 정지 시 자동 숨김 (`hidesWhenStopped`) | [상세보기](./COM-003-global-loading-indicator-standard.md) |
 | **COM-004** | Spotify 토큰/웹폴백 | 만료 시 Client Credentials 자동 갱신 재시도, 실패 시 웹 검색 URL 폴백 | 끊김 없는 Spotify 연동 유지 | [상세보기](./COM-004-spotify-token-refresh-and-fallback.md) |
+| **COM-005** | 외부 API 자격증명 서버 은닉 | Spotify Secret, OpenWeatherMap/Last.fm Key를 서버 환경변수로만 보관, 앱·응답·로그·Git 포함 금지 | 앱은 위경도만 전달, 키 교체 시 앱 재배포 불필요 | [상세보기](./COM-005-external-api-credential-hiding.md) |
+
+---
+
+## 3. 검토 중인 안건 (Open Questions)
+* ⚠️ **[OQ-COM-001] 클라이언트 잔존 자격증명** ([COM-005](./COM-005-external-api-credential-hiding.md) 관련): 트랙 검색(SRC)·차트(CHT) 등 BFF 미이관 경로에서 iOS가 Spotify를 직접 호출하므로 자격증명이 클라이언트에 남아있음. 이관 범위와 시점 결정 필요.

@@ -20,7 +20,9 @@ MusicSearch-Docs/
 │   ├── WTR/               # 🌦️ 날씨 추천 (Weather) 정책 가이드 & 상세 9건
 │   ├── DIG/               # 🎵 음악 디깅 (MusicDigging) 정책 가이드 & 상세 2건
 │   ├── SET/               # ⚙️ 설정 (Settings) 정책 가이드 & 상세 1건
-│   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 4건
+│   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 5건
+├── adr/                   # 🧭 아키텍처 결정 기록 (ADR: 왜 이 기술/구조를 선택했는가)
+│   └── ADR-0001-bff-and-redis-cache.md  # BFF 서버 및 Redis 캐시 계층 채택
 ├── RIBs-Guide.md          # 📐 iOS RIBs 아키텍처 구현 및 라우팅 가이드
 └── README.md              # 저장소 개요 및 서브모듈 동기화 가이드
 ```
@@ -33,6 +35,7 @@ MusicSearch-Docs/
 2. **도메인 허브**: 알고 싶은 기능 폴더의 `README.md`(예: [ARC 가이드](./policies/ARC/README.md), [SRC 가이드](./policies/SRC/README.md))를 열어 **사용자 흐름도(Mermaid)**와 **정책 한눈에 보기 표(Policy Matrix)**를 확인합니다.
 3. **원자적 상세 스펙**: 엣지 케이스, 구체적 수치, 에러 문구 및 구현 근거 코드가 필요할 때 개별 정책 문서([ARC-001](./policies/ARC/ARC-001-new-track-input-validation.md) 등)를 참조합니다.
 4. **미해결 과제**: 기획 논의 중이거나 수정 예정인 버그는 [open-questions.md](./policies/open-questions.md)에서 확인합니다.
+5. **설계 배경(ADR)**: 정책이 "무엇을" 정했는지가 아니라 "왜 그 기술·구조를 골랐는지"가 궁금하면 [adr/](./adr/ADR-0001-bff-and-redis-cache.md)를 참조합니다.
 
 ---
 

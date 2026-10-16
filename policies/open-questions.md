@@ -24,7 +24,7 @@
 - **[OQ-WTR-001] 위치 권한 미결정 시 무한 폴링 위험 ([WTR-001](./WTR/WTR-001-location-permission-handling.md))**: `locationPermission == .notDetermined`일 때 500ms 간격으로 while 루프를 도는데, 권한 팝업을 띄워둔 채 사용자가 응답하지 않으면 무한 대기할 수 있음. 타임아웃 제한 필요.
 - **[OQ-WTR-002] 위치 권한 거부 시 기본 도시 Fallback 부재 ([WTR-002](./WTR/WTR-002-location-failure-no-fallback.md))**: 위치 권한 거부나 GPS 실패 시 기본 도시(예: 서울 시청 좌표)로 대체 추천을 제공하지 않고 즉시 화면 전체가 에러로 차단됨. Fallback 정책 도입 검토.
 - **[OQ-WTR-003] 날씨 장르 랜덤 매핑 및 기온/계절 미반영 ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md))**: 동일한 맑은 날씨라도 새로고침할 때마다 전혀 다른 분위기의 태그가 무작위 선택되며, 영하 15도 겨울에도 "summer" 태그가 선택될 수 있음. 기온 연계 및 큐레이션 일관성 검토.
-- **[OQ-WTR-004] Last.fm 50곡 전량에 대해 Spotify 8개 병렬 호출 부하 ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md))**: 메인 화면 캐러셀에서 소비되는 곡 수(10~20개) 대비 50곡 전량을 Spotify 검색 API로 8개씩 동시 호출하여 초기 네트워크 부하가 큼. 상위 N곡 슬라이싱 필요.
+- ✅ **[OQ-WTR-004] Last.fm 50곡 전량에 대해 Spotify 8개 병렬 호출 부하 — 해소됨 (2026-10-16) ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md))**: BFF 도입으로 정제 곡 수를 20곡으로 줄이고 보강을 서버가 수행하도록 개정. ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
 - **[OQ-WTR-005] 에러 시 대체 플레이리스트 부재 ([WTR-007](./WTR/WTR-007-error-handling-no-fallback-curation.md))**: 일시적 날씨 API 장애 시 빈 화면만 노출되어 첫 화면 이탈률이 높아짐. Top Chart 등 대체 큐레이션 제공 검토.
 
 ---
@@ -41,3 +41,8 @@
 
 ## 5. Settings (`SET`)
 - **[OQ-SET-001] 설정 화면 일반 설정 항목 부재 ([SET-001](./SET/SET-001-spotify-account-connection.md))**: 현재 설정 화면에는 Spotify 연동/해제만 존재하며 캐시 삭제, 앱 버전 표시, 테마 설정, 오픈소스 라이선스 등의 일반적인 설정 메뉴가 없음.
+
+---
+
+## 6. Common (`COM`)
+- **[OQ-COM-001] 클라이언트 잔존 자격증명 ([COM-005](./COM/COM-005-external-api-credential-hiding.md))**: BFF 은닉은 날씨 추천 경로부터 적용되며, 트랙 검색(SRC)·차트(CHT) 등 미이관 경로는 iOS가 Spotify를 직접 호출하므로 자격증명이 앱에 남아있음. BFF 이관 범위와 시점 결정 필요.

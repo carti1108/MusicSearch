@@ -1,34 +1,43 @@
-# [WTR-005] 추천 트랙 수신 및 메타데이터 보강
+# [WTR-005] BFF 단일 엔드포인트를 통한 추천 트랙 수신 (20곡 정제)
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 날씨 추천 트랙 보강 (`TrackRepositoryImpl`, `EnrichTracksUseCaseImpl`) | `Features/TrackSearch/Shared/Domain` | 2026-10-15 |
+| `확정 (개정)` | BFF 큐레이션 API (`WeatherCurationService`, 구현 예정), iOS `TrackRepositoryImpl` | `MusicSearch-Back`, `Features/TrackSearch/Shared/Data` | 2026-10-16 |
 
 ---
 
 ## 1. 정책 개요
-선택된 무드 태그로 Last.fm에서 **상위 50곡을 수신한 후, 전량에 대해 최대 8개 병렬로 Spotify 검색을 호출하여 앨범 커버를 보강**하는 정책입니다.
+클라이언트가 위경도를 BFF에 **단 1회** 전달하면, 서버가 날씨 조회 ➔ 무드 태그 매핑 ➔ Last.fm 곡 수신 ➔ Spotify 메타데이터 보강을 모두 수행하여 **정제된 20곡**을 단일 응답으로 반환하는 정책입니다. 기존의 "클라이언트가 Last.fm 50곡을 받아 Spotify를 직접 병렬 호출"하던 방식을 대체합니다.
 
 ---
 
 ## 2. 상세 규칙 및 기준
-| 파이프라인 단계 | 호출 서비스 및 파라미터 | 규격 및 제약 |
+| 파이프라인 단계 | 수행 주체 | 규격 및 제약 |
 | :--- | :--- | :--- |
-| **1단계: 태그 트랙 조회** | Last.fm `tag.gettoptracks` | **기본 50곡** 조회 (`limit: 50`) |
-| **2단계: 메타데이터 보강** | Spotify Web API 검색 | **50곡 전량 대상**, **최대 8개 동시 병렬** (`maxConcurrent: 8`) |
+| **1단계: 요청** | iOS ➔ BFF | `GET /api/v1/curation/weather?lat={위도}&lon={경도}` **1회 호출** |
+| **2단계: 날씨 조회 및 무드 결정** | BFF ➔ OpenWeatherMap | [WTR-003](./WTR-003-weather-condition-and-temperature.md) 8종 분류, [WTR-004](./WTR-004-weather-to-mood-tag-random-mapping.md) 무드 태그 매핑 규칙을 서버에서 수행 |
+| **3단계: 태그 트랙 조회** | BFF ➔ Last.fm | `tag.gettoptracks` 상위 **20곡** 조회 (`limit: 20`) |
+| **4단계: 메타데이터 보강** | BFF ➔ Spotify Web API | **20곡 전량 대상**, **최대 8개 동시 병렬** (`maxConcurrent: 8`) |
+| **5단계: 응답** | BFF ➔ iOS | 날씨 요약(상태·기온) + 정제된 **20곡** JSON (iOS `Track` 엔티티와 1:1 호환, 세부 필드는 API 명세 단계에서 확정) |
 
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
-- 사용자가 화면을 열면 50곡 전체에 대한 메타데이터 보강이 백그라운드에서 진행되며 캐러셀에 순서대로 반영됩니다.
+- 사용자가 보는 화면 흐름은 기존과 동일하며, 앱은 OpenWeatherMap·Last.fm·Spotify를 **직접 호출하지 않습니다**.
+- 같은 격자(약 1.1km)의 재요청은 외부 API 호출 없이 캐시에서 즉시 응답합니다. ([WTR-006](./WTR-006-cache-policy-and-no-auto-refresh.md))
+- 응답 곡 수가 50곡에서 20곡으로 줄어, 캐러셀이 소비하는 분량(10~20곡)에 맞춰 초기 부하가 감소합니다.
 
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항**: Spotify 검색 실패 시 Last.fm 원본 정보 유지
+- **예외 사항**: Spotify 보강에 실패한 곡은 Last.fm 원본 정보를 유지합니다. (기존 규칙 승계)
+- **예외 사항**: 날씨·Last.fm 등 외부 API 장애 시 서버는 표준 에러 응답을 반환하며 대체 추천은 제공하지 않습니다. ([WTR-007](./WTR-007-error-handling-no-fallback-curation.md) 승계)
 - **연관 정책 / 안건**:
-- [OQ-WTR-004: 50곡 전량 보강 부하 검토](../open-questions.md#oq-wtr-004-lastfm-50곡-전량에-대해-spotify-8개-병렬-호출-부하-wtr-005)
+- [WTR-006: 서버 Redis 캐시 및 GPS 격자화](./WTR-006-cache-policy-and-no-auto-refresh.md)
+- [COM-005: 외부 API 자격증명 서버 은닉](../COM/COM-005-external-api-credential-hiding.md)
 - [SRC-006: 메타데이터 보강 동시성](../SRC/SRC-006-metadata-enrichment-concurrency.md)
+- [ADR-0001: BFF 서버 및 Redis 캐시 계층 채택](../../adr/ADR-0001-bff-and-redis-cache.md)
+- [OQ-WTR-004: 50곡 전량 보강 부하](../open-questions.md) ➔ **해소** (50곡 → 20곡 정제)
 
 ---
 
@@ -36,17 +45,20 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:36-42; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift:24-65`
+- `BFF 구현 전 (정책 선행 등록)`
+- 이관 대상 기존 iOS 코드: `MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:36-42; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift:24-65`
 
 ### 주요 값 및 원문 표현식
-- `Last.fm 조회 기본 50곡, 메타데이터 보강 최대 동시 요청 수 8개`
+- `엔드포인트: GET /api/v1/curation/weather?lat=&lon=, Last.fm 조회 20곡, 메타데이터 보강 최대 동시 요청 수 8개`
 
 ### 검증 방법
-- `없음`
+- `BFF 단위/통합 테스트 (Phase 6): 응답 곡 수 20건, Spotify 보강 실패 시 원본 유지`
 
 ### 비고
-- `open-question OQ-WTR-004 관련 (캐러셀에서 소비되는 상위 10~20곡만 슬라이싱 보강하는 최적화 검토 중)`
+- `iOS 측 TrackRepositoryImpl의 Last.fm/Spotify 직접 호출 코드는 BFF 연동 시점에 제거 예정`
+- `요청 파라미터 검증 규칙(위경도 범위)은 WTR-006 참조`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-16 BFF 도입으로 개정 (클라이언트 직접 호출 50곡 → BFF 단일 엔드포인트 20곡)`
 </details>
