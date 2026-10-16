@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF Last.fm 어댑터 및 곡 정제 (구현 예정) | `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
+| `확정` | BFF Last.fm 어댑터 및 곡 정제 (`LastFmTrackRecommender`, `LastFmTrackNormalizer`) | `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -44,14 +44,15 @@ Last.fm에서 받은 태그별 인기곡을 앱에 내려주기 전에 **식별�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- BFF: `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/lastfm/LastFmTrackNormalizer.kt` (식별자, 제외, 중복, 이미지), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/lastfm/LastFmTrackRecommender.kt` (0곡 실패, HTTP 200 에러 본문 처리)
 - 규칙의 출처 (iOS): `MusicSearch/Core/Infrastructure/LastFM/DTOs/TrackDTO.swift (LastFMTrackTagDTO.toDomain)`, `MusicSearch/Core/Infrastructure/LastFM/DTOs/LastFMURL.swift`
 
 ### 주요 값 및 원문 표현식
-- `id: mbid 우선, 없으면 "가수|제목" 정규화 해시 / 더미 해시 2a96cbd8b46e442fc41c2b86b821562f / 곡 수 상한 20`
+- `id: mbid 우선, 없으면 "가수|제목" 정규화 키의 이름 기반 UUID(UUID.nameUUIDFromBytes) / 더미 해시 2a96cbd8b46e442fc41c2b86b821562f / 곡 수 상한 20`
 
 ### 검증 방법
-- `BFF 단위 테스트 (Phase 3): id 결정성(같은 입력 같은 id), 빈 제목·가수 제외, 중복 제거 순서 보존, 이미지 규칙, 0곡 시 실패`
+- `infrastructure LastFmTrackNormalizerTests: id 결정성(대소문자·공백 무관), 빈 제목·가수 제외, 중복 제거 순서 보존, 이미지 규칙`
+- `infrastructure LastFmTrackRecommenderTests: 0곡 시 실패, HTTP 200 에러 본문 실패, 1곡 객체 응답, limit 적용`
 
 ### 비고
 - `iOS 기존 코드는 mbid가 없으면 매번 UUID를 발급하여 요청마다 id가 달라짐 (OQ-SRC-003). 본 정책은 날씨 추천 경로에 한해 이를 해소하며 검색 경로는 별도 개정 필요`
@@ -60,4 +61,5 @@ Last.fm에서 받은 태그별 인기곡을 앱에 내려주기 전에 **식별�
 ### 변경 이력
 - `2026-10-16 BFF 외부 API 연동(Phase 3-3) 정책 보강으로 신설`
 - `2026-10-17 적용 범위를 ADR-0002 구조(어댑터, :infrastructure)로 갱신`
+- `2026-10-17 BFF 구현 반영 (결정적 해시는 이름 기반 UUID로 구현, 근거 코드와 검증 테스트 기입)`
 </details>

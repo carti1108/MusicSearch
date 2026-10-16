@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 태그 매퍼 (iOS `WeatherTagMapper`, BFF Last.fm 어댑터 구현 예정) | `Features/WeatherRecommendation/Shared/Domain`, `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
+| `확정 (개정)` | 태그 매퍼 (iOS `WeatherTagMapper`, BFF `LastFmTagMapper`) | `Features/WeatherRecommendation/Shared/Domain`, `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -41,13 +41,14 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherTagMapper.swift:16-42`
+- iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherTagMapper.swift:16-42`
+- BFF: `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/lastfm/LastFmTagMapper.kt`
 
 ### 주요 값 및 원문 표현식
 - `맑음: ['pop', 'dance', 'summer', 'happy', 'driving'], 비·이슬비: ['jazz', 'blues', 'lofi', 'piano', 'sad'], 흐림: ['indie', 'chill', 'acoustic', 'r-n-b'], 눈: ['acoustic', 'classical', 'warm', 'winter'], 천둥: ['rock', 'metal', 'dark ambient', 'storm'], 안개: ['dream pop', 'shoegaze', 'ambient', 'electronic'], unknown: 'pop'`
 
 ### 검증 방법
-- `없음`
+- `infrastructure LastFmTagMapperTests: 8종 날씨별로 정책 표의 풀만 사용하고 풀 전체를 사용하는지, 고정 시드에서 결과 재현`
 
 ### 비고
 - `open-question OQ-WTR-003 관련 (겨울 영하 날씨에 summer 추천 등의 괴리 개선 논의 중)`
@@ -59,4 +60,5 @@
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 비고 갱신 (BFF 서버 수행 및 캐시 연동 명시)`
 - `2026-10-17 천둥·안개 행 추가, "기타 / 알수없음"을 unknown으로 명확화, 적용 범위에 BFF 추가`
+- `2026-10-17 BFF 구현 반영 (LastFmTagMapper 근거 코드와 검증 테스트 기입)`
 </details>
