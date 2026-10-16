@@ -28,6 +28,10 @@ management:
       exposure:
         include: health # 상태 확인 URL만 외부 공개
 
+# 추천 소스 선택 (ADR-0002): 이 값에 맞는 TrackRecommender 어댑터가 등록된다
+curation:
+  recommender: lastfm
+
 # 외부 API (COM-005): 키는 .env 또는 환경변수로만 주입
 weather:
   base-url: https://api.openweathermap.org
