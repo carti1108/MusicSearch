@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-10-17
+- **ADR-0002 신설** ([ADR-0002](../adr/ADR-0002-ports-and-adapters-multi-module.md))
+  - 포트-어댑터 구조 및 Gradle 멀티모듈(`:domain`, `:infrastructure`, `:api`, `:app`) 채택.
+  - 정책 내용 변경 없음. `ADR-0001` 향후 과제에 ADR-0002 연결.
+
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
   - `WTR-005` 개정: 클라이언트 직접 병렬 호출(50곡) ➔ BFF 단일 엔드포인트(20곡 정제).

@@ -22,7 +22,8 @@ MusicSearch-Docs/
 │   ├── SET/               # ⚙️ 설정 (Settings) 정책 가이드 & 상세 1건
 │   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 6건
 ├── adr/                   # 🧭 아키텍처 결정 기록 (ADR: 왜 이 기술/구조를 선택했는가)
-│   └── ADR-0001-bff-and-redis-cache.md  # BFF 서버 및 Redis 캐시 계층 채택
+│   ├── ADR-0001-bff-and-redis-cache.md  # BFF 서버 및 Redis 캐시 계층 채택
+│   └── ADR-0002-ports-and-adapters-multi-module.md  # 포트-어댑터 구조 및 Gradle 멀티모듈 채택
 ├── RIBs-Guide.md          # 📐 iOS RIBs 아키텍처 구현 및 라우팅 가이드
 └── README.md              # 저장소 개요 및 서브모듈 동기화 가이드
 ```
