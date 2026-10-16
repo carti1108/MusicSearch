@@ -1,21 +1,64 @@
-# ARC (Archive - 보관함) 정책 목록
+# 📦 ARC (Archive - 보관함) 정책 가이드
 
-보관함 트랙 추가·수정·삭제, SwiftData 저장, 스마트 폴더 4종, 필터링 및 Spotify 플레이리스트 내보내기 관련 정책입니다.
+MusicSearch 보관함의 트랙 추가·수정·삭제, SwiftData 로컬 영구 저장, 4대 가상 스마트 폴더 체계, 다중 필터링 및 Spotify 플레이리스트 내보내기(Export) 정책입니다.
 
-| 정책 번호 | 상태 | 정책 제목 | 주요 근거 |
-| :--- | :---: | :--- | :--- |
-| **[ARC-001](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-001-new-track-input-validation.md)** | 확정 | 보관함 신규 트랙 필수 입력값 및 유효성 검증 | `MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:50-51` |
-| **[ARC-002](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-002-default-metadata-values.md)** | 확정 | 신규 트랙 기본 메타데이터 및 기본값 설정 | `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:34-43` |
-| **[ARC-003](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-003-duplicate-save-and-unlimited-quota.md)** | 확정 | 트랙 중복 저장 허용 및 보관함 총 용량 무제한 | `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:233-260` |
-| **[ARC-004](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-004-track-edit-mode-handling.md)** | 확정 | 트랙 수정(Edit Mode) 처리 정책 | `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:55-80, 252-260` |
-| **[ARC-005](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-005-swipe-immediate-deletion.md)** | 확정 | 트랙 스와이프 즉시 삭제 및 낙관적 UI 업데이트 | `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:112-118` |
-| **[ARC-006](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-006-smart-folders-classification.md)** | 확정 | 가상 스마트 폴더 4개 분류 체계 | `MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/ArchiveFolderFeature.swift:60-106` |
-| **[ARC-007](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-007-year-folder-hierarchical-drilldown.md)** | 확정 | 연도별 폴더의 계층형 3단계 드릴다운 탐색 | `MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:29-123` |
-| **[ARC-008](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-008-main-list-sorting-and-dashboard.md)** | 확정 | 보관함 메인 목록 정렬 및 실시간 대시보드 통계 | `MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:15-19` |
-| **[ARC-009](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-009-multi-genre-filter-and-condition.md)** | 확정 | 보관함 메인 다중 조건 필터링 및 장르 교집합(AND) | `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29` |
-| **[ARC-010](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-010-search-debounce-and-query-limits.md)** | 확정 | 보관함 내 검색 및 외부 음원 메타데이터 검색 디바운스 | `MusicSearch/Features/Archive/ArchiveSearch/Sources/TCA/ArchiveSearchFeature.swift:59-70` |
-| **[ARC-011](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-011-spotify-exclusive-playlist-export.md)** | 확정 | Spotify 단독 연동 및 인증 전제조건 | `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:107-142` |
-| **[ARC-012](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-012-playlist-naming-and-batch-chunks.md)** | 확정 | 플레이리스트 생성 명명 규칙 및 100곡 청크 전송 | `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:122-124` |
-| **[ARC-013](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-013-export-progress-cancellation-results.md)** | 확정 | Export 진행률 UI 표시, 작업 취소 및 완료 결과 안내 | `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/Views/ArchiveFolderDetailView.swift:55-74` |
-| **[ARC-014](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-014-archive-system-alerts-and-texts.md)** | 확정 | 보관함 영역 전체 시스템 얼럿 및 에러 문구 규정 | `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:220-230` |
-| **[ARC-015](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/ARC/ARC-015-predefined-genres-metadata-scope.md)** | 확정 | 13종 기본 추천 장르 및 곡 메타데이터 범위 | `MusicSearch/Features/Archive/Shared/Domain/Sources/PredefinedGenre.swift:10-44` |
+---
+
+## 1. 보관함 핵심 사용자 흐름
+
+```mermaid
+flowchart TD
+    subgraph 등록및수정["1. 트랙 등록 및 수정"]
+        A[트랙 수기 등록 / 외부 검색] --> B{필수값 유효성 검증<br/>ARC-001}
+        B -- 실패 --> C[시스템 알럿 안내<br/>ARC-014]
+        B -- 성공 --> D[기본 메타데이터 부여<br/>ARC-002, ARC-015]
+        D --> E[SwiftData 로컬 저장<br/>ARC-003, ARC-004]
+    end
+
+    subgraph 탐색및관리["2. 탐색 및 목록 관리"]
+        E --> F[메인 목록 최신순 정렬 & 대시보드<br/>ARC-008]
+        F --> G[다중 장르 필터링<br/>ARC-009, ARC-010]
+        F --> H[좌측 스와이프 즉시 삭제<br/>ARC-005]
+    end
+
+    subgraph 스마트폴더및내보내기["3. 스마트 폴더 및 내보내기"]
+        E --> I[4종 가상 스마트 폴더 자동 분류<br/>ARC-006]
+        I --> J{연도별 폴더?<br/>ARC-007}
+        J -- Yes --> K[연도 -> 월 -> 주차 3단계 드릴다운]
+        J -- No --> L[장르/별점 즉시 트랙 노출]
+        K & L --> M[Spotify 플레이리스트 내보내기<br/>ARC-011 ~ ARC-013]
+    end
+```
+
+---
+
+## 2. 정책 한눈에 보기 (Policy Matrix)
+
+| 정책 ID | 정책명 | 핵심 규칙 및 제약 기준 | 사용자 안내 / 시스템 동작 | 상세 링크 |
+| :---: | :--- | :--- | :--- | :---: |
+| **ARC-001** | 신규 트랙 입력 검증 | 곡명/가수 필수, 장르 ≥ 1개, 메모 ≤ 500자, 이미지 ≤ 5MB | 위반 시 저장 버튼 비활성화 또는 경고 알럿 | [상세보기](./ARC-001-new-track-input-validation.md) |
+| **ARC-002** | 기본 메타데이터 설정 | 기본 평점 3.0점, 기본 앨범유형 '정규', 청취일 현재일시 | 입력 폼 진입 시 자동 세팅 | [상세보기](./ARC-002-default-metadata-values.md) |
+| **ARC-003** | 중복 저장 및 용량 | 동일 곡 중복 저장 허용 (매번 신규 UUID 발급), 용량 무제한 | 중복 경고 없이 즉시 저장 | [상세보기](./ARC-003-duplicate-save-and-unlimited-quota.md) |
+| **ARC-004** | 트랙 수정 모드 처리 | 기존 고유 ID 및 플랫폼 ID 불변 유지, 메타데이터만 갱신 | 외부 음원 검색 버튼 숨김 | [상세보기](./ARC-004-track-edit-mode-handling.md) |
+| **ARC-005** | 스와이프 즉시 삭제 | 확인 알럿 없이 즉시 목록 제거 (낙관적 UI 반영), 풀 스와이프 차단 | 좌측 스와이프 후 [삭제] 탭 | [상세보기](./ARC-005-swipe-immediate-deletion.md) |
+| **ARC-006** | 4대 스마트 폴더 체계 | 수동 폴더 없음. 발매연도/청취연도/장르/별점 실시간 자동 집계 | 서브타이틀 '{count} 곡' 노출 | [상세보기](./ARC-006-smart-folders-classification.md) |
+| **ARC-007** | 연도별 계층 드릴다운 | 발매/청취연도는 연도 → 월('{MM}월') → 주차('{week}주차') 3단계 드릴다운 | 장르/별점은 1단계 즉시 노출 | [상세보기](./ARC-007-year-folder-hierarchical-drilldown.md) |
+| **ARC-008** | 메인 정렬 및 대시보드 | 청취일 최신순 내림차순 고정, 총 곡 수 및 최빈 장르 통계 카드 제공 | '총 {count} 곡', '최빈 장르: {name}' | [상세보기](./ARC-008-main-list-sorting-and-dashboard.md) |
+| **ARC-009** | 다중 조건 필터링 | 300pt 높이 바텀시트, 복수 장르 선택 시 교집합(AND) 적용 | 필터 해제 시 전체 트랙 노출 | [상세보기](./ARC-009-multi-genre-filter-and-condition.md) |
+| **ARC-010** | 검색 디바운스 규격 | 로컬 보관함 검색 300ms, 외부 Spotify 음원 검색 500ms (20건 제한) | 결과 0건 시 '검색 결과가 없습니다.' | [상세보기](./ARC-010-search-debounce-and-query-limits.md) |
+| **ARC-011** | Spotify 단독 연동 | Spotify Web API 전용 (Apple Music 미지원), 토큰 부재 시 차단 | 'Spotify 연동 필요' 유도 알럿 표시 | [상세보기](./ARC-011-spotify-exclusive-playlist-export.md) |
+| **ARC-012** | 플레이리스트 명명/청크 | 플레이리스트명: `MusicSearch Archive - {폴더명}`, 최대 100곡 단위 청크 | 실패 트랙 누적 후 계속 진행 | [상세보기](./ARC-012-playlist-naming-and-batch-chunks.md) |
+| **ARC-013** | 내보내기 진행률/결과 | 반투명 오버레이 + ProgressView, 화면 이탈 시 즉시 취소 | 완료 시 '성공: N곡, 실패: M곡' 알럿 | [상세보기](./ARC-013-export-progress-cancellation-results.md) |
+| **ARC-014** | 시스템 알럿 문구 표준 | 입력오류, 메모초과, 이미지초과, Spotify연동 등 전수 문구 표준화 | 표준 정의 문구 엄격 준수 | [상세보기](./ARC-014-archive-system-alerts-and-texts.md) |
+| **ARC-015** | 13종 기본 추천 장르 | 13종 프리셋 장르 제공, 커스텀 장르 확장 합산, 앨범타입 국문 매핑 | Pop, Rock, Jazz 등 13종 기본 칩 | [상세보기](./ARC-015-predefined-genres-metadata-scope.md) |
+
+---
+
+## 3. 검토 중인 안건 (Open Questions)
+보관함 도메인과 관련하여 기획 또는 개발 협의가 진행 중인 항목입니다:
+* ⚠️ **[OQ-ARC-001] 동일 곡 중복 저장 무제한 허용 재검토** ([ARC-003](./ARC-003-duplicate-save-and-unlimited-quota.md) 관련): 다회 청취 기록 목적의 의도된 사양인지, 중복 경고가 필요한지 확인 필요.
+* ⚠️ **[OQ-ARC-002] 트랙 삭제 시 확인 팝업 부재** ([ARC-005](./ARC-005-swipe-immediate-deletion.md) 관련): 실수 삭제 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토.
+* ⚠️ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 정리** ([ARC-006](./ARC-006-smart-folders-classification.md) 관련): 수동 폴더 미제공 상태에서 잔재 코드 정리 여부 결정 필요.
+* ⚠️ **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건** ([ARC-009](./ARC-009-multi-genre-filter-and-condition.md) 관련): 복수 선택 시 결과 0건 방지를 위한 합집합(OR) 전환 검토.
+* ⚠️ **[OQ-ARC-005] 플레이리스트 Export 오류 무시 버그** ([ARC-013](./ARC-013-export-progress-cancellation-results.md) 관련): 전송 실패 시 성공 0건 완료 알럿이 뜨는 문제 수정 필요.
+* ⚠️ **[OQ-ARC-006] Apple Music 연동 지원 여부** ([ARC-011](./ARC-011-spotify-exclusive-playlist-export.md) 관련): 향후 MusicKit 추가 지원 여부 확인 필요.

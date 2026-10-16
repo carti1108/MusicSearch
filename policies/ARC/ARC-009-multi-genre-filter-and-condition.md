@@ -1,11 +1,55 @@
-# ARC-009 보관함 메인 다중 조건 필터링 및 장르 교집합(AND)
-- 상태: 확정
-- 규칙: 보관함 메인 화면에서 곡 전개 평가 토글 및 장르 칩으로 목록을 필터링할 수 있다. 복수의 장르 칩 선택 시 선택된 모든 장르를 동시에 포함하고 있는 트랙만 노출된다(allSatisfy).
-- 값: 장르 필터: selectedGenreFilters.allSatisfy { track.genres.contains($0) }, 필터 시트 높이 300 고정
-- 적용 범위: 보관함 메인 필터 (ArchiveView, ArchiveFilterSheetView)
-- 예외: 필터 선택이 비어있으면 전체 트랙 노출
-- 사용자 문구: 없음
-- 근거: MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveFilterSheetView.swift:21-33
-- 검증 방법: 없음
-- 비고: open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토)
-- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
+# [ARC-009] 보관함 메인 다중 조건 필터링 및 장르 교집합(AND)
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+보관함 메인 화면에서 원하는 곡을 빠르게 추려내기 위한 **필터 바텀시트 규격 및 장르 다중 선택 시의 조건식**을 정의합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 필터 항목 | 동작 규격 및 조건식 | 기본 상태 |
+| :--- | :--- | :--- |
+| **필터 시트 높이** | **300pt 고정** 바텀시트 | - |
+| **장르 다중 필터** | **교집합 (AND 조건)**: `selectedGenres.allSatisfy { track.genres.contains($0) }` | 전체 선택 해제 (모든 곡 노출) |
+| **곡 전개 평가 토글** | 곡 전개 평가가 `true`인 곡만 노출 | OFF |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 메인 화면 우측 상단 필터 아이콘을 탭하면 300pt 높이의 바텀시트가 열립니다.
+- 필터 칩을 복수 선택하면 선택된 모든 장르를 동시에 만족하는 트랙만 메인 목록에 남습니다.
+- 선택된 필터가 0개이면 필터링 없이 전체 트랙이 노출됩니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: 필터 선택이 비어있으면 전체 트랙 노출
+- **연관 정책 / 안건**:
+- [OQ-ARC-004: 다중 장르 필터 AND 조건 검토](../open-questions.md#oq-arc-004-다중-장르-필터의-교집합and-조건-arc-009)
+- [ARC-015: 13종 기본 추천 장르](./ARC-015-predefined-genres-metadata-scope.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveFilterSheetView.swift:21-33`
+
+### 주요 값 및 원문 표현식
+- `장르 필터: selectedGenreFilters.allSatisfy { track.genres.contains($0) }, 필터 시트 높이 300 고정`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토 중)`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>

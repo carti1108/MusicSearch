@@ -1,11 +1,56 @@
-# ARC-002 신규 트랙 기본 메타데이터 및 기본값 설정
-- 상태: 확정
-- 규칙: 트랙을 처음 수기 추가할 때 메타데이터 필드들에 기본값이 자동 부여된다.
-- 값: 기본 평점 3.0점 (범위 0.0~5.0, 0.5단위), 기본 앨범유형 '정규', 기본 청취일 현재일시(Date()), 평가 3요소 모두 false
-- 적용 범위: 트랙 추가 리듀서 (AddArchiveFeature)
-- 예외: 없음
-- 사용자 문구: 없음
-- 근거: MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:34-43; MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:101-106
-- 검증 방법: 없음
-- 비고: 
-- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
+# [ARC-002] 신규 트랙 기본 메타데이터 및 기본값 설정
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+사용자가 트랙을 직접 수기 추가할 때, 사용자의 입력 부담을 줄이고 데이터 기본값을 보장하기 위해 **주요 메타데이터 필드에 합리적인 초기 기본값을 자동 부여**합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 메타데이터 필드 | 기본 설정값 | 허용 범위 및 단위 | 설명 |
+| :--- | :---: | :--- | :--- |
+| **평점** (`rating`) | **3.0점** | 0.0 ~ 5.0 (0.5 단위 스텝) | 신규 등록 시 중간 기본값으로 자동 세팅 |
+| **앨범 유형** (`albumType`) | **정규** | 정규 / 싱글 / EP / 기타 | 프리셋 분류 기본값 |
+| **청취일자** (`listenDate`) | **현재 일시** | `Date()` | 작성 시점의 로컬 시스템 일시 |
+| **평가 3요소** | **모두 OFF (false)** | true / false 토글 | 곡 전개 / 보컬 / 멜로디 개별 평가 플래그 |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 트랙 추가 화면 진입 시 별도의 사용자 조작 없이도 상기 기본값들이 입력 폼에 미리 채워진 상태로 노출됩니다.
+- 사용자는 필요 시 해당 항목들을 터치하여 자유롭게 변경할 수 있습니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: 수정 모드(`ARC-004`) 진입 시에는 기본값이 아닌 기존 저장된 트랙의 값이 유지됩니다.
+- **연관 정책 / 안건**:
+- [ARC-001: 필수 입력값 유효성 검증](./ARC-001-new-track-input-validation.md)
+- [ARC-004: 트랙 수정 모드 처리](./ARC-004-track-edit-mode-handling.md)
+- [ARC-015: 13종 기본 추천 장르](./ARC-015-predefined-genres-metadata-scope.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:34-43; MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:101-106`
+
+### 주요 값 및 원문 표현식
+- `기본 평점 3.0점 (범위 0.0~5.0, 0.5단위), 기본 앨범유형 '정규', 기본 청취일 현재일시(Date()), 평가 3요소 모두 false`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `없음`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>

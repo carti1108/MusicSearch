@@ -1,11 +1,55 @@
-# WTR-004 날씨 상태별 음악 무드 태그 무작위 매핑
-- 상태: 확정
-- 규칙: 분류된 WeatherCondition에 따라 정의된 4~5개의 음악 무드/장르 태그 중 무작위 1개(.randomElement())를 선택하여 추천 검색 키워드로 사용한다. 기온이나 계절은 태그 매핑 로직에 반영되지 않는다.
-- 값: 맑음: ['pop', 'dance', 'summer', 'happy', 'driving'], 비: ['jazz', 'blues', 'lofi', 'piano', 'sad'] 등
-- 적용 범위: 태그 매퍼 (WeatherTagMapper, FetchMusicForWeatherUseCaseImpl)
-- 예외: unknown 상태는 'pop' 고정
-- 사용자 문구: 없음
-- 근거: MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherTagMapper.swift:16-42
-- 검증 방법: 없음
-- 비고: open-question OQ-WTR-003 관련 (온도/계절 미반영 및 랜덤 일관성 문제)
-- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
+# [WTR-004] 날씨 상태별 음악 무드 태그 무작위 매핑
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 태그 매퍼 (`WeatherTagMapper`, `FetchMusicForWeatherUseCaseImpl`) | `Features/WeatherRecommendation/Shared/Domain` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+분류된 날씨 상태에 따라 사전 정의된 4~5개 무드 태그 중 **무작위 1개(`.randomElement()`)를 선택하여 Last.fm 추천 태그로 사용하는 로직**입니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 날씨 상태 (`Condition`) | 매핑 후보 무드 태그 풀 (Pool) | 선택 방식 |
+| :--- | :--- | :---: |
+| **맑음 (`.clear`)** | `pop`, `dance`, `summer`, `happy`, `driving` | **무작위 1개 선택** (`.randomElement()`) |
+| **비 (`.rain`, `.drizzle`)** | `jazz`, `blues`, `lofi`, `piano`, `sad` | **무작위 1개 선택** |
+| **흐림 (`.clouds`)** | `indie`, `chill`, `acoustic`, `r-n-b` | **무작위 1개 선택** |
+| **눈 (`.snow`)** | `acoustic`, `classical`, `warm`, `winter` | **무작위 1개 선택** |
+| **기타 / 알수없음** | `pop` 고정 | 단일 태그 |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 기온(-10도, 35도)이나 계절은 고려되지 않으며, 새로고침 시마다 같은 맑은 날씨라도 다른 무드 태그의 음악이 추천됩니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: unknown 상태는 'pop' 고정
+- **연관 정책 / 안건**:
+- [OQ-WTR-003: 기온 미반영 및 랜덤 매핑 검토](../open-questions.md#oq-wtr-003-날씨-장르-랜덤-매핑-및-기온계절-미반영-wtr-004)
+- [WTR-005: 추천 트랙 수신 및 보강](./WTR-005-track-fetch-and-metadata-enrichment.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherTagMapper.swift:16-42`
+
+### 주요 값 및 원문 표현식
+- `맑음: ['pop', 'dance', 'summer', 'happy', 'driving'], 비: ['jazz', 'blues', 'lofi', 'piano', 'sad'] 등`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `open-question OQ-WTR-003 관련 (겨울 영하 날씨에 summer 추천 등의 괴리 개선 논의 중)`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>

@@ -1,11 +1,55 @@
-# SRC-009 검색 화면 사용자 안내 및 에러 문구 규정
-- 상태: 확정
-- 규칙: 검색 화면의 네비게이션 타이틀, 플레이스홀더, 빈 결과 안내 문구 및 검색 실패 알럿 문구를 표준 규정한다.
-- 값: 네비게이션 타이틀: '검색', 검색창 플레이스홀더: '아티스트, 곡 제목 검색', 빈 결과: '검색 결과가 없습니다.\n다른 키워드로 탐색해보세요.', 알럿 본문: '검색 중 오류가 발생했습니다.'
-- 적용 범위: 트랙 검색 UI (TrackSearchViewController)
-- 예외: 없음
-- 사용자 문구: 상기 정의 문구 준수
-- 근거: MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:35, 67, 93, 133-161; MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:154
-- 검증 방법: 없음
-- 비고: 
-- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
+# [SRC-009] 검색 화면 사용자 안내 및 에러 문구 규정
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 트랙 검색 UI (`TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+검색 화면의 타이틀, 입력창 플레이스홀더, 빈 결과 화면 라벨, 검색 에러 팝업 문구를 표준 규정합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 노출 영역 | 표준 문구 | 형태 |
+| :--- | :--- | :--- |
+| **네비게이션 타이틀** | `검색` | 대형 타이틀 (Large Title) |
+| **검색창 플레이스홀더** | `아티스트, 곡 제목 검색` | UISearchBar 텍스트필드 |
+| **검색 결과 없음** | `검색 결과가 없습니다.`<br/>`다른 키워드로 탐색해보세요.` | 화면 중앙 빈 화면 안내 |
+| **검색 실패 알럿** | 타이틀: `오류`<br/>본문: `검색 중 오류가 발생했습니다.` | 시스템 팝업 (확인 버튼) |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 최초 진입 시 또는 결과가 0건일 때 각 상황에 맞는 안내 라벨이 중앙에 표시됩니다.
+- 최초 검색 API 실패 시 시스템 에러 알럿이 노출됩니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: 스크롤 중 발생하는 추가 페이징 에러는 알럿을 띄우지 않음 (`SRC-010`)
+- **연관 정책 / 안건**:
+- [COM-002: 전역 에러 알럿 표준](../COM/COM-002-global-error-presentation-standard.md)
+- [SRC-010: 추가 로드 무음 처리](./SRC-010-silent-failure-on-loadmore.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:35, 67, 93, 133-161; MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:154`
+
+### 주요 값 및 원문 표현식
+- `네비게이션 타이틀: '검색', 검색창 플레이스홀더: '아티스트, 곡 제목 검색', 빈 결과: '검색 결과가 없습니다.\n다른 키워드로 탐색해보세요.', 알럿 본문: '검색 중 오류가 발생했습니다.'`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `없음`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>

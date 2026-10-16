@@ -1,11 +1,54 @@
-# ARC-007 연도별 폴더의 계층형 3단계 드릴다운 탐색
-- 상태: 확정
-- 규칙: 발매연도 및 청취연도 폴더는 진입 시 바로 트랙을 보여주지 않고 연도 -> 월('{MM}월') -> 주차('{week}주차') 순으로 3단계 계층형 하위 가상 폴더로 드릴다운 탐색한다. 장르/별점 폴더는 1단계 진입 시 즉시 트랙이 노출된다.
-- 값: 최대 깊이 3단계 (연도 -> 월 -> 주차 -> 트랙 목록), 주차: weekOfMonth
-- 적용 범위: 폴더 상세 화면 (ArchiveRepositoryImpl, ArchiveFolderDetailFeature)
-- 예외: 없음
-- 사용자 문구: 월 포맷 '{MM}월', 주차 포맷 '{week}주차'
-- 근거: MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:29-123; MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:78-92
-- 검증 방법: 없음
-- 비고: 
-- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
+# [ARC-007] 연도별 폴더의 계층형 3단계 드릴다운 탐색
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 폴더 상세 화면 (`ArchiveRepositoryImpl`, `ArchiveFolderDetailFeature`) | `Features/Archive/ArchiveFolderDetail` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+대량의 음악이 쌓이는 연도별 폴더(발매연도/청취연도)의 탐색 편의를 위해, **최대 3단계(연도 → 월 → 주차)의 계층형 하위 가상 폴더 드릴다운**을 제공합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 폴더 분류 | 탐색 깊이 (Depth) | 계층 드릴다운 흐름 |
+| :--- | :---: | :--- |
+| **발매연도 / 청취연도** | **3단계** | `연도` → `월 ({MM}월)` → `주차 ({week}주차)` → `트랙 목록` |
+| **장르별 / 별점별** | **1단계** | 해당 폴더 탭 즉시 `트랙 목록` 노출 |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 주차 계산 기준: 달력의 해당 월 내 주차(`weekOfMonth`)를 사용합니다.
+- 상위 단계로 돌아갈 수 있도록 상단 네비게이션 바의 뒤로가기 타이틀에 현재 상위 폴더명이 반영됩니다.
+- 하위 단계에 곡이 1곡 이상 있는 단위만 폴더로 생성됩니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: 없음
+- **연관 정책 / 안건**:
+- [ARC-006: 가상 스마트 폴더 4개 분류](./ARC-006-smart-folders-classification.md)
+- [ARC-011: 플레이리스트 내보내기](./ARC-011-spotify-exclusive-playlist-export.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:29-123; MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:78-92`
+
+### 주요 값 및 원문 표현식
+- `최대 깊이 3단계 (연도 -> 월 -> 주차 -> 트랙 목록), 주차: weekOfMonth`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `없음`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>

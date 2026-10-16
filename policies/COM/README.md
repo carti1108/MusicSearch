@@ -1,10 +1,37 @@
-# COM (Common - 공통) 정책 목록
+# ⚙️ COM (Common - 전역 공통) 정책 가이드
 
-원격 이미지 캐시 및 지연 재시도, 전역 에러 알럿 및 로딩 표준, Spotify 인증 토큰 관리 등 전역 공통 정책입니다.
+MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터 및 Spotify 인프라 정책입니다.
 
-| 정책 번호 | 상태 | 정책 제목 | 주요 근거 |
-| :--- | :---: | :--- | :--- |
-| **[COM-001](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/COM/COM-001-remote-image-loading-retry.md)** | 확정 | 원격 이미지 비동기 로딩 및 지연 재시도 | `MusicSearch/Core/Util/UIImageView+RemoteImage.swift:12-38` |
-| **[COM-002](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/COM/COM-002-global-error-presentation-standard.md)** | 확정 | 전역 에러 알럿 프레젠테이션 표준 | `MusicSearch/Core/Util/ErrorPresentable.swift:17-43` |
-| **[COM-003](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/COM/COM-003-global-loading-indicator-standard.md)** | 확정 | 전역 로딩 인디케이터 표준 규격 | `MusicSearch/Core/Util/LoadingPresentable.swift:17-24` |
-| **[COM-004](file:///c:/Users/user/Desktop/Project/MusicSearch/Docs/policies/COM/COM-004-spotify-token-refresh-and-fallback.md)** | 확정 | Spotify 자격증명 토큰 자동 갱신 및 웹 Fallback | `MusicSearch/Core/Infrastructure/Spotify/SpotifyAppService.swift:50-88` |
+---
+
+## 1. 전역 공통 처리 흐름
+
+```mermaid
+flowchart TD
+    subgraph UI프레젠테이션["1. 전역 UI 프레젠테이션 표준"]
+        A[비동기 작업 시작] --> B[로딩 인디케이터 표시<br/>UIActivityIndicatorView .medium 화이트 COM-003]
+        B --> C{결과 상태?}
+        C -- 성공 --> D[로딩 인디케이터 자동 숨김]
+        C -- 에러 발생 --> E[ErrorPresentable 공통 알럿 노출<br/>연속 중복 방지 COM-002]
+        E --> F[재시도 핸들러 분기: 확인 or 재시도/취소]
+    end
+
+    subgraph 이미지및인프라["2. 원격 이미지 & Spotify 인프라"]
+        G[원격 이미지 로딩] --> H[다운샘플링 & 백그라운드 디코딩<br/>COM-001]
+        H --> I{로딩 실패?}
+        I -- Yes --> J[1초 간격 최대 3회 자동 재시도]
+        K[Spotify API 호출] --> L{토큰 만료?}
+        L -- Yes --> M[Client Credentials 자동 재발급 & 웹 폴백<br/>COM-004]
+    end
+```
+
+---
+
+## 2. 정책 한눈에 보기 (Policy Matrix)
+
+| 정책 ID | 정책명 | 핵심 규칙 및 제약 기준 | 시스템 동작 / UI 규격 | 상세 링크 |
+| :---: | :--- | :--- | :--- | :---: |
+| **COM-001** | 이미지 로딩 및 재시도 | 맞춤 다운샘플링(300x300pt), 백그라운드 디코딩, 최대 3회 1초 간격 재시도 | 0.2초 페이드인 전환 애니메이션 | [상세보기](./COM-001-remote-image-loading-retry.md) |
+| **COM-002** | 전역 에러 알럿 표준 | ErrorPresentable 프로토콜 채택, 동일 메시지 연속 중복 차단 | 타이틀 '오류', [확인] 또는 [재시도/취소] | [상세보기](./COM-002-global-error-presentation-standard.md) |
+| **COM-003** | 전역 로딩 인디케이터 | LoadingPresentable 표준 ActivityIndicator, .medium 크기, 화이트 | 정지 시 자동 숨김 (`hidesWhenStopped`) | [상세보기](./COM-003-global-loading-indicator-standard.md) |
+| **COM-004** | Spotify 토큰/웹폴백 | 만료 시 Client Credentials 자동 갱신 재시도, 실패 시 웹 검색 URL 폴백 | 끊김 없는 Spotify 연동 유지 | [상세보기](./COM-004-spotify-token-refresh-and-fallback.md) |

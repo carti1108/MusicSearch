@@ -1,11 +1,56 @@
-# ARC-004 트랙 수정(Edit Mode) 처리 정책
-- 상태: 확정
-- 규칙: 기존 트랙을 탭하여 진입한 수정 모드(isEditMode == true)에서는 기존 트랙의 고유 UUID 및 platformIDs를 불변 유지한 채 메타데이터만 덮어쓰기 갱신한다. 외부 음원 검색 자동입력 버튼은 숨김 처리된다.
-- 값: editTrackId(UUID) 불변 유지, !isEditMode 조건부 버튼 노출
-- 적용 범위: 트랙 수정 화면 (AddArchiveFeature, AddArchiveView)
-- 예외: 없음
-- 사용자 문구: 없음
-- 근거: MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:55-80, 252-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:131-156
-- 검증 방법: 없음
-- 비고: 
-- 이력: 2026-10-15 코드베이스 scan 기반 초기 등록
+# [ARC-004] 트랙 수정(Edit Mode) 처리 정책
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 트랙 수정 화면 (`AddArchiveFeature`, `AddArchiveView`) | `Features/Archive/AddArchive` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+보관함에 저장된 기존 트랙을 탭하여 진입하는 **수정 모드(`isEditMode == true`)**에서의 식별자 불변성 유지 및 UI 인터랙션 규칙을 규정합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 항목 | 신규 등록 모드 (`isEditMode == false`) | 수정 모드 (`isEditMode == true`) |
+| :--- | :--- | :--- |
+| **트랙 고유 식별자 (`id`)** | 신규 `UUID()` 발급 | **기존 `editTrackId` 불변 유지** |
+| **플랫폼 식별자 (`platformIDs`)** | 신규 매핑값 저장 | **기존 연결된 ID 유지** (외부 연동 보존) |
+| **외부 음원 검색 버튼** | 상단 노출 (Spotify 자동입력) | **숨김 처리 (Hidden)** |
+| **저장 동작** | SwiftData `insert` | SwiftData 대상 레코드 **필드별 덮어쓰기 (`update`)** |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 수정 모드로 진입하면 화면 상단 타이틀이 '트랙 수정'으로 표시됩니다.
+- 기존에 작성된 제목, 아티스트, 평점, 메모, 장르, 커버 이미지가 그대로 복원되어 노출됩니다.
+- 저장을 완료하면 이전 화면으로 복귀하며 메인 목록이 즉시 갱신됩니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: 없음
+- **연관 정책 / 안건**:
+- [ARC-001: 필수 입력값 유효성 검증](./ARC-001-new-track-input-validation.md)
+- [ARC-002: 신규 트랙 기본값](./ARC-002-default-metadata-values.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:55-80, 252-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:131-156`
+
+### 주요 값 및 원문 표현식
+- `editTrackId(UUID) 불변 유지, !isEditMode 조건부 버튼 노출`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `없음`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>
