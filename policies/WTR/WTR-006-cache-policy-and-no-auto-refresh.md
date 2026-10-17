@@ -14,8 +14,8 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 ## 2. 상세 규칙 및 기준
 | 항목 | 규칙 | 갱신 트리거 / 비고 |
 | :--- | :--- | :--- |
-| **서버 Redis 캐시** | 키 **`curation:weather:v1:{lat}:{lon}`** (격자화된 값), 값은 날씨 요약 + 정제·보강된 곡 목록(JSON), **TTL 30분** | TTL 만료 후 첫 요청이 Cache Miss가 되어 외부 API 호출로 재생성 |
-| **키 형식 버전** | 캐시 값의 모양이 바뀌면 키의 버전(`v1`)을 올린다 | 옛 값은 읽지 않고 TTL로 사라지게 둔다 |
+| **서버 Redis 캐시** | 키 **`curation:weather:v2:{lat}:{lon}`** (격자화된 값), 값은 날씨 요약 + 정제·보강된 곡 목록(JSON), **TTL 30분** | TTL 만료 후 첫 요청이 Cache Miss가 되어 외부 API 호출로 재생성 |
+| **키 형식 버전** | 캐시 값의 모양이 바뀌면 키의 버전을 올린다. 현재 **`v2`** (`v1`에서 `spotifyUrl` 추가) | 옛 값은 읽지 않고 TTL로 사라지게 둔다 |
 | **보강 0곡 결과의 TTL** | Spotify 보강이 **한 곡도 되지 않은 결과**는 TTL **5분** ([WTR-011](./WTR-011-spotify-metadata-enrichment.md)) | Spotify 장애 복구 후 빠르게 앨범 아트가 채워지도록 |
 | **캐시하지 않는 경우** | 날씨·곡 조회 실패, 정제 후 0곡 등 **에러로 끝난 요청** ([WTR-007](./WTR-007-error-handling-no-fallback-curation.md), [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md)) | 다음 요청에서 다시 시도 |
 | **Redis 장애 시** | 캐시를 건너뛰고 외부 API로 **정상 응답** (fail-open). 조회 실패는 Cache Miss로, 저장 실패는 무시하고 경고 로그만 남김 | 장애 동안은 매 요청이 외부 API를 호출 |
@@ -62,7 +62,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - 폐기 예정 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:35-37`
 
 ### 주요 값 및 원문 표현식
-- `TTL 30분(보강 0곡이면 5분), 키 curation:weather:v1:{lat}:{lon}, 소수점 2자리 HALF_UP(십진 문자열 기준, 0에서 먼 쪽), 키 표기 2자리 고정, Redis 명령 타임아웃 0.5초, fail-open, 클라이언트 자동 갱신 주기: 없음 (0분)`
+- `TTL 30분(보강 0곡이면 5분), 키 curation:weather:v2:{lat}:{lon}, 소수점 2자리 HALF_UP(십진 문자열 기준, 0에서 먼 쪽), 키 표기 2자리 고정, Redis 명령 타임아웃 0.5초, fail-open, 클라이언트 자동 갱신 주기: 없음 (0분)`
 
 ### 검증 방법
 - `domain GridCoordinateTests: .5 반올림, 음수 대칭, -0.00 통일, 2자리 표기, 위경도 경계, 범위 밖, NaN·무한대`
@@ -84,4 +84,5 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `2026-10-16 격자 좌표를 외부 API 호출에도 사용하도록 명시`
 - `2026-10-17 격자 반올림 세부와 키 표기 명확화, 키 형식 버전(v1), Redis 장애 시 fail-open과 명령 타임아웃 0.5초, 보강 0곡 결과 TTL 5분, 적용 범위를 ADR-0002 구조로 갱신`
 - `2026-10-17 BFF 구현 반영 (근거 코드와 검증 테스트 기입, 연결 타임아웃도 0.5초로 둠)`
+- `2026-10-17 캐시 키 v1 -> v2 (곡에 spotifyUrl 추가로 캐시 값 모양 변경)`
 </details>

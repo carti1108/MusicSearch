@@ -20,7 +20,7 @@ MusicSearch-Docs/
 │   ├── WTR/               # 🌦️ 날씨 추천 (Weather) 정책 가이드 & 상세 11건
 │   ├── DIG/               # 🎵 음악 디깅 (MusicDigging) 정책 가이드 & 상세 2건
 │   ├── SET/               # ⚙️ 설정 (Settings) 정책 가이드 & 상세 1건
-│   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 7건
+│   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 8건
 ├── adr/                   # 🧭 아키텍처 결정 기록 (ADR: 왜 이 기술/구조를 선택했는가)
 │   ├── ADR-0001-bff-and-redis-cache.md  # BFF 서버 및 Redis 캐시 계층 채택
 │   └── ADR-0002-ports-and-adapters-multi-module.md  # 포트-어댑터 구조 및 Gradle 멀티모듈 채택

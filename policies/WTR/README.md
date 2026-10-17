@@ -28,7 +28,7 @@ flowchart TD
     subgraph 화면및에러["3. 화면 연출 및 에러"]
         K --> L[배경 그라데이션 & 심볼 이펙트 연출<br/>WTR-008]
         K --> M[화면 메모리 유지 & 당겨서 새로고침<br/>WTR-006]
-        F & H -- 장애 발생 시 --> N[대체 큐레이션 없이 에러 알럿<br/>WTR-007]
+        F & H -- 장애 발생 시 --> N[에러 code · message 응답 COM-008<br/>대체 큐레이션 없이 알럿 WTR-007]
     end
 ```
 
@@ -42,7 +42,7 @@ flowchart TD
 | **WTR-002** | 위치 실패 Fallback 부재 | 권한 거부/GPS 실패 시 기본 도시(서울 등) 폴백 없이 즉시 에러 | '현재 위치를 찾을 수 없습니다.' 알럿 | [상세보기](./WTR-002-location-failure-no-fallback.md) |
 | **WTR-003** | 8종 날씨 분류/온도 | 서버가 OpenWeatherMap 8종 분류를 수행, 온도는 섭씨 소수로 전달하고 클라이언트가 정수(`\(Int)°`)로 표기 | `서울 • 21°` 표기 | [상세보기](./WTR-003-weather-condition-and-temperature.md) |
 | **WTR-004** | 무드 태그 랜덤 매핑 | 8종 날씨별 4~5개 무드 태그 중 무작위 1개 채택, 이슬비는 비와 같은 풀 (기온/계절 미반영) | 맑음: pop/summer, 비: jazz/lofi, 천둥: rock/metal, 안개: dream pop/ambient 등 | [상세보기](./WTR-004-weather-to-mood-tag-random-mapping.md) |
-| **WTR-005** | BFF 단일 엔드포인트 수신 | 클라이언트 1회 호출, 서버가 Last.fm 20곡 수신 후 Spotify 최대 8개 병렬 보강 | 날씨 요약 + 정제된 20곡 단일 응답 | [상세보기](./WTR-005-track-fetch-and-metadata-enrichment.md) |
+| **WTR-005** | BFF 단일 엔드포인트 수신 | 클라이언트 1회 호출, 서버가 Last.fm 20곡 수신 후 Spotify 최대 8개 병렬 보강 | 날씨 요약 + 정제된 20곡 단일 응답 (스키마 명시, 실패는 COM-008) | [상세보기](./WTR-005-track-fetch-and-metadata-enrichment.md) |
 | **WTR-006** | 서버 캐시 및 격자화 | GPS 소수점 2자리 격자 키(십진 기준 HALF_UP, 외부 API 호출에도 사용), Redis TTL 30분(보강 0곡이면 5분), Redis 장애 시 캐시 없이 응답, 화면 자동 갱신 없음 | 캐시 유효 30분간 새로고침해도 동일 결과 | [상세보기](./WTR-006-cache-policy-and-no-auto-refresh.md) |
 | **WTR-007** | 에러 시 대체 큐레이션 | 날씨/네트워크 장애 시 대체 플레이리스트 없이 빈 화면 차단 | '날씨 추천을 불러오지 못했습니다.' 알럿 | [상세보기](./WTR-007-error-handling-no-fallback-curation.md) |
 | **WTR-008** | 배경 그라데이션/심볼 | 날씨 상태별 배경 그라데이션(0.5초 전환) & iOS 17 심볼 애니메이션 | 맑음: sun pulse, 비: rain variable | [상세보기](./WTR-008-background-gradient-and-symbol-effects.md) |

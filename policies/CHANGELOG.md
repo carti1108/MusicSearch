@@ -31,6 +31,13 @@
   - `ADR-0001`: 트레이드오프에 fail-open 추가.
 - **캐시와 파이프라인 구현 반영 (규칙 변경 없음)**
   - `WTR-006`, `WTR-005`: BFF 근거 코드(`GridCoordinate`, `CurateMusicForWeatherUseCase`, `RedisCurationCache`, `CachedCurationV1`)와 검증 테스트 기입. Redis 연결 타임아웃도 0.5초로 둠.
+- **API(Phase 5) 정책 보강**
+  - `COM-008` 신설: BFF API 에러 응답 규격 (본문 `{code, message}`, 400/404/502/500 매핑, 내부 정보 미노출).
+  - `WTR-005` 개정: 요청과 응답 스키마 명시 (camelCase, null 명시, `releaseDate` ISO 8601 축약 그대로, `spotifyUrl` 추가, `moodTag` 제외).
+  - `WTR-011` 개정: 채우는 필드에 `spotifyUrl` 추가.
+  - `WTR-006` 개정: 캐시 키 `v1` ➔ `v2` (캐시 값 모양 변경).
+  - `WTR-007` 개정: BFF 연동 후 서버 에러 코드 표시 규칙 추가.
+  - 총 정책 수 60건 ➔ 61건 (`COM` 7건 ➔ 8건).
 
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))

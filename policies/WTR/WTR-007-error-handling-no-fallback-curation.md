@@ -30,9 +30,11 @@
 
 ## 4. 예외 및 연관 정책
 - **예외 사항**: 없음
+- **BFF 연동 후**: 앱은 서버의 에러 본문([COM-008](../COM/COM-008-bff-api-error-response.md))의 `code`를 받아 기존 알럿으로 표시합니다. 문구는 서버의 기본 `message`를 쓰되 앱이 덮어쓸 수 있으며, 502·500은 [재시도] 버튼을 붙입니다.
 - **연관 정책 / 안건**:
 - [OQ-WTR-005: 에러 시 대체 플레이리스트 검토](../open-questions.md#oq-wtr-005-에러-시-대체-플레이리스트-부재-wtr-007)
 - [COM-002: 전역 에러 알럿 표준](../COM/COM-002-global-error-presentation-standard.md)
+- [COM-008: BFF API 에러 응답 규격](../COM/COM-008-bff-api-error-response.md)
 
 ---
 
@@ -53,4 +55,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-17 BFF 연동 후 서버 에러 코드(COM-008) 표시 규칙 추가`
 </details>

@@ -20,6 +20,38 @@
 | **4단계: 메타데이터 보강** | BFF ➔ Spotify Web API | **20곡 전량 대상**, **최대 8개 동시 병렬** (`maxConcurrent: 8`), 곡 이미지는 **Spotify 값 우선**, [WTR-011](./WTR-011-spotify-metadata-enrichment.md) 규칙 적용 (매칭 검증, 보강 단계 전체 3초 상한) |
 | **5단계: 응답** | BFF ➔ iOS | 날씨 요약(`condition`, `temperature`, `cityName`, `description`, `iconCode`: [WTR-003](./WTR-003-weather-condition-and-temperature.md) 정의) + 정제된 **20곡** JSON (iOS `Track` 엔티티와 1:1 호환, 곡 세부 필드는 API 명세 단계에서 확정) |
 
+### 요청과 응답 스키마
+**요청**: `GET /api/v1/curation/weather?lat={위도}&lon={경도}` (`lat`, `lon` 필수, 숫자)
+
+**성공 응답** `200`
+```json
+{
+  "weather": {
+    "condition": "rain", "temperature": 12.34, "cityName": "Seoul",
+    "description": "light rain", "iconCode": "10d"
+  },
+  "tracks": [{
+    "id": "5c9e...", "mbid": null, "title": "Song", "artist": "Artist",
+    "imageUrl": "https://...", "thumbnailUrl": "https://...",
+    "albumTitle": "Album", "albumType": "single",
+    "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/..."
+  }]
+}
+```
+
+| 필드 | 타입 | null | 비고 |
+| :--- | :--- | :---: | :--- |
+| `weather.*` | 객체 | 아니오 | [WTR-003](./WTR-003-weather-condition-and-temperature.md) 정의. `condition`은 소문자 8종 |
+| `tracks` | 배열 | 아니오 | **1~20곡** (0곡이면 에러, [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md)), 순서 유지 |
+| `id`, `title`, `artist` | 문자열 | 아니오 | [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md) |
+| `mbid` | 문자열 | 예 | |
+| `imageUrl`, `thumbnailUrl` | 문자열 | 예 | [WTR-011](./WTR-011-spotify-metadata-enrichment.md) (Spotify 우선, 없으면 Last.fm 또는 null) |
+| `albumTitle`, `albumType` | 문자열 | 예 | [WTR-011](./WTR-011-spotify-metadata-enrichment.md) |
+| `releaseDate` | 문자열 | 예 | **ISO 8601 축약 날짜 그대로**: `yyyy`, `yyyy-MM`, `yyyy-MM-dd`. 앱이 세 형식을 모두 파싱 |
+| `spotifyUrl` | 문자열 | 예 | Spotify 곡 페이지. 보강 실패 시 null |
+
+**공통 규칙**: 필드 이름은 camelCase, 값이 없으면 **생략하지 않고 `null`**, `moodTag`는 포함하지 않음. 실패 응답은 [COM-008](../COM/COM-008-bff-api-error-response.md).
+
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
@@ -37,6 +69,7 @@
 - [WTR-010: Last.fm 수신 곡 정제 및 식별자 규칙](./WTR-010-lastfm-track-normalization-and-identity.md)
 - [WTR-011: Spotify 메타데이터 보강 규칙](./WTR-011-spotify-metadata-enrichment.md)
 - [COM-007: 서버 Spotify 앱 토큰 관리](../COM/COM-007-server-spotify-token-management.md)
+- [COM-008: BFF API 에러 응답 규격](../COM/COM-008-bff-api-error-response.md)
 - [COM-005: 외부 API 자격증명 서버 은닉](../COM/COM-005-external-api-credential-hiding.md)
 - [COM-006: 외부 API 호출 타임아웃 및 재시도 표준](../COM/COM-006-external-api-timeout-and-retry.md)
 - [SRC-006: 메타데이터 보강 동시성](../SRC/SRC-006-metadata-enrichment-concurrency.md)
@@ -70,4 +103,5 @@
 - `2026-10-16 Last.fm 수신 곡 정제(WTR-010) 연결, 곡 이미지는 Spotify 우선으로 명시`
 - `2026-10-17 Spotify 보강 규칙(WTR-011)과 서버 토큰 관리(COM-007) 연결`
 - `2026-10-17 파이프라인 UseCase 구현 반영 (엔드포인트는 Phase 5)`
+- `2026-10-17 요청과 응답 스키마 명시 (camelCase, null 명시, releaseDate ISO 8601 축약 그대로, spotifyUrl 추가, moodTag 제외, 실패는 COM-008)`
 </details>

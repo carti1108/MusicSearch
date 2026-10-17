@@ -42,10 +42,10 @@ flowchart TD
 | **`SRC`** | **트랙 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, Spotify→Last.fm 폴백, 무한스크롤 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`CHT`** | **음원 차트** (Chart) | `Features/Chart` | **12건** | 포디움 시상대(1~3위), 배경 블러 크로스페이드, 딥링크 | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **11건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **7건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉, 외부 API 타임아웃, 서버 Spotify 토큰 | [**COM 가이드 ➔**](./COM/README.md) |
+| **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **8건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉, 외부 API 타임아웃, 서버 Spotify 토큰, API 에러 규격 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 교체 기반 연쇄 유사 음악 탐색 캐러셀 | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **1건** | Spotify OAuth 계정 연동 및 즉시 연동 해제 | [**SET 가이드 ➔**](./SET/README.md) |
-| **총계** | | | **60건** | 전수 표준화 및 가독성 개편 완료 | |
+| **총계** | | | **61건** | 전수 표준화 및 가독성 개편 완료 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -58,6 +58,7 @@ flowchart TD
 - [**COM-005**](./COM/COM-005-external-api-credential-hiding.md): 외부 API 자격증명 서버 은닉 (Spotify Secret, OpenWeatherMap/Last.fm Key)
 - [**COM-006**](./COM/COM-006-external-api-timeout-and-retry.md): 외부 API 호출 타임아웃(연결 2초, 응답 3초) 및 재시도 없음 표준
 - [**COM-007**](./COM/COM-007-server-spotify-token-management.md): 서버 Spotify 앱 토큰 관리 (메모리 보관, 만료 60초 전 갱신, 401 시 1회 재발급)
+- [**COM-008**](./COM/COM-008-bff-api-error-response.md): BFF API 에러 응답 규격 (code·message 본문, 400/404/502/500)
 
 ### 📌 트랙 검색 (`SRC`)
 - [**SRC-001**](./SRC/SRC-001-search-input-validation.md): 검색어 입력 검증 및 공백 처리

@@ -17,7 +17,7 @@
 | **대상과 동시성** | 정제된 곡 전체(최대 20곡), 최대 8개 병렬 ([WTR-005](./WTR-005-track-fetch-and-metadata-enrichment.md)) |
 | **검색 쿼리** | `track:"제목" artist:"가수"` (제목·가수의 큰따옴표 제거), `type=track`, `limit=1` |
 | **매칭 검증** | 결과 곡의 가수 중 하나가 원본 가수와 같을 때만 채택 (소문자 변환·앞뒤 공백 제거 후 비교). 다르면 보강하지 않음 |
-| **채우는 필드** | `imageUrl`(앨범 이미지 첫 번째 = 가장 큼), `thumbnailUrl`(마지막 = 가장 작음), `albumTitle`, `albumType`, `releaseDate`(Spotify 문자열 그대로: `yyyy`, `yyyy-MM`, `yyyy-MM-dd`) |
+| **채우는 필드** | `imageUrl`(앨범 이미지 첫 번째 = 가장 큼), `thumbnailUrl`(마지막 = 가장 작음), `albumTitle`, `albumType`, `releaseDate`(Spotify 문자열 그대로: `yyyy`, `yyyy-MM`, `yyyy-MM-dd`), `spotifyUrl`(Spotify 곡 페이지 URL, 응답의 `external_urls.spotify`) |
 | **유지하는 필드** | `id`, `mbid`, `title`, `artist`는 원본([WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md)) 유지 |
 | **이미지 우선순위** | Spotify 이미지가 있으면 Last.fm 이미지를 대체, 없으면 Last.fm 값 유지 |
 | **시간 상한** | 보강 단계 전체 **3초**. 시간 안에 끝나지 않은 곡은 원본 유지 |
@@ -60,11 +60,12 @@
 ### 비고
 - `iOS 기존 코드는 첫 결과를 검증 없이 채택하여 동명이곡·커버곡의 이미지가 붙을 수 있었음. 날씨 경로는 가수 일치 검증을 추가함`
 - `iOS가 앨범명이 있을 때 붙이는 album:"..." 조건은 Last.fm 태그 곡에 앨범명이 없어 쓰지 않음`
-- `발매일의 응답 형식과 Spotify 곡 URL 포함 여부는 API 명세(Phase 5)에서 결정`
+- `발매일은 받은 문자열 그대로 응답하고, Spotify 곡 URL은 spotifyUrl로 응답에 포함한다 (WTR-005). 앱이 곡을 탭할 때 Spotify를 다시 검색할 필요가 없어짐`
 - `병렬은 JDK 21 가상 스레드 + 세마포어(8)로, 전체 상한은 invokeAll 타임아웃으로 구현. 검색어는 URI 템플릿 변수로 넘겨 &, + 같은 문자도 인코딩됨`
 
 ### 변경 이력
 - `2026-10-17 BFF 외부 API 연동(Phase 3-4) 정책 보강으로 신설`
 - `2026-10-17 BFF 구현 반영 (포트·어댑터 근거 코드와 검증 테스트 기입)`
 - `2026-10-17 보강 0곡 결과는 캐시 TTL 5분(WTR-006) 연결`
+- `2026-10-17 채우는 필드에 spotifyUrl 추가`
 </details>
