@@ -17,6 +17,12 @@
   - iOS `WeatherTagMapper`의 이슬비·흐림·눈 풀은 정책 기준으로 수정 예정 (carti1108/MusicSearch#1).
 - **Last.fm 어댑터 구현 반영 (규칙 변경 없음)**
   - `WTR-004`, `WTR-010`: BFF 근거 코드(`LastFmTagMapper`, `LastFmTrackNormalizer`, `LastFmTrackRecommender`)와 검증 테스트 기입. 결정적 해시는 이름 기반 UUID로 구현.
+- **Spotify 보강(Phase 3-4) 정책 보강**
+  - `COM-007` 신설: 서버 Spotify 앱 토큰 관리 (메모리 보관, 만료 60초 전 갱신, 동시 갱신 1회, 401 시 1회 재발급 후 재시도).
+  - `WTR-011` 신설: Spotify 메타데이터 보강 규칙 (쿼리 형식, 가수 일치 검증, 채울 필드, 보강 단계 3초 상한, 곡 단위 실패 시 원본 유지).
+  - `WTR-005` 개정: WTR-011, COM-007 연결.
+  - `COM-006` 개정: 401 재시도 예외(COM-007), 보강 단계 3초 상한(WTR-011) 명시.
+  - 총 정책 수 58건 ➔ 60건 (`COM` 6건 ➔ 7건, `WTR` 10건 ➔ 11건).
 
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))

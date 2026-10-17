@@ -30,9 +30,12 @@
 
 ## 4. 예외 및 연관 정책
 - **예외 사항**: 곡 단위 Spotify 메타데이터 보강 실패는 전체 실패가 아니라 Last.fm 원본 정보를 유지합니다. ([WTR-005](../WTR/WTR-005-track-fetch-and-metadata-enrichment.md))
+- **예외 사항**: Spotify 401 응답은 [COM-007](./COM-007-server-spotify-token-management.md)에 따라 토큰을 재발급한 뒤 1회 재시도합니다. (재시도 없음 원칙의 유일한 예외)
+- **예외 사항**: Spotify 보강 단계 전체에는 [WTR-011](../WTR/WTR-011-spotify-metadata-enrichment.md)의 3초 상한이 추가로 적용됩니다.
 - **연관 정책 / 안건**:
 - [WTR-007: 에러 발생 시 대체 추천 부재](../WTR/WTR-007-error-handling-no-fallback-curation.md)
 - [COM-005: 외부 API 자격증명 서버 은닉](./COM-005-external-api-credential-hiding.md)
+- [COM-007: 서버 Spotify 앱 토큰 관리](./COM-007-server-spotify-token-management.md)
 - [ADR-0001: BFF 서버 및 Redis 캐시 계층 채택](../../adr/ADR-0001-bff-and-redis-cache.md)
 
 ---
@@ -58,4 +61,5 @@
 - `2026-10-16 외부 API 연동(Phase 3) 정책 보강으로 신설`
 - `2026-10-16 실패 판정에 "HTTP 200 + 에러 본문" 추가 (Last.fm 대응)`
 - `2026-10-17 구현 근거 코드와 검증 테스트 기입 (ADR-0002 구조 반영)`
+- `2026-10-17 예외 추가: Spotify 401 재발급 1회 재시도(COM-007), 보강 단계 3초 상한(WTR-011)`
 </details>

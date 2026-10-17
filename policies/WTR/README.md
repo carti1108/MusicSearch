@@ -20,7 +20,7 @@ flowchart TD
         E -- Miss --> F[OpenWeatherMap 호출 격자 좌표 사용<br/>8종 날씨 분류 & 온도 매핑<br/>WTR-003]
         F --> G[날씨별 4~5개 무드 태그 중 무작위 1개 선정<br/>WTR-004]
         G --> H[Last.fm 추천 20곡 조회 & 정제<br/>식별자 · 중복 제거 WTR-010]
-        H --> I[Spotify 최대 8개 병렬 앨범아트 보강<br/>WTR-005]
+        H --> I[Spotify 최대 8개 병렬 앨범아트 보강<br/>가수 일치 검증 · 전체 3초 상한 WTR-011]
         I --> J[Redis 저장 TTL 30분<br/>WTR-006]
         J --> K
     end
@@ -48,6 +48,7 @@ flowchart TD
 | **WTR-008** | 배경 그라데이션/심볼 | 날씨 상태별 배경 그라데이션(0.5초 전환) & iOS 17 심볼 애니메이션 | 맑음: sun pulse, 비: rain variable | [상세보기](./WTR-008-background-gradient-and-symbol-effects.md) |
 | **WTR-009** | 미사용 컴포넌트 정리 | `eyebrowLabel`, `heroTitleLabel` 등 빈 라벨이 차지하는 마진 정리 | 향후 텍스트 바인딩 또는 제거 대상 | [상세보기](./WTR-009-unused-ui-components-cleanup.md) |
 | **WTR-010** | Last.fm 곡 정제/식별자 | mbid 우선 + 없으면 "가수\|제목" 결정적 해시 id, 빈 값·중복 제거(20곡 이하 허용), 이미지는 Spotify 우선, 0곡이면 실패(캐시 안 함) | 요청마다 같은 곡은 같은 id | [상세보기](./WTR-010-lastfm-track-normalization-and-identity.md) |
+| **WTR-011** | Spotify 메타데이터 보강 | `track:"제목" artist:"가수"` 검색, 가수 일치 시에만 채택, 이미지·앨범·발매일 채움, 보강 단계 전체 3초 상한 | 실패한 곡만 원본 유지, 전체 응답은 성공 | [상세보기](./WTR-011-spotify-metadata-enrichment.md) |
 
 ---
 

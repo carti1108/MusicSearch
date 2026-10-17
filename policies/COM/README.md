@@ -1,6 +1,6 @@
 # ⚙️ COM (Common - 전역 공통) 정책 가이드
 
-MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터, Spotify 인프라 및 **BFF 서버의 외부 API 자격증명 은닉, 호출 타임아웃/재시도 표준** 정책입니다.
+MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터, Spotify 인프라 및 **BFF 서버의 외부 API 자격증명 은닉, 호출 타임아웃/재시도 표준, 서버 Spotify 토큰 관리** 정책입니다.
 
 ---
 
@@ -29,6 +29,7 @@ flowchart TD
         O --> P[환경변수에서 Key/Secret 조회<br/>COM-005]
         P --> Q[OpenWeatherMap / Last.fm / Spotify 호출]
         Q --> R[연결 2초 · 응답 3초 타임아웃, 재시도 없음<br/>COM-006]
+        Q --> S[Spotify 토큰 메모리 보관 · 만료 60초 전 갱신<br/>401 시 1회 재발급 COM-007]
     end
 ```
 
@@ -44,6 +45,7 @@ flowchart TD
 | **COM-004** | Spotify 토큰/웹폴백 | 만료 시 Client Credentials 자동 갱신 재시도, 실패 시 웹 검색 URL 폴백 | 끊김 없는 Spotify 연동 유지 | [상세보기](./COM-004-spotify-token-refresh-and-fallback.md) |
 | **COM-005** | 외부 API 자격증명 서버 은닉 | Spotify Secret, OpenWeatherMap/Last.fm Key를 서버 환경변수로만 보관, 앱·응답·로그·Git 포함 금지 | 앱은 위경도만 전달, 키 교체 시 앱 재배포 불필요 | [상세보기](./COM-005-external-api-credential-hiding.md) |
 | **COM-006** | 외부 API 타임아웃/재시도 | 연결 2초, 응답 대기 3초, 재시도 없음, 실패 시 WTR-007에 따라 표준 에러 응답 | 장애 시 최대 약 5초 안에 에러 안내 | [상세보기](./COM-006-external-api-timeout-and-retry.md) |
+| **COM-007** | 서버 Spotify 토큰 관리 | Client Credentials 토큰을 메모리에 보관, 만료 60초 전 갱신, 동시 갱신은 1회로 묶음, 401이면 1회 재발급 후 재시도 | 사용자는 토큰을 의식하지 않음 | [상세보기](./COM-007-server-spotify-token-management.md) |
 
 ---
 
