@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF 큐레이션 API (`WeatherCurationService`, 구현 예정), iOS `TrackRepositoryImpl` | `MusicSearch-Back`, `Features/TrackSearch/Shared/Data` | 2026-10-16 |
+| `확정 (개정)` | BFF `CurateMusicForWeatherUseCase` (엔드포인트는 Phase 5 구현 예정), iOS `TrackRepositoryImpl` | `MusicSearch-Back`, `Features/TrackSearch/Shared/Data` | 2026-10-16 |
 
 ---
 
@@ -49,7 +49,8 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- BFF 파이프라인: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (날씨 → 추천 20곡 → 보강 순서), 각 단계 어댑터는 WTR-003, WTR-010, WTR-011 참조
+- 엔드포인트 `GET /api/v1/curation/weather`: Phase 5 구현 예정
 - 이관 대상 기존 iOS 코드: `MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:36-42; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift:24-65`
 
 ### 주요 값 및 원문 표현식
@@ -68,4 +69,5 @@
 - `2026-10-16 날씨 요약 응답 필드를 WTR-003 정의로 명확화, COM-006 연관 추가`
 - `2026-10-16 Last.fm 수신 곡 정제(WTR-010) 연결, 곡 이미지는 Spotify 우선으로 명시`
 - `2026-10-17 Spotify 보강 규칙(WTR-011)과 서버 토큰 관리(COM-007) 연결`
+- `2026-10-17 파이프라인 UseCase 구현 반영 (엔드포인트는 Phase 5)`
 </details>

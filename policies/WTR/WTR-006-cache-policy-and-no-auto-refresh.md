@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF 큐레이션 UseCase와 캐시 포트(구현 예정), Redis 캐시 어댑터(구현 예정), iOS `WeatherRecommendationInteractor` | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-17 |
+| `확정 (개정)` | BFF `CurateMusicForWeatherUseCase`, 캐시 포트 `CurationCache`, Redis 어댑터 `RedisCurationCache`, iOS `WeatherRecommendationInteractor` | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-17 |
 
 ---
 
@@ -57,7 +57,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/GridCoordinate.kt` (검증, 격자화, 키 표기), `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (Hit/Miss, 실패 미저장, TTL 30분·5분), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/RedisCurationCache.kt` (키 v1, fail-open), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/CachedCurationV1.kt` (캐시 값 v1 모양), `app/src/main/resources/application.yml` (Redis 명령·연결 타임아웃 0.5초)
 - 유지되는 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:56-101`
 - 폐기 예정 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:35-37`
 
@@ -65,17 +65,23 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `TTL 30분(보강 0곡이면 5분), 키 curation:weather:v1:{lat}:{lon}, 소수점 2자리 HALF_UP(십진 문자열 기준, 0에서 먼 쪽), 키 표기 2자리 고정, Redis 명령 타임아웃 0.5초, fail-open, 클라이언트 자동 갱신 주기: 없음 (0분)`
 
 ### 검증 방법
-- `BFF 단위 테스트 (Phase 4): 격자 경계값(.5 반올림, 음수, -0.00, 위경도 경계, NaN·무한대), 키 표기, Hit 시 외부 호출 없음, Miss 시 생성 후 저장, 실패 시 미저장, 보강 0곡 TTL 5분, Redis 조회·저장 실패 시 정상 응답`
+- `domain GridCoordinateTests: .5 반올림, 음수 대칭, -0.00 통일, 2자리 표기, 위경도 경계, 범위 밖, NaN·무한대`
+- `domain CurateMusicForWeatherUseCaseTests: Miss 시 격자 좌표로 조회·20곡·보강·30분 저장, Hit 시 외부 호출 없음, 날씨·추천 실패 시 미저장, 보강 0곡 5분, 잘못된 좌표는 캐시도 거치지 않음`
+- `infrastructure RedisCurationCacheTests: v1 키와 TTL로 저장 후 같은 값 복원, Redis 조회·저장 실패와 깨진 값은 예외 없이 Miss·무시`
+- `app RedisFailOpenTests: 연결할 수 없는 Redis에서도 조회 Miss·저장 무시가 약 0.6초 안에 끝남`
 - `통합 테스트 (Phase 6): MockMvc 기반 Cache Hit/Miss 및 400 응답 검증`
 
 ### 비고
 - `당겨서 새로고침 시 캐시를 무시하는 refresh 파라미터는 현재 범위에서 제외 (ADR-0001 향후 과제)`
 - `날씨 캐시를 추천 캐시와 분리하는 2단계 캐싱은 현재 범위에서 제외 (ADR-0001 참조)`
 - `기존 키 형식(v1 없음)은 구현 전이라 이전에 저장된 값이 없음`
+- `Redis 클라이언트(Lettuce)의 연결 타임아웃 기본값은 10초라서, 명령 타임아웃과 함께 연결 타임아웃도 0.5초로 줄임`
+- `보강 0곡 판단은 "보강 결과가 원본과 달라진 곡이 없음"으로 한다 (도메인이 특정 소스의 필드에 의존하지 않도록)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (서버 Redis 30분 TTL 및 GPS 격자화 추가, 클라이언트 네트워크 캐시 폐기)`
 - `2026-10-16 격자 좌표를 외부 API 호출에도 사용하도록 명시`
 - `2026-10-17 격자 반올림 세부와 키 표기 명확화, 키 형식 버전(v1), Redis 장애 시 fail-open과 명령 타임아웃 0.5초, 보강 0곡 결과 TTL 5분, 적용 범위를 ADR-0002 구조로 갱신`
+- `2026-10-17 BFF 구현 반영 (근거 코드와 검증 테스트 기입, 연결 타임아웃도 0.5초로 둠)`
 </details>

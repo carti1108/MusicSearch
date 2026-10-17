@@ -29,6 +29,8 @@
   - `WTR-006` 개정: 격자 반올림 세부(십진 문자열 기준, 0에서 먼 쪽, 음수 대칭)와 키 표기(소수점 2자리, -0.00 통일), 키 형식 버전 `v1`, Redis 장애 시 fail-open과 명령 타임아웃 0.5초, 보강 0곡 결과 TTL 5분, NaN·무한대 입력 거부, 적용 범위를 ADR-0002 구조로 갱신.
   - `WTR-011` 개정: 보강 0곡 결과의 캐시 TTL 5분 연결.
   - `ADR-0001`: 트레이드오프에 fail-open 추가.
+- **캐시와 파이프라인 구현 반영 (규칙 변경 없음)**
+  - `WTR-006`, `WTR-005`: BFF 근거 코드(`GridCoordinate`, `CurateMusicForWeatherUseCase`, `RedisCurationCache`, `CachedCurationV1`)와 검증 테스트 기입. Redis 연결 타임아웃도 0.5초로 둠.
 
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
