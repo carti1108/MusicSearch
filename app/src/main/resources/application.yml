@@ -20,7 +20,10 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      timeout: 3000ms
+      # WTR-006: Redis가 느리거나 꺼져도 응답 전체가 늦어지지 않게 짧게 둔다 (fail-open)
+      # 연결 타임아웃 기본값은 10초라서 명령 타임아웃과 함께 줄인다
+      timeout: 500ms
+      connect-timeout: 500ms
 
 management:
   endpoints:

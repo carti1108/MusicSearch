@@ -1,0 +1,155 @@
+package com.musicsearch.back.domain.curation
+
+import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackMetadataEnricher
+import com.musicsearch.back.domain.track.TrackRecommender
+import com.musicsearch.back.domain.weather.Weather
+import com.musicsearch.back.domain.weather.WeatherCondition
+import com.musicsearch.back.domain.weather.WeatherRepository
+import java.time.Duration
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class CurateMusicForWeatherUseCaseTests {
+
+    private val weather = Weather(WeatherCondition.CLEAR, 21.4, "Seoul", "clear sky", "01d")
+    private val weatherRepository = FakeWeatherRepository(weather)
+    private val recommender = FakeRecommender(listOf(track("A"), track("B")))
+    private val enricher = FakeEnricher(EnrichMode.ALL)
+    private val cache = InMemoryCache()
+
+    private fun useCase() = CurateMusicForWeatherUseCase(weatherRepository, recommender, enricher, cache)
+
+    @Test
+    fun `캐시에 없으면 격자 좌표로 날씨를 받고 20곡을 추천받아 보강한 뒤 30분 저장한다`() {
+        val result = useCase().execute(37.5665, 126.978)
+
+        assertEquals(listOf(37.57 to 126.98), weatherRepository.calls)
+        assertEquals(listOf(20), recommender.limits)
+        assertEquals(weather, result.weather)
+        assertEquals(listOf("thumb-A", "thumb-B"), result.tracks.map { it.thumbnailUrl })
+
+        val saved = cache.saved.single()
+        assertEquals("37.57:126.98", saved.coordinate.cacheKey())
+        assertEquals(result, saved.curation)
+        assertEquals(Duration.ofMinutes(30), saved.ttl)
+    }
+
+    @Test
+    fun `캐시에 있으면 외부 호출 없이 그대로 돌려준다`() {
+        val cached = WeatherCuration(weather, listOf(track("Cached")))
+        cache.preload(GridCoordinate.of(37.57, 126.98), cached)
+
+        val result = useCase().execute(37.5665, 126.978)
+
+        assertEquals(cached, result)
+        assertTrue(weatherRepository.calls.isEmpty())
+        assertTrue(recommender.limits.isEmpty())
+        assertTrue(cache.saved.isEmpty())
+    }
+
+    @Test
+    fun `날씨 조회가 실패하면 예외가 그대로 올라가고 저장하지 않는다`() {
+        weatherRepository.failure = SourceUnavailableException("weather", "HTTP 503")
+
+        assertFailsWith<SourceUnavailableException> { useCase().execute(37.5665, 126.978) }
+        assertTrue(cache.saved.isEmpty())
+    }
+
+    @Test
+    fun `곡 추천이 실패하면 예외가 그대로 올라가고 저장하지 않는다`() {
+        recommender.failure = SourceUnavailableException("lastfm", "정제 후 0곡")
+
+        assertFailsWith<SourceUnavailableException> { useCase().execute(37.5665, 126.978) }
+        assertTrue(cache.saved.isEmpty())
+    }
+
+    @Test
+    fun `보강이 한 곡도 되지 않으면 5분만 저장한다`() {
+        enricher.mode = EnrichMode.NONE
+
+        useCase().execute(37.5665, 126.978)
+
+        assertEquals(Duration.ofMinutes(5), cache.saved.single().ttl)
+    }
+
+    @Test
+    fun `일부만 보강돼도 30분 저장한다`() {
+        enricher.mode = EnrichMode.FIRST_ONLY
+
+        useCase().execute(37.5665, 126.978)
+
+        assertEquals(Duration.ofMinutes(30), cache.saved.single().ttl)
+    }
+
+    @Test
+    fun `좌표가 잘못되면 캐시도 외부 호출도 거치지 않는다`() {
+        assertFailsWith<InvalidCoordinateException> { useCase().execute(91.0, 0.0) }
+        assertEquals(0, cache.getCalls)
+        assertTrue(weatherRepository.calls.isEmpty())
+    }
+
+    // --- 손으로 만든 가짜 객체 (iOS에서 protocol을 채택한 Mock을 직접 만드는 것과 같다) ---
+
+    private fun track(title: String) = Track(id = "id-$title", title = title, artist = "Artist", mbid = null, imageUrl = null)
+
+    private class FakeWeatherRepository(private val weather: Weather) : WeatherRepository {
+        val calls = mutableListOf<Pair<Double, Double>>()
+        var failure: RuntimeException? = null
+
+        override fun fetchCurrentWeather(latitude: Double, longitude: Double): Weather {
+            calls += latitude to longitude
+            failure?.let { throw it }
+            return weather
+        }
+    }
+
+    private class FakeRecommender(private val tracks: List<Track>) : TrackRecommender {
+        val limits = mutableListOf<Int>()
+        var failure: RuntimeException? = null
+
+        override fun recommend(weather: Weather, limit: Int): List<Track> {
+            limits += limit
+            failure?.let { throw it }
+            return tracks
+        }
+    }
+
+    private enum class EnrichMode { ALL, FIRST_ONLY, NONE }
+
+    private class FakeEnricher(var mode: EnrichMode) : TrackMetadataEnricher {
+        override fun enrich(tracks: List<Track>): List<Track> = tracks.mapIndexed { index, track ->
+            val shouldEnrich = when (mode) {
+                EnrichMode.ALL -> true
+                EnrichMode.FIRST_ONLY -> index == 0
+                EnrichMode.NONE -> false
+            }
+            if (shouldEnrich) track.copy(thumbnailUrl = "thumb-${track.title}") else track
+        }
+    }
+
+    private class InMemoryCache : CurationCache {
+        data class Saved(val coordinate: GridCoordinate, val curation: WeatherCuration, val ttl: Duration)
+
+        private val store = mutableMapOf<GridCoordinate, WeatherCuration>()
+        val saved = mutableListOf<Saved>()
+        var getCalls = 0
+
+        fun preload(coordinate: GridCoordinate, curation: WeatherCuration) {
+            store[coordinate] = curation
+        }
+
+        override fun get(coordinate: GridCoordinate): WeatherCuration? {
+            getCalls++
+            return store[coordinate]
+        }
+
+        override fun put(coordinate: GridCoordinate, curation: WeatherCuration, ttl: Duration) {
+            saved += Saved(coordinate, curation, ttl)
+            store[coordinate] = curation
+        }
+    }
+}
