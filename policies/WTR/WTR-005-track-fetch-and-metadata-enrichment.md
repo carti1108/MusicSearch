@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF `CurateMusicForWeatherUseCase` (엔드포인트는 Phase 5 구현 예정), iOS `TrackRepositoryImpl` | `MusicSearch-Back`, `Features/TrackSearch/Shared/Data` | 2026-10-16 |
+| `확정 (개정)` | BFF `WeatherCurationController`, `CurateMusicForWeatherUseCase`, iOS `TrackRepositoryImpl` | `MusicSearch-Back`, `Features/TrackSearch/Shared/Data` | 2026-10-16 |
 
 ---
 
@@ -83,13 +83,14 @@
 
 ### 구현 근거 코드
 - BFF 파이프라인: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (날씨 → 추천 20곡 → 보강 순서), 각 단계 어댑터는 WTR-003, WTR-010, WTR-011 참조
-- 엔드포인트 `GET /api/v1/curation/weather`: Phase 5 구현 예정
+- 엔드포인트와 응답 스키마: `api/src/main/kotlin/com/musicsearch/back/api/curation/WeatherCurationController.kt`, `api/src/main/kotlin/com/musicsearch/back/api/curation/WeatherCurationResponse.kt` (도메인과 분리된 응답 DTO)
 - 이관 대상 기존 iOS 코드: `MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:36-42; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift:24-65`
 
 ### 주요 값 및 원문 표현식
 - `엔드포인트: GET /api/v1/curation/weather?lat=&lon=, Last.fm 조회 20곡, 메타데이터 보강 최대 동시 요청 수 8개`
 
 ### 검증 방법
+- `api WeatherCurationApiTests: 성공 응답을 스키마와 엄격 비교(null 명시, moodTag 미포함, 곡 순서), 외부 호출에 격자 좌표 사용`
 - `BFF 단위/통합 테스트 (Phase 6): 응답 곡 수 20건, Spotify 보강 실패 시 원본 유지`
 
 ### 비고
@@ -104,4 +105,5 @@
 - `2026-10-17 Spotify 보강 규칙(WTR-011)과 서버 토큰 관리(COM-007) 연결`
 - `2026-10-17 파이프라인 UseCase 구현 반영 (엔드포인트는 Phase 5)`
 - `2026-10-17 요청과 응답 스키마 명시 (camelCase, null 명시, releaseDate ISO 8601 축약 그대로, spotifyUrl 추가, moodTag 제외, 실패는 COM-008)`
+- `2026-10-17 BFF 구현 반영 (컨트롤러와 응답 DTO 근거 코드, 스키마 엄격 비교 테스트 기입)`
 </details>

@@ -57,7 +57,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/GridCoordinate.kt` (검증, 격자화, 키 표기), `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (Hit/Miss, 실패 미저장, TTL 30분·5분), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/RedisCurationCache.kt` (키 v1, fail-open), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/CachedCurationV1.kt` (캐시 값 v1 모양), `app/src/main/resources/application.yml` (Redis 명령·연결 타임아웃 0.5초)
+- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/GridCoordinate.kt` (검증, 격자화, 키 표기), `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (Hit/Miss, 실패 미저장, TTL 30분·5분), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/RedisCurationCache.kt` (키 v1, fail-open), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/CachedCurationV2.kt` (캐시 값 v2 모양), `app/src/main/resources/application.yml` (Redis 명령·연결 타임아웃 0.5초)
 - 유지되는 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:56-101`
 - 폐기 예정 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:35-37`
 
@@ -85,4 +85,5 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `2026-10-17 격자 반올림 세부와 키 표기 명확화, 키 형식 버전(v1), Redis 장애 시 fail-open과 명령 타임아웃 0.5초, 보강 0곡 결과 TTL 5분, 적용 범위를 ADR-0002 구조로 갱신`
 - `2026-10-17 BFF 구현 반영 (근거 코드와 검증 테스트 기입, 연결 타임아웃도 0.5초로 둠)`
 - `2026-10-17 캐시 키 v1 -> v2 (곡에 spotifyUrl 추가로 캐시 값 모양 변경)`
+- `2026-10-17 BFF 구현 반영 (CachedCurationV2, 키 v2)`
 </details>
