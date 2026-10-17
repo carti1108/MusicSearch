@@ -22,6 +22,7 @@
 | **이미지 우선순위** | Spotify 이미지가 있으면 Last.fm 이미지를 대체, 없으면 Last.fm 값 유지 |
 | **시간 상한** | 보강 단계 전체 **3초**. 시간 안에 끝나지 않은 곡은 원본 유지 |
 | **실패** | 검색 0건, 가수 불일치, 타임아웃, 4xx/5xx, 토큰 실패는 **그 곡만 원본 유지** |
+| **전부 실패한 경우** | 보강이 **한 곡도 되지 않은 결과**는 캐시 TTL을 **5분**으로 줄인다 ([WTR-006](./WTR-006-cache-policy-and-no-auto-refresh.md)) |
 
 ---
 
@@ -38,6 +39,7 @@
 - [WTR-010: Last.fm 수신 곡 정제 및 식별자 규칙](./WTR-010-lastfm-track-normalization-and-identity.md)
 - [COM-006: 외부 API 호출 타임아웃 및 재시도 표준](../COM/COM-006-external-api-timeout-and-retry.md)
 - [COM-007: 서버 Spotify 앱 토큰 관리](../COM/COM-007-server-spotify-token-management.md)
+- [WTR-006: 서버 Redis 캐시 및 GPS 격자화](./WTR-006-cache-policy-and-no-auto-refresh.md)
 - [SRC-006: 메타데이터 보강 동시성 (검색 경로)](../SRC/SRC-006-metadata-enrichment-concurrency.md)
 
 ---
@@ -64,4 +66,5 @@
 ### 변경 이력
 - `2026-10-17 BFF 외부 API 연동(Phase 3-4) 정책 보강으로 신설`
 - `2026-10-17 BFF 구현 반영 (포트·어댑터 근거 코드와 검증 테스트 기입)`
+- `2026-10-17 보강 0곡 결과는 캐시 TTL 5분(WTR-006) 연결`
 </details>
