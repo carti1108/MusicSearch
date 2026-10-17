@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF Spotify 토큰 관리 (구현 예정) | `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
+| `확정` | BFF Spotify 토큰 관리 (`SpotifyTokenProvider`) | `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -43,14 +43,15 @@ BFF가 Spotify **Client Credentials 토큰**을 발급·보관·갱신하는 규
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- BFF: `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/spotify/SpotifyTokenProvider.kt` (메모리 보관, 잠금 + 이중 확인으로 동시 발급 1회, 거절된 토큰만 폐기), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/spotify/SpotifyMetadataEnricher.kt` (401 시 1회 재발급 후 재시도)
 - 규칙의 출처 (iOS): `MusicSearch/Core/Infrastructure/Spotify/SpotifyAuthServiceImpl.swift (getClientCredentialsToken: Mutex<Task?>, expires_in - 60)`, `MusicSearch/Core/Infrastructure/Spotify/SpotifyAPI.swift (tokenRefreshLeeway = 60)`
 
 ### 주요 값 및 원문 표현식
 - `갱신 여유 60초, 401 시 재발급 1회 + 재시도 1회, 토큰 보관은 메모리`
 
 ### 검증 방법
-- `BFF 테스트 (Phase 3-4): 만료 전 재사용, 만료 60초 전 재발급, 동시 요청 시 발급 1회, 401 후 재발급·재시도 1회, 재시도 실패 시 실패 처리`
+- `infrastructure SpotifyTokenProviderTests: Basic 인증과 client_credentials 발급, 만료 60초 전까지 재사용, 60초 전 재발급, 동시 8개 요청에 발급 1회, 거절된 토큰과 같을 때만 폐기, 발급 실패 시 시크릿 미노출`
+- `infrastructure SpotifyMetadataEnricherTests: 401 시 토큰 폐기 후 1회 재시도, 재시도도 401이면 원본 유지`
 
 ### 비고
 - `서버가 여러 대가 되면 인스턴스마다 토큰을 따로 가진다 (현재 1대). Client Credentials 토큰은 사용자 정보가 없어 인스턴스 간 공유가 필수는 아님`
@@ -58,4 +59,5 @@ BFF가 Spotify **Client Credentials 토큰**을 발급·보관·갱신하는 규
 
 ### 변경 이력
 - `2026-10-17 BFF 외부 API 연동(Phase 3-4) 정책 보강으로 신설`
+- `2026-10-17 BFF 구현 반영 (SpotifyTokenProvider 근거 코드와 검증 테스트 기입)`
 </details>

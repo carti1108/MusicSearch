@@ -23,6 +23,8 @@
   - `WTR-005` 개정: WTR-011, COM-007 연결.
   - `COM-006` 개정: 401 재시도 예외(COM-007), 보강 단계 3초 상한(WTR-011) 명시.
   - 총 정책 수 58건 ➔ 60건 (`COM` 6건 ➔ 7건, `WTR` 10건 ➔ 11건).
+- **Spotify 보강 구현 반영 (규칙 변경 없음)**
+  - `COM-007`, `WTR-011`: BFF 근거 코드(`SpotifyTokenProvider`, `TrackMetadataEnricher`, `SpotifyMetadataEnricher`)와 검증 테스트 기입.
 
 ## 2026-10-16
 - **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))

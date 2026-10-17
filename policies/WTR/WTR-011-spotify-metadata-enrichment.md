@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF 메타데이터 보강 (구현 예정) | `MusicSearch-Back` (`:domain`, `:infrastructure`) | 2026-10-17 |
+| `확정` | BFF 메타데이터 보강 (포트 `TrackMetadataEnricher`, 어댑터 `SpotifyMetadataEnricher`) | `MusicSearch-Back` (`:domain`, `:infrastructure`) | 2026-10-17 |
 
 ---
 
@@ -46,20 +46,22 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `BFF 구현 전 (정책 선행 등록)`
+- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/track/TrackMetadataEnricher.kt` (예외 없이 같은 순서로 반환하는 포트), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/spotify/SpotifyMetadataEnricher.kt` (쿼리, 가수 일치 검증, 필드 매핑, 8개 병렬, 3초 상한)
 - 규칙의 출처 (iOS): `MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift (쿼리 형식, 큰따옴표 제거)`, `MusicSearch/Core/Infrastructure/Spotify/DTOs/SpotifyDTOs.swift (SpotifyTrackDTO.toDomain: 이미지 첫 번째/마지막)`
 
 ### 주요 값 및 원문 표현식
 - `쿼리 track:"제목" artist:"가수", limit 1, 병렬 8, 보강 단계 상한 3초`
 
 ### 검증 방법
-- `BFF 테스트 (Phase 3-4): 쿼리 형식과 큰따옴표 제거, 가수 일치 시에만 채택, 필드 매핑, 3초 상한 초과 곡 원본 유지, 곡 단위 실패 시 원본 유지`
+- `infrastructure SpotifyMetadataEnricherTests: 쿼리 형식과 큰따옴표 제거, 제목의 & 인코딩, 가수 일치(대소문자·공백 무시) 시에만 채택, 필드 매핑, 결과 없음·5xx·토큰 실패 시 원본 유지와 순서 보존, 상한 초과 곡만 원본 유지, 동시 호출 최대 8개`
 
 ### 비고
 - `iOS 기존 코드는 첫 결과를 검증 없이 채택하여 동명이곡·커버곡의 이미지가 붙을 수 있었음. 날씨 경로는 가수 일치 검증을 추가함`
 - `iOS가 앨범명이 있을 때 붙이는 album:"..." 조건은 Last.fm 태그 곡에 앨범명이 없어 쓰지 않음`
 - `발매일의 응답 형식과 Spotify 곡 URL 포함 여부는 API 명세(Phase 5)에서 결정`
+- `병렬은 JDK 21 가상 스레드 + 세마포어(8)로, 전체 상한은 invokeAll 타임아웃으로 구현. 검색어는 URI 템플릿 변수로 넘겨 &, + 같은 문자도 인코딩됨`
 
 ### 변경 이력
 - `2026-10-17 BFF 외부 API 연동(Phase 3-4) 정책 보강으로 신설`
+- `2026-10-17 BFF 구현 반영 (포트·어댑터 근거 코드와 검증 테스트 기입)`
 </details>
