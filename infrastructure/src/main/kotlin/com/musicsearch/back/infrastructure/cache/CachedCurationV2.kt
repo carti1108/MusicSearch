@@ -6,12 +6,12 @@ import com.musicsearch.back.domain.weather.Weather
 import com.musicsearch.back.domain.weather.WeatherCondition
 
 /**
- * 캐시에 저장하는 JSON의 v1 모양 (WTR-006 키 형식 버전).
+ * 캐시에 저장하는 JSON의 v2 모양 (v1에서 곡의 spotifyUrl 추가) (WTR-006 키 형식 버전).
  *
  * 도메인 모델을 그대로 저장하지 않는 이유: 도메인에 필드가 늘면 캐시 형식이 몰래 바뀐다.
- * 이 클래스의 모양을 바꿀 때는 키 버전(v1)도 함께 올린다.
+ * 이 클래스의 모양을 바꿀 때는 키 버전(v2)도 함께 올린다.
  */
-internal data class CachedCurationV1(
+internal data class CachedCurationV2(
     val weather: CachedWeather,
     val tracks: List<CachedTrack>,
 ) {
@@ -33,6 +33,7 @@ internal data class CachedCurationV1(
         val albumTitle: String? = null,
         val albumType: String? = null,
         val releaseDate: String? = null,
+        val spotifyUrl: String? = null,
     )
 
     /** @throws IllegalArgumentException 알 수 없는 날씨 상태 값 (캐시 Miss로 처리된다) */
@@ -55,12 +56,13 @@ internal data class CachedCurationV1(
                 albumTitle = it.albumTitle,
                 albumType = it.albumType,
                 releaseDate = it.releaseDate,
+                spotifyUrl = it.spotifyUrl,
             )
         },
     )
 
     companion object {
-        fun from(curation: WeatherCuration): CachedCurationV1 = CachedCurationV1(
+        fun from(curation: WeatherCuration): CachedCurationV2 = CachedCurationV2(
             weather = CachedWeather(
                 condition = curation.weather.condition.name,
                 temperature = curation.weather.temperature,
@@ -79,6 +81,7 @@ internal data class CachedCurationV1(
                     albumTitle = it.albumTitle,
                     albumType = it.albumType,
                     releaseDate = it.releaseDate,
+                    spotifyUrl = it.spotifyUrl,
                 )
             },
         )

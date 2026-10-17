@@ -31,7 +31,7 @@ class RedisCurationCache(
         } ?: return null
 
         return try {
-            objectMapper.readValue(json, CachedCurationV1::class.java).toDomain()
+            objectMapper.readValue(json, CachedCurationV2::class.java).toDomain()
         } catch (e: Exception) {
             // 형식이 맞지 않는 값은 읽지 않는다. TTL이 지나면 사라진다
             log.warn("캐시 값을 읽을 수 없어 Miss로 처리: {}", e.javaClass.simpleName)
@@ -41,7 +41,7 @@ class RedisCurationCache(
 
     override fun put(coordinate: GridCoordinate, curation: WeatherCuration, ttl: Duration) {
         try {
-            val json = objectMapper.writeValueAsString(CachedCurationV1.from(curation))
+            val json = objectMapper.writeValueAsString(CachedCurationV2.from(curation))
             redis.opsForValue().set(keyOf(coordinate), json, ttl)
         } catch (e: Exception) {
             // Redis 예외(RuntimeException)뿐 아니라 JSON 변환 예외(검사 예외)도 저장 실패로 보고 무시한다
@@ -52,8 +52,8 @@ class RedisCurationCache(
     private fun keyOf(coordinate: GridCoordinate): String = "$KEY_PREFIX${coordinate.cacheKey()}"
 
     internal companion object {
-        /** 캐시 값 모양(CachedCurationV1)이 바뀌면 버전을 올린다 (WTR-006) */
-        const val KEY_PREFIX = "curation:weather:v1:"
+        /** 캐시 값 모양(CachedCurationV2)이 바뀌면 버전을 올린다 (WTR-006). v1은 spotifyUrl이 없던 형식 */
+        const val KEY_PREFIX = "curation:weather:v2:"
         private val log = LoggerFactory.getLogger(RedisCurationCache::class.java)
     }
 }

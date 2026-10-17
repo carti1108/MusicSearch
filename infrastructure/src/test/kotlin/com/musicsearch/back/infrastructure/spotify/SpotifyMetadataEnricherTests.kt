@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.spotify
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.infrastructure.config.SpotifyProperties
@@ -52,6 +53,7 @@ class SpotifyMetadataEnricherTests {
         """
         {"tracks": {"items": [{
           "name": "Song", "artists": [{"name": "Someone"}, {"name": "$artist"}],
+          "external_urls": {"spotify": "https://open.spotify.com/track/abc"},
           "album": {"name": "$album", "album_type": "single", "release_date": "$releaseDate",
                     "images": [{"url": "https://i/640.jpg"}, {"url": "https://i/300.jpg"}, {"url": "https://i/64.jpg"}]}
         }]}}
@@ -81,6 +83,7 @@ class SpotifyMetadataEnricherTests {
                 albumTitle = "Album",
                 albumType = "single",
                 releaseDate = "2021-05",
+                spotifyUrl = "https://open.spotify.com/track/abc",
             ),
             enriched,
         )
@@ -244,7 +247,7 @@ class SpotifyMetadataEnricherTests {
 
         @Synchronized
         override fun token(): String {
-            if (failing) throw SourceUnavailableException("spotify-auth", "테스트 실패")
+            if (failing) throw SourceUnavailableException(SourceKind.METADATA, "spotify-auth", "테스트 실패")
             return current
         }
 

@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.lastfm
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.weather.Weather
 import com.musicsearch.back.domain.weather.WeatherCondition
@@ -125,6 +126,7 @@ class LastFmTrackRecommenderTests {
 
         val e = assertFailsWith<SourceUnavailableException> { recommender().recommend(weather(WeatherCondition.CLEAR), 20) }
 
+        assertEquals(SourceKind.TRACKS, e.kind)
         assertEquals("lastfm", e.source)
         assertTrue(e.reason.contains("6"))
         assertFalse(e.message!!.contains(apiKey), "예외 메시지에 API 키가 노출되면 안 된다 (COM-005)")

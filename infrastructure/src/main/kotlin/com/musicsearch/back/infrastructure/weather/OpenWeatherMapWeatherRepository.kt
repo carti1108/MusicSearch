@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.weather
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.weather.Weather
 import com.musicsearch.back.domain.weather.WeatherRepository
@@ -46,7 +47,7 @@ class OpenWeatherMapWeatherRepository(
     // 외부 예외를 도메인 에러로 변환한다. URL에 appid(키)가 포함되므로 원인 예외 메시지는 남기지 않는다 (COM-005)
     private fun failure(reason: String): SourceUnavailableException {
         log.warn("날씨 API 호출 실패: {}", reason)
-        return SourceUnavailableException(SOURCE, reason)
+        return SourceUnavailableException(SourceKind.WEATHER, SOURCE, reason)
     }
 
     private companion object {

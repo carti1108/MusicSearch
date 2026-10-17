@@ -1,5 +1,6 @@
 package com.musicsearch.back.domain.curation
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
@@ -53,7 +54,7 @@ class CurateMusicForWeatherUseCaseTests {
 
     @Test
     fun `날씨 조회가 실패하면 예외가 그대로 올라가고 저장하지 않는다`() {
-        weatherRepository.failure = SourceUnavailableException("weather", "HTTP 503")
+        weatherRepository.failure = SourceUnavailableException(SourceKind.WEATHER, "weather", "HTTP 503")
 
         assertFailsWith<SourceUnavailableException> { useCase().execute(37.5665, 126.978) }
         assertTrue(cache.saved.isEmpty())
@@ -61,7 +62,7 @@ class CurateMusicForWeatherUseCaseTests {
 
     @Test
     fun `곡 추천이 실패하면 예외가 그대로 올라가고 저장하지 않는다`() {
-        recommender.failure = SourceUnavailableException("lastfm", "정제 후 0곡")
+        recommender.failure = SourceUnavailableException(SourceKind.TRACKS, "lastfm", "정제 후 0곡")
 
         assertFailsWith<SourceUnavailableException> { useCase().execute(37.5665, 126.978) }
         assertTrue(cache.saved.isEmpty())

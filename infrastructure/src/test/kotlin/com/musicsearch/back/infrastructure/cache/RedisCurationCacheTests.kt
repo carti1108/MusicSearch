@@ -27,20 +27,21 @@ class RedisCurationCacheTests {
     private val cache = RedisCurationCache(redis, jacksonObjectMapper())
 
     private val coordinate = GridCoordinate.of(37.5665, 126.978)
-    private val key = "curation:weather:v1:37.57:126.98"
+    private val key = "curation:weather:v2:37.57:126.98"
     private val curation = WeatherCuration(
         Weather(WeatherCondition.RAIN, 12.3, "Seoul", "light rain", "10d"),
         listOf(
             Track(
                 id = "id-1", title = "Song", artist = "Artist", mbid = "mbid-1", imageUrl = "https://i/640.jpg",
                 thumbnailUrl = "https://i/64.jpg", albumTitle = "Album", albumType = "single", releaseDate = "2021-05",
+                spotifyUrl = "https://open.spotify.com/track/abc",
             ),
             Track(id = "id-2", title = "Other", artist = "Artist", mbid = null, imageUrl = null),
         ),
     )
 
     @Test
-    fun `v1 키로 JSON과 TTL을 저장하고 다시 읽으면 같은 값이 된다`() {
+    fun `v2 키로 JSON과 TTL을 저장하고 다시 읽으면 같은 값이 된다`() {
         val json = slot<String>()
         every { ops.set(key, capture(json), Duration.ofMinutes(30)) } just Runs
 

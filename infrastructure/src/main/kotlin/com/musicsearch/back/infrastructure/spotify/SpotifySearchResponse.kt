@@ -12,7 +12,10 @@ internal data class SpotifySearchResponse(
         val name: String? = null,
         val artists: List<Artist> = emptyList(),
         val album: Album? = null,
+        @JsonProperty("external_urls") val externalUrls: ExternalUrls? = null,
     )
+
+    data class ExternalUrls(val spotify: String? = null)
 
     data class Artist(val name: String? = null)
 

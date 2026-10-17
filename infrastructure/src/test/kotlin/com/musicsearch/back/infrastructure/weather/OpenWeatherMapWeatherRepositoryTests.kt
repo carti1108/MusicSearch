@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.weather
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.weather.Weather
 import com.musicsearch.back.domain.weather.WeatherCondition
@@ -91,6 +92,7 @@ class OpenWeatherMapWeatherRepositoryTests {
 
         val e = assertFailsWith<SourceUnavailableException> { repository.fetchCurrentWeather(37.57, 126.98) }
 
+        assertEquals(SourceKind.WEATHER, e.kind)
         assertEquals("weather", e.source)
         assertTrue(e.message!!.contains("401"))
         assertFalse(e.message!!.contains(apiKey), "예외 메시지에 API 키가 노출되면 안 된다 (COM-005)")

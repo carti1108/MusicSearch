@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.spotify
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
@@ -99,6 +100,7 @@ class SpotifyMetadataEnricher internal constructor(
             albumTitle = album?.name ?: track.albumTitle,
             albumType = album?.albumType ?: track.albumType,
             releaseDate = album?.releaseDate ?: track.releaseDate,
+            spotifyUrl = item.externalUrls?.spotify?.takeIf(String::isNotBlank) ?: track.spotifyUrl,
         )
     }
 
@@ -139,7 +141,7 @@ class SpotifyMetadataEnricher internal constructor(
 
     private fun failure(reason: String): SourceUnavailableException {
         log.debug("Spotify 검색 실패: {}", reason)
-        return SourceUnavailableException(SOURCE, reason)
+        return SourceUnavailableException(SourceKind.METADATA, SOURCE, reason)
     }
 
     private companion object {

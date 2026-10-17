@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.lastfm
 
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.domain.track.TrackRecommender
@@ -65,7 +66,7 @@ class LastFmTrackRecommender(
     // URL에 api_key가 포함되므로 원인 예외 메시지는 남기지 않는다 (COM-005)
     private fun failure(reason: String): SourceUnavailableException {
         log.warn("Last.fm 호출 실패: {}", reason)
-        return SourceUnavailableException(SOURCE, reason)
+        return SourceUnavailableException(SourceKind.TRACKS, SOURCE, reason)
     }
 
     private companion object {

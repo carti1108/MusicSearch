@@ -1,6 +1,7 @@
 package com.musicsearch.back.infrastructure.spotify
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.infrastructure.config.SpotifyProperties
 import org.slf4j.LoggerFactory
@@ -83,7 +84,7 @@ class SpotifyTokenProvider internal constructor(
     // Basic 헤더(Client Secret)와 토큰 값은 로그에 남기지 않는다 (COM-005)
     private fun failure(reason: String): SourceUnavailableException {
         log.warn("Spotify 토큰 발급 실패: {}", reason)
-        return SourceUnavailableException(SOURCE, reason)
+        return SourceUnavailableException(SourceKind.METADATA, SOURCE, reason)
     }
 
     // 토큰 값이 toString으로 새지 않도록 data class를 쓰지 않는다
