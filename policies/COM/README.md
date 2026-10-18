@@ -52,4 +52,4 @@ flowchart TD
 ---
 
 ## 3. 검토 중인 안건 (Open Questions)
-* ⚠️ **[OQ-COM-001] 클라이언트 잔존 자격증명** ([COM-005](./COM-005-external-api-credential-hiding.md) 관련): 트랙 검색(SRC)·차트(CHT) 등 BFF 미이관 경로에서 iOS가 Spotify를 직접 호출하므로 자격증명이 클라이언트에 남아있음. 이관 범위와 시점 결정 필요.
+* ⚠️ **[OQ-COM-001] 클라이언트 잔존 자격증명** ([COM-005](./COM-005-external-api-credential-hiding.md) 관련): 트랙 검색(SRC)·차트(CHT)·디깅(DIG) 등 BFF 미이관 경로에서 iOS가 Last.fm과 Spotify를 직접 호출하므로 두 서비스의 자격증명이 클라이언트에 남아있음. (날씨 키는 iOS 연동 후 제거 가능) 이관 범위와 시점 결정 필요.

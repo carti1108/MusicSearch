@@ -34,7 +34,7 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항 (미이관 경로)**: 트랙 검색(SRC)·차트(CHT) 등 BFF로 이관되지 않은 경로는 iOS가 Spotify 등을 직접 호출하므로, 이관 전까지 해당 자격증명이 클라이언트에 잔존합니다. 본 정책은 **날씨 추천(BFF 큐레이션) 경로**부터 적용됩니다.
+- **예외 사항 (미이관 경로)**: 트랙 검색(SRC)·차트(CHT)·디깅(DIG) 등 BFF로 이관되지 않은 경로는 iOS가 Last.fm과 Spotify를 직접 호출하므로, 이관 전까지 `LASTFM_API_KEY`와 `SPOTIFY_CLIENT_*` 자격증명이 클라이언트에 잔존합니다. 날씨 추천에서만 쓰이는 `OPENWEATHERMAP_API_KEY`는 iOS 연동이 끝나면 앱에서 제거할 수 있습니다. 본 정책은 **날씨 추천(BFF 큐레이션) 경로**부터 적용됩니다.
 - **연관 정책 / 안건**:
 - [COM-004: Spotify 토큰 자동 갱신 및 웹 Fallback](./COM-004-spotify-token-refresh-and-fallback.md)
 - [WTR-005: BFF 단일 엔드포인트 수신](../WTR/WTR-005-track-fetch-and-metadata-enrichment.md)
@@ -64,4 +64,5 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 ### 변경 이력
 - `2026-10-16 BFF 도입에 따른 신설`
 - `2026-10-17 구현 근거 코드 기입 (ADR-0002 구조 반영)`
+- `2026-10-18 미이관 경로의 범위를 정정 (Spotify뿐 아니라 Last.fm 키도 검색·차트·디깅이 쓰므로 앱에 잔존)`
 </details>

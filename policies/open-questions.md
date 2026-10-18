@@ -45,4 +45,4 @@
 ---
 
 ## 6. Common (`COM`)
-- **[OQ-COM-001] 클라이언트 잔존 자격증명 ([COM-005](./COM/COM-005-external-api-credential-hiding.md))**: BFF 은닉은 날씨 추천 경로부터 적용되며, 트랙 검색(SRC)·차트(CHT) 등 미이관 경로는 iOS가 Spotify를 직접 호출하므로 자격증명이 앱에 남아있음. BFF 이관 범위와 시점 결정 필요.
+- **[OQ-COM-001] 클라이언트 잔존 자격증명 ([COM-005](./COM/COM-005-external-api-credential-hiding.md))**: BFF 은닉은 날씨 추천 경로부터 적용되며, 트랙 검색(SRC)·차트(CHT)·디깅(DIG) 등 미이관 경로는 iOS가 Last.fm과 Spotify를 직접 호출하므로 두 서비스의 자격증명이 앱에 남아있음. (날씨 키는 iOS 연동 후 제거 가능) BFF 이관 범위와 시점 결정 필요.

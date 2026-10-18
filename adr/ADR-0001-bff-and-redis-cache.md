@@ -52,7 +52,7 @@ iOS 클라이언트가 날씨 추천을 위해 외부 API를 직접 호출하면
 - **캐시 스탬피드 완화**: 동일 키 동시 요청을 1회로 합치는 방식 검토
 - **2단계 캐싱**: 날씨 조회 결과를 추천 결과와 분리하여 더 짧은 TTL로 캐싱하는 방안
 - **외부 API 장애 대응**: 타임아웃, 재시도, 폴백 정책 정립 ([OQ-WTR-005](../policies/open-questions.md) 연계)
-- **미이관 경로**: 트랙 검색(SRC)·차트(CHT) 경로의 BFF 이관 및 클라이언트 잔존 자격증명 정리 ([OQ-COM-001](../policies/open-questions.md))
+- **미이관 경로**: 트랙 검색(SRC)·차트(CHT)·디깅(DIG) 경로의 BFF 이관 및 클라이언트 잔존 자격증명(Last.fm, Spotify) 정리 ([OQ-COM-001](../policies/open-questions.md))
 - **영구 저장소 도입 시점**: 사용자·즐겨찾기 등 영구 데이터가 필요해지는 시점에 PostgreSQL을 추가 (현재 범위에서는 불필요)
 - **추천 소스 교체 대비 구조**: 외부 API에 묶이지 않도록 포트-어댑터 구조와 멀티모듈을 채택 ([ADR-0002](./ADR-0002-ports-and-adapters-multi-module.md))
 

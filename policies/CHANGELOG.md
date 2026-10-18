@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-10-18
+- **검증 반영과 정정 (규칙 변경 없음)**
+  - `WTR-006`: 진짜 Redis 컨테이너 기반 통합 테스트와 실제 호출 수동 확인을 검증 방법에 기입, 낡은 `v1` 표기 정정.
+  - `COM-005`, `OQ-COM-001`, `ADR-0001`: 미이관 경로에서 앱에 남는 자격증명을 Spotify뿐 아니라 **Last.fm까지** 정정(검색·차트·디깅 사용). 날씨 키(`OPENWEATHERMAP_API_KEY`)만 iOS 연동 후 제거 가능.
+
 ## 2026-10-17
 - **ADR-0002 신설** ([ADR-0002](../adr/ADR-0002-ports-and-adapters-multi-module.md))
   - 포트-어댑터 구조 및 Gradle 멀티모듈(`:domain`, `:infrastructure`, `:api`, `:app`) 채택.

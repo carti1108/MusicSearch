@@ -67,9 +67,10 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 ### 검증 방법
 - `domain GridCoordinateTests: .5 반올림, 음수 대칭, -0.00 통일, 2자리 표기, 위경도 경계, 범위 밖, NaN·무한대`
 - `domain CurateMusicForWeatherUseCaseTests: Miss 시 격자 좌표로 조회·20곡·보강·30분 저장, Hit 시 외부 호출 없음, 날씨·추천 실패 시 미저장, 보강 0곡 5분, 잘못된 좌표는 캐시도 거치지 않음`
-- `infrastructure RedisCurationCacheTests: v1 키와 TTL로 저장 후 같은 값 복원, Redis 조회·저장 실패와 깨진 값은 예외 없이 Miss·무시`
+- `infrastructure RedisCurationCacheTests: v2 키와 TTL로 저장 후 같은 값 복원, Redis 조회·저장 실패와 깨진 값은 예외 없이 Miss·무시`
 - `app RedisFailOpenTests: 연결할 수 없는 Redis에서도 조회 Miss·저장 무시가 약 0.6초 안에 끝남`
-- `통합 테스트 (Phase 6): MockMvc 기반 Cache Hit/Miss 및 400 응답 검증`
+- `app CurationCacheIntegrationTests (진짜 Redis 컨테이너, Testcontainers): 첫 요청은 v2 키로 TTL 30분 저장 후 같은 격자의 다음 요청은 외부 호출 없이 같은 응답, 다른 격자는 따로 저장, 보강 0곡이면 TTL 5분, 날씨 실패는 502이고 저장 없음, 깨진 값은 Miss로 보고 덮어씀, 옛 v1 키는 읽지 않음`
+- `실제 키로 서버를 호출한 수동 확인 (2026-10-17): 1차 2.38초, 같은 격자의 2차 0.02초로 응답 동일, Redis TTL 약 30분`
 
 ### 비고
 - `당겨서 새로고침 시 캐시를 무시하는 refresh 파라미터는 현재 범위에서 제외 (ADR-0001 향후 과제)`
@@ -85,5 +86,6 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `2026-10-17 격자 반올림 세부와 키 표기 명확화, 키 형식 버전(v1), Redis 장애 시 fail-open과 명령 타임아웃 0.5초, 보강 0곡 결과 TTL 5분, 적용 범위를 ADR-0002 구조로 갱신`
 - `2026-10-17 BFF 구현 반영 (근거 코드와 검증 테스트 기입, 연결 타임아웃도 0.5초로 둠)`
 - `2026-10-17 캐시 키 v1 -> v2 (곡에 spotifyUrl 추가로 캐시 값 모양 변경)`
+- `2026-10-18 통합 테스트 검증 방법 기입, 테스트 설명의 키 표기를 v2로 정정`
 - `2026-10-17 BFF 구현 반영 (CachedCurationV2, 키 v2)`
 </details>
