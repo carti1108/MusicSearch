@@ -12,7 +12,9 @@ let project = Project(
             bundleId: "\(ProjectEnvironment.bundlePrefix).MusicSearch",
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .extendingDefault(with: [
-                "OPENWEATHERMAP_API_KEY": "$(OPENWEATHERMAP_API_KEY)",
+                "BFF_BASE_URL": "$(BFF_BASE_URL)",
+                "NSAppTransportSecurity": ["NSAllowsLocalNetworking": true],
+                "NSLocalNetworkUsageDescription": "개발 중인 추천 서버(MusicSearch-Back)에 연결하기 위해 로컬 네트워크 접근이 필요합니다.",
                 "LASTFM_API_KEY": "$(LASTFM_API_KEY)",
                 "SPOTIFY_CLIENT_ID": "$(SPOTIFY_CLIENT_ID)",
                 "SPOTIFY_CLIENT_SECRET": "$(SPOTIFY_CLIENT_SECRET)",
