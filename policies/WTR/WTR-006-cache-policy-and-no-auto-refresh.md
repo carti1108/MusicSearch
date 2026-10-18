@@ -26,7 +26,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 | **위경도 입력 검증** | 위도 `-90 ~ 90`, 경도 `-180 ~ 180` (경계 포함). **`NaN`, 무한대도 위반**으로 봄. 키 생성 이전에 검증 | 위반 시 캐시 조회 없이 `400` 응답 |
 | **화면 메모리 캐시 (iOS, 유지)** | `currentTracks`가 있으면 화면 재진입 시 BFF 재호출 생략 | 당겨서 새로고침 (Pull-to-Refresh) 시에만 BFF 재호출 |
 | **클라이언트 자동 갱신 주기 (iOS, 유지)** | **없음 (0분)** | 앱 백그라운드 복귀나 시간 경과에 따른 자동 갱신 없음 |
-| **클라이언트 네트워크 API 캐시 (iOS, 폐기)** | WeatherAPI `.memory` / LastFMAPI `.disk` 직접 호출 경로 제거 | BFF 연동 시점에 제거 |
+| **클라이언트 네트워크 API 캐시 (iOS, 폐기 완료)** | 날씨 요청은 캐시 정책 `.none` (서버가 30분 캐시하므로 이중 캐시 방지). 날씨 경로의 WeatherAPI `.memory` / LastFMAPI `.disk` 직접 호출은 제거됨 | 검색·차트·디깅의 LastFMAPI `.disk`는 미이관 경로라 유지 |
 
 ---
 
@@ -59,7 +59,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 ### 구현 근거 코드
 - BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/GridCoordinate.kt` (검증, 격자화, 키 표기), `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (Hit/Miss, 실패 미저장, TTL 30분·5분), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/RedisCurationCache.kt` (키 v1, fail-open), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/CachedCurationV2.kt` (캐시 값 v2 모양), `app/src/main/resources/application.yml` (Redis 명령·연결 타임아웃 0.5초)
 - 유지되는 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:56-101`
-- 폐기 예정 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:35-37`
+- iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift` (`cachePolicy`가 `.none`)
 
 ### 주요 값 및 원문 표현식
 - `TTL 30분(보강 0곡이면 5분), 키 curation:weather:v2:{lat}:{lon}, 소수점 2자리 HALF_UP(십진 문자열 기준, 0에서 먼 쪽), 키 표기 2자리 고정, Redis 명령 타임아웃 0.5초, fail-open, 클라이언트 자동 갱신 주기: 없음 (0분)`
@@ -88,4 +88,5 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `2026-10-17 캐시 키 v1 -> v2 (곡에 spotifyUrl 추가로 캐시 값 모양 변경)`
 - `2026-10-18 통합 테스트 검증 방법 기입, 테스트 설명의 키 표기를 v2로 정정`
 - `2026-10-17 BFF 구현 반영 (CachedCurationV2, 키 v2)`
+- `2026-10-18 iOS BFF 연동 반영 (날씨 요청 캐시 정책 .none, 날씨 경로의 클라이언트 API 캐시 폐기 완료)`
 </details>

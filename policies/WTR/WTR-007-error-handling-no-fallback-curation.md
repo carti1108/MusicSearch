@@ -42,7 +42,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherError.swift:20-35; MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:91-99`
+- `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherError.swift` (`.server(code:message:)`가 서버 `message`를 그대로 표시), `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherCurationRepositoryImpl.swift` (`mapError`가 `{code, message}` 본문을 해석), `MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:91-99`
 
 ### 주요 값 및 원문 표현식
 - `대체 추천 데이터: 없음 (tracks = [])`
@@ -56,4 +56,5 @@
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-17 BFF 연동 후 서버 에러 코드(COM-008) 표시 규칙 추가`
+- `2026-10-18 iOS BFF 연동 반영 (서버 message 표시 근거 코드 기입, 400 계열은 재시도 버튼 제외를 코드에 반영, 규칙 변경 없음)`
 </details>

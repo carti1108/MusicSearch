@@ -5,6 +5,9 @@
 ---
 
 ## 2026-10-18
+- **iOS 날씨 추천 BFF 연동 반영 (규칙 변경 없음, 근거 코드 정정)** (carti1108/MusicSearch#2)
+  - `WTR-002`, `WTR-003`, `WTR-004`, `WTR-005`, `WTR-006`, `WTR-007`: 삭제된 iOS 코드(`WeatherAPI` 직접 호출, `WeatherDTO`, `WeatherTagMapper`, `FetchCurrentWeatherUseCaseImpl`) 참조를 새 BFF 연동 코드로 교체. `WTR-004`는 적용 범위에서 iOS 제외.
+  - `COM-005`, `OQ-COM-001`: 앱에서 `OPENWEATHERMAP_API_KEY` 주입 제거 완료.
 - **검증 반영과 정정 (규칙 변경 없음)**
   - `WTR-006`: 진짜 Redis 컨테이너 기반 통합 테스트와 실제 호출 수동 확인을 검증 방법에 기입, 낡은 `v1` 표기 정정.
   - `COM-005`, `OQ-COM-001`, `ADR-0001`: 미이관 경로에서 앱에 남는 자격증명을 Spotify뿐 아니라 **Last.fm까지** 정정(검색·차트·디깅 사용). 날씨 키(`OPENWEATHERMAP_API_KEY`)만 iOS 연동 후 제거 가능.

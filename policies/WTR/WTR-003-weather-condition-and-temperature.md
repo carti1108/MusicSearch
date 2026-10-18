@@ -55,7 +55,7 @@ BFF가 OpenWeatherMap 응답의 Condition ID를 **8종 도메인 상태로 분�
 
 ### 구현 근거 코드
 - BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/weather/WeatherCondition.kt` (8종 분류), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/weather/OpenWeatherResponse.kt` (빈 weather 배열 처리), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/weather/OpenWeatherMapWeatherRepository.kt` (호출, 격자 좌표 전달)
-- 이관 대상 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift:19-28; MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherDTO.swift:18-50`
+- iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherCurationDTO.swift` (`WeatherCondition(serverValue:)`가 소문자 8종 문자열을 매핑하고, 알 수 없는 값은 `unknown`)
 
 ### 주요 값 및 원문 표현식
 - `Condition ID 분류: 200..232(천둥), 300..321(이슬비), 500..531(비), 600..622(눈), 701..781(안개), 800(맑음), 801..804(구름), 그 외 unknown`
@@ -72,4 +72,5 @@ BFF가 OpenWeatherMap 응답의 Condition ID를 **8종 도메인 상태로 분�
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (분류를 서버가 수행, 응답 필드 명세 추가, 범위 표기를 코드 기준으로 정정)`
 - `2026-10-17 BFF 구현 반영 (ADR-0002 구조의 실제 클래스명, 근거 코드, 검증 테스트 기입)`
+- `2026-10-18 iOS BFF 연동 반영 (OpenWeatherMap 직접 분류 코드 제거, 서버 condition 문자열 매핑 근거 기입, 규칙 변경 없음)`
 </details>

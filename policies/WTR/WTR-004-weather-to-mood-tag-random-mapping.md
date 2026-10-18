@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 태그 매퍼 (iOS `WeatherTagMapper`, BFF `LastFmTagMapper`) | `Features/WeatherRecommendation/Shared/Domain`, `MusicSearch-Back` (`:infrastructure`) | 2026-10-17 |
+| `확정 (개정)` | 태그 매퍼 (BFF `LastFmTagMapper`) | `MusicSearch-Back` (`:infrastructure`) | 2026-10-18 |
 
 ---
 
@@ -41,7 +41,6 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Domain/Sources/WeatherTagMapper.swift:16-42`
 - BFF: `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/lastfm/LastFmTagMapper.kt`
 
 ### 주요 값 및 원문 표현식
@@ -54,11 +53,12 @@
 - `open-question OQ-WTR-003 관련 (겨울 영하 날씨에 summer 추천 등의 괴리 개선 논의 중)`
 - `BFF 도입 후 이 매핑은 서버에서 수행되며, 무작위 선택은 캐시 Cache Miss 시점에만 일어남 (WTR-006 참조)`
 - `초기 등록 시 WTR-003의 8종 중 천둥·안개 행이 빠져 있어 추가함. 두 풀은 iOS WeatherTagMapper의 기존 값을 채택`
-- `iOS WeatherTagMapper는 이슬비·흐림·눈 풀이 이 정책과 다름. 정책 기준으로 코드 수정 예정 (carti1108/MusicSearch#1)`
+- `iOS WeatherTagMapper는 이슬비·흐림·눈 풀이 이 정책과 달랐으나, iOS의 태그 매핑 코드를 삭제해 불일치가 해소됨 (carti1108/MusicSearch#1, #2)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 비고 갱신 (BFF 서버 수행 및 캐시 연동 명시)`
 - `2026-10-17 천둥·안개 행 추가, "기타 / 알수없음"을 unknown으로 명확화, 적용 범위에 BFF 추가`
 - `2026-10-17 BFF 구현 반영 (LastFmTagMapper 근거 코드와 검증 테스트 기입)`
+- `2026-10-18 iOS WeatherTagMapper 삭제로 적용 범위에서 iOS 제외 (규칙 변경 없음)`
 </details>
