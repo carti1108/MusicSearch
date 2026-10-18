@@ -5,6 +5,8 @@ import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.infrastructure.config.SpotifyProperties
 import org.hamcrest.Matchers.startsWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -131,6 +133,55 @@ class SpotifyMetadataEnricherTests {
         val enriched = enricher().enrich(listOf(track("Hello", "adele"))).single()
 
         assertEquals("https://i/640.jpg", enriched.imageUrl)
+    }
+
+    @ParameterizedTest(name = "[{0}]")
+    @ValueSource(
+        strings = [
+            "Adele feat. Someone Else",
+            "Adele ft. Someone",
+            "Adele featuring Someone",
+            "Adele FEAT. Someone",
+            "Adele Feat Someone",
+            "Adele feat. A feat. B", // 처음 feat.부터 끝까지 제거
+        ],
+    )
+    fun `feat 표기가 붙은 가수는 주 가수명으로 비교해 채택한다`(lastFmArtist: String) {
+        respondTo { found(artist = "Adele").createResponse(it) }
+
+        val enriched = enricher().enrich(listOf(track("Hello", lastFmArtist))).single()
+
+        assertEquals("https://i/640.jpg", enriched.imageUrl)
+    }
+
+    @Test
+    fun `별칭 차이는 허용하지 않는다 (Musiq와 Musiq Soulchild)`() {
+        respondTo { found(artist = "Musiq Soulchild").createResponse(it) }
+
+        val original = track("Babygirl", "Musiq")
+
+        assertEquals(original, enricher().enrich(listOf(original)).single())
+    }
+
+    @Test
+    fun `공백으로 구분되지 않은 feat는 자르지 않는다`() {
+        respondTo { found(artist = "Featurist").createResponse(it) }
+
+        // 이름 안에 feat가 들어 있어도 공백으로 구분되지 않으면 이름의 일부다
+        assertEquals("https://i/640.jpg", enricher().enrich(listOf(track("Song", "Featurist"))).single().imageUrl)
+
+        // feat.와 다음 이름 사이에 공백이 없으면 구분자로 보지 않아 불일치다
+        val original = track("Song", "Adele feat.Someone")
+        assertEquals(original, enricher().enrich(listOf(original)).single())
+    }
+
+    @Test
+    fun `feat를 제거한 뒤 빈 문자열이면 불일치다`() {
+        respondTo { found(artist = "").createResponse(it) }
+
+        val original = track("Song", " feat. Someone")
+
+        assertEquals(original, enricher().enrich(listOf(original)).single())
     }
 
     @Test

@@ -129,11 +129,16 @@ class SpotifyMetadataEnricher internal constructor(
             .body(SpotifySearchResponse::class.java)
             ?.tracks?.items?.firstOrNull()
 
-    /** 결과 곡의 가수 중 하나가 원본 가수와 같을 때만 같은 곡으로 본다 (WTR-011 매칭 검증) */
+    /** 결과 곡의 가수 중 하나가 원본의 주 가수명과 같을 때만 같은 곡으로 본다 (WTR-011 매칭 검증) */
     private fun artistMatches(originalArtist: String, item: SpotifySearchResponse.TrackItem): Boolean {
-        val expected = originalArtist.normalized()
+        val expected = primaryArtist(originalArtist)
+        if (expected.isEmpty()) return false
         return item.artists.any { it.name?.normalized() == expected }
     }
+
+    // Last.fm은 참여 가수를 가수명 한 줄에 붙이고("A feat. B") Spotify는 가수를 목록으로 따로 준다.
+    // 그래서 feat. 이후를 제거한 주 가수명으로 비교한다. 별칭 차이(Musiq / Musiq Soulchild)는 오탐 방지를 위해 허용하지 않는다
+    private fun primaryArtist(original: String): String = original.replace(FEATURING, "").normalized()
 
     private fun String.normalized(): String = trim().lowercase()
 
@@ -150,6 +155,9 @@ class SpotifyMetadataEnricher internal constructor(
         const val MAX_CONCURRENCY = 8
         const val UNAUTHORIZED = 401
         val DEFAULT_DEADLINE: Duration = Duration.ofSeconds(3)
+
+        // 앞뒤에 공백이 있는 feat., ft., featuring과 그 뒤를 모두 지운다 (대소문자 무시)
+        val FEATURING = Regex("""\s+(feat\.?|ft\.?|featuring)\s+.*$""", RegexOption.IGNORE_CASE)
         val log = LoggerFactory.getLogger(SpotifyMetadataEnricher::class.java)
     }
 }
