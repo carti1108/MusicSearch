@@ -14,30 +14,32 @@ public struct WeatherTagMapper: Sendable {
 	public init() {}
 
 	public func map(condition: WeatherCondition) -> String {
+		candidates(for: condition).randomElement() ?? "pop"
+	}
+
+	/// 날씨별 무드 태그 후보 풀 (WTR-004)
+	func candidates(for condition: WeatherCondition) -> [String] {
 		switch condition {
 		case .thunderstorm:
-			return ["rock", "metal", "dark ambient", "storm"].randomElement() ?? "rock"
+			return ["rock", "metal", "dark ambient", "storm"]
 
-		case .drizzle:
-			return ["acoustic", "chill", "folk", "mellow"].randomElement() ?? "acoustic"
-
-		case .rain:
-			return ["jazz", "blues", "lofi", "piano", "sad"].randomElement() ?? "jazz"
+		case .rain, .drizzle:
+			return ["jazz", "blues", "lofi", "piano", "sad"]
 
 		case .snow:
-			return ["christmas", "classical", "winter", "ambient"].randomElement() ?? "classical"
+			return ["acoustic", "classical", "warm", "winter"]
 
 		case .atmosphere:
-			return ["dream pop", "shoegaze", "ambient", "electronic"].randomElement() ?? "dream pop"
+			return ["dream pop", "shoegaze", "ambient", "electronic"]
 
 		case .clear:
-			return ["pop", "dance", "summer", "happy", "driving"].randomElement() ?? "pop"
+			return ["pop", "dance", "summer", "happy", "driving"]
 
 		case .clouds:
-			return ["indie", "r&b", "soul", "soft pop"].randomElement() ?? "indie"
+			return ["indie", "chill", "acoustic", "r-n-b"]
 
 		case .unknown:
-			return "pop"
+			return ["pop"]
 		}
 	}
 }
