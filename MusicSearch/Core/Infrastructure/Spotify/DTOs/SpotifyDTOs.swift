@@ -73,16 +73,7 @@ extension SpotifyTrackDTO {
 		let thumbnailString = self.album?.images?.last?.url
 		let thumbnailURL = thumbnailString.flatMap { URL(string: $0) }
 
-		var parsedReleaseDate: Date? = nil
-		if let releaseDateString = self.album?.release_date {
-			let formatter = DateFormatter()
-			formatter.dateFormat = "yyyy-MM-dd"
-			parsedReleaseDate = formatter.date(from: releaseDateString)
-			if parsedReleaseDate == nil {
-				formatter.dateFormat = "yyyy"
-				parsedReleaseDate = formatter.date(from: releaseDateString)
-			}
-		}
+		let parsedReleaseDate = ReleaseDateParser.parse(self.album?.release_date)
 
 		return Track(
 			id: self.id,

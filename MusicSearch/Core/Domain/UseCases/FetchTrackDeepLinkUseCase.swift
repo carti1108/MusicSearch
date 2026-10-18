@@ -19,6 +19,9 @@ public final class FetchTrackDeepLinkUseCaseImpl: FetchTrackDeepLinkUseCase {
     }
 
     public func execute(track: Track) async -> URL? {
+        if let spotifyUrl = track.spotifyUrl {
+            return spotifyUrl
+        }
         return await self.musicAppService.fetchDeepLink(for: track)
     }
 }
