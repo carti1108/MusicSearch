@@ -12,40 +12,37 @@ import NetworkLayer
 public protocol WeatherAPIConfiguration: Sendable {
 	var baseURL: String { get }
 	var apiPath: String { get }
-	var apiKey: String { get }
-	var units: String { get }
 }
 
 public struct DefaultWeatherAPIConfiguration: WeatherAPIConfiguration {
-	public var baseURL: String { "https://api.openweathermap.org" }
-	public var apiPath: String { "/data/2.5/weather" }
-	public var apiKey: String {
-		Bundle.main.object(forInfoDictionaryKey: "OPENWEATHERMAP_API_KEY") as? String ?? ""
+	public var baseURL: String {
+		Bundle.main.object(forInfoDictionaryKey: "BFF_BASE_URL") as? String ?? ""
 	}
-	public var units: String { "metric" }
+	public var apiPath: String { "/api/v1/curation/weather" }
 
 	public init() {}
 }
 
 enum WeatherAPI {
-	case fetchWeather(lat: Double, lon: Double, config: WeatherAPIConfiguration)
+	case fetchCuration(lat: Double, lon: Double, config: WeatherAPIConfiguration)
 }
 
 extension WeatherAPI: Requestable {
+	// 서버가 같은 격자를 30분간 캐시하므로(WTR-006) 클라이언트는 응답을 캐시하지 않는다.
 	var cachePolicy: CachePolicy {
-		return .memory
+		return .none
 	}
 
 	var baseURL: URL {
 		switch self {
-		case .fetchWeather(_, _, let config):
+		case .fetchCuration(_, _, let config):
 			return URL(string: config.baseURL)!
 		}
 	}
 
 	var path: String {
 		switch self {
-		case .fetchWeather(_, _, let config):
+		case .fetchCuration(_, _, let config):
 			return config.apiPath
 		}
 	}
@@ -60,13 +57,11 @@ extension WeatherAPI: Requestable {
 
 	var task: RequestTask {
 		switch self {
-		case .fetchWeather(let lat, let lon, let config):
+		case .fetchCuration(let lat, let lon, _):
 			return .requestParameters(
 				parameters: [
 					"lat": lat,
-					"lon": lon,
-					"appid": config.apiKey,
-					"units": config.units
+					"lon": lon
 				],
 				encoding: URLQueryEncoder()
 			)

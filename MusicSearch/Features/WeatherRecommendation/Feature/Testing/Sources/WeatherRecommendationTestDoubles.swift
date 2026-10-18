@@ -23,6 +23,7 @@ public final class WeatherRecommendationPresentableSpy: WeatherRecommendationPre
 	public var updatedTracksHistory: [[Track]] = []
 	public var loadingStates: [Bool] = []
 	public var errorMessages: [String?] = []
+	public var errorRetryableStates: [Bool] = []
 
 	public func update(weather: Weather, tracks: [Track]) {
 		self.updatedWeatherHistory.append(weather)
@@ -33,8 +34,9 @@ public final class WeatherRecommendationPresentableSpy: WeatherRecommendationPre
 		self.loadingStates.append(isShow)
 	}
 
-	public func showError(_ message: String?) {
+	public func showError(_ message: String?, isRetryable: Bool) {
 		self.errorMessages.append(message)
+		self.errorRetryableStates.append(isRetryable)
 	}
 }
 
@@ -49,7 +51,6 @@ public final class MockFetchMusicForWeatherUseCaseForInteractor: FetchMusicForWe
 			iconCode: "03d",
 			cityName: "Seoul"
 		),
-		moodTag: "indie",
 		tracks: [
 			Track(title: "Track 1", artist: "Artist 1", imageURL: nil)
 		]
@@ -90,6 +91,6 @@ public final class MockDelayedFetchMusicForWeatherUseCase: FetchMusicForWeatherU
 		let mockTracks = [
 			Track(title: "Thunder Track", artist: "Thunder Artist", imageURL: nil)
 		]
-		return WeatherMusicCuration(weather: mockWeather, moodTag: "Intense", tracks: mockTracks)
+		return WeatherMusicCuration(weather: mockWeather, tracks: mockTracks)
 	}
 }

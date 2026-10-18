@@ -31,13 +31,13 @@ final class ExampleAppComponent: WeatherRecommendationDependency {
             let mockTracks = (1...10).map { i in
                 Track(title: "Sunny Day Track \(i)", artist: "Sun Artist", imageURL: nil)
             }
-            mock.result = WeatherMusicCuration(weather: mockWeather, moodTag: "Happy", tracks: mockTracks)
+            mock.result = WeatherMusicCuration(weather: mockWeather, tracks: mockTracks)
             return mock
             
         case .rain:
             let mock = MockFetchMusicForWeatherUseCase()
             let mockWeather = Weather(temperature: 15.0, condition: .rain, description: "비", iconCode: "09d", cityName: "Seoul")
-            mock.result = WeatherMusicCuration(weather: mockWeather, moodTag: "Gloomy", tracks: [])
+            mock.result = WeatherMusicCuration(weather: mockWeather, tracks: [])
             return mock
             
         case .snow:

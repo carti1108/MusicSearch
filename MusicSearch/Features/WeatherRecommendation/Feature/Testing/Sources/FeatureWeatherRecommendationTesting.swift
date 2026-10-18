@@ -21,7 +21,6 @@ public final class MockFetchMusicForWeatherUseCase: FetchMusicForWeatherUseCase 
 			iconCode: "01d",
 			cityName: "Seoul"
 		),
-		moodTag: "happy",
 		tracks: [
 			Track(title: "Yellow", artist: "Coldplay", imageURL: nil)
 		]

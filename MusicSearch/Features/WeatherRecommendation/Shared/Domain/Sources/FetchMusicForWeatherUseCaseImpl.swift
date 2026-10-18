@@ -8,36 +8,28 @@
 import MSDomain
 
 import Foundation
-import MusicDiggingDomain
 
 public protocol FetchMusicForWeatherUseCase: Sendable {
 	func execute() async throws -> WeatherMusicCuration
 }
 
 public struct FetchMusicForWeatherUseCaseImpl: FetchMusicForWeatherUseCase {
-	private let fetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase
-	private let fetchTracksByTagUseCase: FetchTracksByTagUseCase
-	private let tagMapper: WeatherTagMapper
+	private let locationRepository: LocationRepository
+	private let curationRepository: WeatherCurationRepository
 
 	public init(
-		fetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase,
-		fetchTracksByTagUseCase: FetchTracksByTagUseCase,
-		tagMapper: WeatherTagMapper = WeatherTagMapper()
+		locationRepository: LocationRepository,
+		curationRepository: WeatherCurationRepository
 	) {
-		self.fetchCurrentWeatherUseCase = fetchCurrentWeatherUseCase
-		self.fetchTracksByTagUseCase = fetchTracksByTagUseCase
-		self.tagMapper = tagMapper
+		self.locationRepository = locationRepository
+		self.curationRepository = curationRepository
 	}
 
 	public func execute() async throws -> WeatherMusicCuration {
-		let weather = try await self.fetchCurrentWeatherUseCase.execute()
-		let tag = self.tagMapper.map(condition: weather.condition)
-		let tracks = try await self.fetchTracksByTagUseCase.execute(tag: tag)
-
-		return .init(
-			weather: weather,
-			moodTag: tag,
-			tracks: tracks
+		let location = try await self.locationRepository.fetchCurrentLocation()
+		return try await self.curationRepository.fetchCuration(
+			latitude: location.latitude,
+			longitude: location.longitude
 		)
 	}
 }

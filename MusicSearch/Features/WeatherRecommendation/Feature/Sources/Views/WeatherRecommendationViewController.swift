@@ -235,10 +235,10 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		}
 	}
 
-	func showError(_ message: String?) {
-		self.presentErrorIfNeeded(message, onRetry: { [weak self] in
+	func showError(_ message: String?, isRetryable: Bool) {
+		self.presentErrorIfNeeded(message, onRetry: isRetryable ? { [weak self] in
 			self?.listener?.didTapRefresh()
-		})
+		} : nil)
 	}
 
 	private func iconName(for condition: WeatherCondition) -> String {

@@ -18,7 +18,7 @@ protocol WeatherRecommendationPresentable: Presentable {
 
 	func update(weather: Weather, tracks: [Track])
 	func showLoading(_ isShow: Bool)
-	func showError(_ message: String?)
+	func showError(_ message: String?, isRetryable: Bool)
 }
 
 @MainActor
@@ -73,7 +73,7 @@ final class WeatherRecommendationInteractor: PresentableInteractor<WeatherRecomm
 	private func loadData() {
 		self.loadTask?.cancel()
 		self.presenter.showLoading(true)
-		self.presenter.showError(nil)
+		self.presenter.showError(nil, isRetryable: true)
 
 		let fetchMusicForWeatherUseCase = self.fetchMusicForWeatherUseCase
 		self.loadTask = Task { [weak self] in
@@ -90,10 +90,11 @@ final class WeatherRecommendationInteractor: PresentableInteractor<WeatherRecomm
 				return
 			} catch {
 				guard !Task.isCancelled, let self else { return }
+				let isRetryable = (error as? WeatherError)?.isRetryable ?? true
 				if let localized = error as? LocalizedError, let message = localized.errorDescription {
-					self.presenter.showError(message)
+					self.presenter.showError(message, isRetryable: isRetryable)
 				} else {
-					self.presenter.showError("날씨 추천을 불러오지 못했습니다.")
+					self.presenter.showError("날씨 추천을 불러오지 못했습니다.", isRetryable: isRetryable)
 				}
 				self.presenter.showLoading(false)
 			}

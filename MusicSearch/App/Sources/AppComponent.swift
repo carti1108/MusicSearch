@@ -51,8 +51,8 @@ final class AppComponent: RootDependency {
 		LocationRepositoryImpl(locationManager: self.locationManager)
 	}()
 
-	private lazy var weatherRepositoryInstance: WeatherRepository = {
-		WeatherRepositoryImpl(
+	private lazy var weatherCurationRepositoryInstance: WeatherCurationRepository = {
+		WeatherCurationRepositoryImpl(
 			networkManager: self.networkManager,
 			configuration: self.weatherAPIConfiguration
 		)
@@ -114,8 +114,8 @@ final class AppComponent: RootDependency {
 	var locationRepository: LocationRepository {
 		self.locationRepositoryInstance
 	}
-	var weatherRepository: WeatherRepository {
-		self.weatherRepositoryInstance
+	var weatherCurationRepository: WeatherCurationRepository {
+		self.weatherCurationRepositoryInstance
 	}
 	var trackRepository: TrackRepository {
 		self.trackRepositoryInstance
@@ -128,13 +128,6 @@ final class AppComponent: RootDependency {
 	}
 	var artistImageService: ArtistImageService {
 		self.artistImageServiceInstance
-	}
-
-	var fetchCurrentWeatherUseCase: FetchCurrentWeatherUseCase {
-		FetchCurrentWeatherUseCaseImpl(
-			locationRepository: self.locationRepository,
-			weatherRepository: self.weatherRepository
-		)
 	}
 
 	var fetchTrackDeepLinkUseCase: FetchTrackDeepLinkUseCase {
@@ -169,8 +162,8 @@ final class AppComponent: RootDependency {
 
 	var fetchMusicForWeatherUseCase: any FetchMusicForWeatherUseCase {
 		FetchMusicForWeatherUseCaseImpl(
-			fetchCurrentWeatherUseCase: self.fetchCurrentWeatherUseCase,
-			fetchTracksByTagUseCase: self.fetchTracksByTagUseCase
+			locationRepository: self.locationRepository,
+			curationRepository: self.weatherCurationRepository
 		)
 	}
 

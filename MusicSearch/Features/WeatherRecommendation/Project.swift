@@ -8,8 +8,7 @@ let project = Project(
         [Target.domainTargets(
             name: "WeatherRecommendation",
             dependencies: [
-                .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
-                .project(target: "MusicDiggingDomain", path: .relativeToRoot("MusicSearch/Features/MusicDigging"))
+                .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core"))
             ],
             basePath: "Shared"
         )],
@@ -43,8 +42,8 @@ let project = Project(
             testsDependencies: [
                 .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
-                .target(name: "WeatherRecommendationDomain")
-            ,
+                .target(name: "WeatherRecommendationDomain"),
+                .target(name: "WeatherRecommendationData"),
                 .external(name: "NetworkLayer")],
             exampleDependencies: [
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
