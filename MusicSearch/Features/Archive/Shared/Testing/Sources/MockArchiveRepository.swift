@@ -27,4 +27,7 @@ public final class MockArchiveRepository: ArchiveRepository, @unchecked Sendable
     public func deleteArchivedTrack(id: UUID) async throws {
         tracks.removeAll(where: { $0.id == id })
     }
+    public func fetchAllGenres() async throws -> [String] {
+        return Array(Set(tracks.flatMap(\.genres))).sorted()
+    }
 }
