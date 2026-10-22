@@ -39,10 +39,24 @@ let project = Project(
                 "Domain/Entities/**",
                 "Domain/Interfaces/**",
                 "Domain/UseCases/**",
-                "Domain/Sources/**",
                 "Domain/Util/**"
             ],
             dependencies: [
+                .target(name: "MSUtil")
+            ],
+            settings: ProjectEnvironment.projectSettings
+        ),
+        .target(
+            name: "MSDomainTests",
+            destinations: [.iPhone],
+            product: .unitTests,
+            bundleId: "\(ProjectEnvironment.bundlePrefix).MSDomainTests",
+            deploymentTargets: ProjectEnvironment.deploymentTarget,
+            infoPlist: .default,
+            sources: ["Domain/Tests/**"],
+            dependencies: [
+                .target(name: "MSDomain"),
+                .target(name: "MSTesting"),
                 .target(name: "MSUtil")
             ],
             settings: ProjectEnvironment.projectSettings
