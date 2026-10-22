@@ -1,6 +1,6 @@
 # ⚙️ COM (Common - 전역 공통) 정책 가이드
 
-MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터, Spotify 인프라 및 **BFF 서버의 외부 API 자격증명 은닉, 호출 타임아웃/재시도 표준, 서버 Spotify 토큰 관리, API 에러 응답 규격** 정책입니다.
+MusicSearch 앱 전역에서 공통으로 사용되는 비동기 이미지 로딩/재시도, 에러 프레젠테이션, 로딩 인디케이터, 전역 30초 오디오 미리듣기(Peek & Play), Spotify 인프라 및 **BFF 서버의 외부 API 자격증명 은닉, 호출 타임아웃/재시도 표준, 서버 Spotify 토큰 관리, API 에러 응답 규격** 정책입니다.
 
 ---
 
@@ -48,6 +48,7 @@ flowchart TD
 | **COM-006** | 외부 API 타임아웃/재시도 | 연결 2초, 응답 대기 3초, 재시도 없음, 실패 시 WTR-007에 따라 표준 에러 응답 | 장애 시 최대 약 5초 안에 에러 안내 | [상세보기](./COM-006-external-api-timeout-and-retry.md) |
 | **COM-007** | 서버 Spotify 토큰 관리 | Client Credentials 토큰을 메모리에 보관, 만료 60초 전 갱신, 동시 갱신은 1회로 묶음, 401이면 1회 재발급 후 재시도 | 사용자는 토큰을 의식하지 않음 | [상세보기](./COM-007-server-spotify-token-management.md) |
 | **COM-008** | BFF API 에러 응답 규격 | 본문 `{code, message}`, 400 잘못된 요청·좌표, 404 없는 경로, 502 날씨·곡 외부 장애, 500 그 외. 내부 정보는 로그에만 | 앱은 `code`로 분기, 문구는 서버 기본값을 덮어쓸 수 있음 | [상세보기](./COM-008-bff-api-error-response.md) |
+| **COM-009** | 전역 음악 미리듣기 (Peek & Play) | iTunes Search API 30초 음원 연동, 롱프레스(≥0.25s) 재생/손 떼면 정지, 단일 재생 배타성 | 학습 툴팁, 미지원 시 Shake+토스트 | [상세보기](./COM-009-global-audio-preview.md) |
 
 ---
 

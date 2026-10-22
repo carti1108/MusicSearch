@@ -5,6 +5,12 @@
 ---
 
 ## 2026-10-22
+- **`COM-009` 신설: 전역 음악 미리듣기 및 오디오 세션 정책 ([COM-009](./COM/COM-009-global-audio-preview.md))** (carti1108/MusicSearch-Docs#2)
+  - Apple iTunes Search API 연동을 통한 30초 고음질(256kbps m4a) 스트리밍 규격화.
+  - 롱프레스(≥0.25초) Peek & Play 제스처 및 손 뗄 시 즉시 페이드아웃 정지 인터랙션 확립.
+  - 단일 세션 오디오 배타성(`AVAudioSession.Category.playback`) 및 무음 모드 소리 출력 보장.
+  - 최초 진입 1회 툴팁 학습 가이드 및 음원 미지원 시 도리도리(Shake)+토스트 예외 피드백 규정.
+  - [ADR-0004](../adr/ADR-0004-global-audio-preview-and-itunes-search-api.md) 아키텍처 결정 기록 수립.
 - **`ARC-016`, `ARC-017` 신설: 전역 무충돌 원터치 보관 및 자유 커스텀 태그 시스템 ([ARC-016](./ARC/ARC-016-no-collision-one-touch-bookmark.md), [ARC-017](./ARC/ARC-017-custom-tagging-system.md))** (carti1108/MusicSearch-Docs#3)
   - 카드 뷰 더블탭(0.35s) 및 리스트 좌측 스와이프를 통한 0.1초 즉시 보관 UX 규격화.
   - 단일탭(딥링크/디깅), 롱프레스(COM-009 미리듣기), 더블탭(보관) 3대 제스처 배타적 공존 확립.
