@@ -1,0 +1,10 @@
+# 테스트 전용 가짜 값: 실제 키(.env)를 쓰지 않고 외부 API도 호출하지 않는다
+weather:
+  api-key: test-weather-key
+
+lastfm:
+  api-key: test-lastfm-key
+
+spotify:
+  client-id: test-spotify-client-id
+  client-secret: test-spotify-client-secret
