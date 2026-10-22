@@ -51,6 +51,7 @@ flowchart TD
 | **ARC-013** | 내보내기 진행률/결과 | 반투명 오버레이 + ProgressView, 화면 이탈 시 즉시 취소 | 완료 시 '성공: N곡, 실패: M곡' 알럿 | [상세보기](./ARC-013-export-progress-cancellation-results.md) |
 | **ARC-014** | 시스템 알럿 문구 표준 | 입력오류, 메모초과, 이미지초과, Spotify연동 등 전수 문구 표준화 | 표준 정의 문구 엄격 준수 | [상세보기](./ARC-014-archive-system-alerts-and-texts.md) |
 | **ARC-015** | 13종 기본 추천 장르 | 13종 프리셋 장르 제공, 커스텀 장르 확장 합산, 앨범타입 국문 매핑 | Pop, Rock, Jazz 등 13종 기본 칩 | [상세보기](./ARC-015-predefined-genres-metadata-scope.md) |
+| **ARC-018** | 클라이언트-서버 동기화 | Local-First 즉시성, LWW 충돌 해결, Soft Delete(30일 톰스톤), 일괄 업로드 | 상태바 동기화 인디케이터 | [상세보기](./ARC-018-archive-client-server-sync.md) |
 
 ---
 

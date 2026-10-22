@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-10-22
+- **`ARC-018` 신설: 보관함 클라이언트-서버 동기화 정책 ([ARC-018](./ARC/ARC-018-archive-client-server-sync.md))** (carti1108/MusicSearch-Docs#4)
+  - Local-First 즉시성 원칙, LWW(Last-Write-Wins) 충돌 해결, Soft Delete(30일 톰스톤 보존), 최초 계정 연동 시 일괄 업로드(Bulk Sync) 규격화.
+  - [ADR-0006](../adr/ADR-0006-local-first-archive-sync.md) 연계 및 영구 저장소(PostgreSQL) 도입 근거 수립.
+  - 자체 추천 엔진([REC-001](../REC/REC-001-recommendation-engine.md)) 유저 선호 데이터 수집 파이프라인 연계.
+
 ## 2026-10-18
 - **iOS 날씨 추천 BFF 연동 반영 (규칙 변경 없음, 근거 코드 정정)** (carti1108/MusicSearch#2)
   - `WTR-002`, `WTR-003`, `WTR-004`, `WTR-005`, `WTR-006`, `WTR-007`: 삭제된 iOS 코드(`WeatherAPI` 직접 호출, `WeatherDTO`, `WeatherTagMapper`, `FetchCurrentWeatherUseCaseImpl`) 참조를 새 BFF 연동 코드로 교체. `WTR-004`는 적용 범위에서 iOS 제외.
