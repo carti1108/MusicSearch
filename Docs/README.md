@@ -1,15 +1,15 @@
-# MusicSearch-Docs
+# Docs
 
-MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 서비스 정책(SSOT), 아키텍처 가이드 및 기술 문서를 통합 관리하는 중앙 저장소입니다.
+MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 서비스 정책(SSOT), 아키텍처 가이드 및 기술 문서를 통합 관리하는 중앙 폴더입니다.
 
-`MusicSearch`(iOS)와 `MusicSearch-Back`(백엔드) 양쪽 프로젝트에서 **Git Submodule**로 참조합니다.
+`MusicSearch` 모노레포의 `Docs/` 폴더이며, iOS(`MusicSearch/`)와 백엔드(`Back/`)가 함께 참조합니다.
 
 ---
 
 ## 📂 문서 저장소 구조
 
 ```text
-MusicSearch-Docs/
+Docs/
 ├── policies/              # 서비스 비즈니스 및 공통 기술 정책 (SSOT)
 │   ├── README.md          # 🌟 정책 전체 대시보드 및 도메인 맵
 │   ├── CHANGELOG.md       # 정책 변경 이력
@@ -25,7 +25,7 @@ MusicSearch-Docs/
 │   ├── ADR-0001-bff-and-redis-cache.md  # BFF 서버 및 Redis 캐시 계층 채택
 │   └── ADR-0002-ports-and-adapters-multi-module.md  # 포트-어댑터 구조 및 Gradle 멀티모듈 채택
 ├── RIBs-Guide.md          # 📐 iOS RIBs 아키텍처 구현 및 라우팅 가이드
-└── README.md              # 저장소 개요 및 서브모듈 동기화 가이드
+└── README.md              # 문서 개요
 ```
 
 ---
@@ -39,22 +39,3 @@ MusicSearch-Docs/
 5. **설계 배경(ADR)**: 정책이 "무엇을" 정했는지가 아니라 "왜 그 기술·구조를 골랐는지"가 궁금하면 [adr/](./adr/ADR-0001-bff-and-redis-cache.md)를 참조합니다.
 
 ---
-
-## 🔄 서브모듈 동기화 가이드
-
-### 1. 최신 정책 가져오기 (Pull)
-각 프로젝트(`MusicSearch` 또는 `MusicSearch-Back`) 루트에서 아래 명령어로 최신 정책을 동기화합니다:
-
-```bash
-git submodule update --remote
-```
-
-### 2. 정책 수정 및 배포 (Push)
-어느 프로젝트에서든 서브모듈 폴더 내부에서 문서를 수정한 후 커밋/푸시하면 원격 저장소에 반영됩니다:
-
-```bash
-cd Docs  # 또는 cd docs (백엔드)
-git add .
-git commit -m "docs: 정책 변경 내용 요약"
-git push origin main
-```

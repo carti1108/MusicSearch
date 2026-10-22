@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 전 피처(등록/수정/삭제), 네트워크 오프라인-온라인 전환, 계정 연동 | `Features/Archive`, `MusicSearch-Back (domain/archive)` | 2026-10-22 |
+| `확정` | 보관함 전 피처(등록/수정/삭제), 네트워크 오프라인-온라인 전환, 계정 연동 | `Features/Archive`, `Back (domain/archive)` | 2026-10-22 |
 
 ---
 
@@ -55,8 +55,8 @@
 - iOS: `MusicSearch/Features/Archive/Shared/Data/Sources/SDArchivedTrack.swift` (스키마 v2: `updatedAt`, `isDeleted`, `syncStatus` 추가)
 - iOS: `MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift`
 - iOS 신규: `MusicSearch/Core/Sync/ArchiveSyncManager.swift`
-- Backend: `MusicSearch-Back/domain/src/main/kotlin/com/musicsearch/domain/archive/`
-- Backend: `MusicSearch-Back/api/src/main/kotlin/com/musicsearch/api/archive/ArchiveSyncController.kt`
+- Backend: `Back/domain/src/main/kotlin/com/musicsearch/domain/archive/`
+- Backend: `Back/api/src/main/kotlin/com/musicsearch/api/archive/ArchiveSyncController.kt`
 
 ### 주요 값 및 제약식
 - `재시도 횟수 = 3회`, `백오프 간격 = 1s, 2s, 4s`, `톰스톤 보존기간 = 30일 (2592000s)`, `벌크 청크 크기 = 100건`
