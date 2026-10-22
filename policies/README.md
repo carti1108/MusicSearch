@@ -132,7 +132,7 @@ flowchart TD
 ---
 
 ## 3. 부속 문서
-- [아키텍처 결정 기록 (ADR)](../adr/ADR-0001-bff-and-redis-cache.md): BFF 서버 및 Redis 캐시 계층 채택 배경과 대안
+- [아키텍처 결정 기록 (ADR)](../adr/README.md): 아키텍처 및 핵심 기술 결정 인덱스 (ADR-0001 ~ 0006)
 - [ADR-0002](../adr/ADR-0002-ports-and-adapters-multi-module.md): 포트-어댑터 구조 및 Gradle 멀티모듈 채택 (추천 소스 교체 대비)
 - [미해결 과제 및 검토 안건](./open-questions.md) (`open-questions.md`)
 - [정책 변경 이력](./CHANGELOG.md) (`CHANGELOG.md`)
