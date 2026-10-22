@@ -5,24 +5,24 @@
 ---
 
 ## 2026-10-22
-- **`REC-001` 신설: 자체 음악 추천 알고리즘 및 무중단 폴백 정책 ([REC-001](./REC/REC-001-recommendation-engine.md))** (carti1108/MusicSearch-Docs#1)
+- **`REC-001` 신설: 자체 음악 추천 알고리즘 및 무중단 폴백 정책 ([REC-001](./REC/REC-001-recommendation-engine.md))** (carti1108/MusicSearch#9)
   - 다차원 무드/세부장르 태그 벡터 코사인 유사도 및 신선도 보정(Novelty 감쇄) 추천 알고리즘 규격화.
   - Gemini Flash Free API 기반 날씨·문맥 무드 증폭 파이프라인 수립.
   - 1.5초 타임아웃 및 로컬 서버 미구동 시 Last.fm API로의 투명한 무중단 Fallback 규정.
   - [ADR-0003](../adr/ADR-0003-custom-recommendation-engine.md) 아키텍처 결정 기록 수립 (Python FastAPI + SQLite 로컬 DB).
-- **`COM-009` 신설: 전역 음악 미리듣기 및 오디오 세션 정책 ([COM-009](./COM/COM-009-global-audio-preview.md))** (carti1108/MusicSearch-Docs#2)
+- **`COM-009` 신설: 전역 음악 미리듣기 및 오디오 세션 정책 ([COM-009](./COM/COM-009-global-audio-preview.md))** (carti1108/MusicSearch#10)
   - Apple iTunes Search API 연동을 통한 30초 고음질(256kbps m4a) 스트리밍 규격화.
   - 롱프레스(≥0.25초) Peek & Play 제스처 및 손 뗄 시 즉시 페이드아웃 정지 인터랙션 확립.
   - 단일 세션 오디오 배타성(`AVAudioSession.Category.playback`) 및 무음 모드 소리 출력 보장.
   - 최초 진입 1회 툴팁 학습 가이드 및 음원 미지원 시 도리도리(Shake)+토스트 예외 피드백 규정.
   - [ADR-0004](../adr/ADR-0004-global-audio-preview-and-itunes-search-api.md) 아키텍처 결정 기록 수립.
-- **`ARC-016`, `ARC-017` 신설: 전역 무충돌 원터치 보관 및 자유 커스텀 태그 시스템 ([ARC-016](./ARC/ARC-016-no-collision-one-touch-bookmark.md), [ARC-017](./ARC/ARC-017-custom-tagging-system.md))** (carti1108/MusicSearch-Docs#3)
+- **`ARC-016`, `ARC-017` 신설: 전역 무충돌 원터치 보관 및 자유 커스텀 태그 시스템 ([ARC-016](./ARC/ARC-016-no-collision-one-touch-bookmark.md), [ARC-017](./ARC/ARC-017-custom-tagging-system.md))** (carti1108/MusicSearch#11)
   - 카드 뷰 더블탭(0.35s) 및 리스트 좌측 스와이프를 통한 0.1초 즉시 보관 UX 규격화.
   - 단일탭(딥링크/디깅), 롱프레스(COM-009 미리듣기), 더블탭(보관) 3대 제스처 배타적 공존 확립.
   - 미리듣기 직후 2초 노출 후 소멸하는 시간차 순차 온보딩 넛지 도입.
   - 13개 고정 장르 폐지 및 무제한 `#` 커스텀 해시태그 체계 수립, 메인 가로 스크롤 태그 바 및 스마트 폴더(`FolderType.custom`) 연계.
   - [ADR-0005](../adr/ADR-0005-custom-tags-and-no-collision-bookmark.md) 아키텍처 결정 기록 수립 및 `OQ-ARC-003` 해결 완료 처리.
-- **`ARC-018` 신설: 보관함 클라이언트-서버 동기화 정책 ([ARC-018](./ARC/ARC-018-archive-client-server-sync.md))** (carti1108/MusicSearch-Docs#4)
+- **`ARC-018` 신설: 보관함 클라이언트-서버 동기화 정책 ([ARC-018](./ARC/ARC-018-archive-client-server-sync.md))** (carti1108/MusicSearch#12)
   - Local-First 즉시성 원칙, LWW(Last-Write-Wins) 충돌 해결, Soft Delete(30일 톰스톤 보존), 최초 계정 연동 시 일괄 업로드(Bulk Sync) 규격화.
   - [ADR-0006](../adr/ADR-0006-local-first-archive-sync.md) 연계 및 영구 저장소(PostgreSQL) 도입 근거 수립.
   - 자체 추천 엔진([REC-001](../REC/REC-001-recommendation-engine.md)) 유저 선호 데이터 수집 파이프라인 연계.
