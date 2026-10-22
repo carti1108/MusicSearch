@@ -44,8 +44,9 @@ flowchart TD
 | **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **11건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 교체 기반 연쇄 유사 음악 탐색 캐러셀 | [**DIG 가이드 ➔**](./DIG/README.md) |
+| **`REC`** | **추천 엔진** (Recommendation) | `MusicSearch-Recommend`, `Features/Digging` | **1건** | 콘텐츠 기반 추천(코사인 유사도 & 신선도 감쇄), Gemini AI 무드 증폭, 무중단 폴백 | [**REC 가이드 ➔**](./REC/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **1건** | Spotify OAuth 계정 연동 및 즉시 연동 해제 | [**SET 가이드 ➔**](./SET/README.md) |
-| **총계** | | | **65건** | 전수 표준화 및 신규 기능 정책 수립 완료 | |
+| **총계** | | | **66건** | 전수 표준화 및 신규 기능 정책 수립 완료 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -125,6 +126,9 @@ flowchart TD
 ### 📌 음악 디깅 (`DIG`)
 - [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): 시드 트랙 기반 연쇄 유사 음악 탐색
 - [**DIG-002**](./DIG/DIG-002-digging-ui-texts-and-errors.md): 디깅 화면 안내 및 에러 문구 규정
+
+### 📌 추천 엔진 (`REC`)
+- [**REC-001**](./REC/REC-001-recommendation-engine.md): 자체 음악 추천 알고리즘 및 무중단 폴백 정책 (코사인 유사도, Novelty 감쇄, Gemini 무드 증폭)
 
 ### 📌 설정 (`SET`)
 - [**SET-001**](./SET/SET-001-spotify-account-connection.md): Spotify 계정 연동 및 연동 해제 동작

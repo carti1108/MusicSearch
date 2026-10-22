@@ -5,6 +5,11 @@
 ---
 
 ## 2026-10-22
+- **`REC-001` 신설: 자체 음악 추천 알고리즘 및 무중단 폴백 정책 ([REC-001](./REC/REC-001-recommendation-engine.md))** (carti1108/MusicSearch-Docs#1)
+  - 다차원 무드/세부장르 태그 벡터 코사인 유사도 및 신선도 보정(Novelty 감쇄) 추천 알고리즘 규격화.
+  - Gemini Flash Free API 기반 날씨·문맥 무드 증폭 파이프라인 수립.
+  - 1.5초 타임아웃 및 로컬 서버 미구동 시 Last.fm API로의 투명한 무중단 Fallback 규정.
+  - [ADR-0003](../adr/ADR-0003-custom-recommendation-engine.md) 아키텍처 결정 기록 수립 (Python FastAPI + SQLite 로컬 DB).
 - **`COM-009` 신설: 전역 음악 미리듣기 및 오디오 세션 정책 ([COM-009](./COM/COM-009-global-audio-preview.md))** (carti1108/MusicSearch-Docs#2)
   - Apple iTunes Search API 연동을 통한 30초 고음질(256kbps m4a) 스트리밍 규격화.
   - 롱프레스(≥0.25초) Peek & Play 제스처 및 손 뗄 시 즉시 페이드아웃 정지 인터랙션 확립.
