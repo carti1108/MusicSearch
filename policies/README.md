@@ -38,14 +38,14 @@ flowchart TD
 
 | 접두어 | 도메인명 | 대상 모듈 | 정책 수 | 핵심 기능 요약 | 도메인 가이드 (Hub) |
 | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`ARC`** | **보관함** (Archive) | `Features/Archive` | **15건** | SwiftData 영구 저장, 4대 스마트 폴더, Spotify Export | [**ARC 가이드 ➔**](./ARC/README.md) |
+| **`ARC`** | **보관함** (Archive) | `Features/Archive` | **18건** | SwiftData 영구 저장, 4대 스마트 폴더, 커스텀 태그, 원터치 보관, Local-First 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
 | **`SRC`** | **트랙 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, Spotify→Last.fm 폴백, 무한스크롤 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`CHT`** | **음원 차트** (Chart) | `Features/Chart` | **12건** | 포디움 시상대(1~3위), 배경 블러 크로스페이드, 딥링크 | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **11건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **8건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉, 외부 API 타임아웃, 서버 Spotify 토큰, API 에러 규격 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 교체 기반 연쇄 유사 음악 탐색 캐러셀 | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **1건** | Spotify OAuth 계정 연동 및 즉시 연동 해제 | [**SET 가이드 ➔**](./SET/README.md) |
-| **총계** | | | **61건** | 전수 표준화 및 가독성 개편 완료 | |
+| **총계** | | | **64건** | 전수 표준화 및 신규 기능 정책 수립 완료 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -117,6 +117,9 @@ flowchart TD
 - [**ARC-013**](./ARC/ARC-013-export-progress-cancellation-results.md): Export 진행률 UI 표시, 작업 취소 및 완료 결과 안내
 - [**ARC-014**](./ARC/ARC-014-archive-system-alerts-and-texts.md): 보관함 영역 전체 시스템 얼럿 및 에러 문구 규정
 - [**ARC-015**](./ARC/ARC-015-predefined-genres-metadata-scope.md): 13종 기본 추천 장르 및 곡 메타데이터 범위
+- [**ARC-016**](./ARC/ARC-016-no-collision-one-touch-bookmark.md): 전역 무충돌 원터치 보관 제스처 및 시간차 온보딩 정책 (0.35s 더블탭, 좌측 스와이프)
+- [**ARC-017**](./ARC/ARC-017-custom-tagging-system.md): 자유 커스텀 태그 시스템 및 스마트 폴더 연계 정책 (무제한 해시태그, 가로 태그 바, FolderType.custom)
+- [**ARC-018**](./ARC/ARC-018-archive-client-server-sync.md): 보관함 클라이언트-서버 동기화 (Local-First, LWW 충돌 해결, Soft Delete)
 
 ### 📌 음악 디깅 (`DIG`)
 - [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): 시드 트랙 기반 연쇄 유사 음악 탐색

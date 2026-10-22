@@ -5,6 +5,12 @@
 ---
 
 ## 2026-10-22
+- **`ARC-016`, `ARC-017` 신설: 전역 무충돌 원터치 보관 및 자유 커스텀 태그 시스템 ([ARC-016](./ARC/ARC-016-no-collision-one-touch-bookmark.md), [ARC-017](./ARC/ARC-017-custom-tagging-system.md))** (carti1108/MusicSearch-Docs#3)
+  - 카드 뷰 더블탭(0.35s) 및 리스트 좌측 스와이프를 통한 0.1초 즉시 보관 UX 규격화.
+  - 단일탭(딥링크/디깅), 롱프레스(COM-009 미리듣기), 더블탭(보관) 3대 제스처 배타적 공존 확립.
+  - 미리듣기 직후 2초 노출 후 소멸하는 시간차 순차 온보딩 넛지 도입.
+  - 13개 고정 장르 폐지 및 무제한 `#` 커스텀 해시태그 체계 수립, 메인 가로 스크롤 태그 바 및 스마트 폴더(`FolderType.custom`) 연계.
+  - [ADR-0005](../adr/ADR-0005-custom-tags-and-no-collision-bookmark.md) 아키텍처 결정 기록 수립 및 `OQ-ARC-003` 해결 완료 처리.
 - **`ARC-018` 신설: 보관함 클라이언트-서버 동기화 정책 ([ARC-018](./ARC/ARC-018-archive-client-server-sync.md))** (carti1108/MusicSearch-Docs#4)
   - Local-First 즉시성 원칙, LWW(Last-Write-Wins) 충돌 해결, Soft Delete(30일 톰스톤 보존), 최초 계정 연동 시 일괄 업로드(Bulk Sync) 규격화.
   - [ADR-0006](../adr/ADR-0006-local-first-archive-sync.md) 연계 및 영구 저장소(PostgreSQL) 도입 근거 수립.
