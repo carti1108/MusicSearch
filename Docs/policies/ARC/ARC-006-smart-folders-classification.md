@@ -1,0 +1,56 @@
+# [ARC-006] 가상 스마트 폴더 4개 분류 체계
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 폴더 화면 (`ArchiveFolderFeature`, `ArchiveFolderView`) | `Features/Archive/ArchiveFolder` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+보관함은 사용자가 수동으로 폴더를 만들고 곡을 일일이 집어넣는 방식 대신, **저장된 트랙의 메타데이터를 기반으로 실시간 자동 분류되는 4대 스마트 폴더 체계**를 제공합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 스마트 폴더 탭 | 분류 기준 필드 | 하위 폴더 표시 명칭 포맷 | 예시 |
+| :--- | :--- | :--- | :--- |
+| **발매연도** | `releaseDate` | `{year}년 발매` | `2024년 발매` |
+| **청취연도** | `listenDate` | `{year}년 청취` | `2026년 청취` |
+| **장르별** | `genres` | `{genre}` | `Pop`, `Rock` |
+| **별점별** | `rating` | `★` 개수 표기 (5.0 ~ 0.5) | `★★★★★` (5점) |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 상단 세그먼트 컨트롤을 통해 4개 탭 간을 전환합니다.
+- 각 폴더 셀의 우측 서브타이틀에는 해당 분류에 포함된 트랙 수가 **`{count} 곡`** 형식으로 실시간 노출됩니다.
+- 트랙이 0개인 가상 폴더는 자동으로 목록에서 제외됩니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: 수동 커스텀 폴더 생성 기능은 미지원
+- **연관 정책 / 안건**:
+- [OQ-ARC-003: 커스텀 폴더 잔재 코드 검토](../open-questions.md#oq-arc-003-커스텀-폴더-기능-미구현잔재-코드-arc-006)
+- [ARC-007: 연도별 폴더 계층형 드릴다운](./ARC-007-year-folder-hierarchical-drilldown.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/ArchiveFolderFeature.swift:60-106; MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/Views/ArchiveFolderView.swift:21-45`
+
+### 주요 값 및 원문 표현식
+- `4개 탭: 발매연도('{year}년 발매'), 청취연도('{year}년 청취'), 장르별('{genre}'), 별점별('★★★★★')`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `open-question OQ-ARC-003 관련 (미사용 커스텀 폴더 코드 정리 또는 기능 추가 여부 검토)`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>
