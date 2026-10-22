@@ -1,0 +1,24 @@
+# Gradle (빌드 도구가 만드는 파일)
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Kotlin 컴파일러 캐시
+.kotlin/
+
+# IntelliJ IDEA (개인 IDE 설정)
+.idea/
+*.iml
+out/
+
+# OS 잡파일
+.DS_Store
+Thumbs.db
+
+# Spring Initializr 자동 생성 안내문
+HELP.md
+
+# 시크릿 (COM-005): 실제 값은 커밋 금지, 예시 파일만 허용
+.env
+.env.*
+!.env.example

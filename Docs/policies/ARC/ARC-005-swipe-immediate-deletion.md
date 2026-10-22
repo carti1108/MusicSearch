@@ -1,0 +1,56 @@
+# [ARC-005] 트랙 스와이프 즉시 삭제 및 낙관적 UI 업데이트
+
+| 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
+| :---: | :---: | :---: | :---: |
+| `확정` | 보관함 메인 뷰 (`ArchiveView`, `ArchiveFeature`) | `Features/Archive/ArchiveMain` | 2026-10-15 |
+
+---
+
+## 1. 정책 개요
+보관함 메인 트랙 목록에서 사용자가 트랙을 삭제할 때, **별도의 확인 팝업 없이 즉각적인 스와이프 제스처로 삭제**를 수행하고 낙관적 UI(Optimistic UI)로 즉시 화면에 반영합니다.
+
+---
+
+## 2. 상세 규칙 및 기준
+| 항목 | 규격 및 설정 | 비고 |
+| :--- | :--- | :--- |
+| **제스처 방식** | **좌측 부분 스와이프 (Trailing Swipe)** | '삭제' 버튼 노출 후 탭 |
+| **풀 스와이프 (`allowsFullSwipe`)** | **`false` (비활성화)** | 오작동 방지를 위해 끝까지 당겨 삭제하는 동작 차단 |
+| **확인 알럿 (Confirm Popup)** | **없음 (즉시 삭제)** | 탭 즉시 로컬 DB 삭제 태스크 실행 |
+| **화면 반영 방식** | **낙관적 UI 업데이트** | 비동기 DB 작업 완료 전 UI 목록에서 즉각 제거 |
+
+---
+
+## 3. 사용자 인터랙션 및 시스템 동작
+- 행을 왼쪽으로 스와이프하면 빨간색 **[삭제]** 버튼이 노출됩니다.
+- [삭제] 버튼 탭 시 해당 셀이 즉시 사라집니다.
+- 만약 DB 삭제 실패 시 화면 재진입(`.onAppear`) 시점에 원본 데이터를 다시 동기화하여 복구합니다.
+
+---
+
+## 4. 예외 및 연관 정책
+- **예외 사항**: DB 삭제 실패 시 `.onAppear` 시점에 원본 복원
+- **연관 정책 / 안건**:
+- [OQ-ARC-002: 삭제 확인 팝업/Undo 부재 검토](../open-questions.md#oq-arc-002-트랙-삭제-시-확인-팝업-부재-arc-005)
+- [ARC-008: 보관함 메인 목록 정렬](./ARC-008-main-list-sorting-and-dashboard.md)
+
+---
+
+<details>
+<summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
+
+### 구현 근거 코드
+- `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:112-118; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/ArchiveFeature.swift:122-133`
+
+### 주요 값 및 원문 표현식
+- `삭제 확인 팝업 없음 (즉시 삭제), 풀 스와이프 불가 (allowsFullSwipe: false)`
+
+### 검증 방법
+- `없음`
+
+### 비고
+- `open-question OQ-ARC-002 관련 (사용자 실수 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토)`
+
+### 변경 이력
+- `2026-10-15 코드베이스 scan 기반 초기 등록`
+</details>

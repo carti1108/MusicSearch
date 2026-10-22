@@ -1,0 +1,89 @@
+package com.musicsearch.back.infrastructure.cache
+
+import com.musicsearch.back.domain.curation.WeatherCuration
+import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.weather.Weather
+import com.musicsearch.back.domain.weather.WeatherCondition
+
+/**
+ * 캐시에 저장하는 JSON의 v2 모양 (v1에서 곡의 spotifyUrl 추가) (WTR-006 키 형식 버전).
+ *
+ * 도메인 모델을 그대로 저장하지 않는 이유: 도메인에 필드가 늘면 캐시 형식이 몰래 바뀐다.
+ * 이 클래스의 모양을 바꿀 때는 키 버전(v2)도 함께 올린다.
+ */
+internal data class CachedCurationV2(
+    val weather: CachedWeather,
+    val tracks: List<CachedTrack>,
+) {
+    data class CachedWeather(
+        val condition: String,
+        val temperature: Double,
+        val cityName: String,
+        val description: String,
+        val iconCode: String,
+    )
+
+    data class CachedTrack(
+        val id: String,
+        val title: String,
+        val artist: String,
+        val mbid: String? = null,
+        val imageUrl: String? = null,
+        val thumbnailUrl: String? = null,
+        val albumTitle: String? = null,
+        val albumType: String? = null,
+        val releaseDate: String? = null,
+        val spotifyUrl: String? = null,
+    )
+
+    /** @throws IllegalArgumentException 알 수 없는 날씨 상태 값 (캐시 Miss로 처리된다) */
+    fun toDomain(): WeatherCuration = WeatherCuration(
+        weather = Weather(
+            condition = WeatherCondition.valueOf(weather.condition),
+            temperature = weather.temperature,
+            cityName = weather.cityName,
+            description = weather.description,
+            iconCode = weather.iconCode,
+        ),
+        tracks = tracks.map {
+            Track(
+                id = it.id,
+                title = it.title,
+                artist = it.artist,
+                mbid = it.mbid,
+                imageUrl = it.imageUrl,
+                thumbnailUrl = it.thumbnailUrl,
+                albumTitle = it.albumTitle,
+                albumType = it.albumType,
+                releaseDate = it.releaseDate,
+                spotifyUrl = it.spotifyUrl,
+            )
+        },
+    )
+
+    companion object {
+        fun from(curation: WeatherCuration): CachedCurationV2 = CachedCurationV2(
+            weather = CachedWeather(
+                condition = curation.weather.condition.name,
+                temperature = curation.weather.temperature,
+                cityName = curation.weather.cityName,
+                description = curation.weather.description,
+                iconCode = curation.weather.iconCode,
+            ),
+            tracks = curation.tracks.map {
+                CachedTrack(
+                    id = it.id,
+                    title = it.title,
+                    artist = it.artist,
+                    mbid = it.mbid,
+                    imageUrl = it.imageUrl,
+                    thumbnailUrl = it.thumbnailUrl,
+                    albumTitle = it.albumTitle,
+                    albumType = it.albumType,
+                    releaseDate = it.releaseDate,
+                    spotifyUrl = it.spotifyUrl,
+                )
+            },
+        )
+    }
+}

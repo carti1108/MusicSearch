@@ -1,0 +1,102 @@
+# 정책 변경 이력 (CHANGELOG)
+
+모든 정책의 제정, 수정, 폐기 이력을 시간순으로 기록합니다.
+
+---
+
+## 2026-10-22
+- **`REC-001` 신설: 자체 음악 추천 알고리즘 및 무중단 폴백 정책 ([REC-001](./REC/REC-001-recommendation-engine.md))** (carti1108/MusicSearch-Docs#1)
+  - 다차원 무드/세부장르 태그 벡터 코사인 유사도 및 신선도 보정(Novelty 감쇄) 추천 알고리즘 규격화.
+  - Gemini Flash Free API 기반 날씨·문맥 무드 증폭 파이프라인 수립.
+  - 1.5초 타임아웃 및 로컬 서버 미구동 시 Last.fm API로의 투명한 무중단 Fallback 규정.
+  - [ADR-0003](../adr/ADR-0003-custom-recommendation-engine.md) 아키텍처 결정 기록 수립 (Python FastAPI + SQLite 로컬 DB).
+- **`COM-009` 신설: 전역 음악 미리듣기 및 오디오 세션 정책 ([COM-009](./COM/COM-009-global-audio-preview.md))** (carti1108/MusicSearch-Docs#2)
+  - Apple iTunes Search API 연동을 통한 30초 고음질(256kbps m4a) 스트리밍 규격화.
+  - 롱프레스(≥0.25초) Peek & Play 제스처 및 손 뗄 시 즉시 페이드아웃 정지 인터랙션 확립.
+  - 단일 세션 오디오 배타성(`AVAudioSession.Category.playback`) 및 무음 모드 소리 출력 보장.
+  - 최초 진입 1회 툴팁 학습 가이드 및 음원 미지원 시 도리도리(Shake)+토스트 예외 피드백 규정.
+  - [ADR-0004](../adr/ADR-0004-global-audio-preview-and-itunes-search-api.md) 아키텍처 결정 기록 수립.
+- **`ARC-016`, `ARC-017` 신설: 전역 무충돌 원터치 보관 및 자유 커스텀 태그 시스템 ([ARC-016](./ARC/ARC-016-no-collision-one-touch-bookmark.md), [ARC-017](./ARC/ARC-017-custom-tagging-system.md))** (carti1108/MusicSearch-Docs#3)
+  - 카드 뷰 더블탭(0.35s) 및 리스트 좌측 스와이프를 통한 0.1초 즉시 보관 UX 규격화.
+  - 단일탭(딥링크/디깅), 롱프레스(COM-009 미리듣기), 더블탭(보관) 3대 제스처 배타적 공존 확립.
+  - 미리듣기 직후 2초 노출 후 소멸하는 시간차 순차 온보딩 넛지 도입.
+  - 13개 고정 장르 폐지 및 무제한 `#` 커스텀 해시태그 체계 수립, 메인 가로 스크롤 태그 바 및 스마트 폴더(`FolderType.custom`) 연계.
+  - [ADR-0005](../adr/ADR-0005-custom-tags-and-no-collision-bookmark.md) 아키텍처 결정 기록 수립 및 `OQ-ARC-003` 해결 완료 처리.
+- **`ARC-018` 신설: 보관함 클라이언트-서버 동기화 정책 ([ARC-018](./ARC/ARC-018-archive-client-server-sync.md))** (carti1108/MusicSearch-Docs#4)
+  - Local-First 즉시성 원칙, LWW(Last-Write-Wins) 충돌 해결, Soft Delete(30일 톰스톤 보존), 최초 계정 연동 시 일괄 업로드(Bulk Sync) 규격화.
+  - [ADR-0006](../adr/ADR-0006-local-first-archive-sync.md) 연계 및 영구 저장소(PostgreSQL) 도입 근거 수립.
+  - 자체 추천 엔진([REC-001](../REC/REC-001-recommendation-engine.md)) 유저 선호 데이터 수집 파이프라인 연계.
+
+## 2026-10-18
+- **iOS 날씨 추천 BFF 연동 반영 (규칙 변경 없음, 근거 코드 정정)** (carti1108/MusicSearch#2)
+  - `WTR-002`, `WTR-003`, `WTR-004`, `WTR-005`, `WTR-006`, `WTR-007`: 삭제된 iOS 코드(`WeatherAPI` 직접 호출, `WeatherDTO`, `WeatherTagMapper`, `FetchCurrentWeatherUseCaseImpl`) 참조를 새 BFF 연동 코드로 교체. `WTR-004`는 적용 범위에서 iOS 제외.
+  - `COM-005`, `OQ-COM-001`: 앱에서 `OPENWEATHERMAP_API_KEY` 주입 제거 완료.
+- **검증 반영과 정정 (규칙 변경 없음)**
+  - `WTR-006`: 진짜 Redis 컨테이너 기반 통합 테스트와 실제 호출 수동 확인을 검증 방법에 기입, 낡은 `v1` 표기 정정.
+  - `COM-005`, `OQ-COM-001`, `ADR-0001`: 미이관 경로에서 앱에 남는 자격증명을 Spotify뿐 아니라 **Last.fm까지** 정정(검색·차트·디깅 사용). 날씨 키(`OPENWEATHERMAP_API_KEY`)만 iOS 연동 후 제거 가능.
+- **`WTR-011` 개정: 가수 매칭을 주 가수명 기준으로 개선**
+  - 원본 가수 표기에서 `feat.`, `ft.`, `featuring`과 그 뒤를 제거한 값으로 Spotify 가수 목록과 비교. 별칭 차이는 오탐 방지를 위해 허용하지 않음.
+
+## 2026-10-17
+- **ADR-0002 신설** ([ADR-0002](../adr/ADR-0002-ports-and-adapters-multi-module.md))
+  - 포트-어댑터 구조 및 Gradle 멀티모듈(`:domain`, `:infrastructure`, `:api`, `:app`) 채택.
+  - 정책 내용 변경 없음. `ADR-0001` 향후 과제에 ADR-0002 연결.
+- **ADR-0002 구조 전환 반영 (규칙 변경 없음)**
+  - `WTR-003`, `COM-005`, `COM-006`: 실제 클래스명, 구현 근거 코드, 검증 테스트 기입.
+  - `WTR-010`: 적용 범위를 Last.fm 어댑터(`:infrastructure`)로 갱신.
+- **`WTR-004` 개정: 천둥·안개 무드 태그 풀 추가**
+  - 초기 등록 시 빠진 천둥(`rock, metal, dark ambient, storm`)·안개(`dream pop, shoegaze, ambient, electronic`) 행 추가 (iOS 기존 값 채택).
+  - "기타 / 알수없음"을 `unknown`으로 명확화, 적용 범위에 BFF Last.fm 어댑터 추가.
+  - iOS `WeatherTagMapper`의 이슬비·흐림·눈 풀은 정책 기준으로 수정 예정 (carti1108/MusicSearch#1).
+- **Last.fm 어댑터 구현 반영 (규칙 변경 없음)**
+  - `WTR-004`, `WTR-010`: BFF 근거 코드(`LastFmTagMapper`, `LastFmTrackNormalizer`, `LastFmTrackRecommender`)와 검증 테스트 기입. 결정적 해시는 이름 기반 UUID로 구현.
+- **Spotify 보강(Phase 3-4) 정책 보강**
+  - `COM-007` 신설: 서버 Spotify 앱 토큰 관리 (메모리 보관, 만료 60초 전 갱신, 동시 갱신 1회, 401 시 1회 재발급 후 재시도).
+  - `WTR-011` 신설: Spotify 메타데이터 보강 규칙 (쿼리 형식, 가수 일치 검증, 채울 필드, 보강 단계 3초 상한, 곡 단위 실패 시 원본 유지).
+  - `WTR-005` 개정: WTR-011, COM-007 연결.
+  - `COM-006` 개정: 401 재시도 예외(COM-007), 보강 단계 3초 상한(WTR-011) 명시.
+  - 총 정책 수 58건 ➔ 60건 (`COM` 6건 ➔ 7건, `WTR` 10건 ➔ 11건).
+- **Spotify 보강 구현 반영 (규칙 변경 없음)**
+  - `COM-007`, `WTR-011`: BFF 근거 코드(`SpotifyTokenProvider`, `TrackMetadataEnricher`, `SpotifyMetadataEnricher`)와 검증 테스트 기입.
+- **캐시(Phase 4) 정책 보강**
+  - `WTR-006` 개정: 격자 반올림 세부(십진 문자열 기준, 0에서 먼 쪽, 음수 대칭)와 키 표기(소수점 2자리, -0.00 통일), 키 형식 버전 `v1`, Redis 장애 시 fail-open과 명령 타임아웃 0.5초, 보강 0곡 결과 TTL 5분, NaN·무한대 입력 거부, 적용 범위를 ADR-0002 구조로 갱신.
+  - `WTR-011` 개정: 보강 0곡 결과의 캐시 TTL 5분 연결.
+  - `ADR-0001`: 트레이드오프에 fail-open 추가.
+- **캐시와 파이프라인 구현 반영 (규칙 변경 없음)**
+  - `WTR-006`, `WTR-005`: BFF 근거 코드(`GridCoordinate`, `CurateMusicForWeatherUseCase`, `RedisCurationCache`, `CachedCurationV1`)와 검증 테스트 기입. Redis 연결 타임아웃도 0.5초로 둠.
+- **API(Phase 5) 정책 보강**
+  - `COM-008` 신설: BFF API 에러 응답 규격 (본문 `{code, message}`, 400/404/502/500 매핑, 내부 정보 미노출).
+  - `WTR-005` 개정: 요청과 응답 스키마 명시 (camelCase, null 명시, `releaseDate` ISO 8601 축약 그대로, `spotifyUrl` 추가, `moodTag` 제외).
+  - `WTR-011` 개정: 채우는 필드에 `spotifyUrl` 추가.
+  - `WTR-006` 개정: 캐시 키 `v1` ➔ `v2` (캐시 값 모양 변경).
+  - `WTR-007` 개정: BFF 연동 후 서버 에러 코드 표시 규칙 추가.
+  - 총 정책 수 60건 ➔ 61건 (`COM` 7건 ➔ 8건).
+- **API 구현 반영**
+  - `COM-008` 보완: 지원하지 않는 HTTP 메서드를 `NOT_FOUND`에 포함, 외부 장애 구분 기준을 도메인 에러 종류(`kind`)로 명시, 구현 근거와 검증 테스트 기입.
+  - `WTR-005`, `WTR-006`, `WTR-011`: 컨트롤러·응답 DTO, 캐시 v2, `spotifyUrl` 매핑의 근거 코드와 검증 테스트 기입.
+
+## 2026-10-16
+- **BFF 서버 도입에 따른 정책 개정 및 ADR 신설** ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
+  - `WTR-005` 개정: 클라이언트 직접 병렬 호출(50곡) ➔ BFF 단일 엔드포인트(20곡 정제).
+  - `WTR-006` 개정: 서버 Redis 30분 TTL 캐시 및 GPS 소수점 2자리 격자화 추가, 클라이언트 네트워크 캐시 폐기.
+  - `COM-005` 신설: 외부 API 자격증명(Spotify Secret, OpenWeatherMap/Last.fm Key) 서버 은닉.
+  - `COM-004`, `WTR-004` 비고 갱신, `OQ-WTR-004` 해소, `OQ-COM-001` 신규 등록.
+  - 총 정책 수 55건 ➔ 56건 (`COM` 4건 ➔ 5건).
+- **외부 API 연동(Phase 3) 정책 보강**
+  - `WTR-003` 개정: 날씨 분류를 서버가 수행하도록 변경, 날씨 응답 필드(`condition`, `temperature`, `cityName`, `description`, `iconCode`) 명세, 분류 범위를 코드 기준(정확 범위)으로 정정 (동작 변경 없음).
+  - `WTR-005` 개정: 날씨 요약 응답 필드를 `WTR-003` 정의로 명확화.
+  - `WTR-006` 개정: 격자 좌표를 외부 API 호출에도 사용하도록 명시.
+  - `COM-006` 신설: 외부 API 호출 타임아웃(연결 2초, 응답 3초) 및 재시도 없음 표준.
+  - 총 정책 수 56건 ➔ 57건 (`COM` 5건 ➔ 6건).
+- **Last.fm 연동(Phase 3-3) 정책 보강**
+  - `WTR-010` 신설: Last.fm 수신 곡 정제 및 식별자 규칙 (결정적 id, 빈 값·중복 제거, 이미지는 Spotify 우선, 0곡이면 실패).
+  - `COM-006` 개정: 실패 판정에 "HTTP 200 + 에러 본문" 추가.
+  - `WTR-005` 개정: 곡 정제(WTR-010) 연결, 곡 이미지는 Spotify 우선.
+  - `OQ-SRC-003` 비고 갱신: 날씨 추천 경로는 해소, 검색 경로는 미해결.
+  - 총 정책 수 57건 ➔ 58건 (`WTR` 9건 ➔ 10건).
+
+## 2026-10-15
+- **초기 등록 (기존 코드베이스 scan 기반)**
+  - 총 7개 영역(`COM`, `SRC`, `CHT`, `WTR`, `ARC`, `DIG`, `SET`), 55건 정책 초안/확정 등록.
+  - 10개 핵심 검토 과제(`open-questions.md`) 도출.
+  - 서비스 정책 단일 진실 공급원(SSOT) 체계 수립.

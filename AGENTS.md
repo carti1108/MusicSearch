@@ -26,7 +26,23 @@
 
 ---
 
-## 3. 빌드·테스트
+## 3. 저장소 구조 (모노레포)
+
+```text
+MusicSearch/            # 저장소 루트
+├── MusicSearch/        # iOS 앱 소스 (Tuist 모듈)
+├── Tuist/, Workspace.swift
+├── Back/               # 백엔드 (Kotlin/Spring Boot, Gradle). 자체 CLAUDE.md 있음
+└── Docs/               # 정책(SSOT)·ADR·가이드. 서브모듈 아님, 같은 저장소의 일반 폴더
+```
+
+- iOS 빌드·테스트는 맥에서만 한다. `Docs/`와 `Back/` 편집은 어느 기기에서든 가능하다.
+- 기기를 바꾸기 전에는 작업 브랜치를 commit·push하고, 이동한 기기에서 `git pull --rebase`로 시작한다.
+- 백엔드 명령은 `Back/`에서 실행한다 (`./gradlew test`).
+
+---
+
+## 4. 빌드·테스트
 
 ```bash
 tuist generate   # 프로젝트/워크스페이스 생성
