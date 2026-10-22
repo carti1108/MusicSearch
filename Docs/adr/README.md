@@ -29,6 +29,7 @@ MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 핵심 아키텍�
 | **ADR-0004** | iTunes Search API 기반 인앱 오디오 미리듣기 및 롱프레스(Peek & Play) UX 채택 | `승인` | 2026-10-22 | `MusicSearch` (iOS 전역) | [COM-009](../policies/COM/COM-009-global-audio-preview.md), [ARC-016](../policies/ARC/ARC-016-no-collision-one-touch-bookmark.md) | [상세보기](./ADR-0004-global-audio-preview-and-itunes-search-api.md) |
 | **ADR-0005** | 자유 커스텀 태깅 기반 보관함 고도화 및 무충돌 원터치 보관(더블탭/스와이프) UX 채택 | `승인` | 2026-10-22 | `MusicSearch` (iOS 전역) | [ARC-016](../policies/ARC/ARC-016-no-collision-one-touch-bookmark.md), [ARC-017](../policies/ARC/ARC-017-custom-tagging-system.md), [COM-009](../policies/COM/COM-009-global-audio-preview.md) | [상세보기](./ADR-0005-custom-tags-and-no-collision-bookmark.md) |
 | **ADR-0006** | Local-First 보관함 동기화 및 오프라인-온라인 일관성 보장 | `승인` | 2026-10-22 | `MusicSearch`, `MusicSearch-Back` | [ARC-018](../policies/ARC/ARC-018-archive-client-server-sync.md), [REC-001](../policies/REC/REC-001-recommendation-engine.md) | [상세보기](./ADR-0006-local-first-archive-sync.md) |
+| **ADR-0007** | iOS·Backend·Docs 3개 저장소를 단일 모노레포로 통합 | `승인` | 2026-10-22 | 저장소 전체 | 해당 없음 | [상세보기](./ADR-0007-monorepo-consolidation.md) |
 
 ---
 
