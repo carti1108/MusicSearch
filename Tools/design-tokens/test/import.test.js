@@ -84,3 +84,13 @@ test('import fails when a required token disappears', () => {
   assert.match(r.stderr, /Missing required token: semantic\.color\.text\.primary/);
   assert.equal(statSync(TOKENS_PATH).mtimeMs, before);
 });
+
+test('import fails when the tokens cannot generate Swift', () => {
+  const ex = loadFixtures();
+  setValue(ex, 'semantic', 'typography/title/md/fontFamily', 'Inter');
+  const before = statSync(TOKENS_PATH).mtimeMs;
+  const r = spawnSync('node', ['import-cli.js', writeTemp(ex)], { cwd: TOOL_DIR, encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Unsupported fontFamily "Inter" at typography\.title\.md/);
+  assert.equal(statSync(TOKENS_PATH).mtimeMs, before);
+});

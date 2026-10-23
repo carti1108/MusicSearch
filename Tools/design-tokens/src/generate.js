@@ -10,16 +10,16 @@ export const TOKENS_PATH = fromTool('../../Docs/design-system/tokens/tokens.json
 export const SWIFT_PATH = fromTool('../../MusicSearch/Core/DesignSystem/Sources/Tokens/Generated/DesignTokens.swift');
 const TEXT_STYLES = JSON.parse(readFileSync(fromTool('config/ios-text-styles.json'), 'utf8'));
 
-// Validates tokens.json and returns the Swift source generated from it.
+// Validates a token file (tokens.json by default) and returns the Swift source generated from it.
 // Throws with every validation error when the tokens are invalid.
-export async function generateSwift() {
-  const errors = validateTokens(JSON.parse(readFileSync(TOKENS_PATH, 'utf8')));
+export async function generateSwift(tokensPath = TOKENS_PATH) {
+  const errors = validateTokens(JSON.parse(readFileSync(tokensPath, 'utf8')));
   if (errors.length > 0) {
     throw new Error(`Invalid tokens:\n${errors.join('\n')}`);
   }
 
   const sd = new StyleDictionary({
-    source: [TOKENS_PATH],
+    source: [tokensPath],
     log: { verbosity: 'silent' },
     hooks: {
       formats: {
