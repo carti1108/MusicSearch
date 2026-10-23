@@ -1062,25 +1062,18 @@ async function buildChartScreen() {
   head.appendChild(await text('지금 가장 뜨거운\n트랙과 아티스트', 'headline/md'));
   const seg = block(s, 'segmented');
   addFill(seg, variant(SETS.SegmentedControl, 'content=icon').createInstance());
-  const podium = block(s, 'podium', {}, 'HORIZONTAL');
-  podium.primaryAxisAlignItems = 'CENTER';
-  podium.counterAxisAlignItems = 'MAX';
-  podium.itemSpacing = 10;
-  podium.paddingTop = 32;
+  // Initial state: the podium sits centred in the space above the tab bar; ranks 4+ appear
+  // only after scrolling (see "Chart · scrolled").
+  const stage = block(s, 'stage', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
+  stage.layoutGrow = 1;
+  stage.paddingBottom = 34 + 62;
+  const podium = autoLayout('HORIZONTAL', 'podium', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'MAX', itemSpacing: 10 });
+  stage.appendChild(podium);
   for (const [rank, name, art] of [['2', 'Olivia Rodrigo', 3], ['1', 'Ariana Grande', 7], ['3', 'The Weeknd', 5]]) {
     const p = setProps(variant(SETS.PodiumCard, `rank=${rank}`).createInstance(), { name });
     const a = p.findOne((n) => n.name === 'artwork');
     if (a) a.fills = [artGradient(art)];
     podium.appendChild(p);
-  }
-  const list = block(s, 'list', { itemSpacing: 8 });
-  const rows = [['Beauty and a Beat', 'Justin Bieber', '4', 'down', 1], ['Fame Is a Gun', 'Addison Rae', '5', 'down', 2], ['Girl Like Me', 'PinkPantheress', '6', 'up', 4]];
-  for (const [title, artist, rank, trend, art] of rows) {
-    const row = trackRow('compact', 'default', { title, subtitle: artist, rank: true, trend: true, trailing: false }, art);
-    row.findOne((n) => n.name === 'rank').findOne((n) => n.type === 'TEXT').characters = rank;
-    const t = row.findOne((n) => n.name === 'trend');
-    if (t) t.swapComponent(variant(SETS.TrendIndicator, `trend=${trend}`));
-    addFill(list, row);
   }
 }
 
