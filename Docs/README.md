@@ -28,11 +28,12 @@ Docs/
 │   ├── ADR-0004-global-audio-preview-and-itunes-search-api.md  # iTunes Search API 기반 미리듣기
 │   ├── ADR-0005-custom-tags-and-no-collision-bookmark.md  # 커스텀 태그 및 무충돌 원터치 보관
 │   ├── ADR-0006-local-first-archive-sync.md  # Local-First 보관함 동기화
-│   └── ADR-0007-monorepo-consolidation.md  # 단일 모노레포 통합
+│   ├── ADR-0007-monorepo-consolidation.md  # 단일 모노레포 통합
+│   └── ADR-0008-figma-ssot-and-token-codegen.md  # Figma SSOT 토큰 파이프라인
 ├── design-system/         # 🎨 플랫폼 중립 디자인 시스템 명세 (Figma SSOT, 토큰·컴포넌트)
 │   ├── README.md          # 흐름, 이름 규칙, 명령, 컴포넌트 목록
 │   ├── tokens/tokens.json # 디자인 토큰 (DTCG)
-│   └── components/        # 컴포넌트별 명세 15건
+│   └── components/        # 컴포넌트별 명세 16건
 ├── RIBs-Guide.md          # 📐 iOS RIBs 아키텍처 구현 및 라우팅 가이드
 └── README.md              # 문서 개요
 ```
