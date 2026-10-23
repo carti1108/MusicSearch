@@ -1,6 +1,6 @@
 # Toast
 
-> 상태: 초안 · Figma: [Toast](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=7-39) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `Toast` · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 짧은 결과 알림 (신규). 원터치 보관 피드백·넛지(ARC-016)에 쓴다.

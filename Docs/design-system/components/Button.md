@@ -1,6 +1,6 @@
 # Button
 
-> 상태: 초안 · Figma: [Button](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=6-45) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `Button` · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 사용자 동작 하나를 실행하는 버튼.
@@ -12,7 +12,7 @@
 - ArchiveView 플로팅 + 버튼
 
 ## 해부도
-1. 배경
+1. 배경 (primary·floating = 흰색, secondary·icon = 글래스 medium, destructive = status.error)
 2. 라벨 또는 아이콘
 3. 로딩 인디케이터 (loading)
 
@@ -20,8 +20,9 @@
 
 | 속성 (Figma 변형 속성) | 값 | 비고 |
 |---|---|---|
-| `kind` | primary | secondary | destructive | icon | floating | primary = accent 채움, secondary = surface.overlay, destructive = status.error, icon = 원형 아이콘, floating = 화면 위 원형 + |
+| `kind` | primary | secondary | destructive | icon | floating | primary = 흰 캡슐(저장), secondary = 글래스 캡슐(취소), icon = 글래스 원형 44pt (검색·폴더·뒤로·닫기, 아이콘 교체), floating = 흰 원형 56pt + |
 | `state` | default | pressed | disabled | loading | pressed는 0.96 스케일 (기존 BouncyButtonStyle 유지) |
+| `label` | Text 속성 |  |
 
 ## 사용 토큰
 - `semantic.color.accent.primary`

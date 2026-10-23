@@ -2,7 +2,7 @@
 
 iOS와 Android가 함께 구현하는 플랫폼 중립 디자인 시스템 명세입니다. 설계 배경은 [디자인 시스템 설계 문서](../superpowers/specs/2026-10-23-design-system-design.md)를 참고합니다.
 
-- **Figma**: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) — 페이지 `Tokens`(변수·타입 견본), `Components`(컴포넌트 15종), `Screens`(차트·검색·보관함·디깅)
+- **Figma**: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) — 페이지 `Tokens`(변수·타입 견본), `Components`(컴포넌트 16종 + 아이콘 + 시스템 탭 바 참고), `Screens`(날씨·차트·차트 스크롤·검색·디깅·보관함). `Components`·`Screens`는 [`Tools/figma-builder`](../../Tools/figma-builder/README.md) 플러그인이 생성한다
 - **상태**: 초안 (Figma 확정 전)
 
 ---
@@ -89,7 +89,10 @@ Figma MCP 커넥터로 내보내지 않는 이유는 [ADR-0008](../adr/ADR-0008-
 | [Toast](./components/Toast.md) | 짧은 결과 알림 (신규) |
 | [RankBadge](./components/RankBadge.md) | 차트 순위 |
 | [TrendIndicator](./components/TrendIndicator.md) | 순위 등락 |
+| [PodiumCard](./components/PodiumCard.md) | 차트 1~3위 카드 |
 | [GlassContainer](./components/GlassContainer.md) | 콘텐츠 카드 표면 |
 | [BlurredBackdrop](./components/BlurredBackdrop.md) | 화면 배경 장식 |
+
+`System / TabBar`는 시스템 탭 바(떠 있는 Liquid Glass)의 앱 스타일(`color.tabBar.selected` #7DDEF5, `color.tabBar.normal` 흰색 60%)을 기록한 참고용이며 디자인 시스템 컴포넌트로 구현하지 않습니다.
 
 공통 원칙: 컴포넌트는 시각 상태만 갖고 제스처는 기능 모듈의 셀/화면이 처리합니다. 디자인 시스템 모듈은 도메인 모델에 의존하지 않고 원시 값(제목, 아티스트, 이미지 소스)만 받습니다.

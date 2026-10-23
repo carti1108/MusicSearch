@@ -1,6 +1,6 @@
 # TrendIndicator
 
-> 상태: 초안 · Figma: [TrendIndicator](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=4-32) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `TrendIndicator` · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 순위 등락 표시 (▲/▼/–).

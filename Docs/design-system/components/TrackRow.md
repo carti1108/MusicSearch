@@ -1,6 +1,6 @@
 # TrackRow
 
-> 상태: 초안 · Figma: [TrackRow](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=5-86) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `TrackRow` · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 목록에서 트랙 하나를 보여주는 기본 행. 앱 전체 트랙 목록의 단일 기준.
@@ -13,20 +13,22 @@
 - ArchiveSearchView·ArchiveTrackSearchView의 인라인 행
 
 ## 해부도
-1. GlassContainer 표면 (전체 배경)
-2. Artwork (leading)
-3. 제목 (1줄, 말줄임)
-4. 보조 텍스트 (아티스트, 1줄)
-5. 보조 정보 슬롯 (선택: 장르 칩, 평점, 순위)
-6. trailing 슬롯 (선택: 더보기 버튼, 재생 표시, 보관 표시)
+1. GlassContainer 표면 (전체 배경, playing이면 medium)
+2. RankBadge `kind=list` (선택, `rank`)
+3. Artwork (compact 48 / regular 56)
+4. 제목·부제 (각 1줄, 말줄임)
+5. meta: 장르 Chip `kind=tag` + 평점 `★ 3.0` (선택, `meta` — 보관함)
+6. TrendIndicator (선택, `trend` — 차트)
+7. trailing: 더보기 / 재생 중 이퀄라이저 / 보관 아이콘 (선택, `trailing`)
 
 ## 변형·상태
 
 | 속성 (Figma 변형 속성) | 값 | 비고 |
 |---|---|---|
-| `size` | compact | regular | compact = 아트 48pt, regular = 아트 56pt |
-| `state` | default | playing | saved | playing: 이퀄라이저 표시 + surface medium (COM-009), saved: 보관 아이콘 (ARC-016) |
-| `surface` | weak | medium | 목록 기본은 weak. playing이면 medium |
+| `size` | compact | regular | compact = 차트 순위 행, regular = 검색·보관함 |
+| `state` | default | playing | saved | playing: 이퀄라이저(accent.tint) + surface medium (COM-009), saved: 보관 아이콘 (ARC-016) |
+| `rank / meta / trend / trailing` | Boolean 속성 | 기본값 false / false / false / true. 화면별 조합: 차트 = rank+trend, 보관함 = meta, 검색 = trailing |
+| `title / subtitle` | Text 속성 |  |
 
 ## 사용 토큰
 - `semantic.color.text.primary`
@@ -47,6 +49,7 @@
 - `semantic.effect.card.medium.blur`
 - `semantic.effect.card.shadow.radius`
 - `semantic.effect.card.shadow.y`
+- `semantic.color.accent.tint`
 
 ## 접근성
 - VoiceOver: 행 전체를 하나의 요소로 묶고 "제목, 아티스트" 순으로 읽는다. playing/saved는 값으로 덧붙인다 ("재생 중", "보관됨").

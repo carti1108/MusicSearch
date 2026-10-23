@@ -1,6 +1,6 @@
 # SearchField
 
-> 상태: 초안 · Figma: [SearchField](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=6-62) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `SearchField` · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 검색어 입력창 하나. 앱의 모든 검색 입력의 기준.
@@ -11,9 +11,10 @@
 - TrackSearchViewController의 UISearchController 수동 스타일링
 
 ## 해부도
-1. 돋보기 아이콘
-2. 입력 텍스트 / 플레이스홀더
-3. 지우기 버튼 (filled일 때)
+1. 캡슐 배경 (surface.overlay, radius.full)
+2. 돋보기 아이콘
+3. 입력 텍스트 / 플레이스홀더 "아티스트, 곡 제목 검색"
+4. 지우기 버튼 (filled일 때)
 
 ## 변형·상태
 
@@ -22,13 +23,13 @@
 | `state` | empty | focused | filled | focused는 border.default 테두리 |
 
 ## 사용 토큰
-- `semantic.color.surface.raised`
+- `semantic.color.surface.overlay`
 - `semantic.color.border.default`
 - `semantic.color.text.primary`
 - `semantic.color.text.secondary`
 - `semantic.typography.body.md`
 - `semantic.space.sm`
-- `semantic.radius.md`
+- `semantic.radius.full`
 - `semantic.size.touchTarget`
 
 ## 접근성
@@ -40,6 +41,9 @@
 
 ## 제스처
 해당 없음.
+
+## 비고
+검색 화면에서는 오른쪽에 Button `kind=icon`(닫기)이 붙는다.
 
 ## Android 매핑
 BasicTextField 기반 커스텀 Composable.

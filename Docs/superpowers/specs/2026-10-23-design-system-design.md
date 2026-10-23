@@ -122,3 +122,13 @@ MusicSearch는 같은 앱을 iOS(Swift)와 Android(Kotlin) 네이티브로 각�
 
 ## 7. 범위 밖으로 발견된 문제
 - 정책 ARC-016은 `확정` 상태이고 "구현 근거 코드"로 5개 파일(예: `Core/DesignSystem/Sources/BookmarkFeedbackOverlay.swift`)을 적고 있으나 모두 존재하지 않는다. 이슈 #5가 열려 있어 정책 상태 표기가 잘못된 것으로 보인다. 이 프로젝트에서 고치지 않으며, 사용자가 별도로 처리 여부를 정한다.
+
+## 8. 변경 이력
+
+### 2026-10-24 — Figma 초안을 실제 앱 기준으로 재구성
+- **이유**: 첫 Figma 초안은 앱 화면을 보지 않고 코드 조사만으로 조립해 실제 앱과 많이 달랐다 (사용자 지적). README 스크린샷과 앱 코드 값을 기준으로 다시 만들었다.
+- **방법**: Figma MCP Starter 한도(월 20회) 때문에 Figma 개발 플러그인(`Tools/figma-builder`)을 만들어 사용자가 데스크톱 앱에서 실행한다. 사용자는 Figma를 직접 다루지 않으므로, 확정 단계(계획 Task 7)는 "사용자가 Figma를 보고 말로 피드백 → Claude가 플러그인에 반영"으로 바뀐다.
+- **토큰 추가** (앱 코드의 리터럴을 토큰화, 필수 토큰으로 지정): `color.accent.tint`(#7DDEF5, 탭 선택색), `color.tabBar.selected/normal`, `color.weather.{clear,clouds,rain,thunderstorm,snow}.{top,bottom}`, 타이포 `display.xl`(62), `rank.lg`(54 Black), `rank.md`(42 Black).
+- **컴포넌트 변경**: PodiumCard 추가(PodiumCell 대체) → 16종. TrackRow는 `surface` 축을 없애고(playing이면 medium) Boolean 속성 `rank`/`meta`/`trend`/`trailing`로 차트·보관함·검색 행을 하나로 표현. TrackCard는 `layout=overlay|caption` 추가, 캐러셀은 커버플로우(회전은 레이아웃 담당). Button `secondary`·`icon`은 글래스. RankBadge는 `kind=list|podium-first|podium-other`(흰색·회색 숫자). BlurredBackdrop은 `source=image|weather|dark`이고 image는 대표 곡 아트(차트 1위, 디깅 시드).
+- **시스템 참고**: 떠 있는 탭 바(`System / TabBar`)는 시스템 크롬이라 구현 대상이 아니며 앱 스타일만 기록한다.
+- **열린 항목**: `color.rank.*`(노랑·회색·주황) 토큰은 실제 앱 화면에서 쓰이지 않아 어떤 컴포넌트도 참조하지 않는다. 유지·삭제는 사용자 결정. 설정(Settings)·기록 추가 시트는 스크린샷이 없어 Screens에 없다.

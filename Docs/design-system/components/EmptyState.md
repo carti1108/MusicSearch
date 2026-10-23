@@ -1,6 +1,6 @@
 # EmptyState
 
-> 상태: 초안 · Figma: [EmptyState](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=7-12) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `EmptyState` · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 보여줄 내용이 없을 때의 안내.
