@@ -15,6 +15,21 @@
         },
         "$type": "color",
         "$value": "{color.gray.1000}"
+      },
+      "tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR"
+          ],
+          "com.figma.codeSyntax": {
+            "iOS": "DSColor.accentTint"
+          }
+        },
+        "$type": "color",
+        "$value": "{color.cyan.300}"
       }
     },
     "background": {
@@ -404,6 +419,176 @@
         "$type": "color",
         "$value": "{color.green.500}"
       }
+    },
+    "tabBar": {
+      "selected": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "iOS": "DSColor.tabBarSelected"
+          }
+        },
+        "$type": "color",
+        "$value": "{color.cyan.300}"
+      },
+      "normal": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL"
+          ],
+          "com.figma.codeSyntax": {
+            "iOS": "DSColor.tabBarNormal"
+          }
+        },
+        "$type": "color",
+        "$value": "{color.white-alpha.a60}"
+      }
+    },
+    "weather": {
+      "clear": {
+        "top": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherClearTop"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.clear-top}"
+        },
+        "bottom": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherClearBottom"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.clear-bottom}"
+        }
+      },
+      "clouds": {
+        "top": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherCloudsTop"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.clouds-top}"
+        },
+        "bottom": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherCloudsBottom"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.clouds-bottom}"
+        }
+      },
+      "rain": {
+        "top": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherRainTop"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.rain-top}"
+        },
+        "bottom": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherRainBottom"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.rain-bottom}"
+        }
+      },
+      "thunderstorm": {
+        "top": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherThunderstormTop"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.thunderstorm-top}"
+        },
+        "bottom": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherThunderstormBottom"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.thunderstorm-bottom}"
+        }
+      },
+      "snow": {
+        "top": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherSnowTop"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.snow-top}"
+        },
+        "bottom": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSColor.weatherSnowBottom"
+            }
+          },
+          "$type": "color",
+          "$value": "{color.weather.snow-bottom}"
+        }
+      }
     }
   },
   "typography": {
@@ -656,6 +841,68 @@
           },
           "$type": "number",
           "$value": 40
+        }
+      },
+      "xl": {
+        "fontFamily": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_FAMILY"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.displayXl"
+            }
+          },
+          "$type": "text",
+          "$value": "SF Pro"
+        },
+        "fontSize": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_SIZE"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.displayXl"
+            }
+          },
+          "$type": "number",
+          "$value": 62
+        },
+        "lineHeight": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "LINE_HEIGHT"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.displayXl"
+            }
+          },
+          "$type": "number",
+          "$value": 64
+        },
+        "fontWeight": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_WEIGHT"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.displayXl"
+            }
+          },
+          "$type": "fontWeights",
+          "$value": "800"
+        },
+        "letterSpacing": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "LETTER_SPACING"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.displayXl"
+            }
+          },
+          "$type": "number",
+          "$value": -2.48
         }
       }
     },
@@ -974,6 +1221,132 @@
           },
           "$type": "number",
           "$value": 22
+        }
+      }
+    },
+    "rank": {
+      "lg": {
+        "fontFamily": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_FAMILY"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankLg"
+            }
+          },
+          "$type": "text",
+          "$value": "SF Pro"
+        },
+        "fontSize": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_SIZE"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankLg"
+            }
+          },
+          "$type": "number",
+          "$value": 54
+        },
+        "lineHeight": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "LINE_HEIGHT"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankLg"
+            }
+          },
+          "$type": "number",
+          "$value": 56
+        },
+        "fontWeight": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_WEIGHT"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankLg"
+            }
+          },
+          "$type": "fontWeights",
+          "$value": "900"
+        },
+        "letterSpacing": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "LETTER_SPACING"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankLg"
+            }
+          },
+          "$type": "number",
+          "$value": 0
+        }
+      },
+      "md": {
+        "fontFamily": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_FAMILY"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankMd"
+            }
+          },
+          "$type": "text",
+          "$value": "SF Pro"
+        },
+        "fontSize": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_SIZE"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankMd"
+            }
+          },
+          "$type": "number",
+          "$value": 42
+        },
+        "lineHeight": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "LINE_HEIGHT"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankMd"
+            }
+          },
+          "$type": "number",
+          "$value": 44
+        },
+        "fontWeight": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FONT_WEIGHT"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankMd"
+            }
+          },
+          "$type": "fontWeights",
+          "$value": "900"
+        },
+        "letterSpacing": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "LETTER_SPACING"
+            ],
+            "com.figma.codeSyntax": {
+              "iOS": "DSTypography.rankMd"
+            }
+          },
+          "$type": "number",
+          "$value": 0
         }
       }
     }

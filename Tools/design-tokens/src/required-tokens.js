@@ -4,8 +4,10 @@
 const expand = (prefix, names) => names.map((name) => `${prefix}.${name}`);
 
 const TYPOGRAPHY_STYLES = [
-  'display.lg', 'headline.md', 'title.md', 'body.lg', 'body.md', 'body.sm', 'label.md', 'label.sm', 'mono.sm',
+  'display.xl', 'display.lg', 'headline.md', 'title.md', 'body.lg', 'body.md', 'body.sm', 'label.md', 'label.sm', 'mono.sm',
+  'rank.lg', 'rank.md',
 ];
+const WEATHER_CONDITIONS = ['clear', 'clouds', 'rain', 'thunderstorm', 'snow'];
 const TYPOGRAPHY_PROPERTIES = ['fontFamily', 'fontSize', 'lineHeight', 'fontWeight', 'letterSpacing'];
 
 export const REQUIRED_TOKENS = [
@@ -13,7 +15,9 @@ export const REQUIRED_TOKENS = [
   ...expand('semantic.color.surface', ['base', 'raised', 'overlay']),
   ...expand('semantic.color.text', ['primary', 'secondary', 'disabled', 'onAccent']),
   ...expand('semantic.color.border', ['subtle', 'default']),
-  'semantic.color.accent.primary',
+  ...expand('semantic.color.accent', ['primary', 'tint']),
+  ...expand('semantic.color.tabBar', ['selected', 'normal']),
+  ...WEATHER_CONDITIONS.flatMap((condition) => expand(`semantic.color.weather.${condition}`, ['top', 'bottom'])),
   ...expand('semantic.color.status', ['error', 'errorContainer', 'onErrorContainer', 'success']),
   ...expand('semantic.color.trend', ['up', 'down', 'flat']),
   ...expand('semantic.color.rank', ['first', 'second', 'third', 'other']),

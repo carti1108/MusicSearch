@@ -5,6 +5,7 @@ import CoreGraphics
 
 public enum DSColor {
     public static let accentPrimary = DSColorToken(rgb: 0xFFFFFF, alpha: 1.0)
+    public static let accentTint = DSColorToken(rgb: 0x7DDEF5, alpha: 1.0)
     public static let backgroundBase = DSColorToken(rgb: 0x000000, alpha: 1.0)
     public static let borderDefault = DSColorToken(rgb: 0x3A3A3C, alpha: 1.0)
     public static let borderSubtle = DSColorToken(rgb: 0x2C2C2E, alpha: 1.0)
@@ -25,6 +26,8 @@ public enum DSColor {
     public static let surfaceBase = DSColorToken(rgb: 0x121212, alpha: 1.0)
     public static let surfaceOverlay = DSColorToken(rgb: 0x2C2C2E, alpha: 1.0)
     public static let surfaceRaised = DSColorToken(rgb: 0x1C1C1E, alpha: 1.0)
+    public static let tabBarNormal = DSColorToken(rgb: 0xFFFFFF, alpha: 0.6)
+    public static let tabBarSelected = DSColorToken(rgb: 0x7DDEF5, alpha: 1.0)
     public static let textDisabled = DSColorToken(rgb: 0x48484A, alpha: 1.0)
     public static let textOnAccent = DSColorToken(rgb: 0x000000, alpha: 1.0)
     public static let textPrimary = DSColorToken(rgb: 0xFFFFFF, alpha: 1.0)
@@ -32,6 +35,16 @@ public enum DSColor {
     public static let trendDown = DSColorToken(rgb: 0xFF453A, alpha: 1.0)
     public static let trendFlat = DSColorToken(rgb: 0x8E8E93, alpha: 1.0)
     public static let trendUp = DSColorToken(rgb: 0x30D158, alpha: 1.0)
+    public static let weatherClearBottom = DSColorToken(rgb: 0x1A66CC, alpha: 1.0)
+    public static let weatherClearTop = DSColorToken(rgb: 0x3399E6, alpha: 1.0)
+    public static let weatherCloudsBottom = DSColorToken(rgb: 0x33404D, alpha: 1.0)
+    public static let weatherCloudsTop = DSColorToken(rgb: 0x667380, alpha: 1.0)
+    public static let weatherRainBottom = DSColorToken(rgb: 0x1A2633, alpha: 1.0)
+    public static let weatherRainTop = DSColorToken(rgb: 0x334D66, alpha: 1.0)
+    public static let weatherSnowBottom = DSColorToken(rgb: 0x4D6680, alpha: 1.0)
+    public static let weatherSnowTop = DSColorToken(rgb: 0x8099B3, alpha: 1.0)
+    public static let weatherThunderstormBottom = DSColorToken(rgb: 0x0D0D1A, alpha: 1.0)
+    public static let weatherThunderstormTop = DSColorToken(rgb: 0x331A4D, alpha: 1.0)
 }
 
 public enum DSSpacing {
@@ -72,9 +85,12 @@ public enum DSTypography {
     public static let bodyMd = DSTypographyToken(family: .system, size: 16, lineHeight: 24, weight: 400, letterSpacing: 0, textStyle: .callout)
     public static let bodySm = DSTypographyToken(family: .system, size: 14, lineHeight: 20, weight: 400, letterSpacing: 0, textStyle: .subheadline)
     public static let displayLg = DSTypographyToken(family: .system, size: 36, lineHeight: 40, weight: 800, letterSpacing: -1.44, textStyle: .largeTitle)
+    public static let displayXl = DSTypographyToken(family: .system, size: 62, lineHeight: 64, weight: 800, letterSpacing: -2.48, textStyle: .largeTitle)
     public static let headlineMd = DSTypographyToken(family: .system, size: 24, lineHeight: 30, weight: 600, letterSpacing: -0.48, textStyle: .title2)
     public static let labelMd = DSTypographyToken(family: .system, size: 13, lineHeight: 16, weight: 600, letterSpacing: 0, textStyle: .footnote)
     public static let labelSm = DSTypographyToken(family: .system, size: 12, lineHeight: 16, weight: 600, letterSpacing: 0.96, textStyle: .caption1)
     public static let monoSm = DSTypographyToken(family: .monospaced, size: 11, lineHeight: 14, weight: 500, letterSpacing: 0, textStyle: .caption2)
+    public static let rankLg = DSTypographyToken(family: .system, size: 54, lineHeight: 56, weight: 900, letterSpacing: 0, textStyle: .largeTitle)
+    public static let rankMd = DSTypographyToken(family: .system, size: 42, lineHeight: 44, weight: 900, letterSpacing: 0, textStyle: .largeTitle)
     public static let titleMd = DSTypographyToken(family: .system, size: 17, lineHeight: 22, weight: 600, letterSpacing: 0, textStyle: .headline)
 }

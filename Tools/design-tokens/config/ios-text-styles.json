@@ -7,5 +7,8 @@
   "body.sm": "subheadline",
   "label.md": "footnote",
   "label.sm": "caption1",
-  "mono.sm": "caption2"
+  "mono.sm": "caption2",
+  "display.xl": "largeTitle",
+  "rank.lg": "largeTitle",
+  "rank.md": "largeTitle"
 }
