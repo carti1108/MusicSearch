@@ -1,6 +1,6 @@
 # BlurredBackdrop
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [BlurredBackdrop](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=7-46) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 화면 전체 배경 장식.

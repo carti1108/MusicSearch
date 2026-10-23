@@ -1,6 +1,6 @@
 # LoadingIndicator
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [LoadingIndicator](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=7-17) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 진행 중임을 알리는 표시.

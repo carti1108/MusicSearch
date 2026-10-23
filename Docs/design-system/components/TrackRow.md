@@ -1,6 +1,6 @@
 # TrackRow
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [TrackRow](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=5-86) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 목록에서 트랙 하나를 보여주는 기본 행. 앱 전체 트랙 목록의 단일 기준.

@@ -1,6 +1,6 @@
 # TrackCard
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [TrackCard](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=5-129) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 큰 앨범아트 중심의 트랙 카드. 디깅 캐러셀·추천 카드에 쓴다.

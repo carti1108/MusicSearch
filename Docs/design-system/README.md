@@ -2,7 +2,7 @@
 
 iOS와 Android가 함께 구현하는 플랫폼 중립 디자인 시스템 명세입니다. 설계 배경은 [디자인 시스템 설계 문서](../superpowers/specs/2026-10-23-design-system-design.md)를 참고합니다.
 
-- **Figma**: (Task 5에서 링크)
+- **Figma**: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) — 페이지 `Tokens`(변수·타입 견본), `Components`(컴포넌트 15종), `Screens`(차트·검색·보관함·디깅)
 - **상태**: 초안 (Figma 확정 전)
 
 ---
@@ -39,6 +39,13 @@ flowchart LR
 | `npm run build` | 검증 후 `MusicSearch/Core/DesignSystem/Sources/Tokens/Generated/DesignTokens.swift` 생성 |
 | `npm run check` | 생성 결과와 커밋된 파일이 다르면 실패 |
 | `npm run import -- <파일들>` | Figma 내보내기 파일을 정규화해 `tokens.json`에 반영 (Task 6에서 추가) |
+
+## Figma 파일 메모
+
+- 변수 컬렉션: `primitive`(원시 팔레트, 스코프 숨김), `semantic`(기능이 쓰는 토큰). 각각 모드 1개 `dark`. 모든 `semantic` 변수에 iOS 코드 문법(`DSColor.textPrimary` 등)이 설정되어 있습니다.
+- 텍스트 스타일 9개는 `typography/*` 변수(크기·행간·자간·굵기)에 바인딩되어 있습니다.
+- **폰트 대체**: SF Pro·SF Mono는 공유 Figma 파일에서 렌더링되지 않아 미리보기는 Inter·Roboto Mono로 그립니다. 토큰의 `fontFamily` 값(`SF Pro`, `SF Mono`)은 iOS 시스템 폰트를 뜻하며 텍스트 스타일에 바인딩하지 않습니다.
+- 콘텐츠 카드 표면(채움·테두리·그림자·블러)은 모든 컴포넌트에서 같은 `color/card/*`, `effect/card/*` 변수에 바인딩되어 있어, 변수만 바꾸면 모든 카드가 함께 바뀝니다.
 
 ## 글래스 적용 범위
 

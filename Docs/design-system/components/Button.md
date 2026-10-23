@@ -1,6 +1,6 @@
 # Button
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [Button](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=6-45) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 사용자 동작 하나를 실행하는 버튼.

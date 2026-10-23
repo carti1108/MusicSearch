@@ -1,6 +1,6 @@
 # SegmentedControl
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [SegmentedControl](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=6-73) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 같은 화면 안 2~4개 보기 전환.

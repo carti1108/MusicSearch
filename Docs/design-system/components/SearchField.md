@@ -1,6 +1,6 @@
 # SearchField
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [SearchField](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=6-62) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 검색어 입력창 하나. 앱의 모든 검색 입력의 기준.

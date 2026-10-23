@@ -35,4 +35,6 @@ export const CONTRAST_PAIRS = [
   pair('text.onAccent', 'accent.primary'),
   pair('status.error', 'surface.base'),
   pair('status.onErrorContainer', 'status.errorContainer'),
+  // Rank numbers carry information (RankBadge spec), so they must stay readable.
+  pair('rank.other', 'background.base'),
 ];

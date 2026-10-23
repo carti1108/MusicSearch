@@ -1,6 +1,6 @@
 # RankBadge
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [RankBadge](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=4-25) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 차트 순위 숫자 표시.

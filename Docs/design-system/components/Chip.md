@@ -1,6 +1,6 @@
 # Chip
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [Chip](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=4-42) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 짧은 라벨 하나. 필터 선택, 태그 표시, 직접 입력한 태그(삭제 가능)에 쓴다.

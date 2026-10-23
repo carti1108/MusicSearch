@@ -1,6 +1,6 @@
 # GlassContainer
 
-> 상태: 초안 · Figma: (Task 5에서 링크) · 토큰: [tokens.json](../tokens/tokens.json)
+> 상태: 초안 · Figma: [GlassContainer](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz?node-id=4-16) · 토큰: [tokens.json](../tokens/tokens.json)
 
 ## 목적
 콘텐츠 카드 표면 스타일의 유일한 정의 지점.
