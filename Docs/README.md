@@ -23,7 +23,16 @@ Docs/
 │   └── COM/               # 🛠️ 전역 공통 (Common) 정책 가이드 & 상세 8건
 ├── adr/                   # 🧭 아키텍처 결정 기록 (ADR: 왜 이 기술/구조를 선택했는가)
 │   ├── ADR-0001-bff-and-redis-cache.md  # BFF 서버 및 Redis 캐시 계층 채택
-│   └── ADR-0002-ports-and-adapters-multi-module.md  # 포트-어댑터 구조 및 Gradle 멀티모듈 채택
+│   ├── ADR-0002-ports-and-adapters-multi-module.md  # 포트-어댑터 구조 및 Gradle 멀티모듈 채택
+│   ├── ADR-0003-custom-recommendation-engine.md  # 자체 추천 엔진 및 로컬 백엔드/Gemini AI 채택
+│   ├── ADR-0004-global-audio-preview-and-itunes-search-api.md  # iTunes Search API 기반 미리듣기
+│   ├── ADR-0005-custom-tags-and-no-collision-bookmark.md  # 커스텀 태그 및 무충돌 원터치 보관
+│   ├── ADR-0006-local-first-archive-sync.md  # Local-First 보관함 동기화
+│   └── ADR-0007-monorepo-consolidation.md  # 단일 모노레포 통합
+├── design-system/         # 🎨 플랫폼 중립 디자인 시스템 명세 (Figma SSOT, 토큰·컴포넌트)
+│   ├── README.md          # 흐름, 이름 규칙, 명령, 컴포넌트 목록
+│   ├── tokens/tokens.json # 디자인 토큰 (DTCG)
+│   └── components/        # 컴포넌트별 명세 15건
 ├── RIBs-Guide.md          # 📐 iOS RIBs 아키텍처 구현 및 라우팅 가이드
 └── README.md              # 문서 개요
 ```

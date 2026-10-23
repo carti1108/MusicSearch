@@ -1,0 +1,68 @@
+# MusicSearch 디자인 시스템
+
+iOS와 Android가 함께 구현하는 플랫폼 중립 디자인 시스템 명세입니다. 설계 배경은 [디자인 시스템 설계 문서](../superpowers/specs/2026-10-23-design-system-design.md)를 참고합니다.
+
+- **Figma**: (Task 5에서 링크)
+- **상태**: 초안 (Figma 확정 전)
+
+---
+
+## 흐름
+
+```mermaid
+flowchart LR
+    F["Figma 변수·컴포넌트<br/>(SSOT)"] -->|내보내기 + npm run import| J["tokens/tokens.json<br/>(DTCG)"]
+    J -->|npm run build| S["DesignTokens.swift<br/>(iOS, 생성물 커밋)"]
+    J -.->|후속: Android| K["Kotlin 토큰"]
+    S --> C["SwiftUI 컴포넌트"]
+```
+
+- 기준은 Figma입니다. Figma 확정 후에는 `tokens.json`을 손으로 고치지 않고, Figma에서 내보내 `npm run import`로 반영합니다.
+- 기능 코드는 `semantic` 토큰만 씁니다. `primitive`는 `semantic`이 참조하는 원시 팔레트이며 코드로 생성하지 않습니다.
+
+## 이름 대응 규칙
+
+| Figma 변수 (컬렉션 `semantic`) | tokens.json | Swift |
+|---|---|---|
+| `color/text/primary` | `semantic.color.text.primary` | `DSColor.textPrimary` |
+| `space/md` | `semantic.space.md` | `DSSpacing.md` |
+| `typography/title/md/fontSize` 외 4개 | `semantic.typography.title.md.*` | `DSTypography.titleMd` |
+
+카테고리별 Swift 타입: `color` → `DSColor`, `space` → `DSSpacing`, `radius` → `DSRadius`, `size` → `DSSize`, `effect` → `DSEffect`, `typography` → `DSTypography`.
+
+## 명령 (`Tools/design-tokens/`)
+
+| 명령 | 하는 일 |
+|---|---|
+| `npm test` | 도구 단위 테스트 |
+| `npm run validate` | 필수 토큰, 참조, 숫자 타입, 글자 대비(WCAG AA 4.5:1) 검사 |
+| `npm run build` | 검증 후 `MusicSearch/Core/DesignSystem/Sources/Tokens/Generated/DesignTokens.swift` 생성 |
+| `npm run check` | 생성 결과와 커밋된 파일이 다르면 실패 |
+| `npm run import -- <파일들>` | Figma 내보내기 파일을 정규화해 `tokens.json`에 반영 (Task 6에서 추가) |
+
+## 글래스 적용 범위
+
+- **시스템 크롬** (내비게이션 바, 탭 바, 세그먼트 컨트롤, 툴바 버튼): iOS 26+ Apple Liquid Glass를 그대로 쓰고 커스텀하지 않습니다.
+- **콘텐츠 카드**: 자체 표면 스타일을 씁니다. 표면 스타일은 [GlassContainer](./components/GlassContainer.md) 한 곳에서만 정의하며, 다른 컴포넌트는 표면을 직접 그리지 않습니다. 스타일이 바뀌면 이 한 곳만 고칩니다.
+
+## 컴포넌트
+
+| 컴포넌트 | 용도 |
+|---|---|
+| [TrackRow](./components/TrackRow.md) | 목록의 트랙 행 |
+| [TrackCard](./components/TrackCard.md) | 큰 아트 중심 트랙 카드 |
+| [Artwork](./components/Artwork.md) | 앨범아트 이미지 |
+| [Chip](./components/Chip.md) | 필터·태그·입력 칩 |
+| [SearchField](./components/SearchField.md) | 검색 입력창 |
+| [Button](./components/Button.md) | 버튼 |
+| [SegmentedControl](./components/SegmentedControl.md) | 보기 전환 (시스템, 사용 규칙만) |
+| [SectionHeader](./components/SectionHeader.md) | 구역 제목 |
+| [EmptyState](./components/EmptyState.md) | 빈 화면 안내 |
+| [LoadingIndicator](./components/LoadingIndicator.md) | 로딩 표시 |
+| [Toast](./components/Toast.md) | 짧은 결과 알림 (신규) |
+| [RankBadge](./components/RankBadge.md) | 차트 순위 |
+| [TrendIndicator](./components/TrendIndicator.md) | 순위 등락 |
+| [GlassContainer](./components/GlassContainer.md) | 콘텐츠 카드 표면 |
+| [BlurredBackdrop](./components/BlurredBackdrop.md) | 화면 배경 장식 |
+
+공통 원칙: 컴포넌트는 시각 상태만 갖고 제스처는 기능 모듈의 셀/화면이 처리합니다. 디자인 시스템 모듈은 도메인 모델에 의존하지 않고 원시 값(제목, 아티스트, 이미지 소스)만 받습니다.
