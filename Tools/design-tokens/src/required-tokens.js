@@ -20,7 +20,6 @@ export const REQUIRED_TOKENS = [
   ...WEATHER_CONDITIONS.flatMap((condition) => expand(`semantic.color.weather.${condition}`, ['top', 'bottom'])),
   ...expand('semantic.color.status', ['error', 'errorContainer', 'onErrorContainer', 'success']),
   ...expand('semantic.color.trend', ['up', 'down', 'flat']),
-  ...expand('semantic.color.rank', ['first', 'second', 'third', 'other']),
   'semantic.color.brand.spotify',
   ...expand('semantic.color.card', ['weak.fill', 'weak.stroke', 'medium.fill', 'medium.stroke', 'shadow']),
   ...expand('semantic.space', ['xxs', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl']),
@@ -39,6 +38,4 @@ export const CONTRAST_PAIRS = [
   pair('text.onAccent', 'accent.primary'),
   pair('status.error', 'surface.base'),
   pair('status.onErrorContainer', 'status.errorContainer'),
-  // Rank numbers carry information (RankBadge spec), so they must stay readable.
-  pair('rank.other', 'background.base'),
 ];

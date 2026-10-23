@@ -34,7 +34,7 @@
 해당 없음.
 
 ## 비고
-앱 화면에서는 순위 숫자가 흰색·회색이다. 기존 `rankColor(_:)`(systemYellow/Gray/Orange)에 대응하는 `color.rank.*` 토큰은 현재 어떤 컴포넌트도 쓰지 않는다 (유지 여부 미정).
+앱 화면에서는 순위 숫자가 흰색·회색이다. 기존 `rankColor(_:)`(systemYellow/Gray/Orange)에 대응하던 `color.rank.*` 토큰은 쓰이지 않아 삭제했다 (2026-10-24). 이전 시 `rankColor(_:)` 중복 코드도 함께 제거한다.
 
 ## Android 매핑
 Composable `RankBadge(rank)`.

@@ -26,6 +26,11 @@ const PRIMITIVE_ADDITIONS = [
   ['color/weather/snow-top', '#8099B3'], ['color/weather/snow-bottom', '#4D6680'],
 ];
 const WEATHER = ['clear', 'clouds', 'rain', 'thunderstorm', 'snow'];
+// Removed by decision (2026-10-24): rank colors are not used by the shipped app.
+const REMOVED_VARIABLES = [
+  ['semantic', 'color/rank/first'], ['semantic', 'color/rank/second'], ['semantic', 'color/rank/third'], ['semantic', 'color/rank/other'],
+  ['primitive', 'color/yellow/500'], ['primitive', 'color/orange/500'],
+];
 const SEMANTIC_COLOR_ADDITIONS = [
   ['color/accent/tint', 'color/cyan/300', ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR']],
   ['color/tabBar/selected', 'color/cyan/300', ['TEXT_FILL', 'SHAPE_FILL']],
@@ -79,6 +84,10 @@ async function setupVariables() {
     throw new Error('primitive/semantic 컬렉션이 없습니다. "MusicSearch Design System" 파일에서 실행하세요.');
   }
   ALL = await figma.variables.getLocalVariablesAsync();
+  for (const [collection, name] of REMOVED_VARIABLES) {
+    const v = findVar(collection, name);
+    if (v) { v.remove(); ALL = ALL.filter((x) => x !== v); }
+  }
 
   for (const [name, hex] of PRIMITIVE_ADDITIONS) ensureVariable('primitive', name, 'COLOR', hexToRgba(hex), []);
   for (const [name, target, scopes] of SEMANTIC_COLOR_ADDITIONS) {
