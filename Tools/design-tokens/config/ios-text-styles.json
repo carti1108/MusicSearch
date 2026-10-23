@@ -1,0 +1,11 @@
+{
+  "display.lg": "largeTitle",
+  "headline.md": "title2",
+  "title.md": "headline",
+  "body.lg": "body",
+  "body.md": "callout",
+  "body.sm": "subheadline",
+  "label.md": "footnote",
+  "label.sm": "caption1",
+  "mono.sm": "caption2"
+}

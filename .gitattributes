@@ -1,0 +1,2 @@
+# Generated design tokens are compared byte-for-byte by Tools/design-tokens (npm run check)
+MusicSearch/Core/DesignSystem/Sources/Tokens/Generated/*.swift text eol=lf
