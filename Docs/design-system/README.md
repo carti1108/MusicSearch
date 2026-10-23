@@ -38,7 +38,27 @@ flowchart LR
 | `npm run validate` | 필수 토큰, 참조, 숫자 타입, 글자 대비(WCAG AA 4.5:1) 검사 |
 | `npm run build` | 검증 후 `MusicSearch/Core/DesignSystem/Sources/Tokens/Generated/DesignTokens.swift` 생성 |
 | `npm run check` | 생성 결과와 커밋된 파일이 다르면 실패 |
-| `npm run import -- <파일들>` | Figma 내보내기 파일을 정규화해 `tokens.json`에 반영 (Task 6에서 추가) |
+| `npm run import -- <내보내기 폴더>` | Tokens Studio 내보내기를 정규화·검증해 `tokens.json`에 반영 (검증 실패 시 파일을 바꾸지 않음) |
+
+## Figma → 코드 반영 절차
+
+Figma 변수를 바꾼 뒤 아래 순서로 반영합니다. 같은 Figma 상태를 다시 내보내면 `tokens.json`은 바이트 단위로 같게 나옵니다.
+
+1. Figma에서 **Tokens Studio for Figma** 플러그인을 실행합니다 (Ctrl + / → `Tokens Studio`).
+2. Settings에서 **Token Format = W3C DTCG**인지 확인합니다.
+3. Styles & Variables → **Import variables**에서 `primitive`, `semantic` 컬렉션을 가져옵니다.
+4. Tools → **Export to file/folder**로 폴더째 내보냅니다 (`$metadata.json`, `primitive/dark.json`, `semantic/dark.json`이 생김).
+5. `Tools/design-tokens/`에서 실행합니다.
+   ```bash
+   npm run import -- <내보낸 폴더>
+   npm run build
+   npm run check
+   ```
+6. `tokens.json`과 `DesignTokens.swift`의 변경을 함께 커밋합니다.
+
+가져오기가 하는 일: 컬렉션 이름을 참조에 붙이기(`{color.gray.0}` → `{primitive.color.gray.0}`), 색을 대문자 hex로(불투명이면 6자리), 숫자를 소수 셋째 자리로, `fontWeights`·`text` 타입을 `number`·`fontFamily`로, Figma 전용 `$extensions` 제거, 키 정렬.
+
+Figma MCP 커넥터로 내보내지 않는 이유는 [ADR-0008](../adr/ADR-0008-figma-ssot-and-token-codegen.md)을 참고합니다.
 
 ## Figma 파일 메모
 

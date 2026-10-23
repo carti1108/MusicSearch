@@ -15,7 +15,7 @@ public enum DSColor {
     public static let cardWeakFill = DSColorToken(rgb: 0xFFFFFF, alpha: 0.071)
     public static let cardWeakStroke = DSColorToken(rgb: 0xFFFFFF, alpha: 0.141)
     public static let rankFirst = DSColorToken(rgb: 0xFFD60A, alpha: 1.0)
-    public static let rankOther = DSColorToken(rgb: 0x9C9CA1, alpha: 1.0)
+    public static let rankOther = DSColorToken(rgb: 0x8E8E93, alpha: 1.0)
     public static let rankSecond = DSColorToken(rgb: 0xA1A1A6, alpha: 1.0)
     public static let rankThird = DSColorToken(rgb: 0xFF9F0A, alpha: 1.0)
     public static let statusError = DSColorToken(rgb: 0xFF453A, alpha: 1.0)
