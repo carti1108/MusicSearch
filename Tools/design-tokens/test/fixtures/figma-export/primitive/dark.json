@@ -1,0 +1,154 @@
+{
+  "color": {
+    "black-alpha": {
+      "a20": {
+        "$type": "color",
+        "$value": "#00000033"
+      }
+    },
+    "gray": {
+      "0": {
+        "$type": "color",
+        "$value": "#000000"
+      },
+      "50": {
+        "$type": "color",
+        "$value": "#0a0a0a"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#121212"
+      },
+      "150": {
+        "$type": "color",
+        "$value": "#1c1c1e"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#2c2c2e"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#3a3a3c"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#48484a"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#8e8e93"
+      },
+      "550": {
+        "$type": "color",
+        "$value": "#9c9ca1"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#a1a1a6"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#ebebf5"
+      },
+      "1000": {
+        "$type": "color",
+        "$value": "#ffffff"
+      }
+    },
+    "green": {
+      "500": {
+        "$type": "color",
+        "$value": "#30d158"
+      },
+      "spotify": {
+        "$type": "color",
+        "$value": "#1db954"
+      }
+    },
+    "red": {
+      "300": {
+        "$type": "color",
+        "$value": "#ff8a80"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#ff453a"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#3a0a0a"
+      }
+    },
+    "white-alpha": {
+      "a07": {
+        "$type": "color",
+        "$value": "#ffffff12"
+      },
+      "a12": {
+        "$type": "color",
+        "$value": "#ffffff1f"
+      },
+      "a14": {
+        "$type": "color",
+        "$value": "#ffffff24"
+      },
+      "a30": {
+        "$type": "color",
+        "$value": "#ffffff4d"
+      },
+      "a60": {
+        "$type": "color",
+        "$value": "#ffffff99"
+      }
+    },
+    "cyan": {
+      "300": {
+        "$type": "color",
+        "$value": "#7ddef5"
+      }
+    },
+    "weather": {
+      "clear-top": {
+        "$type": "color",
+        "$value": "#3399e6"
+      },
+      "clear-bottom": {
+        "$type": "color",
+        "$value": "#1a66cc"
+      },
+      "clouds-top": {
+        "$type": "color",
+        "$value": "#667380"
+      },
+      "clouds-bottom": {
+        "$type": "color",
+        "$value": "#33404d"
+      },
+      "rain-top": {
+        "$type": "color",
+        "$value": "#334d66"
+      },
+      "rain-bottom": {
+        "$type": "color",
+        "$value": "#1a2633"
+      },
+      "thunderstorm-top": {
+        "$type": "color",
+        "$value": "#331a4d"
+      },
+      "thunderstorm-bottom": {
+        "$type": "color",
+        "$value": "#0d0d1a"
+      },
+      "snow-top": {
+        "$type": "color",
+        "$value": "#8099b3"
+      },
+      "snow-bottom": {
+        "$type": "color",
+        "$value": "#4d6680"
+      }
+    }
+  }
+}

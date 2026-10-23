@@ -12,7 +12,20 @@ let project = Project(
             bundleId: "\(ProjectEnvironment.bundlePrefix).MSDesignSystem",
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
-            sources: ["DesignSystem/**"],
+            sources: ["DesignSystem/Sources/**"],
+            settings: ProjectEnvironment.projectSettings
+        ),
+        .target(
+            name: "MSDesignSystemTests",
+            destinations: [.iPhone],
+            product: .unitTests,
+            bundleId: "\(ProjectEnvironment.bundlePrefix).MSDesignSystemTests",
+            deploymentTargets: ProjectEnvironment.deploymentTarget,
+            infoPlist: .default,
+            sources: ["DesignSystem/Tests/**"],
+            dependencies: [
+                .target(name: "MSDesignSystem")
+            ],
             settings: ProjectEnvironment.projectSettings
         ),
         .target(

@@ -1,0 +1,16 @@
+{
+  "name": "musicsearch-design-tokens",
+  "private": true,
+  "type": "module",
+  "description": "MusicSearch design token validation and platform code generation",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node validate-cli.js ../../Docs/design-system/tokens/tokens.json",
+    "build": "node build.js",
+    "check": "node check.js",
+    "import": "node import-cli.js"
+  },
+  "devDependencies": {
+    "style-dictionary": "5.6.0"
+  }
+}
