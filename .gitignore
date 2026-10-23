@@ -82,3 +82,6 @@ build_temp/
 # macOS
 .DS_Store
 **/.DS_Store
+
+# Superpowers brainstorming companion
+.superpowers/
