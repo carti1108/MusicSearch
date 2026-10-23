@@ -66,12 +66,6 @@
         "$value": "#1db954"
       }
     },
-    "orange": {
-      "500": {
-        "$type": "color",
-        "$value": "#ff9f0a"
-      }
-    },
     "red": {
       "300": {
         "$type": "color",
@@ -106,12 +100,6 @@
       "a60": {
         "$type": "color",
         "$value": "#ffffff99"
-      }
-    },
-    "yellow": {
-      "500": {
-        "$type": "color",
-        "$value": "#ffd60a"
       }
     },
     "cyan": {

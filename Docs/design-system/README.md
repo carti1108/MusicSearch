@@ -46,15 +46,16 @@ Figma 변수를 바꾼 뒤 아래 순서로 반영합니다. 같은 Figma 상태
 
 1. Figma에서 **Tokens Studio for Figma** 플러그인을 실행합니다 (Ctrl + / → `Tokens Studio`).
 2. Settings에서 **Token Format = W3C DTCG**인지 확인합니다.
-3. Styles & Variables → **Import variables**에서 `primitive`, `semantic` 컬렉션을 가져옵니다.
-4. Tools → **Export to file/folder**로 폴더째 내보냅니다 (`$metadata.json`, `primitive/dark.json`, `semantic/dark.json`이 생김).
-5. `Tools/design-tokens/`에서 실행합니다.
+3. Tokens 탭의 기존 토큰 세트(`primitive/dark`, `semantic/dark`)를 오른쪽 클릭 → **Delete**로 지웁니다. Import는 추가·갱신만 하고 Figma에서 지운 변수를 지우지 않으므로, 지우지 않으면 삭제한 토큰이 내보내기에 남습니다.
+4. Styles & Variables → **Import variables**에서 `primitive`, `semantic` 컬렉션을 가져옵니다.
+5. Tools → **Export to file/folder**로 폴더째 내보냅니다 (`$metadata.json`, `primitive/dark.json`, `semantic/dark.json`이 생김).
+6. `Tools/design-tokens/`에서 실행합니다.
    ```bash
    npm run import -- <내보낸 폴더>
    npm run build
    npm run check
    ```
-6. `tokens.json`과 `DesignTokens.swift`의 변경을 함께 커밋합니다.
+7. `tokens.json`과 `DesignTokens.swift`의 변경을 함께 커밋합니다.
 
 가져오기가 하는 일: 컬렉션 이름을 참조에 붙이기(`{color.gray.0}` → `{primitive.color.gray.0}`), 색을 대문자 hex로(불투명이면 6자리), 숫자를 소수 셋째 자리로, `fontWeights`·`text` 타입을 `number`·`fontFamily`로, Figma 전용 `$extensions` 제거, 키 정렬.
 

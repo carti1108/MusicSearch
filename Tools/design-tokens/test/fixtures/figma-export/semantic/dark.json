@@ -158,68 +158,6 @@
         }
       }
     },
-    "rank": {
-      "first": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "FRAME_FILL",
-            "SHAPE_FILL",
-            "TEXT_FILL",
-            "STROKE_COLOR"
-          ],
-          "com.figma.codeSyntax": {
-            "iOS": "DSColor.rankFirst"
-          }
-        },
-        "$type": "color",
-        "$value": "{color.yellow.500}"
-      },
-      "other": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "FRAME_FILL",
-            "SHAPE_FILL",
-            "TEXT_FILL",
-            "STROKE_COLOR"
-          ],
-          "com.figma.codeSyntax": {
-            "iOS": "DSColor.rankOther"
-          }
-        },
-        "$type": "color",
-        "$value": "{color.gray.500}"
-      },
-      "second": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "FRAME_FILL",
-            "SHAPE_FILL",
-            "TEXT_FILL",
-            "STROKE_COLOR"
-          ],
-          "com.figma.codeSyntax": {
-            "iOS": "DSColor.rankSecond"
-          }
-        },
-        "$type": "color",
-        "$value": "{color.gray.600}"
-      },
-      "third": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "FRAME_FILL",
-            "SHAPE_FILL",
-            "TEXT_FILL",
-            "STROKE_COLOR"
-          ],
-          "com.figma.codeSyntax": {
-            "iOS": "DSColor.rankThird"
-          }
-        },
-        "$type": "color",
-        "$value": "{color.orange.500}"
-      }
-    },
     "status": {
       "error": {
         "$extensions": {
