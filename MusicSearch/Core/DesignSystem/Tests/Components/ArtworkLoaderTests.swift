@@ -38,11 +38,15 @@ import UIKit
         let a = URL(string: "https://a.test/a.jpg")!, b = URL(string: "https://a.test/b.jpg")!
         let controlled = ControlledImageLoader()
         let loader = ArtworkLoader()
+        // async let 자식 작업의 시작 순서는 보장되지 않으므로, A 요청이 도착한 뒤에 B를 시작한다.
         async let first: Void = loader.load(.remote(a), targetSize: .zero, using: controlled)
+        await controlled.waitForRequest(a)
         async let second: Void = loader.load(.remote(b), targetSize: .zero, using: controlled)
+        await controlled.waitForRequest(b)
         await controlled.resume(b, with: .imageB)
+        await second
         await controlled.resume(a, with: .imageA)
-        _ = await (first, second)
+        await first
         #expect(loader.phase.image === ControlledImageLoader.imageB)
     }
 }
@@ -77,10 +81,19 @@ private actor ControlledImageLoader: DSImageLoading {
 
     private var waiting: [URL: CheckedContinuation<UIImage, Never>] = [:]
     private var ready: [URL: UIImage] = [:]
+    private var requested: Set<URL> = []
+    private var requestWaiters: [URL: [CheckedContinuation<Void, Never>]] = [:]
 
     func loadImage(from url: URL, targetSize: CGSize) async throws -> UIImage {
+        requested.insert(url)
+        requestWaiters.removeValue(forKey: url)?.forEach { $0.resume() }
         if let image = ready.removeValue(forKey: url) { return image }
         return await withCheckedContinuation { waiting[url] = $0 }
+    }
+
+    func waitForRequest(_ url: URL) async {
+        guard !requested.contains(url) else { return }
+        await withCheckedContinuation { requestWaiters[url, default: []].append($0) }
     }
 
     func resume(_ url: URL, with fixture: Fixture) {
