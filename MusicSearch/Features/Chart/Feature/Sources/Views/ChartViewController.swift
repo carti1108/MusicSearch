@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SwiftUI
 import Combine
 import MSDesignSystem
 import MicroRIBs
@@ -36,27 +37,8 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 	private var hasPrimedInitialCrossfade = false
 	private var imagePrefetcher: ImagePrefetcher?
 
-	private let backgroundImageView: UIImageView = {
-		let iv = UIImageView()
-		iv.contentMode = .scaleAspectFill
-		iv.clipsToBounds = true
-		iv.translatesAutoresizingMaskIntoConstraints = false
-		return iv
-	}()
-
-	private let blurEffectView: UIVisualEffectView = {
-		let blurEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-		let view = UIVisualEffectView(effect: blurEffect)
-		view.translatesAutoresizingMaskIntoConstraints = false
-		return view
-	}()
-
-	private let darkOverlayView: UIView = {
-		let view = UIView()
-		view.backgroundColor = UIColor.black.withAlphaComponent(0.2)
-		view.translatesAutoresizingMaskIntoConstraints = false
-		return view
-	}()
+	/// 1위 곡 아트를 흐리게 깐 배경 (BlurredBackdrop).
+	private let backdropHost = UIHostingController(rootView: DSBlurredBackdrop(.dark))
 
 	private let loadingIndicator: UIActivityIndicatorView = {
 		let indicator = UIActivityIndicatorView(style: .large)
@@ -82,10 +64,8 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 		sc.setImage(flameImage, forSegmentAt: 0)
 		sc.setImage(micImage, forSegmentAt: 1)
 		sc.selectedSegmentIndex = 0
-		sc.backgroundColor = UIColor(CustomColor.surface)
-		sc.selectedSegmentTintColor = UIColor(CustomColor.primary)
-		sc.setTitleTextAttributes([.foregroundColor: UIColor(CustomColor.onPrimary)], for: .selected)
-		sc.setTitleTextAttributes([.foregroundColor: UIColor(CustomColor.onSurfaceVariant)], for: .normal)
+		sc.applyDSStyle()
+		sc.accessibilityLabel = "차트 종류"
 		sc.addTarget(self, action: #selector(segmentChanged), for: .valueChanged)
 		sc.translatesAutoresizingMaskIntoConstraints = false
 		return sc
@@ -110,7 +90,7 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 	private let headerStackView: UIStackView = {
 		let stack = UIStackView()
 		stack.axis = .vertical
-		stack.spacing = CustomSpacing.base
+		stack.spacing = DSSpacing.xs
 		stack.translatesAutoresizingMaskIntoConstraints = false
 		return stack
 	}()
@@ -118,23 +98,25 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 	private let eyebrowLabel: UILabel = {
 		let label = UILabel()
 		label.text = "GLOBAL MOMENTUM"
-		label.font = .systemFont(ofSize: 12, weight: .semibold)
-		label.textColor = UIColor(CustomColor.onSurfaceVariant)
+		label.font = DSTypography.labelSm.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textSecondary.uiColor
 		return label
 	}()
 
 	private let titleLabel: UILabel = {
 		let label = UILabel()
 		label.text = "지금 가장 뜨거운\n트랙과 아티스트"
-		label.font = .systemFont(ofSize: 30, weight: .heavy)
-		label.textColor = UIColor(CustomColor.onBackground)
+		label.font = DSTypography.headlineMd.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textPrimary.uiColor
 		label.numberOfLines = 2
 		return label
 	}()
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		self.view.backgroundColor = UIColor(CustomColor.background)
+		self.view.backgroundColor = DSColor.backgroundBase.uiColor
 		self.setupUI()
 		self.configureDataSource()
 		self.collectionView.prefetchDataSource = self
@@ -160,8 +142,9 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 	func update(podiumItems: [ChartItem], listItems: [ChartItem]) {
 		if podiumItems.count > 1 {
 			let firstPlace = podiumItems[1]
-			UIView.transition(with: self.backgroundImageView, duration: 0.5, options: .transitionCrossDissolve) {
-				self.backgroundImageView.setRemoteImage(firstPlace.imageURL, targetSize: UIScreen.main.bounds.size)
+			let source = DSBackdropSource.artwork(ChartDesignMapping.artwork(for: firstPlace, preferThumbnail: false))
+			UIView.transition(with: self.backdropHost.view, duration: 0.5, options: .transitionCrossDissolve) {
+				self.backdropHost.rootView = DSBlurredBackdrop(source)
 			}
 		}
 
@@ -200,20 +183,15 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 
 	private func setupUI() {
 		navigationItem.title = "Chart"
-		self.navigationController?.navigationBar.tintColor = .white
-
-		let appearance = UINavigationBarAppearance()
-		appearance.configureWithTransparentBackground()
-		appearance.titleTextAttributes = [.foregroundColor: UIColor(CustomColor.onBackground)]
-		self.navigationController?.navigationBar.standardAppearance = appearance
-		self.navigationController?.navigationBar.scrollEdgeAppearance = appearance
 
 		self.headerStackView.addArrangedSubview(self.eyebrowLabel)
 		self.headerStackView.addArrangedSubview(self.titleLabel)
 
-		self.view.insertSubview(self.backgroundImageView, at: 0)
-		self.view.insertSubview(self.blurEffectView, aboveSubview: self.backgroundImageView)
-		self.view.insertSubview(self.darkOverlayView, aboveSubview: self.blurEffectView)
+		self.addChild(self.backdropHost)
+		self.backdropHost.view.backgroundColor = .clear
+		self.backdropHost.view.translatesAutoresizingMaskIntoConstraints = false
+		self.view.insertSubview(self.backdropHost.view, at: 0)
+		self.backdropHost.didMove(toParent: self)
 
 		view.addSubview(headerStackView)
 		view.addSubview(segmentControl)
@@ -221,31 +199,21 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 		view.addSubview(loadingIndicator)
 
 		NSLayoutConstraint.activate([
-			backgroundImageView.topAnchor.constraint(equalTo: view.topAnchor),
-			backgroundImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			backgroundImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			backgroundImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			backdropHost.view.topAnchor.constraint(equalTo: view.topAnchor),
+			backdropHost.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			backdropHost.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+			backdropHost.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
-			blurEffectView.topAnchor.constraint(equalTo: view.topAnchor),
-			blurEffectView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			blurEffectView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			blurEffectView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+			self.headerStackView.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: DSSpacing.lg),
+			self.headerStackView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: DSSpacing.lg),
+			self.headerStackView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -DSSpacing.lg),
 
-			darkOverlayView.topAnchor.constraint(equalTo: view.topAnchor),
-			darkOverlayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-			darkOverlayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-			darkOverlayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-
-			self.headerStackView.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: CustomSpacing.stackMd),
-			self.headerStackView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: CustomSpacing.containerMargin),
-			self.headerStackView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -CustomSpacing.containerMargin),
-
-			segmentControl.topAnchor.constraint(equalTo: headerStackView.bottomAnchor, constant: CustomSpacing.stackMd),
-			segmentControl.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: CustomSpacing.containerMargin),
-			segmentControl.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -CustomSpacing.containerMargin),
+			segmentControl.topAnchor.constraint(equalTo: headerStackView.bottomAnchor, constant: DSSpacing.lg),
+			segmentControl.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: DSSpacing.lg),
+			segmentControl.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -DSSpacing.lg),
 			segmentControl.heightAnchor.constraint(equalToConstant: 38),
 
-			collectionView.topAnchor.constraint(equalTo: segmentControl.bottomAnchor, constant: CustomSpacing.stackSm),
+			collectionView.topAnchor.constraint(equalTo: segmentControl.bottomAnchor, constant: DSSpacing.sm),
 			collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 			collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -293,7 +261,7 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 			switch section {
 			case .podium:
 				let podiumHeight = min(max(env.container.effectiveContentSize.height * 0.42, 280), 320)
-				let verticalInset = max((env.container.effectiveContentSize.height - podiumHeight) / 2, CustomSpacing.base)
+				let verticalInset = max((env.container.effectiveContentSize.height - podiumHeight) / 2, DSSpacing.xs)
 				let itemSize = NSCollectionLayoutSize(
 					widthDimension: .fractionalWidth(1.0 / 3.0),
 					heightDimension: .fractionalHeight(1.0)
@@ -308,9 +276,9 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 				let sectionLayout = NSCollectionLayoutSection(group: group)
 				sectionLayout.contentInsets = NSDirectionalEdgeInsets(
 					top: verticalInset,
-					leading: CustomSpacing.stackSm,
+					leading: DSSpacing.sm,
 					bottom: verticalInset,
-					trailing: CustomSpacing.stackSm
+					trailing: DSSpacing.sm
 				)
 				return sectionLayout
 
