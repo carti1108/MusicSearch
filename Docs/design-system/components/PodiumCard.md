@@ -1,6 +1,7 @@
 # PodiumCard
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `PodiumCard` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSPodiumCard` (MusicSearch/Core/DesignSystem/Sources/Components/Podium/DSPodiumCard.swift)
 
 ## 목적
 차트 1~3위 카드. 큰 순위 숫자가 글래스 카드 왼쪽 위에 겹치고, 1위는 크고 높게 놓인다.

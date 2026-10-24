@@ -75,24 +75,24 @@ Figma MCP 커넥터로 내보내지 않는 이유는 [ADR-0008](../adr/ADR-0008-
 
 ## 컴포넌트
 
-| 컴포넌트 | 용도 |
-|---|---|
-| [TrackRow](./components/TrackRow.md) | 목록의 트랙 행 |
-| [TrackCard](./components/TrackCard.md) | 큰 아트 중심 트랙 카드 |
-| [Artwork](./components/Artwork.md) | 앨범아트 이미지 |
-| [Chip](./components/Chip.md) | 필터·태그·입력 칩 |
-| [SearchField](./components/SearchField.md) | 검색 입력창 |
-| [Button](./components/Button.md) | 버튼 |
-| [SegmentedControl](./components/SegmentedControl.md) | 보기 전환 (시스템, 사용 규칙만) |
-| [SectionHeader](./components/SectionHeader.md) | 구역 제목 |
-| [EmptyState](./components/EmptyState.md) | 빈 화면 안내 |
-| [LoadingIndicator](./components/LoadingIndicator.md) | 로딩 표시 |
-| [Toast](./components/Toast.md) | 짧은 결과 알림 (신규) |
-| [RankBadge](./components/RankBadge.md) | 차트 순위 |
-| [TrendIndicator](./components/TrendIndicator.md) | 순위 등락 |
-| [PodiumCard](./components/PodiumCard.md) | 차트 1~3위 카드 |
-| [GlassContainer](./components/GlassContainer.md) | 콘텐츠 카드 표면 |
-| [BlurredBackdrop](./components/BlurredBackdrop.md) | 화면 배경 장식 |
+| 컴포넌트 | 용도 | Swift 타입 |
+|---|---|---|
+| [TrackRow](./components/TrackRow.md) | 목록의 트랙 행 | `DSTrackRow` |
+| [TrackCard](./components/TrackCard.md) | 큰 아트 중심 트랙 카드 | `DSTrackCard` |
+| [Artwork](./components/Artwork.md) | 앨범아트 이미지 | `DSArtwork` |
+| [Chip](./components/Chip.md) | 필터·태그·입력 칩 | `DSChip` |
+| [SearchField](./components/SearchField.md) | 검색 입력창 | `DSSearchField` |
+| [Button](./components/Button.md) | 버튼 | `DSButton`, `DSIconButton` |
+| [SegmentedControl](./components/SegmentedControl.md) | 보기 전환 (시스템, 사용 규칙만) | `UISegmentedControl.applyDSStyle()` |
+| [SectionHeader](./components/SectionHeader.md) | 구역 제목 | `DSSectionHeader` |
+| [EmptyState](./components/EmptyState.md) | 빈 화면 안내 | `DSEmptyState` |
+| [LoadingIndicator](./components/LoadingIndicator.md) | 로딩 표시 | `DSLoadingIndicator` |
+| [Toast](./components/Toast.md) | 짧은 결과 알림 (신규) | `DSToast`, `dsToast` |
+| [RankBadge](./components/RankBadge.md) | 차트 순위 | `DSRankBadge` |
+| [TrendIndicator](./components/TrendIndicator.md) | 순위 등락 | `DSTrendIndicator` |
+| [PodiumCard](./components/PodiumCard.md) | 차트 1~3위 카드 | `DSPodiumCard` |
+| [GlassContainer](./components/GlassContainer.md) | 콘텐츠 카드 표면 | `DSGlassContainer`, `dsSurface` |
+| [BlurredBackdrop](./components/BlurredBackdrop.md) | 화면 배경 장식 | `DSBlurredBackdrop` |
 
 `System / TabBar`는 시스템 탭 바(떠 있는 Liquid Glass)의 앱 스타일(`color.tabBar.selected` #7DDEF5, `color.tabBar.normal` 흰색 60%)을 기록한 참고용이며 디자인 시스템 컴포넌트로 구현하지 않습니다.
 

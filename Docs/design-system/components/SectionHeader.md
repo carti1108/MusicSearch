@@ -1,6 +1,7 @@
 # SectionHeader
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `SectionHeader` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSSectionHeader` (MusicSearch/Core/DesignSystem/Sources/Components/SectionHeader/DSSectionHeader.swift)
 
 ## 목적
 목록·화면 구역의 제목.

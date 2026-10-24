@@ -1,6 +1,7 @@
 # TrendIndicator
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `TrendIndicator` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSTrendIndicator` (MusicSearch/Core/DesignSystem/Sources/Components/Rank/DSTrendIndicator.swift)
 
 ## 목적
 순위 등락 표시 (▲/▼/–).

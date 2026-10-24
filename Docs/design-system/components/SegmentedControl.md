@@ -1,6 +1,7 @@
 # SegmentedControl
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `SegmentedControl` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `UISegmentedControl.applyDSStyle()` (MusicSearch/Core/DesignSystem/Sources/Components/Segmented/UISegmentedControl+DSStyle.swift)
 
 ## 목적
 같은 화면 안 2~4개 보기 전환.

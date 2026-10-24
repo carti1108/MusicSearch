@@ -1,6 +1,7 @@
 # BlurredBackdrop
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `BlurredBackdrop` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSBlurredBackdrop` (MusicSearch/Core/DesignSystem/Sources/Components/Backdrop/DSBlurredBackdrop.swift)
 
 ## 목적
 화면 전체 배경. 대표 곡 앨범아트를 크게 키워 흐리게 깔거나, 날씨 그라데이션을 깐다.

@@ -1,6 +1,7 @@
 # TrackRow
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `TrackRow` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSTrackRow` (MusicSearch/Core/DesignSystem/Sources/Components/Track/DSTrackRow.swift)
 
 ## 목적
 목록에서 트랙 하나를 보여주는 기본 행. 앱 전체 트랙 목록의 단일 기준.
