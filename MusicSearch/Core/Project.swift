@@ -29,6 +29,19 @@ let project = Project(
             settings: ProjectEnvironment.projectSettings
         ),
         .target(
+            name: "MSDesignSystemExample",
+            destinations: [.iPhone],
+            product: .app,
+            bundleId: "\(ProjectEnvironment.bundlePrefix).MSDesignSystemExample",
+            deploymentTargets: ProjectEnvironment.deploymentTarget,
+            infoPlist: .extendingDefault(with: ["UILaunchScreen": [:]]),
+            sources: ["DesignSystem/Example/Sources/**"],
+            dependencies: [
+                .target(name: "MSDesignSystem")
+            ],
+            settings: ProjectEnvironment.projectSettings
+        ),
+        .target(
             name: "MSUtil",
             destinations: [.iPhone],
 			product: .staticFramework,
@@ -119,6 +132,12 @@ let project = Project(
                 .external(name: "NetworkLayer")
             ],
             settings: ProjectEnvironment.projectSettings
+        )
+    ],
+    schemes: [
+        .scheme(
+            name: "MSDesignSystemExample",
+            buildAction: .buildAction(targets: ["MSDesignSystemExample"])
         )
     ]
 )

@@ -69,7 +69,8 @@ let project = Project(
                 .project(target: "MSUtil", path: .relativeToRoot("MusicSearch/Core")),
                 
                 .external(name: "NetworkLayer"),
-                .external(name: "MicroRIBs")
+                .external(name: "MicroRIBs"),
+                .external(name: "Kingfisher")
             ],
             settings: ProjectEnvironment.appSettings
         )

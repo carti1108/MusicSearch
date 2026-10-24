@@ -1,6 +1,7 @@
 # SearchField
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `SearchField` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSSearchField` (MusicSearch/Core/DesignSystem/Sources/Components/SearchField/DSSearchField.swift)
 
 ## 목적
 검색어 입력창 하나. 앱의 모든 검색 입력의 기준.

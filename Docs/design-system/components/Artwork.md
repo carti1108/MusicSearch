@@ -1,6 +1,7 @@
 # Artwork
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `Artwork` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSArtwork` (MusicSearch/Core/DesignSystem/Sources/Components/Artwork/DSArtwork.swift)
 
 ## 목적
 앨범아트 이미지 하나. 원격 URL·로컬 데이터·플레이스홀더를 같은 모양으로 그린다.

@@ -1,6 +1,7 @@
 # GlassContainer
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `GlassContainer` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSGlassContainer`, `dsSurface` (MusicSearch/Core/DesignSystem/Sources/Components/Surface/DSSurface.swift)
 
 ## 목적
 콘텐츠 카드 표면 스타일의 유일한 정의 지점.

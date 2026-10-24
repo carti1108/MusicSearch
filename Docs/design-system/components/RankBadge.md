@@ -1,6 +1,7 @@
 # RankBadge
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `RankBadge` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSRankBadge` (MusicSearch/Core/DesignSystem/Sources/Components/Rank/DSRankBadge.swift)
 
 ## 목적
 차트 순위 숫자 표시. 목록 행 안의 작은 숫자와 포디움 위에 겹치는 큰 숫자.

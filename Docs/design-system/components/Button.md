@@ -1,6 +1,7 @@
 # Button
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `Button` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSButton`, `DSIconButton` (MusicSearch/Core/DesignSystem/Sources/Components/Button/DSButton.swift)
 
 ## 목적
 사용자 동작 하나를 실행하는 버튼.

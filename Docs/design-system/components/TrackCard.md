@@ -1,6 +1,7 @@
 # TrackCard
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `TrackCard` · 토큰: [tokens.json](../tokens/tokens.json)
+> 구현: `DSTrackCard` (MusicSearch/Core/DesignSystem/Sources/Components/Track/DSTrackCard.swift)
 
 ## 목적
 앨범아트 중심의 트랙 카드. 날씨 추천·디깅의 커버플로우 캐러셀과 디깅 시드 카드에 쓴다.
