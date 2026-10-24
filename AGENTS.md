@@ -50,3 +50,5 @@ tuist test       # 전체 테스트 실행
 ```
 
 개별 모듈만 테스트하려면 `tuist test <SchemeName>` (예: `tuist test Archive`).
+
+**빌드·테스트는 사용자가 직접 실행한다.** AI 에이전트는 `tuist build`/`test`/`run`, `xcodebuild`, `swift build`/`test`를 실행하지 않는다 (`.claude/settings.json`에서 차단). 검증이 필요한 단계에서는 실행할 명령과 기대 결과를 알려 주고 멈춘 뒤, 사용자가 붙여 준 결과로 다음 단계를 판단한다. TDD의 "실패 확인"도 같은 방식으로 사용자에게 요청한다. `tuist generate`와 Node 도구(`Tools/design-tokens`의 `npm test` 등)는 실행해도 된다.

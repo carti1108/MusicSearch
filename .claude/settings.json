@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(tuist build*)",
+      "Bash(tuist test*)",
+      "Bash(tuist run*)",
+      "Bash(xcodebuild*)",
+      "Bash(swift build*)",
+      "Bash(swift test*)"
+    ]
+  }
+}

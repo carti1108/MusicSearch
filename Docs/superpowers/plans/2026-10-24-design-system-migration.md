@@ -19,6 +19,7 @@
 - 내비게이션 바: 화면별 `UINavigationBarAppearance` 설정을 지우고 시스템 기본(iOS 26+ Liquid Glass)에 맡긴다.
 - PR은 기능 하나당 하나 (설계 §4). Task N의 브랜치 `refactor/ds-migration-<기능>`는 Task N−1 브랜치에서 만들고, PR base도 Task N−1 브랜치로 둔다 (스택 PR). PR 본문에 이전 전후 시뮬레이터 스크린샷을 붙인다.
 - 테스트: 기능별 `tuist test <스킴>` (예: `tuist test Chart`), 각 Task 끝에 `tuist build MusicSearch`.
+- **빌드·테스트·시뮬레이터 실행은 사용자가 직접 한다** (AGENTS.md §4, `.claude/settings.json`에서 차단). 아래의 모든 "Run:" 단계에서 에이전트는 명령과 Expected를 사용자에게 제시하고 멈춘 뒤, 사용자가 알려 준 결과(통과/실패 출력)를 Expected와 비교해 다음 단계로 간다. 실패 확인(RED) 단계도 같다. 시뮬레이터 확인·스크린샷도 사용자에게 요청한다.
 - 커밋 `<type>: <설명>` + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus
