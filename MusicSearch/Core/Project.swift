@@ -50,6 +50,7 @@ let project = Project(
             infoPlist: .default,
             sources: ["Util/**"],
             dependencies: [
+                .target(name: "MSDesignSystem"),
                 .external(name: "Kingfisher")
             ],
             settings: ProjectEnvironment.projectSettings
