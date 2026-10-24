@@ -13,6 +13,7 @@ import UIKit
 import MicroRIBs
 @testable import FeatureTrackSearch
 @testable import FeatureTrackSearchTesting
+import FeatureMusicDiggingTesting
 
 @MainActor
 struct TrackSearchRouterTests {

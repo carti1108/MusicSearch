@@ -6,9 +6,11 @@
 //
 
 import FeatureMusicDiggingInterface
+import FeatureMusicDiggingTesting
 import FeatureTrackSearchInterface
 import Foundation
 import MSDomain
+import MSTesting
 import MSUtil
 import MusicDiggingDomain
 import TrackSearchDomain
@@ -74,25 +76,8 @@ public final class MockTrackSearchDependency: TrackSearchDependency {
 		self.fetchSimilarTracksUseCase = fetchSimilarTracksUseCase
 		self.fetchTrackDeepLinkUseCase = fetchTrackDeepLinkUseCase
 		self.urlOpener = urlOpener ?? MockURLOpener()
-		self.musicDiggingBuilder = musicDiggingBuilder ?? MockMusicDiggingBuildable()
+		self.musicDiggingBuilder = musicDiggingBuilder ?? MusicDiggingBuilderSpy()
 	}
-}
-
-public final class MockURLOpener: URLOpening {
-	public var openedURLs: [URL] = []
-
-	public init() {}
-
-	@MainActor
-	public func open(_ url: URL) {
-		self.openedURLs.append(url)
-	}
-}
-
-@MainActor
-public final class MockFetchTrackDeepLinkUseCase: FetchTrackDeepLinkUseCase {
-	public init() {}
-	public func execute(track: Track) async -> URL? { nil }
 }
 
 @MainActor
@@ -101,16 +86,3 @@ public final class MockFetchTracksByTagUseCase: FetchTracksByTagUseCase {
 	public func execute(tag: String) async throws -> [Track] { [] }
 }
 
-@MainActor
-public final class MockFetchSimilarTracksUseCase: FetchSimilarTracksUseCase {
-	public init() {}
-	public func execute(targetTrack: Track) async throws -> [Track] { [] }
-}
-
-@MainActor
-public final class MockMusicDiggingBuildable: MusicDiggingBuildable {
-	public init() {}
-	public func build(withListener listener: FeatureMusicDiggingInterface.MusicDiggingListener, seedTrack: MSDomain.Track) -> FeatureMusicDiggingInterface.MusicDiggingRouting {
-		fatalError()
-	}
-}
