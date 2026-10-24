@@ -1,0 +1,29 @@
+import Testing
+@testable import MSDesignSystem
+
+@Suite struct DSButtonTests {
+    @Test func primaryIsWhiteCapsule() {
+        let a = DSButtonAppearance(kind: .primary, isEnabled: true)
+        #expect(a.background == .color(DSColor.accentPrimary))
+        #expect(a.foreground == DSColor.textOnAccent)
+        #expect(a.minSide == DSSize.touchTarget)
+    }
+
+    @Test func secondaryIsGlass() {
+        #expect(DSButtonAppearance(kind: .secondary, isEnabled: true).background == .glass)
+    }
+
+    @Test func disabledIsDimmed() {
+        let a = DSButtonAppearance(kind: .destructive, isEnabled: false)
+        #expect(a.background == .color(DSColor.surfaceOverlay))
+        #expect(a.foreground == DSColor.textDisabled)
+    }
+
+    @Test func floatingIs56() {
+        #expect(DSButtonAppearance(iconKind: .floating).minSide == 56)
+    }
+
+    @Test func loadingSuppressesAction() {
+        #expect(DSButton.performsAction(isLoading: true) == false)
+    }
+}
