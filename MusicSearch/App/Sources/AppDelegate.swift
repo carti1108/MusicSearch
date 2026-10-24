@@ -5,12 +5,14 @@
 //  Created by Kiseok on 12/5/25.
 //
 
+import MSDesignSystem
 import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
 	func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+		DSImageLoaders.configure(KingfisherImageLoader(scale: UIScreen.main.scale))
 		return true
 	}
 
