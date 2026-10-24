@@ -11,6 +11,7 @@ struct DSToastPresenter: ViewModifier {
     @Binding var item: DSToastItem?
     let onAction: ((DSToastItem) -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
@@ -37,8 +38,9 @@ struct DSToastPresenter: ViewModifier {
     }
 
     private func dismissAfterDuration(of current: DSToastItem) async {
+        guard let duration = current.autoDismissDuration(voiceOverEnabled: voiceOverEnabled) else { return }
         do {
-            try await Task.sleep(for: current.displayDuration)
+            try await Task.sleep(for: duration)
         } catch {
             return // 토스트가 바뀌거나 사라져 타이머가 취소됐다.
         }

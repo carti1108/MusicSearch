@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 @testable import MSDesignSystem
 
@@ -30,5 +31,11 @@ import Testing
         #expect(DSTrend.down(2).accessibilityText == "2계단 하락")
         #expect(DSTrend.flat.symbolText == "–")
         #expect(DSTrend.flat.accessibilityText == "변동 없음")
+    }
+
+    @MainActor @Test func listBadgeGrowsAtAccessibilitySizes() throws {
+        let renderer = ImageRenderer(content: DSRankBadge(rank: 50, kind: .list).environment(\.dynamicTypeSize, .accessibility5))
+        let image = try #require(renderer.uiImage)
+        #expect(image.size.width > DSRankBadge.listWidth)
     }
 }

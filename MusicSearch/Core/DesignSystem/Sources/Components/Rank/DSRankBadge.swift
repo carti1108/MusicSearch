@@ -47,7 +47,7 @@ public struct DSRankBadge: View {
             .monospacedDigit()
             .foregroundStyle(style.color.color)
             .lineLimit(1)
-            .frame(width: kind == .list ? Self.listWidth : nil)
+            .frame(minWidth: kind == .list ? Self.listWidth : nil)
             .accessibilityLabel(Self.accessibilityLabel(rank: rank))
     }
 

@@ -38,6 +38,11 @@ public struct DSToastItem: Identifiable, Equatable, Sendable {
         self.actionTitle = actionTitle
     }
 
+    /// VoiceOver 사용자가 액션을 찾아갈 시간을 보장하려고, 액션이 있으면 자동으로 닫지 않는다.
+    func autoDismissDuration(voiceOverEnabled: Bool) -> Duration? {
+        voiceOverEnabled && actionTitle != nil ? nil : displayDuration
+    }
+
     /// 액션이 있으면 누를 시간을 더 준다.
     public var displayDuration: Duration {
         actionTitle == nil ? Self.durationWithoutAction : Self.durationWithAction

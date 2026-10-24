@@ -24,4 +24,12 @@ import Testing
     @Test func nothingToDismiss() {
         #expect(DSToastDismissal.shouldDismiss(current: nil, scheduledID: UUID()) == false)
     }
+
+    @Test func voiceOverKeepsActionToastUntilHandled() {
+        #expect(DSToastItem(message: "A", actionTitle: "실행 취소").autoDismissDuration(voiceOverEnabled: true) == nil)
+    }
+
+    @Test func voiceOverStillDismissesPlainToast() {
+        #expect(DSToastItem(message: "A").autoDismissDuration(voiceOverEnabled: true) == .seconds(2.5))
+    }
 }

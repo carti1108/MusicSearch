@@ -12,14 +12,18 @@ final class ArtworkLoader {
 
     private(set) var phase: Phase = .placeholder
     private var latestRequestID = 0
+    private var shownSource: DSArtworkSource?
 
     func load(_ source: DSArtworkSource, targetSize: CGSize, using loader: any DSImageLoading) async {
+        // 다시 나타난 행이 같은 이미지를 플레이스홀더로 깜빡이지 않게 한다.
+        if source == shownSource, phase.image != nil { return }
         latestRequestID += 1
+        shownSource = nil
         let requestID = latestRequestID
 
         switch source {
         case .data(let data):
-            phase = data.flatMap(UIImage.init(data:)).map(Phase.image) ?? .placeholder
+            show(data.flatMap(UIImage.init(data:)), for: source)
         case .remote(nil):
             phase = .placeholder
         case .remote(let url?):
@@ -27,8 +31,13 @@ final class ArtworkLoader {
             // 실패는 플레이스홀더로 보여 주는 것이 명세된 처리다.
             let image = try? await loader.loadImage(from: url, targetSize: targetSize)
             guard requestID == latestRequestID, !Task.isCancelled else { return }
-            phase = image.map(Phase.image) ?? .placeholder
+            show(image, for: source)
         }
+    }
+
+    private func show(_ image: UIImage?, for source: DSArtworkSource) {
+        phase = image.map(Phase.image) ?? .placeholder
+        shownSource = image == nil ? nil : source
     }
 }
 

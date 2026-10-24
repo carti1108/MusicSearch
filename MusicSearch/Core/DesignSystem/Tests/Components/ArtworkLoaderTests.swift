@@ -15,6 +15,14 @@ import UIKit
         #expect(loader.phase.image != nil)
     }
 
+    @Test func reloadingShownSourceKeepsImage() async {
+        let source = DSArtworkSource.remote(URL(string: "https://a.test/1.jpg"))
+        let loader = ArtworkLoader()
+        await loader.load(source, targetSize: .zero, using: ImmediateLoader())
+        await loader.load(source, targetSize: .zero, using: FailingLoader())
+        #expect(loader.phase.image != nil)
+    }
+
     @Test func failureShowsPlaceholder() async {
         let loader = ArtworkLoader()
         await loader.load(.remote(URL(string: "https://a.test/1.jpg")), targetSize: CGSize(width: 48, height: 48), using: FailingLoader())
