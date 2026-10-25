@@ -31,6 +31,7 @@ MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 핵심 아키텍�
 | **ADR-0006** | Local-First 보관함 동기화 및 오프라인-온라인 일관성 보장 | `승인` | 2026-10-22 | `MusicSearch`, `MusicSearch-Back` | [ARC-018](../policies/ARC/ARC-018-archive-client-server-sync.md), [REC-001](../policies/REC/REC-001-recommendation-engine.md) | [상세보기](./ADR-0006-local-first-archive-sync.md) |
 | **ADR-0007** | iOS·Backend·Docs 3개 저장소를 단일 모노레포로 통합 | `승인` | 2026-10-22 | 저장소 전체 | 해당 없음 | [상세보기](./ADR-0007-monorepo-consolidation.md) |
 | **ADR-0008** | Figma를 디자인 SSOT로 하는 토큰 파이프라인(DTCG JSON + Style Dictionary) 채택 | `승인` | 2026-10-24 | `Docs/design-system`, `Tools/design-tokens`, `Tools/figma-builder`, `MSDesignSystem` | 해당 없음 | [상세보기](./ADR-0008-figma-ssot-and-token-codegen.md) |
+| **ADR-0009** | 시스템 크롬은 플랫폼 기본을 따르고 콘텐츠 컴포넌트와 토큰만 공유 | `승인` | 2026-10-25 | `MSDesignSystem`, `MusicSearch`, Android(후속), `Docs/design-system` | [SRC-009](../policies/SRC/SRC-009-search-ui-texts-and-errors.md) | [상세보기](./ADR-0009-system-chrome-platform-native.md) |
 
 ---
 
