@@ -20,11 +20,11 @@ public struct ArchiveFolderDetailView: View {
 
     public var body: some View {
         ZStack {
-            CustomColor.background.ignoresSafeArea()
+            DSBlurredBackdrop(.dark)
 
             if let folders = store.folders {
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: CustomSpacing.gutter) {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DSSpacing.md) {
                         ForEach(folders) { folder in
                             FolderTileView(title: folder.title, subtitle: folder.subtitle)
                                 .onTapGesture {
@@ -32,19 +32,21 @@ public struct ArchiveFolderDetailView: View {
                                 }
                         }
                     }
-                    .padding(.horizontal, CustomSpacing.containerMargin)
-                    .padding(.top, CustomSpacing.base)
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.xs)
                 }
             } else if let tracks = store.tracks {
                 List {
                     ForEach(tracks) { track in
-                        DetailTrackRowItemView(track: track)
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(Visibility.hidden)
-                            .listRowInsets(EdgeInsets(top: 0, leading: CustomSpacing.containerMargin, bottom: CustomSpacing.gutter, trailing: CustomSpacing.containerMargin))
-                            .onTapGesture {
-                                store.send(.trackTapped(track))
-                            }
+                        Button(action: {
+                            store.send(.trackTapped(track))
+                        }) {
+                            ArchiveTrackRowView(track: track)
+                        }
+                        .buttonStyle(DSPressStyle())
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(Visibility.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: DSSpacing.lg, bottom: DSSpacing.md, trailing: DSSpacing.lg))
                     }
                 }
                 .listStyle(.plain)
@@ -53,24 +55,20 @@ public struct ArchiveFolderDetailView: View {
             }
 
             if case .exporting(let progress) = store.exportState {
-                Color.black.opacity(0.4).ignoresSafeArea()
-                VStack(spacing: CustomSpacing.base) {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: CustomColor.primary))
-                        .scaleEffect(1.5)
+                DSColor.backgroundBase.color.opacity(DSBlurredBackdrop.overlayOpacity).ignoresSafeArea()
+                VStack(spacing: DSSpacing.xs) {
+                    DSLoadingIndicator()
 
                     Text("Spotify로 내보내는 중...")
-                        .customText(.bodyLg)
-                        .foregroundStyle(CustomColor.onSurface)
+                        .dsTypography(DSTypography.bodyLg)
+                        .foregroundStyle(DSColor.textPrimary.color)
 
                     Text("\(progress.currentCount) / \(progress.totalCount) 곡 처리 완료")
-                        .customText(.bodyMd)
-                        .foregroundStyle(CustomColor.onSurfaceVariant)
+                        .dsTypography(DSTypography.bodyMd)
+                        .foregroundStyle(DSColor.textSecondary.color)
                 }
-                .padding(32)
-                .background(CustomColor.surfaceContainer)
-                .clipShape(.rect(cornerRadius: CustomRadius.lg))
-                .shadow(radius: 10)
+                .padding(DSSpacing.xl)
+                .dsSurface(.medium, cornerRadius: DSRadius.lg)
             }
         }
         .onAppear {
@@ -83,7 +81,6 @@ public struct ArchiveFolderDetailView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: { store.send(.exportButtonTapped) }) {
                         Image(systemName: "square.and.arrow.up")
-                            .foregroundStyle(CustomColor.primary)
                     }
                 }
             }

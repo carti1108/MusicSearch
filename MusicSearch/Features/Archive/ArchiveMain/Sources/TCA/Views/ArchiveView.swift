@@ -7,6 +7,7 @@ import FeatureArchiveSearch
 import FeatureArchiveFolder
 import FeatureArchiveFolderDetail
 import FeatureAddArchive
+import ArchiveSharedPresentation
 
 public struct ArchiveView: View {
     @Bindable var store: StoreOf<ArchiveFeature>
@@ -28,26 +29,25 @@ public struct ArchiveView: View {
         }
     }
 
+    /// 플로팅 + 버튼(56)과 아래 여백(24)에 마지막 행이 가리지 않게 한다 (80).
+    private static let floatingButtonClearance = DSSpacing.xxl + DSSpacing.xl
+
+    private var isConditionFilterActive: Bool {
+        store.filterIntroGood || store.filterMiddleGood || store.filterEndGood
+    }
+
+    /// 아이콘 색으로 보이던 "필터 적용 중"을 VoiceOver에도 알린다.
+    private var filterAccessibilityLabel: String {
+        self.isConditionFilterActive ? "필터, 적용 중" : "필터"
+    }
+
     public var body: some View {
         NavigationStack(path: $store.scope(state: \ArchiveFeature.State.path, action: \ArchiveFeature.Action.Cases.path)) {
             ZStack(alignment: .bottom) {
-                ZStack {
-                    CustomColor.background
-                    Circle()
-                        .fill(CustomColor.surfaceContainerHighest.opacity(0.4))
-                        .frame(width: 400, height: 400)
-                        .blur(radius: 120)
-                        .offset(x: -150, y: -200)
-                    Circle()
-                        .fill(CustomColor.surfaceContainer.opacity(0.5))
-                        .frame(width: 350, height: 350)
-                        .blur(radius: 100)
-                        .offset(x: 200, y: 150)
-                }
-                .ignoresSafeArea()
+                DSBlurredBackdrop(.dark)
 
                 VStack(spacing: 0) {
-                    VStack(spacing: CustomSpacing.containerMargin) {
+                    VStack(spacing: DSSpacing.lg) {
                         ArchiveHeaderView(
                             onSearchTapped: { store.send(.onSearchTapped) },
                             onFolderTapped: { store.send(.onFolderTapped) }
@@ -58,43 +58,31 @@ public struct ArchiveView: View {
                             topGenreName: store.topGenreName
                         )
 
-                        HStack(alignment: .bottom) {
-                            Text("최근 기록한 음악")
-                                .customText(.headlineMd)
-                                .foregroundStyle(CustomColor.onBackground)
-                            Spacer()
-                            Button(action: { store.showFilterSheet = true }) {
-                                Image(systemName: "line.3.horizontal.decrease.circle")
-                                    .font(.system(size: 20))
-                                    .foregroundStyle(store.filterIntroGood || store.filterMiddleGood || store.filterEndGood ? CustomColor.primary : CustomColor.outline)
+                        DSSectionHeader(
+                            "최근 기록한 음악",
+                            action: .icon(.filter, accessibilityLabel: self.filterAccessibilityLabel) {
+                                store.showFilterSheet = true
                             }
-                            .buttonStyle(BouncyButtonStyle())
-                        }
-                        .padding(.horizontal, CustomSpacing.containerMargin)
-                        .padding(.top, CustomSpacing.containerMargin)
-                        .padding(.bottom, 8)
+                        )
+                        .padding(.horizontal, DSSpacing.lg)
+                        .padding(.top, DSSpacing.lg)
+                        .padding(.bottom, DSSpacing.xs)
 
                         if !store.availableGenres.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
+                                HStack(spacing: DSSpacing.xs) {
                                     ForEach(store.availableGenres, id: \.self) { genre in
                                         Button(action: {
                                             store.send(.toggleGenreFilter(genre))
                                         }) {
-                                            Text(genre)
-                                                .customText(.monoLabel)
-                                                .padding(.horizontal, 12)
-                                                .padding(.vertical, 6)
-                                                .background(store.selectedGenreFilters.contains(genre) ? CustomColor.primary : CustomColor.surfaceContainerHighest)
-                                                .foregroundStyle(store.selectedGenreFilters.contains(genre) ? CustomColor.onPrimary : CustomColor.onSurface)
-                                                .clipShape(Capsule())
+                                            DSChip(genre, kind: .filter(isSelected: store.selectedGenreFilters.contains(genre)))
                                         }
-                                        .buttonStyle(BouncyButtonStyle())
+                                        .buttonStyle(DSPressStyle())
                                     }
                                 }
-                                .padding(.horizontal, CustomSpacing.containerMargin)
+                                .padding(.horizontal, DSSpacing.lg)
                             }
-                            .padding(.bottom, 8)
+                            .padding(.bottom, DSSpacing.xs)
                         }
                     }
 
@@ -103,12 +91,12 @@ public struct ArchiveView: View {
                             Button(action: {
                                 store.send(.onTrackTapped(track: track))
                             }) {
-                                TrackRowItemView(track: track)
+                                ArchiveTrackRowView(track: track)
                             }
-                            .buttonStyle(BouncyButtonStyle())
+                            .buttonStyle(DSPressStyle())
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: 0, leading: CustomSpacing.containerMargin, bottom: CustomSpacing.gutter, trailing: CustomSpacing.containerMargin))
+                            .listRowInsets(EdgeInsets(top: 0, leading: DSSpacing.lg, bottom: DSSpacing.md, trailing: DSSpacing.lg))
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
                                     store.send(.onDeleteTapped(track: track))
@@ -121,26 +109,16 @@ public struct ArchiveView: View {
                     .listStyle(.plain)
                     .scrollIndicators(.hidden)
                     .scrollContentBackground(.hidden)
-                    .safeAreaPadding(.bottom, 80)
+                    .safeAreaPadding(.bottom, Self.floatingButtonClearance)
                 }
 
-                VStack {
+                HStack {
                     Spacer()
-                    HStack {
-                        Spacer()
-                        Button(action: { store.send(.onAddTapped) }) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 24, weight: .semibold))
-                                .foregroundStyle(CustomColor.onPrimary)
-                                .padding(16)
-                                .background(CustomColor.primary)
-                                .clipShape(Circle())
-                                .shadow(color: CustomColor.primary.opacity(0.3), radius: 8, x: 0, y: 4)
-                        }
-                        .buttonStyle(BouncyButtonStyle())
-                        .padding(.trailing, CustomSpacing.containerMargin)
-                        .padding(.bottom, CustomSpacing.containerMargin)
+                    DSIconButton(.plus, kind: .floating, accessibilityLabel: "기록 추가") {
+                        store.send(.onAddTapped)
                     }
+                    .padding(.trailing, DSSpacing.lg)
+                    .padding(.bottom, DSSpacing.lg)
                 }
             }
             .sheet(isPresented: $store.showFilterSheet) {

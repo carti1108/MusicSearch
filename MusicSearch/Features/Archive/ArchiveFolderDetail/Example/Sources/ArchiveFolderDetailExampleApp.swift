@@ -14,7 +14,11 @@ struct ArchiveFolderDetailExampleApp: App {
                 store: Store(initialState: ArchiveFolderDetailFeature.State(folderItem: .stub())) {
                     ArchiveFolderDetailFeature()
                 } withDependencies: {
-                    $0.archiveRepository = MockArchiveRepository(tracks: [])
+                    $0.archiveRepository = MockArchiveRepository(tracks: [
+                        .stub(title: "Supernova", artist: "aespa", genres: ["Pop"], rating: 4.5),
+                        .stub(title: "Ditto", artist: "NewJeans", genres: ["Pop", "R&B"], rating: 5),
+                        .stub(title: "Hype Boy", artist: "NewJeans", genres: ["Pop", "R&B", "Dance"], rating: 4)
+                    ])
                     $0.exportPlaylistUseCase = MockExportPlaylistUseCase()
                     $0.getMusicAccessTokenUseCase = MockGetMusicAccessTokenUseCase()
                     $0.authorizeMusicUseCase = MockAuthorizeMusicUseCase()
@@ -24,9 +28,9 @@ struct ArchiveFolderDetailExampleApp: App {
     }
 }
 
-extension ArchiveFolderItem {
-    static func stub() -> ArchiveFolderItem {
-        return ArchiveFolderItem(id: 1, name: "Test Folder", trackCount: 5)
+extension FolderItem {
+    static func stub() -> FolderItem {
+        FolderItem(title: "Pop", subtitle: "3곡", type: .genre(name: "Pop"))
     }
 }
 
