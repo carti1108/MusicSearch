@@ -39,6 +39,9 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	private static let carouselOverlap: CGFloat = -40
 
 	private let backdropHost = UIHostingController(rootView: DSBlurredBackdrop(.dark))
+	/// 섹션 제목이 보일 때는 제목 아래, 숨겨져 있을 때는 날씨 영역 아래에 캐러셀을 붙인다 (숨긴 제목이 자리를 차지하지 않게).
+	private lazy var carouselBelowHeader = self.collectionView.topAnchor.constraint(equalTo: self.sectionHeaderHost.view.bottomAnchor, constant: DSSpacing.md)
+	private lazy var carouselBelowWeather = self.collectionView.topAnchor.constraint(equalTo: self.weatherContainerView.bottomAnchor, constant: DSSpacing.xl + DSSpacing.md)
 	/// 내용이 작을 때는 240에 붙어 있도록 낮은 우선순위로 둔다.
 	private lazy var weatherContainerPreferredHeight: NSLayoutConstraint = {
 		let constraint = self.weatherContainerView.heightAnchor.constraint(equalToConstant: Self.weatherContainerHeight)
@@ -155,7 +158,7 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		return view
 	}()
 
-	private lazy var collectionView: UICollectionView = {
+	private(set) lazy var collectionView: UICollectionView = {
 		let layout = self.createCarouselLayout()
 		let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
 		cv.showsVerticalScrollIndicator = false
@@ -217,7 +220,7 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 
 		self.weatherContainerView.backgroundColor = .clear
 
-		self.sectionHeaderHost.view.isHidden = false
+		self.setSectionHeaderVisible(true)
 
 		var snapshot = NSDiffableDataSourceSnapshot<Section, Track>()
 		snapshot.appendSections([.main])
@@ -327,8 +330,14 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		// 섹션 제목은 내용 높이만큼만 차지해야 캐러셀이 바로 아래에 붙는다.
 		self.sectionHeaderHost.dsHugContentHeight()
 		self.dsEmbed(self.sectionHeaderHost, in: self.contentView)
-		self.sectionHeaderHost.view.isHidden = true
 		self.contentView.addSubview(self.collectionView)
+		self.setSectionHeaderVisible(false)
+	}
+
+	private func setSectionHeaderVisible(_ isVisible: Bool) {
+		self.sectionHeaderHost.view.isHidden = !isVisible
+		self.carouselBelowWeather.isActive = !isVisible
+		self.carouselBelowHeader.isActive = isVisible
 	}
 
 	@objc private func handleRefresh() {
@@ -394,7 +403,6 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 			self.sectionHeaderHost.view.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
 			self.sectionHeaderHost.view.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.collectionView.topAnchor.constraint(equalTo: self.sectionHeaderHost.view.bottomAnchor, constant: DSSpacing.md),
 			self.collectionView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
 			self.collectionView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
 			self.collectionView.heightAnchor.constraint(equalToConstant: Self.carouselHeight),

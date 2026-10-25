@@ -4,6 +4,7 @@
 //
 
 import UIKit
+import MSDesignSystem
 import Testing
 import MSDomain
 import WeatherRecommendationDomain
@@ -27,5 +28,17 @@ import WeatherRecommendationDomain
 		let stack = viewController.weatherInfoStack
 		#expect(stack.frame.height <= container.bounds.height)
 		#expect(stack.frame.minY >= 0)
+	}
+
+	/// 첫 로딩 전 숨겨진 섹션 제목은 자리를 차지하지 않는다 (날씨 영역과 캐러셀 사이는 간격만).
+	@Test func hiddenSectionHeaderTakesNoSpace() {
+		let viewController = WeatherRecommendationViewController()
+		let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+		window.rootViewController = viewController
+		window.makeKeyAndVisible()
+		viewController.view.layoutIfNeeded()
+
+		let gap = viewController.collectionView.frame.minY - viewController.weatherContainerView.frame.maxY
+		#expect(gap <= DSSpacing.xl + DSSpacing.md + 1)
 	}
 }
