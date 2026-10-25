@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 설정 화면 (`Settings`) | `Features/Settings` | 2026-10-15 |
+| `확정` | 설정 화면 (`Settings`) | `Features/Settings` | 2026-10-25 |
 
 ---
 
@@ -38,7 +38,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/Settings/Sources/SettingsFeature.swift:60-105; MusicSearch/Features/Settings/Sources/SettingsView.swift:21-88`
+- `MusicSearch/Features/Settings/Sources/SettingsFeature.swift:58-105; MusicSearch/Features/Settings/Sources/SettingsView.swift:19-102`
 
 ### 주요 값 및 원문 표현식
 - `해당 없음`
@@ -51,4 +51,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-25 디자인 시스템 이전에 따른 근거 코드 위치 갱신 (규칙 변경 없음)`
 </details>

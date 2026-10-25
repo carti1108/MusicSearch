@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 디깅 뷰 및 인터랙터 (`MusicDiggingViewController`, `MusicDiggingInteractor`) | `Features/MusicDigging/Feature` | 2026-10-15 |
+| `확정` | 디깅 뷰 및 인터랙터 (`MusicDiggingViewController`, `MusicDiggingInteractor`) | `Features/MusicDigging/Feature` | 2026-10-25 |
 
 ---
 
@@ -36,7 +36,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/MusicDigging/Feature/Sources/Views/MusicDiggingViewController.swift:80; MusicSearch/Features/MusicDigging/Feature/Sources/MusicDiggingInteractor.swift:96-105`
+- `MusicSearch/Features/MusicDigging/Feature/Sources/Views/MusicDiggingViewController.swift:68; MusicSearch/Features/MusicDigging/Feature/Sources/MusicDiggingInteractor.swift:96-105`
 
 ### 주요 값 및 원문 표현식
 - `헤더 타이틀 'Digging', 실패 에러 메시지 '추천 곡을 불러오지 못했습니다.'`
@@ -49,4 +49,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-25 디자인 시스템 이전에 따른 근거 코드 위치 갱신 (규칙 변경 없음)`
 </details>

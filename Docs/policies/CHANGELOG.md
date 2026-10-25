@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-10-25
+- **`SRC-009` 수정: 검색창 형태를 시스템 검색바로 되돌림** ([SRC-009](./SRC/SRC-009-search-ui-texts-and-errors.md), [ADR-0009](../adr/ADR-0009-system-chrome-platform-native.md))
+  - 문구는 그대로, 형태 칸 'UISearchBar 텍스트필드' → '시스템 검색바(UISearchController)'.
+- **`CHT-012`·`WTR-008`·`SRC-009`·`SET-001`·`DIG-002` 근거 코드 위치 갱신** (디자인 시스템 이전, 규칙 변경 없음)
+  - CHT-012는 주요 값 줄을 이전 후 값(48·28·32·2줄)으로 맞추고 '이전 후 적용' 비고를 적용 완료로 바꿈.
+
 ## 2026-10-24
 - **`CHT-012`·`COM-009` 수정: 디자인 시스템 컴포넌트 값으로 갱신 (이전 후 적용)** ([CHT-012](./CHT/CHT-012-rank-list-cell-layout-truncation.md), [COM-009](./COM/COM-009-global-audio-preview.md))
   - 순위 리스트 셀: 썸네일 48, 순위 최소 폭 28, 등락 32 가운데 정렬, 행 안쪽 여백 8/12, 접근성 글자 크기 2줄.

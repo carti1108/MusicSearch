@@ -81,7 +81,7 @@ Figma MCP 커넥터로 내보내지 않는 이유는 [ADR-0008](../adr/ADR-0008-
 | [TrackCard](./components/TrackCard.md) | 큰 아트 중심 트랙 카드 | `DSTrackCard` |
 | [Artwork](./components/Artwork.md) | 앨범아트 이미지 | `DSArtwork` |
 | [Chip](./components/Chip.md) | 필터·태그·입력 칩 | `DSChip` |
-| [SearchField](./components/SearchField.md) | 검색 입력창 | `DSSearchField` |
+| [SearchField](./components/SearchField.md) | 검색 입력창 (시스템 크롬 참고, 앱은 시스템 검색바 — [ADR-0009](../adr/ADR-0009-system-chrome-platform-native.md)) | `DSSearchField` (카탈로그용) |
 | [Button](./components/Button.md) | 버튼 | `DSButton`, `DSIconButton` |
 | [SegmentedControl](./components/SegmentedControl.md) | 보기 전환 (시스템, 사용 규칙만) | `UISegmentedControl.applyDSStyle()` |
 | [SectionHeader](./components/SectionHeader.md) | 구역 제목 | `DSSectionHeader` |

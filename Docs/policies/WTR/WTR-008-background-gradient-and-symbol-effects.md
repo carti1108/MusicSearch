@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 날씨 뷰 컨트롤러 (`WeatherRecommendationViewController`) | `Features/WeatherRecommendation/Feature` | 2026-10-15 |
+| `확정` | 날씨 뷰 컨트롤러 (`WeatherRecommendationViewController`) | `Features/WeatherRecommendation/Feature` | 2026-10-25 |
 
 ---
 
@@ -40,7 +40,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/WeatherRecommendation/Feature/Sources/Views/WeatherRecommendationViewController.swift:200-216, 244-311`
+- `MusicSearch/Features/WeatherRecommendation/Feature/Sources/Views/WeatherDesignMapping.swift:12-21 (상태 → 배경, unknown은 기본 배경); MusicSearch/Features/WeatherRecommendation/Feature/Sources/Views/WeatherRecommendationViewController.swift:211-214 (0.5초 전환), 249-268 (아이콘), 270-299 (심볼 이펙트)`
 
 ### 주요 값 및 원문 표현식
 - `맑음(파랑 그라데이션, sun.max.fill pulse), 비(짙은 청회색, cloud.rain.fill variableColor) 등 5종`
@@ -53,4 +53,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-25 디자인 시스템 이전에 따른 근거 코드 위치 갱신 (규칙 변경 없음)`
 </details>
