@@ -51,11 +51,12 @@ public struct ArchiveFolderView: View {
                     } else {
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DSSpacing.md) {
                             ForEach(currentFolders) { folder in
-                                FolderTileView(title: folder.title, subtitle: folder.subtitle)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture {
-                                        store.send(.folderTapped(folder))
-                                    }
+                                // Button이라 VoiceOver가 "버튼"으로 읽는다.
+                                Button(action: { store.send(.folderTapped(folder)) }) {
+                                    FolderTileView(title: folder.title, subtitle: folder.subtitle)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(DSPressStyle())
                             }
                         }
                         .padding(.horizontal, DSSpacing.lg)
