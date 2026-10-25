@@ -21,107 +21,45 @@ public struct ArchiveTrackSearchView: View {
 	public var body: some View {
 		NavigationStack {
 			VStack(spacing: 0) {
-				HStack {
-					Image(systemName: "magnifyingglass")
-						.foregroundStyle(CustomColor.outline)
-					TextField("곡 제목, 아티스트 검색", text: $store.query)
-						.foregroundStyle(CustomColor.onBackground)
-						.autocapitalization(.none)
-						.disableAutocorrection(true)
-
-					if !store.query.isEmpty {
-						Button(action: {
-							store.send(.clearQueryTapped)
-						}) {
-							Image(systemName: "xmark.circle.fill")
-								.foregroundStyle(CustomColor.outline)
-						}
-					}
-				}
-				.padding(10)
-				.background(CustomColor.surfaceContainer)
-				.clipShape(.rect(cornerRadius: 10))
-				.padding()
+				// 지우기(×)는 query를 비우고, 비운 query는 리듀서가 결과 비우기·검색 취소로 처리한다.
+				DSSearchField(text: $store.query, placeholder: "곡 제목, 아티스트 검색")
+					.textInputAutocapitalization(.never)
+					.autocorrectionDisabled()
+					.padding(DSSpacing.md)
 
 				if store.isLoading {
-					ProgressView()
-						.padding()
+					DSLoadingIndicator()
+						.padding(DSSpacing.md)
 					Spacer()
 				} else if store.results.isEmpty && !store.query.isEmpty {
-					Text("검색 결과가 없습니다.")
-						.foregroundStyle(CustomColor.outline)
-						.padding()
+					DSEmptyState(icon: .search, title: "검색 결과가 없습니다.")
+						.padding(DSSpacing.md)
 					Spacer()
 				} else {
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(spacing: 12) {
-                            ForEach(store.results, id: \.id) { track in
-                                Button(action: {
-                                    store.send(.trackSelected(track))
-                                }) {
-                                    HStack(spacing: 12) {
-                                        if let url = track.imageURL {
-                                            AsyncImage(url: url) { phase in
-                                                switch phase {
-                                                case .empty:
-                                                    Rectangle().fill(CustomColor.surfaceContainerHigh)
-                                                case .success(let image):
-                                                    image.resizable().aspectRatio(contentMode: .fill)
-                                                case .failure:
-                                                    Rectangle().fill(CustomColor.surfaceContainerHigh)
-                                                @unknown default:
-                                                    Rectangle().fill(CustomColor.surfaceContainerHigh)
-                                                }
-                                            }
-                                            .frame(width: 48, height: 48)
-                                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                                        } else {
-                                            Rectangle()
-                                                .fill(CustomColor.surfaceContainerHigh)
-                                                .frame(width: 48, height: 48)
-                                                .clipShape(RoundedRectangle(cornerRadius: 6))
-                                        }
-
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text(track.title)
-                                                .font(.system(size: 16, weight: .bold))
-                                                .foregroundStyle(.white)
-                                                .lineLimit(1)
-                                            Text(track.artist)
-                                                .font(.system(size: 14))
-                                                .foregroundStyle(Color.white.opacity(0.7))
-                                                .lineLimit(1)
-                                        }
-                                        Spacer()
-                                    }
-                                    .padding(12)
-                                    .liquidGlass(cornerRadius: 16)
-                                }
-                                .buttonStyle(BouncyButtonStyle())
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 24)
-                    }
-                    .scrollDismissesKeyboard(.immediately)
+					ScrollView(showsIndicators: false) {
+						LazyVStack(spacing: DSSpacing.sm) {
+							ForEach(store.results, id: \.id) { track in
+								Button(action: {
+									store.send(.trackSelected(track))
+								}) {
+									DSTrackRow(
+										title: track.title,
+										subtitle: track.artist,
+										artwork: .remote(track.imageURL),
+										size: .compact,
+										showsMore: false
+									)
+								}
+								.buttonStyle(DSPressStyle())
+							}
+						}
+						.padding(.horizontal, DSSpacing.md)
+						.padding(.bottom, DSSpacing.lg)
+					}
+					.scrollDismissesKeyboard(.immediately)
 				}
 			}
-            .background(
-                ZStack {
-                    CustomColor.background.edgesIgnoringSafeArea(.all)
-                    Circle()
-                        .fill(CustomColor.surfaceContainerHigh.opacity(0.6))
-                        .frame(width: 300, height: 300)
-                        .blur(radius: 100)
-                        .offset(x: -100, y: -200)
-                    Circle()
-                        .fill(CustomColor.surfaceContainer.opacity(0.5))
-                        .frame(width: 400, height: 400)
-                        .blur(radius: 120)
-                        .offset(x: 150, y: 300)
-                }
-                .edgesIgnoringSafeArea(.all)
-            )
+			.background(DSBlurredBackdrop(.dark))
 			.navigationTitle("곡 검색")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {

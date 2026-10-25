@@ -238,6 +238,7 @@ let project = Project(
                 .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSInfrastructure", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "FeatureArchiveFolderDetailInterface"),
+                .target(name: "ArchiveSharedPresentation"),
                 .external(name: "NetworkLayer"),
                 .external(name: "ComposableArchitecture")
             ],

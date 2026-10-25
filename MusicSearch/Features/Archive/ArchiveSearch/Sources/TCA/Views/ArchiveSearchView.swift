@@ -9,6 +9,7 @@ import SwiftUI
 import ComposableArchitecture
 import MSDesignSystem
 import ArchiveDomain
+import ArchiveSharedPresentation
 
 public struct ArchiveSearchView: View {
     @Bindable var store: StoreOf<ArchiveSearchFeature>
@@ -19,121 +20,97 @@ public struct ArchiveSearchView: View {
 
     public var body: some View {
         ZStack {
-            CustomColor.background.ignoresSafeArea()
-            VStack(alignment: .leading, spacing: 24) {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(CustomColor.outline)
-                    TextField("곡명, 아티스트 또는 장르 검색", text: $store.searchText)
-                        .customText(.bodyMd)
-                        .foregroundStyle(CustomColor.onSurface)
-                }
-                .padding(.horizontal, 16)
-                .frame(height: 44)
-                .background(CustomColor.surfaceContainerLow)
-                .clipShape(.rect(cornerRadius: 10))
-                .padding(.horizontal, CustomSpacing.containerMargin)
-                .padding(.top, CustomSpacing.containerMargin)
+            DSBlurredBackdrop(.dark)
+            VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSSearchField(text: $store.searchText, placeholder: "곡명, 아티스트 또는 장르 검색")
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.lg)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 32) {
+                    VStack(alignment: .leading, spacing: DSSpacing.xl) {
                         if !store.recentSearches.isEmpty {
-                            VStack(alignment: .leading, spacing: 16) {
-                                HStack {
-                                    Text("최근 검색어")
-                                        .customText(.headlineMd)
-                                        .foregroundStyle(CustomColor.onSurface)
-                                    Spacer()
-                                    Button(action: {
-                                        store.send(.clearRecentSearches)
-                                    }) {
-                                        Text("지우기")
-                                            .customText(.labelSm)
-                                            .foregroundStyle(CustomColor.primary)
-                                    }
-                                    .buttonStyle(BouncyButtonStyle())
-                                }
-
-                                VStack(spacing: 16) {
-                                    ForEach(store.recentSearches, id: \.self) { term in
-                                        HStack {
-                                            Image(systemName: "clock")
-                                                .foregroundStyle(CustomColor.outlineVariant)
-                                            Text(term)
-                                                .customText(.bodyLg)
-                                                .foregroundStyle(CustomColor.onSurface)
-                                            Spacer()
-                                            Button(action: { store.send(.removeRecentSearch(term)) }) {
-                                                Image(systemName: "xmark")
-                                                    .foregroundStyle(CustomColor.outlineVariant)
-                                                    .padding(8)
-                                            }
-                                            .buttonStyle(BouncyButtonStyle())
-                                        }
-                                        .background(Color.black.opacity(0.001))
-                                    }
-                                }
-                            }
+                            self.recentSearchesSection
                         }
 
                         if !store.recommendedTracks.isEmpty {
-                            VStack(alignment: .leading, spacing: 16) {
-                                Text("검색 결과")
-                                    .customText(.headlineMd)
-                                    .foregroundStyle(CustomColor.onSurface)
-
-                                VStack(spacing: 16) {
-                                    ForEach(store.recommendedTracks, id: \.id) { track in
-                                        HStack(spacing: 16) {
-                                            Group {
-                                                if let data = track.coverImageData, let uiImage = UIImage(data: data) {
-                                                    Image(uiImage: uiImage)
-                                                        .resizable()
-                                                        .scaledToFill()
-                                                } else {
-                                                    Rectangle()
-                                                        .fill(CustomColor.surfaceContainerHighest)
-                                                        .overlay {
-                                                            Image(systemName: "music.note")
-                                                                .foregroundStyle(CustomColor.outlineVariant)
-                                                        }
-                                                }
-                                            }
-                                            .frame(width: 56, height: 56)
-                                            .clipShape(.rect(cornerRadius: 6))
-
-                                            VStack(alignment: .leading, spacing: 4) {
-                                                Text(track.title)
-                                                    .customText(.bodyLg)
-                                                    .foregroundStyle(CustomColor.onSurface)
-                                                Text(track.artist)
-                                                    .customText(.bodyMd)
-                                                    .foregroundStyle(CustomColor.outline)
-                                            }
-
-                                            Spacer()
-                                        }
-                                        .background(Color.black.opacity(0.001))
-                                        .onTapGesture {
-                                            store.send(.trackTapped(track))
-                                        }
-                                    }
-                                }
-                            }
+                            self.resultsSection
                         } else if !store.searchText.isEmpty {
-                            Text("검색 결과가 없습니다.")
-                                .customText(.bodyMd)
-                                .foregroundStyle(CustomColor.outline)
-                                .padding(.top, 20)
+                            DSEmptyState(icon: .search, title: "검색 결과가 없습니다.")
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, DSSpacing.lg)
                         }
                     }
-                    .padding(.horizontal, CustomSpacing.containerMargin)
-                    .padding(.bottom, 80)
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.bottom, DSSpacing.xxl)
                 }
             }
         }
         .onAppear {
             store.send(.onAppear)
+        }
+    }
+
+    private var recentSearchesSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.md) {
+            DSSectionHeader("최근 검색어", action: .text("지우기") {
+                store.send(.clearRecentSearches)
+            })
+
+            VStack(spacing: DSSpacing.xs) {
+                ForEach(store.recentSearches, id: \.self) { term in
+                    RecentSearchRow(term: term) {
+                        store.send(.removeRecentSearch(term))
+                    }
+                }
+            }
+        }
+    }
+
+    private var resultsSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.md) {
+            DSSectionHeader("검색 결과")
+
+            VStack(spacing: DSSpacing.sm) {
+                ForEach(store.recommendedTracks, id: \.id) { track in
+                    Button(action: {
+                        store.send(.trackTapped(track))
+                    }) {
+                        ArchiveTrackRowView(track: track)
+                    }
+                    .buttonStyle(DSPressStyle())
+                }
+            }
+        }
+    }
+}
+
+/// 최근 검색어 한 줄. 오른쪽 X로 지운다.
+private struct RecentSearchRow: View {
+    static let iconSide: CGFloat = 16
+
+    let term: String
+    let onRemove: () -> Void
+
+    var body: some View {
+        HStack(spacing: DSSpacing.sm) {
+            Image(systemName: "clock")
+                .foregroundStyle(DSColor.textSecondary.color)
+                .accessibilityHidden(true)
+            Text(term)
+                .dsTypography(DSTypography.bodyLg)
+                .foregroundStyle(DSColor.textPrimary.color)
+            Spacer()
+            Button(action: onRemove) {
+                DSIcon.close.image
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: Self.iconSide, height: Self.iconSide)
+                    .foregroundStyle(DSColor.textSecondary.color)
+                    .frame(width: DSSize.touchTarget, height: DSSize.touchTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(DSPressStyle())
+            .accessibilityLabel("\(term) 삭제")
         }
     }
 }
