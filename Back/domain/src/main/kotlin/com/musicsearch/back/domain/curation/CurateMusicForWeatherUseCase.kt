@@ -1,11 +1,9 @@
 package com.musicsearch.back.domain.curation
 
 import com.musicsearch.back.domain.common.SourceUnavailableException
-import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import com.musicsearch.back.domain.track.TrackRecommender
 import com.musicsearch.back.domain.weather.WeatherRepository
-import java.time.Duration
 
 /**
  * 위경도로 날씨 기반 추천을 만든다 (WTR-005, WTR-006).
@@ -36,19 +34,11 @@ class CurateMusicForWeatherUseCase(
 
         // 여기까지 오면 성공이다. 실패는 위에서 예외로 끝나므로 저장되지 않는다
         val curation = WeatherCuration(weather, enriched)
-        cache.put(coordinate, curation, ttlFor(recommended, enriched))
+        cache.put(coordinate, curation, CurationTtl.of(recommended, enriched))
         return curation
-    }
-
-    // 보강 결과가 원본과 달라진 곡이 하나도 없으면 보강이 전부 실패한 것으로 본다 (WTR-006, WTR-011)
-    private fun ttlFor(recommended: List<Track>, enriched: List<Track>): Duration {
-        val enrichedCount = recommended.zip(enriched).count { (original, result) -> original != result }
-        return if (enrichedCount == 0) DEGRADED_TTL else DEFAULT_TTL
     }
 
     companion object {
         const val TRACK_LIMIT = 20
-        val DEFAULT_TTL: Duration = Duration.ofMinutes(30)
-        val DEGRADED_TTL: Duration = Duration.ofMinutes(5)
     }
 }
