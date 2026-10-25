@@ -62,6 +62,7 @@ public struct ArchiveTrackSearchFeature: Sendable {
 				let currentQuery = state.query
 				guard !currentQuery.isEmpty else {
 					state.results = []
+					state.isLoading = false
 					return .cancel(id: CancelID.search)
 				}
 
@@ -88,6 +89,7 @@ public struct ArchiveTrackSearchFeature: Sendable {
 			case .clearQueryTapped:
 				state.query = ""
 				state.results = []
+				state.isLoading = false
 				return .cancel(id: CancelID.search)
 
 			case let .searchResponse(.success(response)):

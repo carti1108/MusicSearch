@@ -39,6 +39,12 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	private static let carouselOverlap: CGFloat = -40
 
 	private let backdropHost = UIHostingController(rootView: DSBlurredBackdrop(.dark))
+	/// 내용이 작을 때는 240에 붙어 있도록 낮은 우선순위로 둔다.
+	private lazy var weatherContainerPreferredHeight: NSLayoutConstraint = {
+		let constraint = self.weatherContainerView.heightAnchor.constraint(equalToConstant: Self.weatherContainerHeight)
+		constraint.priority = .defaultLow
+		return constraint
+	}()
 	private let sectionHeaderHost = UIHostingController(rootView: DSSectionHeader(WeatherRecommendationViewController.sectionTitle))
 
 	private let topGlowView: UIView = {
@@ -80,14 +86,14 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		return label
 	}()
 
-	private let weatherContainerView: UIView = {
+	private(set) var weatherContainerView: UIView = {
 		let view = UIView()
 		view.backgroundColor = .clear
 		view.translatesAutoresizingMaskIntoConstraints = false
 		return view
 	}()
 
-	private let weatherInfoStack: UIStackView = {
+	private(set) var weatherInfoStack: UIStackView = {
 		let stack = UIStackView()
 		stack.axis = .vertical
 		stack.spacing = DSSpacing.xs
@@ -382,10 +388,14 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 			self.weatherContainerView.topAnchor.constraint(equalTo: self.heroSubtitleLabel.bottomAnchor, constant: DSSpacing.lg),
 			self.weatherContainerView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.md),
 			self.weatherContainerView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.md),
-			self.weatherContainerView.heightAnchor.constraint(equalToConstant: Self.weatherContainerHeight),
+			// 기본 240, 접근성 큰 글자로 내용이 커지면 영역도 늘어나 아래 섹션 제목과 겹치지 않는다.
+			self.weatherContainerView.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.weatherContainerHeight),
+			self.weatherContainerPreferredHeight,
 
 			self.weatherInfoStack.centerXAnchor.constraint(equalTo: self.weatherContainerView.centerXAnchor),
 			self.weatherInfoStack.centerYAnchor.constraint(equalTo: self.weatherContainerView.centerYAnchor),
+			self.weatherInfoStack.topAnchor.constraint(greaterThanOrEqualTo: self.weatherContainerView.topAnchor),
+			self.weatherInfoStack.bottomAnchor.constraint(lessThanOrEqualTo: self.weatherContainerView.bottomAnchor),
 
 			self.weatherIconImageView.widthAnchor.constraint(equalToConstant: Self.weatherIconSide),
 			self.weatherIconImageView.heightAnchor.constraint(equalToConstant: Self.weatherIconSide),

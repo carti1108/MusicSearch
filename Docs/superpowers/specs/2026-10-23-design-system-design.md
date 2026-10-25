@@ -142,4 +142,5 @@ MusicSearch는 같은 앱을 iOS(Swift)와 Android(Kotlin) 네이티브로 각�
   - 리터럴: 기능 모듈·앱에서 리터럴 색·폰트·`UINavigationBarAppearance` 검색 결과 0건 (Example 앱 제외).
   - 의존성: `MSDesignSystem`은 시스템 프레임워크만 import하고 기능·도메인 모듈에 의존하지 않는다.
 - **계획과 달리 정한 것**: 검색 빈 화면 문구는 SRC-009 그대로, 날씨 `unknown` 배경은 WTR-008대로 기본 배경, 디깅 뒤로 버튼·기록 추가 저장/취소는 시스템 내비게이션 바 버튼 유지, 설정 문구는 SET-001("연동 해제"). `DSTrackCard.frameSize`를 공개했다.
+- **리터럴 예외**: 앱 탭 바(`RootViewController`)의 모서리 26·배경 알파 0.55·그림자 알파 0.06은 시스템 크롬(떠 있는 탭 바, 2026-10-24 항목) 스타일이라 토큰으로 옮기지 않았다. 색은 `DSColor` 토큰을 쓴다.
 - **알려진 차이**: 보관함 필터 아이콘의 '적용 중' 색 표시는 `DSSectionHeader`에 상태가 없어 사라졌다(VoiceOver 라벨로 대신 알림). 필요하면 SectionHeader에 활성 상태를 추가한다.
