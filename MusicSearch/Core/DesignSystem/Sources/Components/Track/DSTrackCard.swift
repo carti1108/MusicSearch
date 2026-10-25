@@ -59,7 +59,7 @@ public struct DSTrackCard: View {
     }
 
     /// overlay는 카드 전체 크기, caption은 아트 크기.
-    static func frameSize(layout: DSTrackCardLayout, size: DSTrackCardSize) -> CGSize {
+    public static func frameSize(layout: DSTrackCardLayout, size: DSTrackCardSize) -> CGSize {
         switch (layout, size) {
         case (.overlay, .medium): CGSize(width: 220, height: 260)
         case (.overlay, .large): CGSize(width: 300, height: 250)

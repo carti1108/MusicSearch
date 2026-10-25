@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SwiftUI
 import Kingfisher
 import MSDesignSystem
 import MicroRIBs
@@ -43,29 +44,16 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 		return view
 	}()
 
-	private let seedTrackView = SeedTrackView()
+	let seedTrackView = SeedTrackView()
 
-	private let backgroundImageView: UIImageView = {
-		let iv = UIImageView()
-		iv.contentMode = .scaleAspectFill
-		iv.clipsToBounds = true
-		iv.translatesAutoresizingMaskIntoConstraints = false
-		return iv
-	}()
+	/// 캐러셀 카드 크기 (TrackCard overlay medium)
+	private static let carouselCardSize = DSTrackCard.frameSize(layout: .overlay, size: .medium)
+	/// 캐러셀 카드끼리 살짝 겹치게 한다.
+	private static let carouselOverlap: CGFloat = -10
+	private static let backdropCrossfadeDuration: TimeInterval = 0.5
+	private static let seedCrossfadeDuration: TimeInterval = 0.3
 
-	private let blurEffectView: UIVisualEffectView = {
-		let blurEffect = UIBlurEffect(style: .dark)
-		let view = UIVisualEffectView(effect: blurEffect)
-		view.translatesAutoresizingMaskIntoConstraints = false
-		return view
-	}()
-
-	private let darkOverlayView: UIView = {
-		let view = UIView()
-		view.backgroundColor = UIColor.black.withAlphaComponent(0.4)
-		view.translatesAutoresizingMaskIntoConstraints = false
-		return view
-	}()
+	private let backdropHost = UIHostingController(rootView: DSBlurredBackdrop(.dark))
 
 	private let eyebrowLabel: UILabel = {
 		let label = UILabel()
@@ -78,8 +66,9 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 	private let titleLabel: UILabel = {
 		let label = UILabel()
 		label.text = "Digging"
-		label.font = .systemFont(ofSize: 36, weight: .heavy)
-		label.textColor = .white
+		label.font = DSTypography.displayLg.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textPrimary.uiColor
 		label.translatesAutoresizingMaskIntoConstraints = false
 		return label
 	}()
@@ -94,7 +83,6 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 
 	private let loadingIndicator: UIActivityIndicatorView = {
 		let indicator = UIActivityIndicatorView(style: .medium)
-		indicator.color = .white
 		indicator.hidesWhenStopped = true
 		indicator.translatesAutoresizingMaskIntoConstraints = false
 		return indicator
@@ -102,7 +90,7 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 
 	var loadingIndicatorView: UIActivityIndicatorView { self.loadingIndicator }
 
-	private lazy var collectionView: UICollectionView = {
+	private(set) lazy var collectionView: UICollectionView = {
 		let layout = self.createCarouselLayout()
 		let cv = UICollectionView(frame: .zero, collectionViewLayout: layout)
 		cv.showsVerticalScrollIndicator = false
@@ -131,22 +119,18 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 		self.collectionView.prefetchDataSource = self
 	}
 
-	override func viewDidLayoutSubviews() {
-		super.viewDidLayoutSubviews()
-	}
-
 	override func viewDidAppear(_ animated: Bool) {
 		super.viewDidAppear(animated)
 		self.listener?.viewDidAppear()
 	}
 
 	func updateSeedTrack(_ track: Track) {
-		UIView.transition(with: self.seedTrackView, duration: 0.3, options: .transitionCrossDissolve) {
+		UIView.transition(with: self.seedTrackView, duration: Self.seedCrossfadeDuration, options: .transitionCrossDissolve) {
 			self.seedTrackView.configure(with: track)
 		}
 
-		UIView.transition(with: self.backgroundImageView, duration: 0.5, options: .transitionCrossDissolve) {
-			self.backgroundImageView.setRemoteImage(track.imageURL, targetSize: UIScreen.main.bounds.size)
+		UIView.transition(with: self.backdropHost.view, duration: Self.backdropCrossfadeDuration, options: .transitionCrossDissolve) {
+			self.backdropHost.rootView = DSBlurredBackdrop(.artwork(.remote(track.imageURL)))
 		}
 	}
 
@@ -174,18 +158,13 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 	}
 
 	private func setupView() {
-		self.view.backgroundColor = UIColor(CustomColor.background)
+		self.view.backgroundColor = DSColor.backgroundBase.uiColor
 
-		self.view.insertSubview(self.backgroundImageView, at: 0)
-		self.view.insertSubview(self.blurEffectView, aboveSubview: self.backgroundImageView)
-		self.view.insertSubview(self.darkOverlayView, aboveSubview: self.blurEffectView)
-
-		let appearance = UINavigationBarAppearance()
-		appearance.configureWithTransparentBackground()
-		appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
-		self.navigationController?.navigationBar.standardAppearance = appearance
-		self.navigationController?.navigationBar.scrollEdgeAppearance = appearance
-		self.navigationController?.navigationBar.tintColor = .white
+		self.addChild(self.backdropHost)
+		self.backdropHost.view.backgroundColor = .clear
+		self.backdropHost.view.translatesAutoresizingMaskIntoConstraints = false
+		self.view.insertSubview(self.backdropHost.view, at: 0)
+		self.backdropHost.didMove(toParent: self)
 
 		self.view.addSubview(self.scrollView)
 		self.scrollView.addSubview(self.contentView)
@@ -204,23 +183,11 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 	}
 
 	private func setupConstraints() {
-		let screenWidth = UIScreen.main.bounds.width
-
 		NSLayoutConstraint.activate([
-			self.backgroundImageView.topAnchor.constraint(equalTo: self.view.topAnchor),
-			self.backgroundImageView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-			self.backgroundImageView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-			self.backgroundImageView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
-
-			self.blurEffectView.topAnchor.constraint(equalTo: self.view.topAnchor),
-			self.blurEffectView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-			self.blurEffectView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-			self.blurEffectView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
-
-			self.darkOverlayView.topAnchor.constraint(equalTo: self.view.topAnchor),
-			self.darkOverlayView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-			self.darkOverlayView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-			self.darkOverlayView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+			self.backdropHost.view.topAnchor.constraint(equalTo: self.view.topAnchor),
+			self.backdropHost.view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+			self.backdropHost.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+			self.backdropHost.view.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
 
 			self.scrollView.topAnchor.constraint(equalTo: self.view.topAnchor),
 			self.scrollView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
@@ -233,27 +200,27 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 			self.contentView.bottomAnchor.constraint(equalTo: self.scrollView.bottomAnchor),
 			self.contentView.widthAnchor.constraint(equalTo: self.scrollView.widthAnchor),
 
-			self.eyebrowLabel.topAnchor.constraint(equalTo: self.contentView.safeAreaLayoutGuide.topAnchor, constant: 18),
-			self.eyebrowLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 20),
-			self.eyebrowLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -20),
+			self.eyebrowLabel.topAnchor.constraint(equalTo: self.contentView.safeAreaLayoutGuide.topAnchor, constant: DSSpacing.md),
+			self.eyebrowLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.eyebrowLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.titleLabel.topAnchor.constraint(equalTo: self.eyebrowLabel.bottomAnchor, constant: 10),
-			self.titleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 20),
-			self.titleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -20),
+			self.titleLabel.topAnchor.constraint(equalTo: self.eyebrowLabel.bottomAnchor, constant: DSSpacing.xs),
+			self.titleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.titleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.seedTrackView.topAnchor.constraint(equalTo: self.titleLabel.bottomAnchor, constant: 18),
+			self.seedTrackView.topAnchor.constraint(equalTo: self.titleLabel.bottomAnchor, constant: DSSpacing.md),
 			self.seedTrackView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
 			self.seedTrackView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
 
-			self.sectionTitleLabel.topAnchor.constraint(equalTo: self.seedTrackView.bottomAnchor, constant: 16),
-			self.sectionTitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 20),
-			self.sectionTitleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -20),
+			self.sectionTitleLabel.topAnchor.constraint(equalTo: self.seedTrackView.bottomAnchor, constant: DSSpacing.md),
+			self.sectionTitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.sectionTitleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.collectionView.topAnchor.constraint(equalTo: self.sectionTitleLabel.bottomAnchor, constant: 16),
+			self.collectionView.topAnchor.constraint(equalTo: self.sectionTitleLabel.bottomAnchor, constant: DSSpacing.md),
 			self.collectionView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
 			self.collectionView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
-			self.collectionView.heightAnchor.constraint(equalToConstant: screenWidth * 0.6 * 1.2),
-			self.collectionView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -20),
+			self.collectionView.heightAnchor.constraint(equalToConstant: Self.carouselCardSize.height),
+			self.collectionView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -DSSpacing.lg),
 
 			self.loadingIndicator.centerXAnchor.constraint(equalTo: self.collectionView.centerXAnchor),
 			self.loadingIndicator.centerYAnchor.constraint(equalTo: self.collectionView.centerYAnchor)
@@ -261,48 +228,36 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 	}
 
 	private func createCarouselLayout() -> UICollectionViewLayout {
-		return UICollectionViewCompositionalLayout { _, env in
+		return UICollectionViewCompositionalLayout { _, _ in
 			let itemSize = NSCollectionLayoutSize(
 				widthDimension: .fractionalWidth(1.0),
 				heightDimension: .fractionalHeight(1.0)
 			)
 			let item = NSCollectionLayoutItem(layoutSize: itemSize)
 
-			let groupWidth = env.container.contentSize.width * 0.6
-			let groupHeight = groupWidth * 1.2
 			let groupSize = NSCollectionLayoutSize(
-				widthDimension: .absolute(groupWidth),
-				heightDimension: .absolute(groupHeight)
+				widthDimension: .absolute(Self.carouselCardSize.width),
+				heightDimension: .absolute(Self.carouselCardSize.height)
 			)
 			let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitems: [item])
 
 			let section = NSCollectionLayoutSection(group: group)
 			section.orthogonalScrollingBehavior = .groupPagingCentered
-			section.interGroupSpacing = -10
-			section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+			section.interGroupSpacing = Self.carouselOverlap
 
 			section.visibleItemsInvalidationHandler = { items, offset, environment in
 				let containerWidth = environment.container.contentSize.width
 				let centerX = offset.x + (containerWidth / 2.0)
 
 				items.forEach { item in
-					let distanceFromCenter = abs(item.frame.midX - centerX)
-					let progress = min(distanceFromCenter / (containerWidth / 2.0), 1.0)
-
-					let scale = 1.0 - (progress * 0.25)
-
-					let isLeft = item.frame.midX < centerX
-					let angle = progress * (CGFloat.pi / 4.5) * (isLeft ? 1 : -1)
-
-					var transform = CATransform3DIdentity
-					transform.m34 = -1.0 / 500.0
-					transform = CATransform3DRotate(transform, angle, 0, 1, 0)
-					transform = CATransform3DScale(transform, scale, scale, 1)
-
-					item.transform3D = transform
-					item.alpha = 1.0 - (progress * 0.5)
-
-					item.zIndex = Int((1.0 - progress) * 100)
+					let coverFlow = DSCoverFlow.transform(
+						itemMidX: item.frame.midX,
+						centerX: centerX,
+						containerWidth: containerWidth
+					)
+					item.transform3D = coverFlow.transform3D
+					item.alpha = coverFlow.alpha
+					item.zIndex = coverFlow.zIndex
 				}
 			}
 			return section
