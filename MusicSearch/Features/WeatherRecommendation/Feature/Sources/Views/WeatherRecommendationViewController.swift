@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SwiftUI
 import Kingfisher
 import MSDesignSystem
 import MicroRIBs
@@ -27,7 +28,18 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	}
 
 	weak var listener: WeatherRecommendationPresentableListener?
-	private let backgroundGradientLayer = CAGradientLayer()
+	/// WTR-008 배경 전환 시간
+	private static let backdropCrossfadeDuration: TimeInterval = 0.5
+	private static let sectionTitle = "오늘 날씨와 어울리는 선곡 🎧"
+	private static let weatherIconSide: CGFloat = 70
+	private static let weatherContainerHeight: CGFloat = 240
+	private static let carouselHeight: CGFloat = 450
+	/// 카드 폭은 화면 폭의 65%, 이웃 카드와 40pt 겹친다.
+	private static let carouselWidthRatio: CGFloat = 0.65
+	private static let carouselOverlap: CGFloat = -40
+
+	private let backdropHost = UIHostingController(rootView: DSBlurredBackdrop(.dark))
+	private let sectionHeaderHost = UIHostingController(rootView: DSSectionHeader(WeatherRecommendationViewController.sectionTitle))
 
 	private let topGlowView: UIView = {
 		let view = UIView()
@@ -54,8 +66,8 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	private let heroTitleLabel: UILabel = {
 		let label = UILabel()
 		label.text = ""
-		label.font = .systemFont(ofSize: 36, weight: .heavy)
-		label.textColor = .white
+		label.font = DSTypography.displayLg.uiFont(compatibleWith: nil)
+		label.textColor = DSColor.textPrimary.uiColor
 		label.translatesAutoresizingMaskIntoConstraints = false
 		return label
 	}()
@@ -78,7 +90,7 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	private let weatherInfoStack: UIStackView = {
 		let stack = UIStackView()
 		stack.axis = .vertical
-		stack.spacing = 8
+		stack.spacing = DSSpacing.xs
 		stack.alignment = .center
 		stack.translatesAutoresizingMaskIntoConstraints = false
 		return stack
@@ -87,41 +99,35 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	private let weatherIconImageView: UIImageView = {
 		let iv = UIImageView()
 		iv.contentMode = .scaleAspectFit
-		iv.tintColor = .white
+		iv.tintColor = DSColor.textPrimary.uiColor
 		iv.translatesAutoresizingMaskIntoConstraints = false
 		return iv
 	}()
 
 	private let tempLabel: UILabel = {
 		let label = UILabel()
-		label.font = .systemFont(ofSize: 62, weight: .black)
-		label.textColor = .white
+		label.font = DSTypography.displayXl.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textPrimary.uiColor
 		label.textAlignment = .center
 		return label
 	}()
 
 	private let descriptionLabel: UILabel = {
 		let label = UILabel()
-		label.font = .systemFont(ofSize: 17, weight: .semibold)
-		label.textColor = .white
+		label.font = DSTypography.titleMd.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textPrimary.uiColor
 		label.textAlignment = .center
 		return label
 	}()
 
 	private let locationLabel: UILabel = {
 		let label = UILabel()
-		label.font = .systemFont(ofSize: 14, weight: .regular)
-		label.textColor = UIColor.white.withAlphaComponent(0.7)
+		label.font = DSTypography.bodySm.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textSecondary.uiColor
 		label.textAlignment = .center
-		return label
-	}()
-
-	private let sectionTitleLabel: UILabel = {
-		let label = UILabel()
-		label.text = ""
-		label.font = .systemFont(ofSize: 22, weight: .bold)
-		label.isHidden = true
-		label.translatesAutoresizingMaskIntoConstraints = false
 		return label
 	}()
 
@@ -186,7 +192,6 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 
 	override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
-		self.backgroundGradientLayer.frame = self.view.bounds
 		self.topGlowView.layer.cornerRadius = self.topGlowView.bounds.height / 2
 		self.bottomGlowView.layer.cornerRadius = self.bottomGlowView.bounds.height / 2
 	}
@@ -197,22 +202,16 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		self.locationLabel.text = weather.cityName
 		self.weatherIconImageView.image = UIImage(systemName: self.iconName(for: weather.condition))
 
-		let newColors = self.gradientColors(for: weather.condition).map(\.cgColor)
-		if self.backgroundGradientLayer.colors as? [CGColor] != newColors {
-			let animation = CABasicAnimation(keyPath: "colors")
-			animation.fromValue = self.backgroundGradientLayer.colors
-			animation.toValue = newColors
-			animation.duration = 0.5
-			self.backgroundGradientLayer.add(animation, forKey: "colorsChange")
-			self.backgroundGradientLayer.colors = newColors
+		let backdrop = WeatherDesignMapping.backdrop(for: weather.condition)
+		UIView.transition(with: self.backdropHost.view, duration: Self.backdropCrossfadeDuration, options: .transitionCrossDissolve) {
+			self.backdropHost.rootView = DSBlurredBackdrop(backdrop)
 		}
 
 		self.animateWeatherIcon(for: weather.condition)
 
 		self.weatherContainerView.backgroundColor = .clear
 
-		self.sectionTitleLabel.text = "오늘 날씨와 어울리는 선곡 🎧"
-		self.sectionTitleLabel.isHidden = false
+		self.sectionHeaderHost.view.isHidden = false
 
 		var snapshot = NSDiffableDataSourceSnapshot<Section, Track>()
 		snapshot.appendSections([.main])
@@ -262,23 +261,6 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		}
 	}
 
-	private func gradientColors(for condition: WeatherCondition) -> [UIColor] {
-		switch condition {
-		case .clear:
-			return [UIColor(red: 0.2, green: 0.6, blue: 0.9, alpha: 1.0), UIColor(red: 0.1, green: 0.4, blue: 0.8, alpha: 1.0)]
-		case .clouds, .atmosphere:
-			return [UIColor(red: 0.4, green: 0.45, blue: 0.5, alpha: 1.0), UIColor(red: 0.2, green: 0.25, blue: 0.3, alpha: 1.0)]
-		case .rain, .drizzle:
-			return [UIColor(red: 0.2, green: 0.3, blue: 0.4, alpha: 1.0), UIColor(red: 0.1, green: 0.15, blue: 0.2, alpha: 1.0)]
-		case .thunderstorm:
-			return [UIColor(red: 0.2, green: 0.1, blue: 0.3, alpha: 1.0), UIColor(red: 0.05, green: 0.05, blue: 0.1, alpha: 1.0)]
-		case .snow:
-			return [UIColor(red: 0.5, green: 0.6, blue: 0.7, alpha: 1.0), UIColor(red: 0.3, green: 0.4, blue: 0.5, alpha: 1.0)]
-		case .unknown:
-			return [UIColor(CustomColor.background), UIColor(CustomColor.background)]
-		}
-	}
-
 	private func animateWeatherIcon(for condition: WeatherCondition) {
 		if #available(iOS 17.0, *) {
 			self.weatherIconImageView.removeAllSymbolEffects()
@@ -311,18 +293,10 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 	}
 
 	private func setupView() {
-		self.backgroundGradientLayer.startPoint = CGPoint(x: 0.0, y: 0.0)
-		self.backgroundGradientLayer.endPoint = CGPoint(x: 1.0, y: 1.0)
-		self.backgroundGradientLayer.colors = self.gradientColors(for: .unknown).map(\.cgColor)
-		self.view.layer.insertSublayer(self.backgroundGradientLayer, at: 0)
-		self.view.backgroundColor = UIColor(CustomColor.background)
+		self.view.backgroundColor = DSColor.backgroundBase.uiColor
+		self.embed(self.backdropHost)
+		self.view.sendSubviewToBack(self.backdropHost.view)
 
-		let appearance = UINavigationBarAppearance()
-		appearance.configureWithTransparentBackground()
-		appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
-		appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
-		self.navigationController?.navigationBar.standardAppearance = appearance
-		self.navigationController?.navigationBar.scrollEdgeAppearance = appearance
 		self.navigationItem.title = "Home"
 
 		self.scrollView.refreshControl = self.refreshControl
@@ -342,10 +316,23 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		self.weatherInfoStack.addArrangedSubview(self.descriptionLabel)
 		self.weatherInfoStack.addArrangedSubview(self.locationLabel)
 
-		self.weatherInfoStack.setCustomSpacing(10, after: self.weatherIconImageView)
+		self.weatherInfoStack.setCustomSpacing(DSSpacing.xs, after: self.weatherIconImageView)
 
-		self.contentView.addSubview(self.sectionTitleLabel)
+		// 섹션 제목은 내용 높이만큼만 차지해야 캐러셀이 바로 아래에 붙는다.
+		self.sectionHeaderHost.sizingOptions = .intrinsicContentSize
+		self.sectionHeaderHost.view.setContentHuggingPriority(.required, for: .vertical)
+		self.sectionHeaderHost.view.setContentCompressionResistancePriority(.required, for: .vertical)
+		self.embed(self.sectionHeaderHost, in: self.contentView)
+		self.sectionHeaderHost.view.isHidden = true
 		self.contentView.addSubview(self.collectionView)
+	}
+
+	private func embed(_ host: UIViewController, in container: UIView? = nil) {
+		self.addChild(host)
+		host.view.backgroundColor = .clear
+		host.view.translatesAutoresizingMaskIntoConstraints = false
+		(container ?? self.view).addSubview(host.view)
+		host.didMove(toParent: self)
 	}
 
 	@objc private func handleRefresh() {
@@ -354,6 +341,11 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 
 	private func setupConstraints() {
 		NSLayoutConstraint.activate([
+			self.backdropHost.view.topAnchor.constraint(equalTo: self.view.topAnchor),
+			self.backdropHost.view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+			self.backdropHost.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+			self.backdropHost.view.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
+
 			self.topGlowView.topAnchor.constraint(equalTo: self.view.topAnchor, constant: -120),
 			self.topGlowView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: -80),
 			self.topGlowView.widthAnchor.constraint(equalToConstant: 260),
@@ -375,37 +367,38 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 			self.contentView.bottomAnchor.constraint(equalTo: self.scrollView.bottomAnchor),
 			self.contentView.widthAnchor.constraint(equalTo: self.scrollView.widthAnchor),
 
-			self.eyebrowLabel.topAnchor.constraint(equalTo: self.contentView.safeAreaLayoutGuide.topAnchor, constant: 24),
-			self.eyebrowLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 24),
-			self.eyebrowLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -24),
+			self.eyebrowLabel.topAnchor.constraint(equalTo: self.contentView.safeAreaLayoutGuide.topAnchor, constant: DSSpacing.lg),
+			self.eyebrowLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.eyebrowLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.heroTitleLabel.topAnchor.constraint(equalTo: self.eyebrowLabel.bottomAnchor, constant: 10),
-			self.heroTitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 24),
-			self.heroTitleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -24),
+			self.heroTitleLabel.topAnchor.constraint(equalTo: self.eyebrowLabel.bottomAnchor, constant: DSSpacing.xs),
+			self.heroTitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.heroTitleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.heroSubtitleLabel.topAnchor.constraint(equalTo: self.heroTitleLabel.bottomAnchor, constant: 10),
-			self.heroSubtitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 24),
-			self.heroSubtitleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -24),
+			self.heroSubtitleLabel.topAnchor.constraint(equalTo: self.heroTitleLabel.bottomAnchor, constant: DSSpacing.xs),
+			self.heroSubtitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.heroSubtitleLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.weatherContainerView.topAnchor.constraint(equalTo: self.heroSubtitleLabel.bottomAnchor, constant: 26),
-			self.weatherContainerView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 20),
-			self.weatherContainerView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -20),
-			self.weatherContainerView.heightAnchor.constraint(equalToConstant: 240),
+			self.weatherContainerView.topAnchor.constraint(equalTo: self.heroSubtitleLabel.bottomAnchor, constant: DSSpacing.lg),
+			self.weatherContainerView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.md),
+			self.weatherContainerView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.md),
+			self.weatherContainerView.heightAnchor.constraint(equalToConstant: Self.weatherContainerHeight),
 
 			self.weatherInfoStack.centerXAnchor.constraint(equalTo: self.weatherContainerView.centerXAnchor),
 			self.weatherInfoStack.centerYAnchor.constraint(equalTo: self.weatherContainerView.centerYAnchor),
 
-			self.weatherIconImageView.widthAnchor.constraint(equalToConstant: 70),
-			self.weatherIconImageView.heightAnchor.constraint(equalToConstant: 70),
+			self.weatherIconImageView.widthAnchor.constraint(equalToConstant: Self.weatherIconSide),
+			self.weatherIconImageView.heightAnchor.constraint(equalToConstant: Self.weatherIconSide),
 
-			self.sectionTitleLabel.topAnchor.constraint(equalTo: self.weatherContainerView.bottomAnchor, constant: 40),
-			self.sectionTitleLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 24),
+			self.sectionHeaderHost.view.topAnchor.constraint(equalTo: self.weatherContainerView.bottomAnchor, constant: DSSpacing.xl),
+			self.sectionHeaderHost.view.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: DSSpacing.lg),
+			self.sectionHeaderHost.view.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.collectionView.topAnchor.constraint(equalTo: self.sectionTitleLabel.bottomAnchor, constant: 20),
+			self.collectionView.topAnchor.constraint(equalTo: self.sectionHeaderHost.view.bottomAnchor, constant: DSSpacing.md),
 			self.collectionView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
 			self.collectionView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
-			self.collectionView.heightAnchor.constraint(equalToConstant: 450),
-			self.collectionView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -20)
+			self.collectionView.heightAnchor.constraint(equalToConstant: Self.carouselHeight),
+			self.collectionView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -DSSpacing.md)
 		])
 	}
 
@@ -432,7 +425,7 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 				heightDimension: .fractionalHeight(1.0)
 			)
 			let item = NSCollectionLayoutItem(layoutSize: itemSize)
-			let groupWidth = env.container.contentSize.width * 0.65
+			let groupWidth = env.container.contentSize.width * Self.carouselWidthRatio
 			let groupSize = NSCollectionLayoutSize(
 				widthDimension: .absolute(groupWidth),
 				heightDimension: .fractionalHeight(1.0)
@@ -441,27 +434,21 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 
 			let section = NSCollectionLayoutSection(group: group)
 			section.orthogonalScrollingBehavior = .groupPagingCentered
-			section.interGroupSpacing = -40
+			section.interGroupSpacing = Self.carouselOverlap
 
 			section.visibleItemsInvalidationHandler = { items, offset, environment in
 				let containerWidth = environment.container.contentSize.width
 				let centerX = offset.x + (containerWidth / 2.0)
 
 				items.forEach { item in
-					let distanceFromCenter = abs(item.frame.midX - centerX)
-					let progress = min(distanceFromCenter / (containerWidth / 2.0), 1.0)
-					let scale = 1.0 - (progress * 0.25)
-					let isLeft = item.frame.midX < centerX
-					let angle = progress * (CGFloat.pi / 4.5) * (isLeft ? 1 : -1)
-
-					var transform = CATransform3DIdentity
-					transform.m34 = -1.0 / 500.0
-					transform = CATransform3DRotate(transform, angle, 0, 1, 0)
-					transform = CATransform3DScale(transform, scale, scale, 1)
-
-					item.transform3D = transform
-					item.alpha = 1.0 - (progress * 0.5)
-					item.zIndex = Int((1.0 - progress) * 100)
+					let coverFlow = DSCoverFlow.transform(
+						itemMidX: item.frame.midX,
+						centerX: centerX,
+						containerWidth: containerWidth
+					)
+					item.transform3D = coverFlow.transform3D
+					item.alpha = coverFlow.alpha
+					item.zIndex = coverFlow.zIndex
 				}
 			}
 			return section
