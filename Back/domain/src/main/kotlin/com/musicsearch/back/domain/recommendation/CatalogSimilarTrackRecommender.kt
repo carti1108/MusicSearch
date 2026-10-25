@@ -1,0 +1,58 @@
+package com.musicsearch.back.domain.recommendation
+
+import com.musicsearch.back.domain.catalog.GenreSource
+import com.musicsearch.back.domain.common.SourceKind
+import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.Track
+
+/**
+ * 카탈로그 기반 디깅 추천 (REC-001-E, REC-001-F).
+ *
+ * 유사도 = (1 − w) × 장르 유사도 + w × 무드 코사인, w = [RecommendationSettings.moodWeightInSimilarity].
+ */
+class CatalogSimilarTrackRecommender(
+    private val snapshots: CatalogSnapshotHolder,
+    private val vectorizer: TrackVectorizer,
+    private val genreSource: GenreSource,
+    private val genreSimilarity: GenreSimilarity,
+    private val scoring: ScoringPolicy,
+    private val selector: TrackSelector,
+    private val settings: RecommendationSettings,
+) : SimilarTrackRecommender {
+
+    override fun recommend(title: String, artist: String, limit: Int): List<Track> {
+        if (title.isBlank() || artist.isBlank()) throw InvalidSeedException("시드 곡명과 아티스트가 필요함")
+        val snapshot = snapshots.current()
+        val seedKey = TrackKey.of(title, artist)
+        val seedGenres = resolveSeedGenres(snapshot, seedKey, artist)
+        if (seedGenres.isEmpty()) throw unavailable("시드 장르 없음: $seedKey")
+
+        val genreVector = vectorizer.genreVector(seedGenres)
+        val moodVector = vectorizer.moodVector(seedGenres)
+        val moodWeight = settings.moodWeightInSimilarity
+        val candidates = snapshot.entries.map {
+            val similarity = (1 - moodWeight) * genreSimilarity.similarity(genreVector, it.genreVector) +
+                moodWeight * moodVector.cosine(it.moodVector)
+            Scored(it.track, scoring.score(similarity, it.track.popularity))
+        }
+        val seedIds = snapshot.findByKey(seedKey)?.let { setOf(it.track.id) }.orEmpty()
+        val picked = selector.select(candidates, limit, exclude = seedIds)
+        if (picked.isEmpty()) throw unavailable("시드와 비슷한 곡 없음: $seedKey")
+        return picked.map(CatalogTrack::toTrack)
+    }
+
+    /** ① 카탈로그 일치 곡 → ② 같은 아티스트 곡들의 장르 합집합 → ③ 외부 아티스트 장르 (REC-001-F) */
+    private fun resolveSeedGenres(snapshot: CatalogSnapshot, seedKey: String, artist: String): Set<String> {
+        snapshot.findByKey(seedKey)?.track?.genres?.takeIf { it.isNotEmpty() }?.let { return it }
+        snapshot.findByArtistKey(TrackKey.ofArtist(artist))
+            .flatMap { it.track.genres }.toSet()
+            .takeIf { it.isNotEmpty() }?.let { return it }
+        return genreSource.artistGenres(artist)
+    }
+
+    private fun unavailable(reason: String) = SourceUnavailableException(SourceKind.TRACKS, SOURCE, reason)
+
+    private companion object {
+        const val SOURCE = "catalog-similar"
+    }
+}
