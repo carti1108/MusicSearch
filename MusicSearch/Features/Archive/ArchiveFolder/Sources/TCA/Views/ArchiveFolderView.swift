@@ -30,7 +30,7 @@ public struct ArchiveFolderView: View {
 
     public var body: some View {
         ZStack {
-            CustomColor.background.ignoresSafeArea()
+            DSBlurredBackdrop(.dark)
             VStack(spacing: 0) {
                 Picker("Folders", selection: $store.selectedTab) {
                     Text("발매연도").tag(0)
@@ -39,23 +39,17 @@ public struct ArchiveFolderView: View {
                     Text("별점별").tag(3)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, CustomSpacing.containerMargin)
-                .padding(.top, CustomSpacing.base)
-                .padding(.bottom, CustomSpacing.containerMargin)
+                .padding(.horizontal, DSSpacing.lg)
+                .padding(.top, DSSpacing.xs)
+                .padding(.bottom, DSSpacing.lg)
 
                 ScrollView(showsIndicators: false) {
                     if currentFolders.isEmpty {
-                        VStack(spacing: 12) {
-                            Image(systemName: "folder")
-                                .font(.system(size: 40))
-                                .foregroundStyle(CustomColor.outline)
-                            Text("폴더가 없습니다.")
-                                .customText(.bodyMd)
-                                .foregroundStyle(CustomColor.outline)
-                        }
-                        .padding(.top, 100)
+                        DSEmptyState(icon: .folder, title: "폴더가 없습니다.")
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, DSSpacing.xxl)
                     } else {
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: CustomSpacing.gutter) {
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DSSpacing.md) {
                             ForEach(currentFolders) { folder in
                                 FolderTileView(title: folder.title, subtitle: folder.subtitle)
                                     .contentShape(Rectangle())
@@ -64,7 +58,7 @@ public struct ArchiveFolderView: View {
                                     }
                             }
                         }
-                        .padding(.horizontal, CustomSpacing.containerMargin)
+                        .padding(.horizontal, DSSpacing.lg)
                     }
                 }
             }

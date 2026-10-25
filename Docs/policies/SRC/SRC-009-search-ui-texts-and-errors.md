@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 검색 UI (`TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-15 |
+| `확정` | 트랙 검색 UI (`TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-25 |
 
 ---
 
@@ -15,7 +15,7 @@
 | 노출 영역 | 표준 문구 | 형태 |
 | :--- | :--- | :--- |
 | **네비게이션 타이틀** | `검색` | 대형 타이틀 (Large Title) |
-| **검색창 플레이스홀더** | `아티스트, 곡 제목 검색` | UISearchBar 텍스트필드 |
+| **검색창 플레이스홀더** | `아티스트, 곡 제목 검색` | 시스템 검색바 (`UISearchController`) |
 | **검색 결과 없음** | `검색 결과가 없습니다.`<br/>`다른 키워드로 탐색해보세요.` | 화면 중앙 빈 화면 안내 |
 | **검색 실패 알럿** | 타이틀: `오류`<br/>본문: `검색 중 오류가 발생했습니다.` | 시스템 팝업 (확인 버튼) |
 
@@ -39,7 +39,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:35, 67, 93, 133-161; MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:154`
+- `MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:38 (플레이스홀더), 62-63 (빈 결과), 132 (타이틀), 137, 176-179 (검색바·입력 전달); MusicSearch/Features/TrackSearch/Feature/Sources/TrackSearchInteractor.swift:154 (알럿)`
 
 ### 주요 값 및 원문 표현식
 - `네비게이션 타이틀: '검색', 검색창 플레이스홀더: '아티스트, 곡 제목 검색', 빈 결과: '검색 결과가 없습니다.\n다른 키워드로 탐색해보세요.', 알럿 본문: '검색 중 오류가 발생했습니다.'`
@@ -48,8 +48,9 @@
 - `없음`
 
 ### 비고
-- `없음`
+- `검색바는 시스템 검색바를 쓴다 (ADR-0009: 시스템 크롬은 플랫폼 기본)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-25 디자인 시스템 이전에 따른 근거 코드 위치 갱신 (규칙 변경 없음)`
 </details>

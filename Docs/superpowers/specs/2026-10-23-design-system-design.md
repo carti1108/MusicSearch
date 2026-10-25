@@ -63,7 +63,7 @@ MusicSearch는 같은 앱을 iOS(Swift)와 Android(Kotlin) 네이티브로 각�
 - 공통 컴포넌트로 묶고, 개선할 수 있는 디자인은 개선한다.
 - UIKit 화면은 유지, 컴포넌트만 SwiftUI.
 - 열린 이슈는 "염두에 두되 기능은 만들지 않음".
-- **글래스 적용 범위**: 시스템 크롬(내비게이션 바, 탭 바, 세그먼트 컨트롤, 툴바 버튼)은 iOS 26+ Apple Liquid Glass를 그대로 쓰고 커스텀 스타일링하지 않는다. 콘텐츠 카드(TrackRow, TrackCard, GlassContainer 등)는 자체 글래스 카드 스타일을 쓴다 (Apple HIG: Liquid Glass는 내비게이션 계층용). iOS 18~25에서 시스템 크롬은 OS 기본 외형을 따른다.
+- **글래스 적용 범위**: 시스템 크롬(내비게이션 바, 탭 바, 검색바, 세그먼트 컨트롤, 툴바 버튼, 시트, 알럿)은 iOS 26+ Apple Liquid Glass를 그대로 쓰고 커스텀 스타일링하지 않는다. 콘텐츠 카드(TrackRow, TrackCard, GlassContainer 등)는 자체 글래스 카드 스타일을 쓴다 (Apple HIG: Liquid Glass는 내비게이션 계층용). iOS 18~25에서 시스템 크롬은 OS 기본 외형을 따른다.
 - **카드 스타일은 바뀔 수 있다**: 사용자가 "지금은 글래스지만 나중에 바뀔 수 있다"고 함. 따라서 콘텐츠 카드의 표면 스타일(글래스 여부, 채움, 테두리, 그림자)은 한 곳(표면 토큰 + 단일 표면 컴포넌트/모디파이어)에서만 정의하고, 개별 컴포넌트가 글래스를 직접 그리지 않는다. 표면 스타일을 바꾸면 모든 카드가 함께 바뀌어야 한다.
 - **디자인 SSOT는 Figma**: Figma 변수(Variables)와 컴포넌트가 기준이다. 토큰 JSON은 Figma에서 내보낸 결과물이고, Swift 코드는 JSON에서 생성한다 (Figma → JSON → Swift). 사용자가 Figma를 다듬고 확정한 뒤에 iOS 컴포넌트 구현을 시작한다. "명세와 Figma를 읽고 구현한다"는 어필 포인트를 실제 흐름으로 재현하기 위함.
 
@@ -133,3 +133,18 @@ MusicSearch는 같은 앱을 iOS(Swift)와 Android(Kotlin) 네이티브로 각�
 - **시스템 참고**: 떠 있는 탭 바(`System / TabBar`)는 시스템 크롬이라 구현 대상이 아니며 앱 스타일만 기록한다.
 - **rank 색 토큰 삭제**: `color.rank.*`(노랑·회색·주황)와 그것만 쓰던 primitive `yellow.500`·`orange.500`은 실제 앱에서 쓰이지 않아 삭제한다 (사용자 결정). Figma 변수는 플러그인이 지운다.
 - **열린 항목**: 설정(Settings)·기록 추가 시트는 스크린샷이 없어 Screens에 없다.
+
+### 2026-10-25 — 기능 화면 이전 완료
+- **범위**: 공통(탭 바·로딩·오류), 차트, 트랙 검색, 음악 디깅, 날씨 추천, 보관함(메인·폴더 상세·검색·곡 검색·폴더·기록 추가), 설정. 옛 `DesignSystem.swift`(`CustomColor`·`CustomSpacing`·`CustomRadius`·`customText`·`liquidGlass`·`BouncyButtonStyle`) 삭제. 계획: [`2026-10-24-design-system-migration.md`](../plans/2026-10-24-design-system-migration.md)
+- **실패 기준(§3) 점검**
+  - 명세·Figma·코드 값: 카드 크기는 TrackCard 명세(overlay 220×260·300×250), 검색 행은 TrackRow regular로 맞추고 정책 SRC-011을 함께 고쳤다. Figma와의 값 대조는 이번 작업에서 따로 하지 않았다.
+  - 재사용: 트랙 행은 `DSTrackRow` 하나로 차트·트랙 검색·보관함·곡 검색이 쓰고, 보관함은 공용 `ArchiveTrackRowView`로 메인·폴더 상세·검색이 같은 행을 쓴다. 카드는 `DSTrackCard` 하나로 디깅(overlay)·날씨(caption)가 쓴다.
+  - 리터럴: 기능 모듈·앱에서 리터럴 색·폰트·`UINavigationBarAppearance` 검색 결과 0건 (Example 앱 제외).
+  - 의존성: `MSDesignSystem`은 시스템 프레임워크만 import하고 기능·도메인 모듈에 의존하지 않는다.
+- **계획과 달리 정한 것**: 검색 빈 화면 문구는 SRC-009 그대로, 날씨 `unknown` 배경은 WTR-008대로 기본 배경, 디깅 뒤로 버튼·기록 추가 저장/취소는 시스템 내비게이션 바 버튼 유지, 설정 문구는 SET-001("연동 해제"). `DSTrackCard.frameSize`를 공개했다.
+- **알려진 차이**: 보관함 필터 아이콘의 '적용 중' 색 표시는 `DSSectionHeader`에 상태가 없어 사라졌다(VoiceOver 라벨로 대신 알림). 필요하면 SectionHeader에 활성 상태를 추가한다.
+
+### 2026-10-25 — 시스템 크롬은 플랫폼 기본 ([ADR-0009](../../adr/ADR-0009-system-chrome-platform-native.md))
+- **이유**: 검색만 직접 만든 컴포넌트(`DSSearchField`)라 시스템과 모양이 다르고, 시스템이 해 주던 취소·키보드·높이를 직접 구현하다 버그가 생겼다. Android와 공유할 범위의 기준도 필요했다.
+- **결정**: 시스템 크롬(내비게이션 바·탭 바·검색바·세그먼트·시트·툴바·알럿)은 플랫폼 기본을 쓰고 색 토큰만 입힌다. 플랫폼 간에는 콘텐츠 컴포넌트와 토큰만 같게 맞춘다.
+- **반영**: 트랙 검색은 `UISearchController`, 보관함 검색·곡 검색은 `.searchable`로 되돌렸다. 앱 탭 바의 모서리·반투명 배경·그림자 덮어쓰기를 지우고 선택·기본 색 토큰만 남겼다. `SearchField` 명세는 '시스템 크롬 참고'로 분류를 바꾸고 `DSSearchField`는 카탈로그용으로 남긴다. Figma Screens의 검색창·탭 바는 참고용이다.

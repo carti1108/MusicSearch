@@ -13,6 +13,8 @@ import FeatureArchiveTrackSearch
 
 @MainActor
 public struct AddArchiveView: View {
+	private static let memoHeight: CGFloat = 100
+
 	@Bindable var store: StoreOf<AddArchiveFeature>
 	@State private var coverItem: PhotosPickerItem?
 
@@ -31,23 +33,18 @@ public struct AddArchiveView: View {
 				self.dateSection
 				self.ratingAndMemoSection
 			}
+			.navigationTitle(self.store.isEditMode ? "기록 수정" : "새 기록 추가")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {
+				// 내비게이션 바는 시스템 기본(Liquid Glass). 비활성 표시는 .disabled가 맡는다 (ARC-001).
 				ToolbarItem(placement: .topBarLeading) {
 					Button("취소") { self.store.send(.closeButtonTapped) }
-						.foregroundStyle(CustomColor.onSurface)
-				}
-				ToolbarItem(placement: .principal) {
-					Text(self.store.isEditMode ? "기록 수정" : "새 기록 추가")
-						.font(.headline)
-						.foregroundStyle(CustomColor.onBackground)
 				}
 				ToolbarItem(placement: .topBarTrailing) {
 					Button("저장") {
 						self.store.send(.saveButtonTapped)
 					}
 					.bold()
-					.foregroundStyle(self.store.title.isEmpty || self.store.artist.isEmpty ? CustomColor.outline : CustomColor.primary)
 					.disabled(self.store.title.isEmpty || self.store.artist.isEmpty)
 				}
 			}
@@ -78,7 +75,7 @@ public struct AddArchiveView: View {
 				}
 				Spacer()
 			}
-			.padding(.vertical, 16)
+			.padding(.vertical, DSSpacing.md)
 			.listRowBackground(Color.clear)
 		}
 	}
@@ -90,8 +87,8 @@ public struct AddArchiveView: View {
 				Button("노래 검색하여 자동 입력하기", systemImage: "magnifyingglass") {
 					self.store.send(.searchButtonTapped)
 				}
-				.foregroundStyle(CustomColor.primary)
-				.padding(.vertical, 4)
+				.foregroundStyle(DSColor.accentTint.color)
+				.padding(.vertical, DSSpacing.xxs)
 			}
 
 			TextField("노래 제목", text: $store.title)
@@ -105,28 +102,18 @@ public struct AddArchiveView: View {
 				Text("기타").tag("기타")
 			}
 
-			VStack(alignment: .leading, spacing: 8) {
+			VStack(alignment: .leading, spacing: DSSpacing.xs) {
 				Text("장르")
-					.customText(.bodyMd)
-					.foregroundStyle(CustomColor.onSurface)
+					.dsTypography(DSTypography.bodyMd)
+					.foregroundStyle(DSColor.textPrimary.color)
 
 				if !self.store.genres.isEmpty {
 					ScrollView(.horizontal, showsIndicators: false) {
-						HStack {
+						HStack(spacing: DSSpacing.xs) {
 							ForEach(self.store.genres, id: \.self) { genre in
-								HStack(spacing: 4) {
-									Text(genre)
-										.customText(.monoLabel)
-									Button(action: { self.store.send(.removeGenre(genre)) }) {
-										Image(systemName: "xmark.circle.fill")
-											.foregroundStyle(CustomColor.onSurfaceVariant)
-									}
+								DSChip(genre, kind: .input) {
+									self.store.send(.removeGenre(genre))
 								}
-								.padding(.horizontal, 10)
-								.padding(.vertical, 6)
-								.background(CustomColor.surfaceContainerHighest)
-								.foregroundStyle(CustomColor.onSurface)
-								.clipShape(Capsule())
 							}
 						}
 					}
@@ -145,23 +132,18 @@ public struct AddArchiveView: View {
 
 				if !self.store.recommendedGenres.isEmpty {
 					ScrollView(.horizontal, showsIndicators: false) {
-						HStack {
+						HStack(spacing: DSSpacing.xs) {
 							ForEach(self.store.recommendedGenres, id: \.self) { genre in
 								Button(action: { self.store.send(.addGenre(genre)) }) {
-									Text(genre)
-										.customText(.monoLabel)
-										.padding(.horizontal, 10)
-										.padding(.vertical, 6)
-										.background(CustomColor.surfaceContainer)
-										.foregroundStyle(CustomColor.primary)
-										.clipShape(Capsule())
+									DSChip(genre, kind: .filter(isSelected: false))
 								}
+								.buttonStyle(DSPressStyle())
 							}
 						}
 					}
 				}
 			}
-			.padding(.vertical, 4)
+			.padding(.vertical, DSSpacing.xxs)
 
 			TextField("유통사", text: $store.distributor)
 			TextField("레이블", text: $store.label)
@@ -192,18 +174,21 @@ public struct AddArchiveView: View {
 	private var ratingAndMemoSection: some View {
 		Section(header: Text("나의 평점: \(self.store.rating, format: .number.precision(.fractionLength(1)))")) {
 			Slider(value: $store.rating, in: 0...5, step: 0.5)
-				.tint(CustomColor.tertiary)
+				.tint(DSColor.accentTint.color)
 		}
 
 		Section(header: Text("메모")) {
 			TextEditor(text: $store.memo)
-				.frame(height: 100)
+				.frame(height: Self.memoHeight)
 		}
 	}
 }
 
 @MainActor
 private struct CoverPickerLabelView: View {
+	static let side: CGFloat = 160
+	static let placeholderIconSide: CGFloat = 40
+
 	let coverImageData: Data?
 
 	var body: some View {
@@ -211,20 +196,22 @@ private struct CoverPickerLabelView: View {
 			Image(uiImage: uiImage)
 				.resizable()
 				.scaledToFill()
-				.frame(width: 160, height: 160)
-				.clipShape(.rect(cornerRadius: CustomRadius.md))
-				.shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
+				.frame(width: Self.side, height: Self.side)
+				.clipShape(.rect(cornerRadius: DSRadius.md))
+				.shadow(color: DSColor.cardShadow.color, radius: DSEffect.cardShadowRadius, x: 0, y: DSEffect.cardShadowY)
 		} else {
-			VStack(spacing: 8) {
+			VStack(spacing: DSSpacing.xs) {
 				Image(systemName: "photo.badge.plus")
-					.font(.system(size: 40))
+					.resizable()
+					.scaledToFit()
+					.frame(width: Self.placeholderIconSide, height: Self.placeholderIconSide)
 				Text("커버 이미지 추가")
-					.customText(.labelSm)
+					.dsTypography(DSTypography.labelSm)
 			}
-			.foregroundStyle(CustomColor.outline)
-			.frame(width: 160, height: 160)
-			.background(CustomColor.surfaceContainerLow)
-			.clipShape(.rect(cornerRadius: CustomRadius.md))
+			.foregroundStyle(DSColor.textSecondary.color)
+			.frame(width: Self.side, height: Self.side)
+			.background(DSColor.surfaceBase.color)
+			.clipShape(.rect(cornerRadius: DSRadius.md))
 		}
 	}
 }

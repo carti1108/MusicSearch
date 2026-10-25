@@ -7,7 +7,7 @@
 콘텐츠 카드 표면 스타일의 유일한 정의 지점.
 
 ## 대체 대상
-- DesignSystem.swift의 .liquidGlass(cornerRadius:)
+- DesignSystem.swift의 .liquidGlass(cornerRadius:) (2026-10-25 삭제)
 - RankListCell·PodiumCell의 UIVisualEffectView + white 0.15 테두리
 
 ## 해부도

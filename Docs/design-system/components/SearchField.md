@@ -2,6 +2,7 @@
 
 > 상태: 초안 · Figma: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) › Components › `SearchField` · 토큰: [tokens.json](../tokens/tokens.json)
 > 구현: `DSSearchField` (MusicSearch/Core/DesignSystem/Sources/Components/SearchField/DSSearchField.swift)
+> **분류: 시스템 크롬 참고 ([ADR-0009](../../adr/ADR-0009-system-chrome-platform-native.md), 2026-10-25)** — 앱 화면의 검색은 플랫폼 기본 검색바를 쓴다. iOS는 `UISearchController`(UIKit)·`.searchable`(SwiftUI), Android는 Material 3 `SearchBar`. 이 문서와 `DSSearchField`는 디자인 참고·카탈로그용으로 남긴다.
 
 ## 목적
 검색어 입력창 하나. 앱의 모든 검색 입력의 기준.
@@ -44,7 +45,7 @@
 해당 없음.
 
 ## 비고
-검색 화면에서는 오른쪽에 Button `kind=icon`(닫기)이 붙는다.
+(ADR-0009 이전) 검색 화면에서는 오른쪽에 Button `kind=icon`(닫기)이 붙는다. 이제 취소·지우기는 시스템 검색바가 맡는다.
 
 ## Android 매핑
-BasicTextField 기반 커스텀 Composable.
+Material 3 `SearchBar` (시스템 크롬, ADR-0009). 색은 토큰을 테마로 매핑한다.

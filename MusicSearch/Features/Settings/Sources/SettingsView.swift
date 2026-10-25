@@ -25,77 +25,78 @@ public struct SettingsView: View {
                         store.send(.loginTapped)
                     }) {
                         HStack {
-                            Image(systemName: "music.note")
-                                .foregroundStyle(Color(red: 29/255.0, green: 185/255.0, blue: 84/255.0))
+                            DSIcon.note.image
+                                .foregroundStyle(DSColor.brandSpotify.color)
                             Text("Spotify 계정 연동")
-                                .foregroundStyle(CustomColor.onSurface)
+                                .dsTypography(DSTypography.bodyMd)
+                                .foregroundStyle(DSColor.textPrimary.color)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .foregroundStyle(CustomColor.outline)
+                                .foregroundStyle(DSColor.textSecondary.color)
+                                .accessibilityHidden(true)
                         }
                     }
-                    .listRowBackground(CustomColor.surfaceContainer)
+                    .listRowBackground(DSColor.surfaceRaised.color)
                 case .connected(let name, let imageURL):
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack(spacing: 16) {
-                            if let imageURL = imageURL {
-                                AsyncImage(url: imageURL) { image in
-                                    image.resizable().aspectRatio(contentMode: .fill)
-                                } placeholder: {
-                                    Color.gray
-                                }
-                                .frame(width: 50, height: 50)
-                                .clipShape(Circle())
-                            } else {
-                                Circle()
-                                    .fill(Color.gray)
-                                    .frame(width: 50, height: 50)
-                                    .overlay { Text(String(name.prefix(1))).foregroundStyle(.white) }
-                            }
+                    VStack(alignment: .leading, spacing: DSSpacing.md) {
+                        HStack(spacing: DSSpacing.md) {
+                            SpotifyProfileImage(name: name, imageURL: imageURL)
 
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: DSSpacing.xxs) {
                                 Text(name)
-                                    .customText(.headlineMd)
-                                    .foregroundStyle(CustomColor.onSurface)
-                                HStack(spacing: 4) {
-                                    Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Color(red: 29/255.0, green: 185/255.0, blue: 84/255.0))
-                                    .font(.system(size: 12))
+                                    .dsTypography(DSTypography.headlineMd)
+                                    .foregroundStyle(DSColor.textPrimary.color)
+                                HStack(spacing: DSSpacing.xxs) {
+                                    DSIcon.check.image
+                                        .accessibilityHidden(true)
                                     Text("Connected")
-                                        .customText(.labelSm)
-                                .foregroundStyle(Color(red: 29/255.0, green: 185/255.0, blue: 84/255.0))
+                                        .dsTypography(DSTypography.labelSm)
                                 }
+                                .foregroundStyle(DSColor.brandSpotify.color)
                             }
                             Spacer()
                         }
 
-                        Button(action: {
+                        // SET-001: 확인 팝업 없이 즉시 해제
+                        DSButton("연동 해제", kind: .destructive) {
                             store.send(.disconnectTapped)
-                        }) {
-                            Text("연동 해제")
-                                .customText(.bodyMd)
-                                .foregroundStyle(CustomColor.onError)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 8)
-                                .background(CustomColor.error)
-                                .clipShape(.rect(cornerRadius: 8))
                         }
                         .buttonStyle(.borderless)
                     }
-                    .padding(.vertical, 8)
-                    .listRowBackground(CustomColor.surfaceContainer)
+                    .padding(.vertical, DSSpacing.xs)
+                    .listRowBackground(DSColor.surfaceRaised.color)
                 }
             }
-
         }
         .navigationTitle("설정")
         .listStyle(.insetGrouped)
         .scrollIndicators(.hidden)
         .scrollContentBackground(.hidden)
-        .background(CustomColor.background.ignoresSafeArea())
+        .background(DSBlurredBackdrop(.dark))
         .onAppear {
             store.send(.onAppear)
         }
-        .preferredColorScheme(.dark)
+    }
+}
+
+/// Spotify 프로필 사진. 사진이 없으면 이름 첫 글자를 보여 준다 (SET-001).
+private struct SpotifyProfileImage: View {
+    let name: String
+    let imageURL: URL?
+
+    var body: some View {
+        Group {
+            if let imageURL {
+                DSArtwork(.remote(imageURL), size: .compact)
+            } else {
+                Text(String(name.prefix(1)))
+                    .dsTypography(DSTypography.titleMd)
+                    .foregroundStyle(DSColor.textPrimary.color)
+                    .frame(width: DSSize.artworkCompact, height: DSSize.artworkCompact)
+                    .background(DSColor.surfaceOverlay.color)
+            }
+        }
+        .clipShape(Circle())
+        .accessibilityHidden(true)
     }
 }

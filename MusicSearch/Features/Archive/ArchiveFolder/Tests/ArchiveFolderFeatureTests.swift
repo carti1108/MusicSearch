@@ -16,9 +16,7 @@ import FeatureArchiveFolderTesting
 @MainActor
 struct ArchiveFolderFeatureTests {
     @Test func testOnAppear() async {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy"
-        let yearString = formatter.string(from: Date())
+        let yearString = "\(Calendar(identifier: .gregorian).component(.year, from: Date()))"
         
         let tracks = [
             ArchivedTrack.stub(title: "A", artist: "B", genres: ["Pop"], rating: 5),

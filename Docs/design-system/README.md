@@ -3,7 +3,7 @@
 iOS와 Android가 함께 구현하는 플랫폼 중립 디자인 시스템 명세입니다. 설계 배경은 [디자인 시스템 설계 문서](../superpowers/specs/2026-10-23-design-system-design.md)를 참고합니다.
 
 - **Figma**: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) — 페이지 `Tokens`(변수·타입 견본), `Components`(컴포넌트 16종 + 아이콘 + 시스템 탭 바 참고), `Screens`(날씨·차트·차트 스크롤·검색·디깅·보관함). `Components`·`Screens`는 [`Tools/figma-builder`](../../Tools/figma-builder/README.md) 플러그인이 생성한다
-- **상태**: 확정 (2026-10-24)
+- **상태**: 확정 (2026-10-24) · 기능 화면 이전 완료, 옛 `DesignSystem.swift` 삭제 (2026-10-25)
 
 ---
 
@@ -81,7 +81,7 @@ Figma MCP 커넥터로 내보내지 않는 이유는 [ADR-0008](../adr/ADR-0008-
 | [TrackCard](./components/TrackCard.md) | 큰 아트 중심 트랙 카드 | `DSTrackCard` |
 | [Artwork](./components/Artwork.md) | 앨범아트 이미지 | `DSArtwork` |
 | [Chip](./components/Chip.md) | 필터·태그·입력 칩 | `DSChip` |
-| [SearchField](./components/SearchField.md) | 검색 입력창 | `DSSearchField` |
+| [SearchField](./components/SearchField.md) | 검색 입력창 (시스템 크롬 참고, 앱은 시스템 검색바 — [ADR-0009](../adr/ADR-0009-system-chrome-platform-native.md)) | `DSSearchField` (카탈로그용) |
 | [Button](./components/Button.md) | 버튼 | `DSButton`, `DSIconButton` |
 | [SegmentedControl](./components/SegmentedControl.md) | 보기 전환 (시스템, 사용 규칙만) | `UISegmentedControl.applyDSStyle()` |
 | [SectionHeader](./components/SectionHeader.md) | 구역 제목 | `DSSectionHeader` |

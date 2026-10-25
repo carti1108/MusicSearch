@@ -7,6 +7,14 @@
 
 import UIKit
 
+/// 오류 알림 문구. 시스템 Alert를 그대로 쓰고 문구만 한곳에 모은다.
+public enum ErrorAlertCopy {
+	public static let title = "오류"
+	public static let confirm = "확인"
+	public static let cancel = "취소"
+	public static let retry = "재시도"
+}
+
 @MainActor
 public protocol ErrorPresentable: AnyObject {
 	var lastPresentedErrorMessage: String? { get set }
@@ -16,10 +24,10 @@ public protocol ErrorPresentable: AnyObject {
 extension ErrorPresentable where Self: UIViewController {
 	public func presentErrorIfNeeded(
 		_ message: String?,
-		title: String = "오류",
-		confirmTitle: String = "확인",
-		cancelTitle: String = "취소",
-		retryTitle: String = "재시도",
+		title: String = ErrorAlertCopy.title,
+		confirmTitle: String = ErrorAlertCopy.confirm,
+		cancelTitle: String = ErrorAlertCopy.cancel,
+		retryTitle: String = ErrorAlertCopy.retry,
 		onRetry: (() -> Void)? = nil
 	) {
 		guard let message, !message.isEmpty else {

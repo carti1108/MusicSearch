@@ -72,6 +72,7 @@ let project = Project(
                 .target(name: "FeatureArchiveFolderInterface"),
                 .target(name: "FeatureArchiveFolderDetailInterface"),
                 .project(target: "FeatureSettingsInterface", path: .relativeToRoot("MusicSearch/Features/Settings")),
+                .target(name: "ArchiveSharedPresentation"),
                 .target(name: "FeatureAddArchive"),
                 .target(name: "FeatureArchiveSearch"),
                 .target(name: "FeatureArchiveFolder"),
@@ -90,7 +91,9 @@ let project = Project(
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "FeatureTrackSearchTesting", path: .relativeToRoot("MusicSearch/Features/TrackSearch")),
-                .target(name: "ArchiveDomain")
+                .target(name: "ArchiveDomain"),
+                .target(name: "ArchiveSharedPresentation"),
+                .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core"))
             ],
             exampleDependencies: [
                 .target(name: "ArchiveSharedTesting"),
@@ -235,6 +238,7 @@ let project = Project(
                 .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSInfrastructure", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "FeatureArchiveFolderDetailInterface"),
+                .target(name: "ArchiveSharedPresentation"),
                 .external(name: "NetworkLayer"),
                 .external(name: "ComposableArchitecture")
             ],

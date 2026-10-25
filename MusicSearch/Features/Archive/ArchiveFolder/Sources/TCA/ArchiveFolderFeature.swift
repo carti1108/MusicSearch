@@ -62,21 +62,20 @@ public struct ArchiveFolderFeature: Sendable {
                     do {
                         let tracks = try await archiveRepository.fetchArchivedTracks()
 
-                        let formatter = DateFormatter()
-                        formatter.dateFormat = "yyyy"
+                        // 폴더 안(월·주차)과 같은 기준: 기기 달력 설정과 무관하게 서력 연도
+                        var calendar = Calendar(identifier: .gregorian)
+                        calendar.timeZone = .current
+                        let year = { (date: Date) in "\(calendar.component(.year, from: date))" }
 
                         let releaseGrouped = Dictionary(grouping: tracks.filter { $0.releaseDate != nil }, by: { track -> String in
-                            if let date = track.releaseDate {
-                                return formatter.string(from: date)
-                            }
-                            return ""
+                            track.releaseDate.map(year) ?? ""
                         })
                         let releaseYearFolders = releaseGrouped.keys.sorted(by: >).map { year in
                             FolderItem(title: year + "년 발매", subtitle: "\(releaseGrouped[year]?.count ?? 0) 곡", type: .releaseYear(year: year))
                         }
 
                         let listenGrouped = Dictionary(grouping: tracks, by: { track -> String in
-                            return formatter.string(from: track.listenDate)
+                            year(track.listenDate)
                         })
                         let listenYearFolders = listenGrouped.keys.sorted(by: >).map { year in
                             FolderItem(title: year + "년 청취", subtitle: "\(listenGrouped[year]?.count ?? 0) 곡", type: .listenYear(year: year))

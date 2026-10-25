@@ -38,7 +38,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:29-123; MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:78-92`
+- `MusicSearch/Features/Archive/Shared/Domain/Sources/ArchiveRepository+FolderContents.swift:10-108 (ArchiveRepository 기본 구현); MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:78-92`
 
 ### 주요 값 및 원문 표현식
 - `최대 깊이 3단계 (연도 -> 월 -> 주차 -> 트랙 목록), 주차: weekOfMonth`
@@ -51,4 +51,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-24 폴더 나누기 로직을 ArchiveRepository 기본 구현으로 이동, 연·월·주차는 그레고리력 기준 (규칙 변경 없음)`
 </details>

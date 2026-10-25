@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 검색 결과 셀 (`TrackListCell`, `TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-15 |
+| `확정` | 검색 결과 셀 (`TrackListCell`, `TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-24 |
 
 ---
 
@@ -14,9 +14,11 @@
 ## 2. 상세 규칙 및 기준
 | UI 요소 | 치수 규격 | 비고 |
 | :--- | :--- | :--- |
-| **셀 최소 높이** | **80pt** | 카드 형태의 여유로운 터치 영역 |
-| **앨범 아트워크** | **60 x 60pt** (코너 라운드 `12pt`) | 고화질 썸네일 |
-| **카드 마진** | 상하 6pt, 좌우 16pt | 그룹 리스트 스타일 패딩 |
+| **행 컴포넌트** | `DSTrackRow` regular | 디자인 시스템 공통 트랙 행 |
+| **셀 최소 높이** | **88pt** | 아트 56 + 행 안쪽 상하 12씩 + 셀 상하 마진 4씩 |
+| **앨범 아트워크** | **56 x 56pt** (코너 라운드 `8pt`) | `DSSize.artworkRegular`, `DSRadius.sm` |
+| **행 안쪽 여백** | 좌우·상하 12pt | `DSSpacing.sm` |
+| **셀 마진** | 상하 4pt, 좌우 16pt | `DSSpacing.xxs` / `DSSpacing.md` |
 | **이미지 프리페칭** | `ImagePrefetcher` 화면 밖 선제 로드 | 화면 스크롤 반경 밖 이탈 시 즉시 취소 |
 
 ---
@@ -38,10 +40,10 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackListCell.swift:17-92; MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:238-254`
+- `MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackListCell.swift:15-31; MusicSearch/Features/TrackSearch/Feature/Sources/Views/TrackSearchViewController.swift:200-216`
 
 ### 주요 값 및 원문 표현식
-- `셀 최소 높이 80pt, 앨범 이미지 60x60pt(코너 라운드 12pt), 카드 상하 마진 6pt, 좌우 마진 16pt`
+- `DSTrackRow(size: .regular)`, `.margins(.horizontal, DSSpacing.md)`, `.margins(.vertical, DSSpacing.xxs)` — 아트 56x56pt(r8), 행 안쪽 12pt, 셀 최소 높이 88pt
 
 ### 검증 방법
 - `없음`
@@ -51,4 +53,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-24 디자인 시스템 이전: DSTrackRow regular 기준으로 변경 (아트 60→56pt, r12→8, 최소 높이 80→88pt, 셀 상하 마진 6→4pt, 행 안쪽 여백 12pt 추가)`
 </details>

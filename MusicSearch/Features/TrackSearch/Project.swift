@@ -34,6 +34,8 @@ let project = Project(
                 .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core"))
             ],
             testingDependencies: [
+                .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
+                .project(target: "FeatureMusicDiggingTesting", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "TrackSearchDomain"),
                 .project(target: "MusicDiggingDomain", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
@@ -42,6 +44,8 @@ let project = Project(
                 .target(name: "FeatureTrackSearch")
             ],
             testsDependencies: [
+                .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core")),
+                .project(target: "FeatureMusicDiggingTesting", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "TrackSearchDomain"),
@@ -49,6 +53,8 @@ let project = Project(
             ,
                 .external(name: "NetworkLayer")],
             exampleDependencies: [
+                .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
+                .project(target: "FeatureMusicDiggingTesting", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "TrackSearchDomain"),
                 .project(target: "MSUtil", path: .relativeToRoot("MusicSearch/Core"))

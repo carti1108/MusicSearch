@@ -19,6 +19,9 @@
 - 내비게이션 바: 화면별 `UINavigationBarAppearance` 설정을 지우고 시스템 기본(iOS 26+ Liquid Glass)에 맡긴다.
 - PR은 기능 하나당 하나 (설계 §4). Task N의 브랜치 `refactor/ds-migration-<기능>`는 Task N−1 브랜치에서 만들고, PR base도 Task N−1 브랜치로 둔다 (스택 PR). PR 본문에 이전 전후 시뮬레이터 스크린샷을 붙인다.
 - 테스트: 기능별 `tuist test <스킴>` (예: `tuist test Chart`), 각 Task 끝에 `tuist build MusicSearch`.
+- **진행 방식 (2026-10-24 변경)**: 남은 작업은 맥에서 한다. 브랜치는 `refactor/ds-migration` 하나에 Task별 커밋, PR은 마지막에 하나(기능별 전후 스크린샷을 본문에 정리). 아래 Task들의 스택 브랜치·PR 단계는 이 규칙으로 대체한다. Task 1~2는 Windows에서 컴파일 없이 작성됐으므로 맥에서 먼저 검증한다 — [인수인계 메모](./2026-10-24-design-system-migration-handoff.md).
+- **확인 범위**: 기능별 테스트 스킴(`tuist test Chart` 등)과 기능 Example 앱(`FeatureChartExample` 등)으로 확인한다. 전체 앱 빌드(`tuist build MusicSearch`)는 앱 타깃을 건드리는 Task 1과 마지막 Task 9에서만 한다.
+- **빌드·테스트·시뮬레이터 실행은 사용자가 직접 한다.** 에이전트는 `tuist build`/`test`/`run`, `xcodebuild`, `swift build`/`test`를 실행하지 않는다. 모든 "Run:" 단계에서 명령과 Expected를 사용자에게 제시하고 멈춘 뒤, 사용자가 알려 준 결과로 다음 단계를 판단한다 (실패 확인·시뮬레이터 확인 포함).
 - 커밋 `<type>: <설명>` + `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## Review Focus

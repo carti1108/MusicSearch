@@ -8,6 +8,7 @@
 import FeatureMusicDiggingInterface
 import Foundation
 import MSDomain
+import MSTesting
 import MSUtil
 import MusicDiggingDomain
 
@@ -31,23 +32,6 @@ public final class MockMusicDiggingDependency: MusicDiggingDependency {
 		self.fetchTrackDeepLinkUseCase = fetchTrackDeepLinkUseCase
 		self.urlOpener = urlOpener
 	}
-}
-
-public final class MockURLOpener: URLOpening {
-	public var openedURLs: [URL] = []
-
-	public init() {}
-
-	@MainActor
-	public func open(_ url: URL) {
-		self.openedURLs.append(url)
-	}
-}
-
-@MainActor
-public final class MockFetchTrackDeepLinkUseCase: FetchTrackDeepLinkUseCase {
-	public init() {}
-	public func execute(track: Track) async -> URL? { nil }
 }
 
 @MainActor

@@ -6,102 +6,26 @@
 //
 
 import UIKit
+import SwiftUI
 import MSDesignSystem
 import MSDomain
 import MSUtil
 
+/// 검색 결과 행 (SRC-011). 화면은 `DSTrackRow`가 그린다.
 final class TrackListCell: UICollectionViewCell, ReuseIdentifiable {
-	private let cardView: UIView = {
-		let view = UIView()
-		view.backgroundColor = .clear
-		view.layer.cornerRadius = 16
-		view.translatesAutoresizingMaskIntoConstraints = false
-		return view
-	}()
-
-	private let albumImageView: UIImageView = {
-		let iv = UIImageView()
-		iv.contentMode = .scaleAspectFill
-		iv.layer.cornerRadius = 12
-		iv.layer.masksToBounds = true
-		iv.backgroundColor = .systemGray5
-		iv.translatesAutoresizingMaskIntoConstraints = false
-		return iv
-	}()
-
-	private let textStackView: UIStackView = {
-		let stack = UIStackView()
-		stack.axis = .vertical
-		stack.spacing = 4
-		stack.alignment = .leading
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		return stack
-	}()
-
-	private let titleLabel: UILabel = {
-		let label = UILabel()
-		label.font = .systemFont(ofSize: 17, weight: .bold)
-		label.textColor = UIColor(CustomColor.onSurface)
-		label.numberOfLines = 0
-
-		label.setContentCompressionResistancePriority(.required, for: .vertical)
-		return label
-	}()
-
-	private let artistLabel: UILabel = {
-		let label = UILabel()
-		label.font = .systemFont(ofSize: 14, weight: .regular)
-		label.textColor = UIColor(CustomColor.onSurfaceVariant)
-		label.numberOfLines = 0
-
-		label.setContentCompressionResistancePriority(.required, for: .vertical)
-		return label
-	}()
-
-	override init(frame: CGRect) {
-		super.init(frame: frame)
-		self.setupUI()
-	}
-
-	required init?(coder: NSCoder) { fatalError() }
-
-	private func setupUI() {
-		self.contentView.backgroundColor = .clear
-		self.contentView.addSubview(self.cardView)
-		self.cardView.addSubview(self.albumImageView)
-		self.cardView.addSubview(self.textStackView)
-		self.textStackView.addArrangedSubview(self.titleLabel)
-		self.textStackView.addArrangedSubview(self.artistLabel)
-
-		NSLayoutConstraint.activate([
-			self.cardView.topAnchor.constraint(equalTo: self.contentView.topAnchor, constant: 6),
-			self.cardView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor, constant: 16),
-			self.cardView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -16),
-			self.cardView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -6),
-
-			self.albumImageView.leadingAnchor.constraint(equalTo: self.cardView.leadingAnchor, constant: 16),
-			self.albumImageView.centerYAnchor.constraint(equalTo: self.cardView.centerYAnchor),
-			self.albumImageView.widthAnchor.constraint(equalToConstant: 60),
-			self.albumImageView.heightAnchor.constraint(equalToConstant: 60),
-
-			self.textStackView.leadingAnchor.constraint(equalTo: self.albumImageView.trailingAnchor, constant: 16),
-			self.textStackView.trailingAnchor.constraint(equalTo: self.cardView.trailingAnchor, constant: -20),
-			self.textStackView.centerYAnchor.constraint(equalTo: self.cardView.centerYAnchor),
-
-			self.contentView.heightAnchor.constraint(greaterThanOrEqualToConstant: 80)
-		])
-	}
-
-	override func prepareForReuse() {
-		super.prepareForReuse()
-		self.albumImageView.setRemoteImage(nil, targetSize: .zero)
-	}
-
-	func configure(with track: Track) {
-		self.titleLabel.text = track.title
-		self.artistLabel.text = track.artist
-
-		let urlToLoad = track.thumbnailURL ?? track.imageURL
-		self.albumImageView.setRemoteImage(urlToLoad, targetSize: CGSize(width: 60, height: 60))
+	/// 재생 중·보관됨은 이슈 #4·#5에서 연결한다. 그 전까지는 둘 다 false.
+	func configure(with track: Track, isPreviewing: Bool = false, isArchived: Bool = false) {
+		self.contentConfiguration = UIHostingConfiguration {
+			DSTrackRow(
+				title: track.title,
+				subtitle: track.artist,
+				artwork: TrackSearchDesignMapping.artwork(for: track),
+				size: .regular,
+				state: TrackSearchDesignMapping.state(isPreviewing: isPreviewing, isArchived: isArchived),
+				showsMore: false
+			)
+		}
+		.margins(.horizontal, DSSpacing.md)
+		.margins(.vertical, DSSpacing.xxs)
 	}
 }

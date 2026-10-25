@@ -107,30 +107,3 @@ public final class RouterMockSearchTracksUseCase: SearchTracksUseCase {
 @MainActor
 public final class RouterMockTrackSearchViewController: UIViewController, TrackSearchViewControllable {}
 
-@MainActor
-public final class MusicDiggingBuilderSpy: MusicDiggingBuildable {
-	public init() {}
-	public var buildCallCount = 0
-	public var receivedListener: MusicDiggingListener?
-	public var receivedSeedTrack: Track?
-	public var buildHandler: ((MusicDiggingListener, Track) -> MusicDiggingRouting)?
-
-	public func build(withListener listener: MusicDiggingListener, seedTrack: Track) -> MusicDiggingRouting {
-		buildCallCount += 1
-		receivedListener = listener
-		receivedSeedTrack = seedTrack
-		return buildHandler!(listener, seedTrack)
-	}
-}
-
-@MainActor
-public final class MockMusicDiggingInteractable: Interactor {
-	public weak var router: MusicDiggingRouting?
-	public weak var listener: MusicDiggingListener?
-}
-
-@MainActor
-public final class MockMusicDiggingViewController: UIViewController, ViewControllable {}
-
-@MainActor
-public final class MusicDiggingRoutingSpy: ViewableRouter<MockMusicDiggingInteractable, MockMusicDiggingViewController>, MusicDiggingRouting {}
