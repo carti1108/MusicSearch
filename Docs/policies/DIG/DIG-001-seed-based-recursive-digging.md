@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 음악 디깅 화면 (`MusicDigging`) | `Features/MusicDigging` | 2026-10-15 |
+| `확정 (개정)` | 음악 디깅 화면 (`MusicDigging`), 유사곡 API | `Features/MusicDigging`, `Back` | 2026-10-25 |
 
 ---
 
@@ -16,7 +16,7 @@
 | :--- | :--- | :--- |
 | **추천 캐러셀 곡 탭** | 1. 선택된 트랙으로 상단 기준 곡(Seed Track) 헤더 즉시 교체 | 헤더 곡명/가수 갱신 |
 | | 2. 기존 진행 중인 추천 로딩 Task 즉시 취소 (`loadTask?.cancel()`) | 불필요한 네트워크 차단 |
-| | 3. 신규 시드 트랙 기반 연관 곡 비동기 재조회 및 캐러셀 갱신 | 연속 디깅 경험 제공 |
+| | 3. 신규 시드 트랙 기반 연관 곡 비동기 재조회 및 캐러셀 갱신. 출처는 백엔드 `GET /api/v1/curation/similar?title={곡명}&artist={아티스트}` ([REC-001](../REC/REC-001-recommendation-engine.md)), 최대 20곡 | 연속 디깅 경험 제공. 실패 시 [DIG-002](./DIG-002-digging-ui-texts-and-errors.md) 알럿, 대체 추천 없음 |
 
 ---
 
@@ -29,6 +29,8 @@
 - **예외 사항**: 로딩 중 다른 곡 선택 시 이전 태스크 취소 (`loadTask?.cancel()`)
 - **연관 정책 / 안건**:
 - [DIG-002: 디깅 UI 문구 규정](./DIG-002-digging-ui-texts-and-errors.md)
+- [REC-001: 자체 추천 엔진 (시드 해석 순서 REC-001-F)](../REC/REC-001-recommendation-engine.md)
+- [WTR-006: 디깅 캐시](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)
 - [SRC-012: 트랙 선택 시 디깅 화면 라우팅](../SRC/SRC-012-track-selection-digging-routing.md)
 
 ---
@@ -46,8 +48,9 @@
 - `없음`
 
 ### 비고
-- `없음`
+- `유사곡 출처는 iOS 전환(#7) 후 적용. 그 전까지 iOS는 Last.fm track.getsimilar를 직접 호출 (백엔드 API는 #14에서 먼저 제공)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-25 유사곡 출처를 백엔드 GET /api/v1/curation/similar로 명시 (REC-001, #14)`
 </details>

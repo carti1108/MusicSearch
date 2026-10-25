@@ -1,45 +1,59 @@
-# [REC-001] 자체 음악 추천 알고리즘 및 무중단 폴백 정책
+# [REC-001] 자체 음악 추천 엔진 (백엔드 내장, 곡 메타데이터 기반)
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 음악 디깅(시드 곡 연쇄 탐색), 날씨 추천(상황별 큐레이션) | `Features/Digging`, `Features/Weather`, `Core/Recommendation` | 2026-10-22 |
+| `확정 (개정)` | 날씨 추천(`GET /api/v1/curation/weather`), 시드 곡 디깅(`GET /api/v1/curation/similar`) | `Back` (`:domain` 추천 엔진, `:infrastructure` 카탈로그·표 어댑터) | 2026-10-25 |
 
 ---
 
 ## 1. 정책 개요
-현재 글로벌 인기도 위주의 Last.fm API 의존성과 Spotify 추천 API 폐기에 대응하여, 사용자의 취향과 상황(날씨, 시간대, 감성)에 부합하는 정교한 세부 장르(Sub-genre) 및 무드(Mood) 기반의 **독자적인 콘텐츠 기반 추천 알고리즘 규칙**과 **로컬 서버 미구동 시의 투명한 무중단 Fallback 규격**을 정의합니다.
+Last.fm 호출 결과가 불안정해서, 날씨 추천과 디깅 모두 **백엔드가 직접 만든 곡 카탈로그와 장르·무드 표로 추천을 계산**합니다. 오디오 분석은 하지 않고 **곡 메타데이터(장르·아티스트·발매일·차트 순위)** 만 씁니다. Last.fm은 폴백으로도 쓰지 않습니다.
 
 ---
 
-## 2. 추천 알고리즘 상세 규칙 (Algorithm Rules)
+## 2. 추천 알고리즘 상세 규칙
 
-| 규격 ID | 규칙 항목 | 세부 로직 및 계산 공식 | 목적 및 기대 효과 |
+| 규격 ID | 규칙 항목 | 세부 로직 | 목적 |
 | :--- | :--- | :--- | :--- |
-| **[REC-001-A]** | **다차원 태그 유사도 우선** | 단순 대분류 장르가 아닌 세부 장르(Sub-genre) 및 분위기(Mood) 태그 벡터의 **코사인 유사도(Cosine Similarity)**를 기준으로 추천 후보군을 1차 정렬 | 장르 불일치 및 엉뚱한 곡 추천 방지 |
-| **[REC-001-B]** | **신선도 보정 (Novelty Scoring)** | 최상위 인기곡들의 결과 독식을 방지하고 디깅의 묘미를 살리기 위해 정규화된 인기도에 감쇄 가중치($\lambda = 0.35$)를 적용하여 재랭킹:<br/>$$\text{FinalScore} = \text{CosineSim} \times (1 - \lambda \times \text{NormalizedPopularity})$$ | 항상 같은 차트곡만 추천되는 피로도 해소, 숨겨진 명곡 발굴 |
-| **[REC-001-C]** | **날씨 문맥 매핑 (Prompt-to-Tags)** | 날씨 상태(비, 맑음, 눈 등), 기온, 시간대(새벽, 노을, 야간 등) 정보를 Gemini Flash Free API로 전달하여 3~5개의 정밀 무드/장르 태그 세트로 증폭하여 추천 쿼리로 주입 | 날씨 상황과 곡 분위기 간의 정밀한 감성 싱크 |
+| **[REC-001-A]** | **장르·무드 벡터 코사인 유사도** | 장르는 2단 분류(직접 정한 대분류 20개 안팎 + MusicBrainz 세부장르). 곡 장르 벡터는 세부장르 칸 **1.0**, 그 대분류 칸 **0.5**. 곡 무드 벡터는 대분류 무드 표 값의 평균이고, 무드가 이름에 드러나는 세부장르(dream pop, lo-fi 등)는 예외 표 값으로 덮어씀 | 장르가 엉뚱한 곡 방지, 같은 대분류끼리 부분 유사 |
+| **[REC-001-B]** | **신선도 보정** | $$\text{FinalScore} = \text{Similarity} \times (1 - \lambda \times \text{NormalizedPopularity})$$ $\lambda = 0.35$. 인기도는 최근 12주 Apple 차트 순위 기록에서 계산한 0~1 값(최근 주 1.0, 주마다 ×0.85), 차트에 없던 곡은 0 | 같은 차트 상위곡만 나오는 문제 방지 |
+| **[REC-001-C]** | **날씨 → 무드 규칙 표** | 날씨 상태(8종) 무드 + 기온 구간(5℃ 미만, 28℃ 이상) 무드 + 시간대 무드의 합. 시각은 서버 시간대 기준. 표는 데이터 파일이며 사용자가 검토함. **LLM은 기본값으로 쓰지 않음** (호출마다 결과가 달라지므로) | 같은 날씨·시간대에 일관된 분위기 |
+| **[REC-001-D]** | **선택과 다양성** | 점수 0 초과 곡 중 상위 **100곡**에서 점수 비례 가중 무작위로 고른 뒤, **한 아티스트 최대 2곡**, 최대 **20곡**. 20곡이 안 되면 있는 만큼 응답, **0곡이면 실패** | 고정 카탈로그에서도 매번 같은 결과가 나오지 않게 |
+| **[REC-001-E]** | **디깅 유사도** | 유사도 = 0.7 × 장르 벡터 코사인 + 0.3 × 무드 벡터 코사인. 시드 곡 자신은 제외. 장르 간 유사도 행렬(임베딩)은 2단계 과제 | 장르가 가까운 곡을 먼저 |
+| **[REC-001-F]** | **디깅 시드 해석 순서** | ① 시드 곡명+아티스트의 정규화 키로 카탈로그 일치 곡 → ② 같은 아티스트 카탈로그 곡들의 장르 합집합 → ③ MusicBrainz 아티스트 장르 실시간 조회 → ④ 그래도 장르가 없거나, 모든 후보의 유사도가 0이면 **실패** | 앱 검색에서 온 카탈로그 밖 시드도 처리 |
+
+수치(λ, 100, 2, 1.0/0.5, 0.7/0.3)는 모두 서버 설정값이며 위가 기본값입니다.
 
 ---
 
-## 3. 예외 및 무중단 시스템 폴백 규칙 (Fallback Policy)
+## 3. 카탈로그 규칙
 
-* **[REC-001-D] 무중단 클라이언트 투명 폴백**:
-  1. iOS 클라이언트는 디깅 또는 날씨 추천 요청 시 로컬 추천 백엔드(`POST http://localhost:8000/api/recommend`)를 우선 호출합니다.
-  2. 호출 타임아웃은 **최대 1.5초**로 제한합니다.
-  3. 로컬 서버 프로세스가 실행 중이지 않거나(Connection Refused), 1.5초 타임아웃 초과 또는 5xx 오류 발생 시:
-     - 사용자에게 일체의 에러 팝업, 경고창, 실패 토스트를 노출하지 않습니다.
-     - 클라이언트는 즉시 **기존 Last.fm API 직접 호출로 투명하게 Fallback**하여 결과를 정상 렌더링합니다.
-     - 사용자는 로컬 서버 구동 여부와 무관하게 끊김 없는 추천 서비스를 경험합니다.
+| 항목 | 규칙 |
+| :--- | :--- |
+| **수집원** | Apple Music 차트 RSS(국가 기본 `us, gb, jp, kr`, 국가별 100곡) + iTunes Search(기본 `us` 스토어, 시드 아티스트 목록의 곡) |
+| **구성** | 약 5만 곡, **해외곡 70% 이상**. 국내곡이 부족해도 해외곡은 반드시 있어야 함 |
+| **장르** | MusicBrainz 곡 장르 → 없으면 아티스트 장르 → 없으면 Apple 장르. 세부장르의 대분류는 MusicBrainz 상하위 관계를 따라 올라가 찾고, 닿지 않는 장르는 수동 매핑 표로 보충 |
+| **같은 곡 판정** | ISRC가 있으면 ISRC, 없으면 정규화 키 ([WTR-010](../WTR/WTR-010-lastfm-track-normalization-and-identity.md)) |
+| **수집 주기** | **7일**. 서버 시작 시 마지막 수집이 7일보다 오래됐으면 백그라운드로 수집. 수집은 동시에 하나만 실행 |
+| **수집 중 응답** | 기존 카탈로그로 응답. 수집이 끝나면 새 카탈로그로 한 번에 교체 |
+| **부분 실패** | 수집원 하나가 실패해도 나머지 곡은 저장. 장르를 못 받은 곡은 다음 수집에서 다시 조회 |
+| **외부 호출 제한** | MusicBrainz 초당 1회 + User-Agent 필수, iTunes 분당 약 20회 |
+| **저장 금지** | Spotify 메타데이터는 카탈로그에 저장하지 않음(약관). 앨범 아트 보강은 응답 시점에만 ([WTR-011](../WTR/WTR-011-spotify-metadata-enrichment.md)). 오디오(미리듣기 음원)는 받지도 저장하지도 않음 |
 
 ---
 
 ## 4. 예외 및 연관 정책
-- **시드 곡 메타데이터 부재**: 입력된 시드 곡이 로컬 메타데이터 DB에 존재하지 않을 경우, 시드 아티스트의 상위 무드 태그를 대신 추출하여 유사도를 계산합니다.
+- **카탈로그가 비어 있음**(첫 기동 직후 등): 추천은 실패하고 `TRACKS_UNAVAILABLE`(502)로 응답합니다. 대체 추천은 없습니다. ([WTR-007](../WTR/WTR-007-error-handling-no-fallback-curation.md), [COM-008](../COM/COM-008-bff-api-error-response.md))
+- **디깅 시드 곡명·아티스트가 공백**: `INVALID_REQUEST`(400).
+- **폴백 없음**: 추천 실패 시 Last.fm이나 다른 소스로 대체하지 않습니다. (이전 REC-001-D 1.5초 Last.fm 폴백은 폐기)
+- **범위 밖**: 오디오 분석, 사용자 개인화(보관함 기반 선호 벡터), iOS 디깅 화면의 호출 전환(#7).
 - **연관 정책 / 안건**:
-  - [ARC-017: 자유 커스텀 태그 시스템](../ARC/ARC-017-custom-tagging-system.md) (유저 커스텀 태그를 추천 시드로 활용)
-  - [ARC-018: 보관함 클라이언트-서버 동기화](../ARC/ARC-018-archive-client-server-sync.md) (보관함 데이터를 추천 엔진의 사용자 선호 벡터로 연동)
-  - [WTR-004: 날씨-무드 태그 매핑](../WTR/WTR-004-weather-to-mood-tag-random-mapping.md) (Gemini AI 무드 생성으로 고도화)
-  - [ADR-0003: 자체 추천 엔진 및 로컬 백엔드/Gemini 채택](../../adr/ADR-0003-custom-recommendation-engine.md)
+  - [WTR-004: 날씨 무드 결정](../WTR/WTR-004-weather-to-mood-tag-random-mapping.md)
+  - [WTR-005: BFF 단일 엔드포인트 수신](../WTR/WTR-005-track-fetch-and-metadata-enrichment.md)
+  - [WTR-006: 서버 캐시 (날씨·디깅)](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)
+  - [WTR-010: 추천 곡 식별자 규칙](../WTR/WTR-010-lastfm-track-normalization-and-identity.md)
+  - [DIG-001: 시드 기반 연쇄 디깅](../DIG/DIG-001-seed-based-recursive-digging.md)
+  - [ADR-0010: 백엔드 내장 메타데이터 추천 엔진](../../adr/ADR-0010-in-backend-metadata-recommendation-engine.md)
 
 ---
 
@@ -47,44 +61,31 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- Backend (FastAPI): `MusicSearch-Recommend/app/services/recommend_service.py` (코사인 유사도 & 신선도 계산)
-- Backend (FastAPI): `MusicSearch-Recommend/app/services/gemini_service.py` (날씨/문맥 무드 증폭)
-- Backend (FastAPI): `MusicSearch-Recommend/app/db/sqlite.py` (음원 메타데이터 SQLite DB)
-- iOS: `MusicSearch/Features/MusicDigging/Shared/Data/Sources/DiggingRepositoryImpl.swift` (1.5s 타임아웃 & Last.fm 무중단 Fallback)
-- iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherRecommendationRepositoryImpl.swift`
+- (구현 중, #14) `Back/domain/.../recommendation/` (벡터화, 점수, 선택, 날씨·디깅 추천), `Back/domain/.../catalog/` (수집 유스케이스, 인기도), `Back/infrastructure/.../catalog/`, `table/`, `apple/`, `musicbrainz/`
+- 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json`, `genre-mood.json`, `weather-mood.json`, `seed-artists.json`
 
-### 추천 파이프라인 흐름도
+### 주요 값 및 원문 표현식
+- `λ 0.35, 후보 100곡, 아티스트당 2곡, 결과 20곡, 세부장르 1.0 / 대분류 0.5, 디깅 무드 가중 0.3, 인기도 12주·주당 ×0.85, 수집 7일, 차트 국가 us·gb·jp·kr, MusicBrainz 초당 1회`
+
+### 검증 방법
+- (구현 중) domain 엔진·선택·수집 단위 테스트, infrastructure 어댑터 테스트, app 배선 테스트
+
+### 비고
+- `#14 전환(계획 Task 16) 후 적용. 그 전까지 날씨 추천 코드는 Last.fm 경로(WTR-004 이전 규칙)로 동작`
+- `무드 차원과 표 내용, 시드 아티스트 목록은 설계자 초안을 사용자가 검토한 뒤 확정`
+
+### 추천 흐름
 ```mermaid
 flowchart LR
-    A[입력: 시드 곡 / 날씨] --> B{AI 무드 확장 필요?}
-    B -- 날씨/복합문맥 --> C[Gemini Flash Free API<br/>무드 태그 생성]
-    B -- 시드 곡 --> D[트랙 태그 벡터 추출]
-    C --> E[SQLite 로컬 메타데이터 DB]
-    D --> E
-    E --> F[코사인 유사도 계산]
-    F --> G[인기도 감쇄 재랭킹]
-    G --> H[최종 추천 목록 반환]
+    W[날씨 + 시각] --> WM[무드 규칙 표<br/>REC-001-C]
+    S[시드 곡] --> SR[시드 해석<br/>REC-001-F]
+    WM --> SIM[카탈로그 곡과 코사인 유사도<br/>REC-001-A / E]
+    SR --> SIM
+    SIM --> SC[신선도 보정<br/>REC-001-B]
+    SC --> SEL[상위 100곡 가중 무작위<br/>아티스트당 2곡 · 20곡<br/>REC-001-D]
 ```
 
-### 무중단 클라이언트 폴백 시퀀스
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as 사용자
-    participant iOS as iOS 앱 (MusicSearch)
-    participant Back as 로컬 추천 서버 (FastAPI)
-    participant LFM as Last.fm API
-
-    User->>iOS: 음악 디깅 / 날씨 추천 요청
-    iOS->>Back: POST /api/recommend (Timeout: 1.5s)
-    alt 로컬 서버 정상 응답
-        Back-->>iOS: REC-001 기반 정밀 추천 목록 반환
-        iOS-->>User: 신선한 추천 결과 렌더링
-    else 로컬 서버 미구동 또는 타임아웃 (1.5s)
-        Back--xiOS: 연결 실패 / 타임아웃
-        iOS->>LFM: [Fallback] Last.fm API 직접 호출
-        LFM-->>iOS: 기존 추천 목록 반환
-        iOS-->>User: Fallback 결과 렌더링 (중단/에러 없음)
-    end
-```
+### 변경 이력
+- `2026-10-22 신설 (FastAPI 로컬 서버, Gemini 무드 증폭, 1.5초 Last.fm 폴백)`
+- `2026-10-25 전면 개정: 백엔드(Kotlin) 내장 엔진, 곡 메타데이터만 사용, 날씨 무드는 규칙 표, Last.fm 폴백 폐기, 다양성 선택·시드 해석·카탈로그 규칙 추가 (ADR-0010, #14)`
 </details>

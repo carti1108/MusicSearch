@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF `CurateMusicForWeatherUseCase`, 캐시 포트 `CurationCache`, Redis 어댑터 `RedisCurationCache`, iOS `WeatherRecommendationInteractor` | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-17 |
+| `확정 (개정)` | BFF `CurateMusicForWeatherUseCase`, `FindSimilarTracksUseCase`, 캐시 포트 `CurationCache`·`SimilarTracksCache`, Redis 어댑터 `RedisCurationCache`·`RedisSimilarTracksCache`, iOS `WeatherRecommendationInteractor` | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-25 |
 
 ---
 
@@ -20,6 +20,8 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 | **캐시하지 않는 경우** | 날씨·곡 조회 실패, 정제 후 0곡 등 **에러로 끝난 요청** ([WTR-007](./WTR-007-error-handling-no-fallback-curation.md), [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md)) | 다음 요청에서 다시 시도 |
 | **Redis 장애 시** | 캐시를 건너뛰고 외부 API로 **정상 응답** (fail-open). 조회 실패는 Cache Miss로, 저장 실패는 무시하고 경고 로그만 남김 | 장애 동안은 매 요청이 외부 API를 호출 |
 | **Redis 명령 타임아웃** | **0.5초** | Redis가 느려져도 응답 전체가 같이 느려지지 않게 |
+| **디깅 캐시 (서버)** | 키 **`curation:similar:v1:{정규화 시드 키}`** ([WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md) 정규화 키), 값은 시드 곡명·아티스트 + 보강된 곡 목록. TTL·보강 0곡 5분·실패 미저장·fail-open·0.5초 타임아웃은 **날씨 캐시와 같음**. 시드 해석 실패와 0곡은 저장하지 않음 | 표기만 다른 같은 시드(`Song (feat. X)`, `song`)는 같은 캐시를 탐 |
+| **카탈로그 교체와 캐시** | 주간 수집으로 카탈로그가 바뀌어도 Redis는 지우지 않음 | 최대 30분 뒤 새 카탈로그 결과로 바뀜 |
 | **GPS 격자화** | 위경도를 **소수점 2자리(약 1.1km)** 로 `HALF_UP` 반올림하여 키 생성 (예: `37.5665 ➔ 37.57`). 격자화된 좌표는 캐시 키뿐 아니라 **OpenWeatherMap 등 외부 API 호출에도 사용** (같은 키는 항상 같은 결과, 정밀 위치를 제3자에 전달하지 않음) | 요청마다 적용 |
 | **격자 반올림 세부** | 입력값을 **십진 표기 문자열 기준**으로 반올림 (`37.565 ➔ 37.57`). `HALF_UP`은 **0에서 먼 쪽**으로, 음수도 대칭 (`-37.565 ➔ -37.57`) | 부동소수점 오차(`37.56499...`)로 결과가 달라지지 않게 |
 | **키 표기** | 항상 소수점 **2자리** (`37.5 ➔ 37.50`). `-0.00`은 `0.00`으로 통일 | 같은 격자가 서로 다른 키가 되지 않게 |
@@ -33,7 +35,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 ## 3. 사용자 인터랙션 및 시스템 동작
 - 탭을 다른 곳으로 이동했다가 다시 날씨 탭으로 돌아와도 이전 추천 곡들이 즉시 노출됩니다. (기존 동작 유지)
 - 사용자가 화면을 아래로 당겨 새로고침하면 BFF를 다시 호출하지만, **서버 캐시가 살아있는 30분 동안은 동일한 곡이 반환**됩니다.
-- 같은 격자에서 캐시가 만료된 뒤의 첫 요청에서만 [WTR-004](./WTR-004-weather-to-mood-tag-random-mapping.md)의 무작위 태그 선택이 다시 일어나 새로운 곡이 추천됩니다.
+- 같은 격자에서 캐시가 만료된 뒤의 첫 요청에서만 [REC-001-D](../REC/REC-001-recommendation-engine.md)의 곡 무작위 선택이 다시 일어나 새로운 곡이 추천됩니다.
 - 캐시 유효 시간 동안 실제 날씨가 바뀌어도 추천 결과에는 반영되지 않습니다. (허용된 트레이드오프)
 - Redis가 내려가도 추천은 정상으로 나오며, 그동안은 매 요청이 외부 API를 호출해 응답이 느려질 수 있습니다.
 - Spotify 장애로 앨범 아트가 하나도 없는 결과는 5분 뒤에 다시 만들어지므로, Spotify가 복구되면 곧 아트가 채워집니다.
@@ -73,6 +75,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `실제 키로 서버를 호출한 수동 확인 (2026-10-17): 1차 2.38초, 같은 격자의 2차 0.02초로 응답 동일, Redis TTL 약 30분`
 
 ### 비고
+- `디깅 캐시와 '곡 무작위 선택' 문구는 #14 전환(계획 Task 13·16) 후 적용. 날씨 캐시 키는 값 모양이 그대로라 v2 유지, 전환 직후 최대 30분은 Last.fm 결과가 남을 수 있음`
 - `당겨서 새로고침 시 캐시를 무시하는 refresh 파라미터는 현재 범위에서 제외 (ADR-0001 향후 과제)`
 - `날씨 캐시를 추천 캐시와 분리하는 2단계 캐싱은 현재 범위에서 제외 (ADR-0001 참조)`
 - `기존 키 형식(v1 없음)은 구현 전이라 이전에 저장된 값이 없음`
@@ -89,4 +92,5 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `2026-10-18 통합 테스트 검증 방법 기입, 테스트 설명의 키 표기를 v2로 정정`
 - `2026-10-17 BFF 구현 반영 (CachedCurationV2, 키 v2)`
 - `2026-10-18 iOS BFF 연동 반영 (날씨 요청 캐시 정책 .none, 날씨 경로의 클라이언트 API 캐시 폐기 완료)`
+- `2026-10-25 디깅 캐시 규칙(curation:similar:v1) 추가, 캐시 만료 후 무작위성을 곡 선택 단계로 정정 (REC-001, #14)`
 </details>

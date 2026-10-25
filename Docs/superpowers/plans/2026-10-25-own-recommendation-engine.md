@@ -85,8 +85,8 @@ Back/api/src/main/kotlin/com/musicsearch/back/api/curation/SimilarTracksControll
 
 **Files:**
 - Modify: `Docs/policies/REC/REC-001-recommendation-engine.md`, `Docs/policies/WTR/WTR-004-*.md`, `WTR-005-*.md`, `WTR-006-*.md`, `WTR-010-*.md`, `Docs/policies/DIG/DIG-001-*.md`, 각 폴더 `README.md`, `Docs/policies/CHANGELOG.md`
-- Create: `Docs/adr/ADR-0009-in-backend-metadata-recommendation-engine.md`
-- Modify: `Docs/adr/ADR-0003-custom-recommendation-engine.md` (상태: Superseded by ADR-0009)
+- Create: `Docs/adr/ADR-0010-in-backend-metadata-recommendation-engine.md`
+- Modify: `Docs/adr/ADR-0003-custom-recommendation-engine.md` (상태: Superseded by ADR-0010)
 
 - [ ] **Step 1:** `main`에서 `feat/own-recommendation-engine` 브랜치를 만든다. 설계 문서와 이 계획 파일을 첫 커밋으로 넣는다.
 - [ ] **Step 2:** `policy-manager` 스킬 절차로 개정한다. 내용은 스펙 그대로다.
@@ -95,8 +95,8 @@ Back/api/src/main/kotlin/com/musicsearch/back/api/curation/SimilarTracksControll
   - WTR-005 / WTR-010: Last.fm 조회·정제 → 카탈로그 조회. WTR-010은 폐기하거나 카탈로그 식별자 규칙으로 개정.
   - WTR-006: 디깅 캐시 규칙(스펙 8.1) 추가.
   - DIG-001: 유사곡 출처를 백엔드 `GET /api/v1/curation/similar`로 개정(iOS 전환은 #7).
-- [ ] **Step 3:** `adr-manager` 스킬로 ADR-0009를 쓰고 ADR-0003을 대체 처리한다. 대안(Python 별도 서버, 오디오 분석, Gemini 기본값)과 기각 이유를 스펙에서 옮긴다.
-- [ ] **Step 4:** 커밋 `docs: 자체 추천 엔진 정책·ADR 개정 (REC-001, ADR-0009)`.
+- [ ] **Step 3:** `adr-manager` 스킬로 ADR-0010를 쓰고 ADR-0003을 대체 처리한다. 대안(Python 별도 서버, 오디오 분석, Gemini 기본값)과 기각 이유를 스펙에서 옮긴다.
+- [ ] **Step 4:** 커밋 `docs: 자체 추천 엔진 정책·ADR 개정 (REC-001, ADR-0010)`.
 
 ---
 

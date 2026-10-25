@@ -94,13 +94,13 @@ flowchart TD
 - [**WTR-001**](./WTR/WTR-001-location-permission-handling.md): 위치 권한 요청 및 비동기 상태 판정 (10초 타임아웃)
 - [**WTR-002**](./WTR/WTR-002-location-failure-no-fallback.md): 위치 정보 실패 시 Fallback 부재
 - [**WTR-003**](./WTR/WTR-003-weather-condition-and-temperature.md): OpenWeatherMap 8종 날씨 분류 및 온도 정수 표기
-- [**WTR-004**](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md): 날씨 상태별 음악 무드 태그 무작위 매핑
+- [**WTR-004**](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md): 날씨 상태별 무드 결정 (상태·기온·시간대 규칙 표)
 - [**WTR-005**](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md): BFF 단일 엔드포인트를 통한 추천 트랙 수신 (20곡 정제)
 - [**WTR-006**](./WTR/WTR-006-cache-policy-and-no-auto-refresh.md): 서버 Redis 캐시(TTL 30분), GPS 격자화 및 갱신 주기
 - [**WTR-007**](./WTR/WTR-007-error-handling-no-fallback-curation.md): 에러 발생 시 사용자 안내 및 대체 추천 부재
 - [**WTR-008**](./WTR/WTR-008-background-gradient-and-symbol-effects.md): 날씨 상태별 배경 그라데이션 및 심볼 이펙트
 - [**WTR-009**](./WTR/WTR-009-unused-ui-components-cleanup.md): 미사용 UI 컴포넌트 잔재 정리
-- [**WTR-010**](./WTR/WTR-010-lastfm-track-normalization-and-identity.md): Last.fm 수신 곡 정제 및 식별자 규칙 (결정적 id, 중복 제거, 0곡 실패)
+- [**WTR-010**](./WTR/WTR-010-lastfm-track-normalization-and-identity.md): 추천 곡 식별자 규칙 (ISRC 우선 id, 정규화 키, 0곡 실패)
 - [**WTR-011**](./WTR/WTR-011-spotify-metadata-enrichment.md): Spotify 메타데이터 보강 규칙 (가수 일치 검증, 보강 단계 3초 상한)
 
 ### 📌 보관함 (`ARC`)
@@ -128,7 +128,7 @@ flowchart TD
 - [**DIG-002**](./DIG/DIG-002-digging-ui-texts-and-errors.md): 디깅 화면 안내 및 에러 문구 규정
 
 ### 📌 추천 엔진 (`REC`)
-- [**REC-001**](./REC/REC-001-recommendation-engine.md): 자체 음악 추천 알고리즘 및 무중단 폴백 정책 (코사인 유사도, Novelty 감쇄, Gemini 무드 증폭)
+- [**REC-001**](./REC/REC-001-recommendation-engine.md): 자체 음악 추천 엔진 (백엔드 내장, 곡 메타데이터, 장르·무드 코사인, Novelty 감쇄, 폴백 없음)
 
 ### 📌 설정 (`SET`)
 - [**SET-001**](./SET/SET-001-spotify-account-connection.md): Spotify 계정 연동 및 연동 해제 동작

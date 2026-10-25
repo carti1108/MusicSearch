@@ -5,6 +5,15 @@
 ---
 
 ## 2026-10-25
+- **`REC-001` 전면 개정: 백엔드 내장·곡 메타데이터 기반 자체 추천 엔진, Last.fm 폴백 폐기** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0010](../adr/ADR-0010-in-backend-metadata-recommendation-engine.md), carti1108/MusicSearch#14)
+  - 장르 2단 분류·무드 벡터 코사인, λ 0.35 유지, 날씨 무드는 규칙 표(LLM 기본값 아님), 상위 100곡 가중 무작위·아티스트당 2곡, 시드 해석 순서, 카탈로그 수집 규칙(Apple 차트·iTunes, MusicBrainz 장르, 주 1회, 해외 70% 이상).
+  - FastAPI 로컬 서버, Gemini 무드 증폭, iOS 1.5초 Last.fm 폴백(이전 REC-001-D) 폐기. OQ-REC-001·002 정리.
+- **`WTR-004` 개정: 태그 무작위 매핑 → 날씨 상태·기온·시간대 무드 규칙 표** ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md)). OQ-WTR-003 해소.
+- **`WTR-005` 개정: 3단계를 Last.fm 조회 → 자체 카탈로그 추천으로, 이미지 폴백에서 Last.fm 제거** ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md))
+- **`WTR-006` 개정: 디깅 캐시 규칙 추가 (`curation:similar:v1:{정규화 시드 키}`, 날씨와 같은 TTL·fail-open)** ([WTR-006](./WTR/WTR-006-cache-policy-and-no-auto-refresh.md))
+- **`WTR-010` 개정: Last.fm 곡 정제 → 추천 곡 식별자 규칙 (ISRC 우선 id, 정규화 키)** ([WTR-010](./WTR/WTR-010-lastfm-track-normalization-and-identity.md))
+- **`DIG-001` 개정: 유사곡 출처를 백엔드 `GET /api/v1/curation/similar`로 명시 (iOS 전환은 #7)** ([DIG-001](./DIG/DIG-001-seed-based-recursive-digging.md))
+  - 위 6건은 #14 전환 후 적용. 그 전까지 코드는 Last.fm 경로로 동작.
 - **`SRC-009` 수정: 검색창 형태를 시스템 검색바로 되돌림** ([SRC-009](./SRC/SRC-009-search-ui-texts-and-errors.md), [ADR-0009](../adr/ADR-0009-system-chrome-platform-native.md))
   - 문구는 그대로, 형태 칸 'UISearchBar 텍스트필드' → '시스템 검색바(UISearchController)'.
 - **`CHT-012`·`WTR-008`·`SRC-009`·`SET-001`·`DIG-002` 근거 코드 위치 갱신** (디자인 시스템 이전, 규칙 변경 없음)
