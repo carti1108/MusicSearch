@@ -62,9 +62,8 @@ public struct ArchiveFolderFeature: Sendable {
                     do {
                         let tracks = try await archiveRepository.fetchArchivedTracks()
 
-                        // 폴더 안(월·주차)과 같은 기준: 기기 달력 설정과 무관하게 서력 연도
-                        var calendar = Calendar(identifier: .gregorian)
-                        calendar.timeZone = .current
+                        // 폴더 안(월·주차)과 같은 기준 달력 (Calendar.archiveFolder)
+                        let calendar = Calendar.archiveFolder
                         let year = { (date: Date) in "\(calendar.component(.year, from: date))" }
 
                         let releaseGrouped = Dictionary(grouping: tracks.filter { $0.releaseDate != nil }, by: { track -> String in
