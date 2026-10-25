@@ -8,6 +8,7 @@
 import MSDomain
 
 import Foundation
+import MSTesting
 import Testing
 import UIKit
 @testable import FeatureWeatherRecommendation
