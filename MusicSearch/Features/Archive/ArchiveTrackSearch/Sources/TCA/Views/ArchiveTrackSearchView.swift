@@ -21,12 +21,6 @@ public struct ArchiveTrackSearchView: View {
 	public var body: some View {
 		NavigationStack {
 			VStack(spacing: 0) {
-				// 지우기(×)는 query를 비우고, 비운 query는 리듀서가 결과 비우기·검색 취소로 처리한다.
-				DSSearchField(text: $store.query, placeholder: "곡 제목, 아티스트 검색")
-					.textInputAutocapitalization(.never)
-					.autocorrectionDisabled()
-					.padding(DSSpacing.md)
-
 				if store.isLoading {
 					DSLoadingIndicator()
 						.padding(DSSpacing.md)
@@ -60,6 +54,14 @@ public struct ArchiveTrackSearchView: View {
 				}
 			}
 			.background(DSBlurredBackdrop(.dark))
+			// 시스템 검색바 (ADR-0009). 지우기(×)는 query를 비우고, 리듀서가 결과·로딩·검색을 정리한다.
+			.searchable(
+				text: $store.query,
+				placement: .navigationBarDrawer(displayMode: .always),
+				prompt: "곡 제목, 아티스트 검색"
+			)
+			.textInputAutocapitalization(.never)
+			.autocorrectionDisabled()
 			.navigationTitle("곡 검색")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {

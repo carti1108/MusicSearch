@@ -21,30 +21,31 @@ public struct ArchiveSearchView: View {
     public var body: some View {
         ZStack {
             DSBlurredBackdrop(.dark)
-            VStack(alignment: .leading, spacing: DSSpacing.lg) {
-                DSSearchField(text: $store.searchText, placeholder: "곡명, 아티스트 또는 장르 검색")
-                    .padding(.horizontal, DSSpacing.lg)
-                    .padding(.top, DSSpacing.lg)
-
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: DSSpacing.xl) {
-                        if !store.recentSearches.isEmpty {
-                            self.recentSearchesSection
-                        }
-
-                        if !store.recommendedTracks.isEmpty {
-                            self.resultsSection
-                        } else if !store.searchText.isEmpty {
-                            DSEmptyState(icon: .search, title: "검색 결과가 없습니다.")
-                                .frame(maxWidth: .infinity)
-                                .padding(.top, DSSpacing.lg)
-                        }
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: DSSpacing.xl) {
+                    if !store.recentSearches.isEmpty {
+                        self.recentSearchesSection
                     }
-                    .padding(.horizontal, DSSpacing.lg)
-                    .padding(.bottom, DSSpacing.xxl)
+
+                    if !store.recommendedTracks.isEmpty {
+                        self.resultsSection
+                    } else if !store.searchText.isEmpty {
+                        DSEmptyState(icon: .search, title: "검색 결과가 없습니다.")
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, DSSpacing.lg)
+                    }
                 }
+                .padding(.horizontal, DSSpacing.lg)
+                .padding(.top, DSSpacing.md)
+                .padding(.bottom, DSSpacing.xxl)
             }
         }
+        // 시스템 검색바 (ADR-0009)
+        .searchable(
+            text: $store.searchText,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "곡명, 아티스트 또는 장르 검색"
+        )
         .onAppear {
             store.send(.onAppear)
         }

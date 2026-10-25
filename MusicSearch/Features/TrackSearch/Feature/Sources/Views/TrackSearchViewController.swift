@@ -22,7 +22,7 @@ protocol TrackSearchPresentableListener: AnyObject {
 }
 
 @MainActor
-final class TrackSearchViewController: UIViewController, TrackSearchPresentable, TrackSearchViewControllable, UICollectionViewDelegate, LoadingPresentable, ErrorPresentable {
+final class TrackSearchViewController: UIViewController, TrackSearchPresentable, TrackSearchViewControllable, UISearchResultsUpdating, UICollectionViewDelegate, LoadingPresentable, ErrorPresentable {
 	enum Section { case main }
 
 	weak var listener: TrackSearchPresentableListener?
@@ -30,15 +30,25 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 
 	private var dataSource: UICollectionViewDiffableDataSource<Section, Track>!
 
-	private let headerModel = TrackSearchHeaderModel()
-	private(set) lazy var headerHost = UIHostingController(
-		rootView: TrackSearchHeaderContainer(
-			model: self.headerModel,
-			onTextChange: { [weak self] text in self?.listener?.didUpdateSearchText(text) },
-			onSubmit: { [weak self] in self?.view.endEditing(true) },
-			onClose: { [weak self] in self?.closeSearch() }
-		)
-	)
+	/// 시스템 검색바 (ADR-0009). 플레이스홀더는 SRC-009 문구.
+	private let searchController: UISearchController = {
+		let controller = UISearchController(searchResultsController: nil)
+		controller.obscuresBackgroundDuringPresentation = false
+		controller.searchBar.autocapitalizationType = .none
+		controller.searchBar.placeholder = "아티스트, 곡 제목 검색"
+		return controller
+	}()
+
+	private let titleLabel: UILabel = {
+		let label = UILabel()
+		label.text = "Discover"
+		label.font = DSTypography.displayLg.uiFont(compatibleWith: nil)
+		label.adjustsFontForContentSizeCategory = true
+		label.textColor = DSColor.textPrimary.uiColor
+		label.accessibilityTraits = .header
+		label.translatesAutoresizingMaskIntoConstraints = false
+		return label
+	}()
 
 	private let emptyHost = UIHostingController(
 		rootView: DSEmptyState(
@@ -101,7 +111,7 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 		snapshot.appendItems(uniqueTracks)
 		self.dataSource.apply(snapshot, animatingDifferences: true)
 
-		let hasText = !self.headerModel.text.isEmpty
+		let hasText = !(self.searchController.searchBar.text?.isEmpty ?? true)
 		self.emptyHost.view.isHidden = !(hasText && uniqueTracks.isEmpty)
 	}
 
@@ -123,11 +133,11 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 		self.tabBarItem.title = "Search"
 		self.view.backgroundColor = DSColor.backgroundBase.uiColor
 
-		// 상단은 내용 높이만큼만 차지해야 목록이 바로 아래에 붙는다.
-		self.headerHost.sizingOptions = .intrinsicContentSize
-		self.headerHost.view.setContentHuggingPriority(.required, for: .vertical)
-		self.headerHost.view.setContentCompressionResistancePriority(.required, for: .vertical)
-		self.embed(self.headerHost)
+		self.searchController.searchResultsUpdater = self
+		self.navigationItem.searchController = self.searchController
+		self.navigationItem.hidesSearchBarWhenScrolling = false
+
+		self.view.addSubview(self.titleLabel)
 		self.embed(self.emptyHost)
 		self.emptyHost.view.isHidden = true
 
@@ -136,11 +146,11 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 		self.view.bringSubviewToFront(self.emptyHost.view)
 
 		NSLayoutConstraint.activate([
-			self.headerHost.view.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: DSSpacing.sm),
-			self.headerHost.view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: DSSpacing.lg),
-			self.headerHost.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -DSSpacing.lg),
+			self.titleLabel.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: DSSpacing.sm),
+			self.titleLabel.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: DSSpacing.lg),
+			self.titleLabel.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -DSSpacing.lg),
 
-			self.collectionView.topAnchor.constraint(equalTo: self.headerHost.view.bottomAnchor, constant: DSSpacing.md),
+			self.collectionView.topAnchor.constraint(equalTo: self.titleLabel.bottomAnchor, constant: DSSpacing.md),
 			self.collectionView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
 			self.collectionView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
 			self.collectionView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor),
@@ -163,10 +173,9 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 		host.didMove(toParent: self)
 	}
 
-	/// 예전 `UISearchController` 취소와 같이 검색어를 비우고 키보드를 내린다.
-	private func closeSearch() {
-		self.view.endEditing(true)
-		self.headerModel.text = ""
+	func updateSearchResults(for searchController: UISearchController) {
+		guard let text = searchController.searchBar.text else { return }
+		self.listener?.didUpdateSearchText(text)
 	}
 
 	private func configureDataSource() {
