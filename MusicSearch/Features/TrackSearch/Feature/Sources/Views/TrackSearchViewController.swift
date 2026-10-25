@@ -39,13 +39,16 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 		return controller
 	}()
 
-	private let titleLabel: UILabel = {
+	private(set) var titleLabel: UILabel = {
 		let label = UILabel()
 		label.text = "Discover"
 		label.font = DSTypography.displayLg.uiFont(compatibleWith: nil)
 		label.adjustsFontForContentSizeCategory = true
 		label.textColor = DSColor.textPrimary.uiColor
 		label.accessibilityTraits = .header
+		// 제목은 글자 높이만큼만 차지해야 목록이 바로 아래에 붙는다 (늘어나면 글자가 가운데로 감).
+		label.setContentHuggingPriority(.required, for: .vertical)
+		label.setContentCompressionResistancePriority(.required, for: .vertical)
 		label.translatesAutoresizingMaskIntoConstraints = false
 		return label
 	}()
