@@ -19,17 +19,17 @@ public struct ArchiveDashboardCardsView: View {
 
     public var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: DSSpacing.xxs) {
                 Text("총 \(totalTracksCount) 곡을 기록했어요.")
-                    .customText(.bodyMd)
-                    .foregroundStyle(CustomColor.onSurfaceVariant)
+                    .dsTypography(DSTypography.bodyMd)
+                    .foregroundStyle(DSColor.textPrimary.color)
                 Text("가장 즐겨듣는 장르: \(topGenreName)")
-                    .customText(.labelSm)
-                    .foregroundStyle(CustomColor.outline)
+                    .dsTypography(DSTypography.labelSm)
+                    .foregroundStyle(DSColor.textSecondary.color)
             }
             Spacer()
         }
-        .padding(.horizontal, CustomSpacing.containerMargin)
-        .padding(.vertical, 8)
+        .padding(.horizontal, DSSpacing.lg)
+        .padding(.vertical, DSSpacing.xs)
     }
 }

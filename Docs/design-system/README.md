@@ -3,7 +3,7 @@
 iOS와 Android가 함께 구현하는 플랫폼 중립 디자인 시스템 명세입니다. 설계 배경은 [디자인 시스템 설계 문서](../superpowers/specs/2026-10-23-design-system-design.md)를 참고합니다.
 
 - **Figma**: [MusicSearch Design System](https://www.figma.com/design/jyKw2UjvB0l4N1Ie6Ffinz) — 페이지 `Tokens`(변수·타입 견본), `Components`(컴포넌트 16종 + 아이콘 + 시스템 탭 바 참고), `Screens`(날씨·차트·차트 스크롤·검색·디깅·보관함). `Components`·`Screens`는 [`Tools/figma-builder`](../../Tools/figma-builder/README.md) 플러그인이 생성한다
-- **상태**: 확정 (2026-10-24)
+- **상태**: 확정 (2026-10-24) · 기능 화면 이전 완료, 옛 `DesignSystem.swift` 삭제 (2026-10-25)
 
 ---
 

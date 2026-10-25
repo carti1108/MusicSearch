@@ -60,7 +60,7 @@ struct DSButtonBackground: ViewModifier {
     }
 }
 
-/// 눌림 시 살짝 줄어드는 버튼 스타일 (기존 `BouncyButtonStyle` 대체).
+/// 눌림 시 살짝 줄어드는 버튼 스타일.
 public struct DSPressStyle: ButtonStyle {
     static let pressedScale: CGFloat = 0.96
 

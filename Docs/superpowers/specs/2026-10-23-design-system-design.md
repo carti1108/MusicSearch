@@ -133,3 +133,13 @@ MusicSearch는 같은 앱을 iOS(Swift)와 Android(Kotlin) 네이티브로 각�
 - **시스템 참고**: 떠 있는 탭 바(`System / TabBar`)는 시스템 크롬이라 구현 대상이 아니며 앱 스타일만 기록한다.
 - **rank 색 토큰 삭제**: `color.rank.*`(노랑·회색·주황)와 그것만 쓰던 primitive `yellow.500`·`orange.500`은 실제 앱에서 쓰이지 않아 삭제한다 (사용자 결정). Figma 변수는 플러그인이 지운다.
 - **열린 항목**: 설정(Settings)·기록 추가 시트는 스크린샷이 없어 Screens에 없다.
+
+### 2026-10-25 — 기능 화면 이전 완료
+- **범위**: 공통(탭 바·로딩·오류), 차트, 트랙 검색, 음악 디깅, 날씨 추천, 보관함(메인·폴더 상세·검색·곡 검색·폴더·기록 추가), 설정. 옛 `DesignSystem.swift`(`CustomColor`·`CustomSpacing`·`CustomRadius`·`customText`·`liquidGlass`·`BouncyButtonStyle`) 삭제. 계획: [`2026-10-24-design-system-migration.md`](../plans/2026-10-24-design-system-migration.md)
+- **실패 기준(§3) 점검**
+  - 명세·Figma·코드 값: 카드 크기는 TrackCard 명세(overlay 220×260·300×250), 검색 행은 TrackRow regular로 맞추고 정책 SRC-011을 함께 고쳤다. Figma와의 값 대조는 이번 작업에서 따로 하지 않았다.
+  - 재사용: 트랙 행은 `DSTrackRow` 하나로 차트·트랙 검색·보관함·곡 검색이 쓰고, 보관함은 공용 `ArchiveTrackRowView`로 메인·폴더 상세·검색이 같은 행을 쓴다. 카드는 `DSTrackCard` 하나로 디깅(overlay)·날씨(caption)가 쓴다.
+  - 리터럴: 기능 모듈·앱에서 리터럴 색·폰트·`UINavigationBarAppearance` 검색 결과 0건 (Example 앱 제외).
+  - 의존성: `MSDesignSystem`은 시스템 프레임워크만 import하고 기능·도메인 모듈에 의존하지 않는다.
+- **계획과 달리 정한 것**: 검색 빈 화면 문구는 SRC-009 그대로, 날씨 `unknown` 배경은 WTR-008대로 기본 배경, 디깅 뒤로 버튼·기록 추가 저장/취소는 시스템 내비게이션 바 버튼 유지, 설정 문구는 SET-001("연동 해제"). `DSTrackCard.frameSize`를 공개했다.
+- **알려진 차이**: 보관함 필터 아이콘의 '적용 중' 색 표시는 `DSSectionHeader`에 상태가 없어 사라졌다(VoiceOver 라벨로 대신 알림). 필요하면 SectionHeader에 활성 상태를 추가한다.
