@@ -26,6 +26,19 @@ class TrackKeyTests {
         assertEquals("夜に駆ける|yoasobi", TrackKey.of("夜に駆ける", "YOASOBI"))
 
     @Test
+    fun `라틴 문자의 악센트는 지우고 한글과 일본어 탁점은 남긴다`() {
+        assertEquals(TrackKey.ofArtist("Beyonce"), TrackKey.ofArtist("Beyoncé"))
+        assertEquals("가나다", TrackKey.ofArtist("가나다"))
+        assertEquals("がぎ", TrackKey.ofArtist("がぎ"))
+    }
+
+    @Test
+    fun `정규화하면 비는 이름은 원문을 소문자로 쓴다`() {
+        assertEquals("(intro)|!!!", TrackKey.of("(Intro)", "!!!"))
+        assertEquals("feat. x|artist", TrackKey.of("Feat. X", "Artist"))
+    }
+
+    @Test
     fun `아티스트의 feat 표기도 제거한다`() {
         assertEquals(TrackKey.ofArtist("Daft Punk"), TrackKey.ofArtist("Daft Punk feat. Pharrell Williams"))
         assertEquals(TrackKey.ofArtist("Daft Punk"), TrackKey.ofArtist("Daft Punk ft. Pharrell"))

@@ -3,6 +3,7 @@ package com.musicsearch.back.domain.recommendation
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class TrackSelectorTests {
@@ -60,6 +61,21 @@ class TrackSelectorTests {
         val first = selector(randomize = true, seed = 1).select(candidates, limit = 20).map { it.title }
         val second = selector(randomize = true, seed = 2).select(candidates, limit = 20).map { it.title }
         assertTrue(first != second)
+    }
+
+    @Test
+    fun `점수가 아주 작아도 가중 무작위가 점수순으로 굳지 않는다`() {
+        val candidates = (1..100).map { scored("T$it", 0.001) }
+        val first = selector(randomize = true, seed = 1).select(candidates, limit = 20).map { it.title }
+        val second = selector(randomize = true, seed = 2).select(candidates, limit = 20).map { it.title }
+        assertTrue(first != second)
+    }
+
+    @Test
+    fun `잘못된 설정값은 만들 때 거부한다`() {
+        assertFailsWith<IllegalArgumentException> { RecommendationSettings(candidatePoolSize = 0) }
+        assertFailsWith<IllegalArgumentException> { RecommendationSettings(maxPerArtist = 0) }
+        assertFailsWith<IllegalArgumentException> { RecommendationSettings(moodWeightInSimilarity = 1.5) }
     }
 
     @Test

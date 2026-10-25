@@ -57,6 +57,13 @@ class CatalogSimilarTrackRecommenderTests {
     }
 
     @Test
+    fun `시드와 정규화 키가 같은 곡은 id가 달라도 모두 뺀다`() {
+        val tracks = catalog + track("Get Lucky - Radio Edit", artist = "Daft Punk", genres = setOf("french house"), id = "isrc:OTHER")
+        val titles = recommender(tracks).recommend("Get Lucky", "Daft Punk", 20).map { it.title }
+        assertEquals(listOf("Music Sounds Better", "Around the World"), titles)
+    }
+
+    @Test
     fun `시드가 없으면 같은 아티스트 곡들의 장르 합집합을 쓴다`() {
         val source = FakeGenreSource(artistGenres = setOf("jazz"))
         val titles = recommender(genreSource = source).recommend("One More Time", "Daft Punk", 20).map { it.title }

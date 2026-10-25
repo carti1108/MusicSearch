@@ -40,6 +40,16 @@ class FindSimilarTracksUseCaseTests {
     }
 
     @Test
+    fun `캐시 히트여도 시드는 이번 요청의 표기로 돌려준다`() {
+        useCase().execute("Get Lucky (feat. X)", "Daft Punk")
+
+        val result = useCase().execute("get lucky", "DAFT PUNK")
+
+        assertEquals("get lucky", result.seedTitle)
+        assertEquals("DAFT PUNK", result.seedArtist)
+    }
+
+    @Test
     fun `보강이 한 곡도 안 되면 5분 저장한다`() {
         enricher.enabled = false
 

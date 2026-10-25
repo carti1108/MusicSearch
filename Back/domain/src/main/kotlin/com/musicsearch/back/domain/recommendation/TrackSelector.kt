@@ -1,6 +1,6 @@
 package com.musicsearch.back.domain.recommendation
 
-import kotlin.math.pow
+import kotlin.math.ln
 import kotlin.random.Random
 
 data class Scored(val track: CatalogTrack, val score: Double)
@@ -9,7 +9,7 @@ data class Scored(val track: CatalogTrack, val score: Double)
  * 점수 매긴 후보에서 결과 곡을 고른다 (REC-001-D).
  *
  * 1. 점수 0 초과, [select]의 exclude 아님 → 점수 내림차순 상위 [RecommendationSettings.candidatePoolSize]
- * 2. randomize면 점수 비례 비복원 가중 추출(Efraimidis–Spirakis), 아니면 점수순
+ * 2. randomize면 점수 비례 비복원 가중 추출(Efraimidis–Spirakis, 언더플로를 피하려고 `ln(u) / score` 키), 아니면 점수순
  * 3. 그 순서로 훑으며 아티스트당 [RecommendationSettings.maxPerArtist]곡을 넘으면 건너뛰고 limit에서 멈춘다
  *
  * 후보가 모자라면 있는 만큼만 돌려준다. 0곡 처리는 호출하는 쪽이 한다.
@@ -30,7 +30,7 @@ class TrackSelector(
     }
 
     private fun weightedShuffle(pool: List<Scored>): List<Scored> =
-        pool.map { it to random.nextDouble().pow(1.0 / it.score) }
+        pool.map { it to ln(1.0 - random.nextDouble()) / it.score }
             .sortedByDescending { it.second }
             .map { it.first }
 

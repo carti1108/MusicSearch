@@ -35,7 +35,8 @@ class CatalogSimilarTrackRecommender(
                 moodWeight * moodVector.cosine(it.moodVector)
             Scored(it.track, scoring.score(similarity, it.track.popularity))
         }
-        val seedIds = snapshot.findByKey(seedKey)?.let { setOf(it.track.id) }.orEmpty()
+        // 시드와 키가 같은 곡(리마스터 등 ISRC만 다른 곡 포함)은 모두 뺀다
+        val seedIds = snapshot.findAllByKey(seedKey).map { it.track.id }.toSet()
         val picked = selector.select(candidates, limit, exclude = seedIds)
         if (picked.isEmpty()) throw unavailable("시드와 비슷한 곡 없음: $seedKey")
         return picked.map(CatalogTrack::toTrack)

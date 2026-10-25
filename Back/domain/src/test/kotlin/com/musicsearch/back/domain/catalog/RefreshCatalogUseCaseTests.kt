@@ -76,6 +76,25 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
+    fun `ISRC가 서로 다르면 정규화 키가 같아도 다른 곡이다`() {
+        useCase(
+            FakeSource("a", listOf(sourced("Song", isrc = "ISRC1"))),
+            FakeSource("b", listOf(sourced("Song - Remastered", isrc = "ISRC2"))),
+        ).execute()
+
+        assertEquals(setOf("isrc:ISRC1", "isrc:ISRC2"), catalog.tracks.keys)
+    }
+
+    @Test
+    fun `ISRC는 앞뒤 공백을 지우고 대문자로 맞추며 빈 값은 없는 것으로 본다`() {
+        useCase(
+            FakeSource("a", listOf(sourced("One", isrc = " usqx91300108 "), sourced("Two", isrc = " "))),
+        ).execute()
+
+        assertEquals(setOf("isrc:USQX91300108", "key:two|artist"), catalog.tracks.keys)
+    }
+
+    @Test
     fun `이미 있는 곡은 다시 받아도 updated로 세고 받은 장르는 유지한다`() {
         catalog.tracks["key:song|artist"] = catalogTrack("key:song|artist", "Song", genres = setOf("pop"))
 
@@ -150,6 +169,38 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
+    fun `장르 조회가 예상 못 한 예외를 던져도 수집은 끝까지 진행된다`() {
+        genreSource.unexpectedFailure = true
+
+        val report = useCase(FakeSource("a", listOf(sourced("Song")))).execute()
+
+        assertEquals(0, report.genresFilled)
+        assertEquals(now, catalog.refreshedAt)
+        assertEquals(listOf("Song"), snapshots.current().entries.map { it.track.title })
+    }
+
+    @Test
+    fun `장르를 채우는 동안에도 새 곡이 스냅샷에 들어 있다`() {
+        var seenDuringFill: List<String>? = null
+        genreSource.onRecording = { seenDuringFill = snapshots.current().entries.map { it.track.title } }
+
+        useCase(FakeSource("a", listOf(sourced("Song")))).execute()
+
+        assertEquals(listOf("Song"), seenDuringFill)
+    }
+
+    @Test
+    fun `지난 실행에서 부모 조회에 실패한 상위 장르는 다음 실행에서 다시 조회한다`() {
+        catalog.tracks["key:a|artist"] = catalogTrack("key:a|artist", "A", genres = setOf("nu-gaze"))
+        catalog.parents["nu-gaze"] = setOf("shoegaze") // shoegaze의 부모는 아직 없음
+        genreSource.parentsOf["shoegaze"] = setOf("rock")
+
+        useCase().execute()
+
+        assertEquals(listOf("shoegaze", "rock"), genreSource.parentCalls)
+    }
+
+    @Test
     fun `처음 보는 장르만 부모를 조회해 저장하고 부모의 부모도 따라간다`() {
         catalog.parents["house"] = setOf("electronic")
         catalog.parents["electronic"] = emptySet()
@@ -219,10 +270,14 @@ class RefreshCatalogUseCaseTests {
         val artist = mutableMapOf<String, Set<String>>()
         val parentsOf = mutableMapOf<String, Set<String>>()
         val failingTitles = mutableSetOf<String>()
+        var unexpectedFailure = false
+        var onRecording: () -> Unit = {}
         var artistCalls = 0
         val parentCalls = mutableListOf<String>()
 
         override fun recordingGenres(isrc: String?, title: String, artist: String): Set<String> {
+            onRecording()
+            if (unexpectedFailure) throw IllegalStateException("응답 형식 오류")
             if (title in failingTitles) throw SourceUnavailableException(SourceKind.TRACKS, "musicbrainz", "HTTP 503")
             return recording[title].orEmpty()
         }

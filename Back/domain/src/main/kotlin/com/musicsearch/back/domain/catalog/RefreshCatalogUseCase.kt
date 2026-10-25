@@ -1,6 +1,5 @@
 package com.musicsearch.back.domain.catalog
 
-import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.recommendation.CatalogSnapshot
 import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
 import com.musicsearch.back.domain.recommendation.CatalogTrack
@@ -41,12 +40,15 @@ class RefreshCatalogUseCase(
                 emptyList()
             }
         }.filter { it.title.isNotBlank() && it.artist.isNotBlank() }
+            .map { it.copy(isrc = normalizeIsrc(it.isrc)) }
 
         val merge = mergeIntoCatalog(sourced)
+        // 장르 채우기는 첫 적재 때 수십 시간 걸리므로, 받은 곡부터 먼저 스냅샷에 올린다
+        replaceSnapshot()
         val genresFilled = fillMissingGenres(merge.sourceGenres)
         saveNewGenreParents()
         refreshPopularity()
-        snapshots.replace(CatalogSnapshot(catalog.loadAll(), vectorizer))
+        replaceSnapshot()
 
         val allSourcesFailed = sources.isNotEmpty() && failedSources.size == sources.size
         if (!allSourcesFailed) catalog.markRefreshed(clock.instant())
@@ -61,7 +63,12 @@ class RefreshCatalogUseCase(
 
     private class MergeResult(val added: Int, val updated: Int, val sourceGenres: Map<String, Set<String>>)
 
-    /** 같은 곡: ISRC가 같거나, ISRC로 못 찾으면 정규화 키가 같으면 (WTR-010). 비어 있는 ISRC·발매일만 채운다 */
+    private fun replaceSnapshot() = snapshots.replace(CatalogSnapshot(catalog.loadAll(), vectorizer))
+
+    /**
+     * 같은 곡 (WTR-010): ISRC가 같으면 같은 곡. ISRC로 못 찾으면 정규화 키가 같은 곡이되, 둘 다 ISRC가 있으면서 다르면 다른 곡.
+     * 비어 있는 ISRC·발매일만 채운다.
+     */
     private fun mergeIntoCatalog(sourced: List<SourcedTrack>): MergeResult {
         val existing = catalog.loadAll()
         val existingIds = existing.map { it.id }.toSet()
@@ -75,10 +82,11 @@ class RefreshCatalogUseCase(
 
         for (item in sourced) {
             val key = TrackKey.of(item.title, item.artist)
-            val id = item.isrc?.let(idByIsrc::get) ?: idByKey[key]
+            val id = item.isrc?.let(idByIsrc::get)
+                ?: idByKey[key]?.takeIf { item.isrc == null || byId.getValue(it).isrc == null }
             val merged = id?.let { byId.getValue(it).fillFrom(item) } ?: newTrack(item, key)
             byId[merged.id] = merged
-            idByKey[key] = merged.id
+            idByKey.putIfAbsent(key, merged.id)
             merged.isrc?.let { idByIsrc[it] = merged.id }
             touched += merged.id
             if (item.sourceGenres.isNotEmpty()) sourceGenres.putIfAbsent(merged.id, normalize(item.sourceGenres))
@@ -105,7 +113,11 @@ class RefreshCatalogUseCase(
     private fun CatalogTrack.fillFrom(item: SourcedTrack) =
         copy(isrc = isrc ?: item.isrc, releaseDate = releaseDate ?: item.releaseDate)
 
-    /** 곡 장르 → 아티스트 장르 → 수집원 장르. 한 곡의 조회 실패는 그 곡만 건너뛴다 */
+    /**
+     * 곡 장르 → 아티스트 장르 → 수집원 장르. 한 곡의 조회 실패는 그 곡만 건너뛰고 다음 실행에서 다시 조회한다.
+     * 어댑터의 응답 형식 오류 같은 예상 못 한 예외도 같은 방식으로 건너뛴다(수집 전체를 멈추지 않도록).
+     * [SNAPSHOT_EVERY]곡마다 스냅샷을 교체해, 긴 첫 적재 중에도 장르를 받은 곡부터 추천에 쓴다.
+     */
     private fun fillMissingGenres(sourceGenres: Map<String, Set<String>>): Int {
         val artistGenres = mutableMapOf<String, Set<String>>()
         var filled = 0
@@ -114,27 +126,33 @@ class RefreshCatalogUseCase(
                 genreSource.recordingGenres(track.isrc, track.title, track.artist).ifEmpty {
                     artistGenres.getOrPut(track.artistKey) { genreSource.artistGenres(track.artist) }
                 }.ifEmpty { sourceGenres[track.id].orEmpty() }
-            } catch (e: SourceUnavailableException) {
+            } catch (e: RuntimeException) {
                 continue
             }
             val normalized = normalize(genres)
             if (normalized.isEmpty()) continue
             catalog.updateGenres(track.id, normalized)
             filled++
+            if (filled % SNAPSHOT_EVERY == 0) replaceSnapshot()
         }
         return filled
     }
 
-    /** 처음 보는 장르만 상위 장르를 조회하고, 새로 나온 상위 장르도 따라 올라간다. 실패한 장르는 다음 실행에서 다시 */
+    /**
+     * 처음 보는 장르만 상위 장르를 조회하고, 새로 나온 상위 장르도 따라 올라간다.
+     * 곡 장르뿐 아니라 저장된 상위 장르 중 아직 조회하지 못한 것도 다시 조회한다(지난 실행에서 실패한 경우).
+     */
     private fun saveNewGenreParents() {
-        val known = catalog.genreParents().keys.toMutableSet()
-        val queue = ArrayDeque(catalog.loadAll().flatMap { it.genres }.distinct().filter { it !in known })
+        val stored = catalog.genreParents()
+        val known = stored.keys.toMutableSet()
+        val candidates = catalog.loadAll().flatMap { it.genres } + stored.values.flatten()
+        val queue = ArrayDeque(candidates.distinct().filter { it !in known })
         known += queue
         while (queue.isNotEmpty()) {
             val genre = queue.removeFirst()
             val parents = try {
                 normalize(genreSource.parentGenres(genre))
-            } catch (e: SourceUnavailableException) {
+            } catch (e: RuntimeException) {
                 continue
             }
             catalog.saveGenreParents(genre, parents)
@@ -156,7 +174,10 @@ class RefreshCatalogUseCase(
     private fun normalize(genres: Set<String>): Set<String> =
         genres.map { it.trim().lowercase(Locale.ROOT) }.filter { it.isNotEmpty() }.toSet()
 
+    private fun normalizeIsrc(isrc: String?): String? = isrc?.trim()?.uppercase(Locale.ROOT)?.ifEmpty { null }
+
     private companion object {
         const val POPULARITY_WEEKS = 12
+        const val SNAPSHOT_EVERY = 500
     }
 }

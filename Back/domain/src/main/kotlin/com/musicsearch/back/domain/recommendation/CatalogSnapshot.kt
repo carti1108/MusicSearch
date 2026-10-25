@@ -11,13 +11,16 @@ class CatalogSnapshot(tracks: List<CatalogTrack>, vectorizer: TrackVectorizer) {
         Entry(it, vectorizer.genreVector(it.genres), vectorizer.moodVector(it.genres))
     }
 
-    private val byKey: Map<String, Entry> = entries.associateBy { it.track.key }
+    private val byKey: Map<String, List<Entry>> = entries.groupBy { it.track.key }
 
     private val byArtistKey: Map<String, List<Entry>> = entries.groupBy { it.track.artistKey }
 
     val isEmpty: Boolean get() = entries.isEmpty()
 
-    fun findByKey(key: String): Entry? = byKey[key]
+    /** 같은 키의 곡이 여럿이면(ISRC가 다른 리마스터 등) 첫 곡 */
+    fun findByKey(key: String): Entry? = byKey[key]?.firstOrNull()
+
+    fun findAllByKey(key: String): List<Entry> = byKey[key].orEmpty()
 
     fun findByArtistKey(artistKey: String): List<Entry> = byArtistKey[artistKey].orEmpty()
 }

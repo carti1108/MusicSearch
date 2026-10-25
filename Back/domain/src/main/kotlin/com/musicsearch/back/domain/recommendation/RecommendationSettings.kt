@@ -19,4 +19,12 @@ data class RecommendationSettings(
     val subgenreWeight: Double = 1.0,
     val categoryWeight: Double = 0.5,
     val moodWeightInSimilarity: Double = 0.3,
-)
+) {
+    init {
+        require(lambda in 0.0..1.0) { "lambda는 0~1: $lambda" }
+        require(candidatePoolSize > 0) { "candidatePoolSize는 1 이상: $candidatePoolSize" }
+        require(maxPerArtist > 0) { "maxPerArtist는 1 이상: $maxPerArtist" }
+        require(subgenreWeight > 0.0 && categoryWeight >= 0.0) { "장르 칸 가중치는 양수" }
+        require(moodWeightInSimilarity in 0.0..1.0) { "moodWeightInSimilarity는 0~1: $moodWeightInSimilarity" }
+    }
+}

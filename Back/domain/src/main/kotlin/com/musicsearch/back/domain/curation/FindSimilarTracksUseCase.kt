@@ -24,7 +24,8 @@ class FindSimilarTracksUseCase(
     fun execute(title: String, artist: String): SimilarTracks {
         if (title.isBlank() || artist.isBlank()) throw InvalidSeedException("시드 곡명과 아티스트가 필요함")
         val seedKey = TrackKey.of(title, artist)
-        cache.get(seedKey)?.let { return it }
+        // 캐시는 정규화 키로 공유하지만 시드 표기는 이번 요청의 것을 돌려준다
+        cache.get(seedKey)?.let { return it.copy(seedTitle = title, seedArtist = artist) }
 
         val recommended = recommender.recommend(title, artist, CurateMusicForWeatherUseCase.TRACK_LIMIT)
         val enriched = metadataEnricher.enrich(recommended)
