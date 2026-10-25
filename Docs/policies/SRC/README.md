@@ -47,7 +47,7 @@ flowchart TD
 | **SRC-008** | Diffable 중복 방지 | `seen` Set을 통한 고유 트랙 사전 필터링 | UI 충돌 및 크래시 방지 | [상세보기](./SRC-008-ui-track-deduplication.md) |
 | **SRC-009** | UI 안내 문구 표준 | '검색', '아티스트, 곡 제목 검색', '검색 결과가 없습니다.' 등 | 표준 UI 문구 일관 제공 | [상세보기](./SRC-009-search-ui-texts-and-errors.md) |
 | **SRC-010** | 추가 로드 무음 처리 | 스크롤 중 추가 페이징(loadMore) 실패 시 알럿 없이 로깅 후 종료 | 팝업 방해 없이 탐색 지속 | [상세보기](./SRC-010-silent-failure-on-loadmore.md) |
-| **SRC-011** | 셀 규격 및 프리페칭 | 최소 높이 80pt, 앨범아트 60x60pt(r12), 화면 밖 선제 캐싱 | 스크롤 끊김 및 깜빡임 방지 | [상세보기](./SRC-011-search-cell-layout-prefetching.md) |
+| **SRC-011** | 셀 규격 및 프리페칭 | DSTrackRow regular, 최소 높이 88pt, 앨범아트 56x56pt(r8), 화면 밖 선제 캐싱 | 스크롤 끊김 및 깜빡임 방지 | [상세보기](./SRC-011-search-cell-layout-prefetching.md) |
 | **SRC-012** | 디깅 화면 라우팅 | 트랙 탭 시 씨앗 곡 주입하여 MusicDigging Child RIB 푸시 | 뒤로가기 시 Child RIB 해제 | [상세보기](./SRC-012-track-selection-digging-routing.md) |
 
 ---

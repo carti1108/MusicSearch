@@ -8,6 +8,8 @@
 - **`CHT-012`·`COM-009` 수정: 디자인 시스템 컴포넌트 값으로 갱신 (이전 후 적용)** ([CHT-012](./CHT/CHT-012-rank-list-cell-layout-truncation.md), [COM-009](./COM/COM-009-global-audio-preview.md))
   - 순위 리스트 셀: 썸네일 48, 순위 최소 폭 28, 등락 32 가운데 정렬, 행 안쪽 여백 8/12, 접근성 글자 크기 2줄.
   - 미리듣기 미지원 토스트 노출 1.5초 → 2.5초.
+- **`SRC-011` 수정: 검색 결과 행을 `DSTrackRow` regular 기준으로 갱신** ([SRC-011](./SRC/SRC-011-search-cell-layout-prefetching.md))
+  - 앨범 아트 60x60(r12) → 56x56(r8), 셀 최소 높이 80 → 88, 셀 상하 마진 6 → 4, 행 안쪽 여백 12 추가. 프리페칭은 그대로.
 
 ## 2026-10-22
 - **`REC-001` 신설: 자체 음악 추천 알고리즘 및 무중단 폴백 정책 ([REC-001](./REC/REC-001-recommendation-engine.md))** (carti1108/MusicSearch#9)

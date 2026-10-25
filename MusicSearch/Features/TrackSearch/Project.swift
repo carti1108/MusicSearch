@@ -44,6 +44,7 @@ let project = Project(
                 .target(name: "FeatureTrackSearch")
             ],
             testsDependencies: [
+                .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "FeatureMusicDiggingTesting", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
