@@ -141,7 +141,7 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 		self.navigationItem.hidesSearchBarWhenScrolling = false
 
 		self.view.addSubview(self.titleLabel)
-		self.embed(self.emptyHost)
+		self.dsEmbed(self.emptyHost)
 		self.emptyHost.view.isHidden = true
 
 		self.view.addSubview(self.collectionView)
@@ -166,14 +166,6 @@ final class TrackSearchViewController: UIViewController, TrackSearchPresentable,
 			self.emptyHost.view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -DSSpacing.lg),
 			self.emptyHost.view.bottomAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.bottomAnchor)
 		])
-	}
-
-	private func embed(_ host: UIViewController) {
-		self.addChild(host)
-		host.view.backgroundColor = .clear
-		host.view.translatesAutoresizingMaskIntoConstraints = false
-		self.view.addSubview(host.view)
-		host.didMove(toParent: self)
 	}
 
 	func updateSearchResults(for searchController: UISearchController) {

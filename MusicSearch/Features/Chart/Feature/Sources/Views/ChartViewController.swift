@@ -187,11 +187,8 @@ final class ChartViewController: UIViewController, ChartPresentable, ChartViewCo
 		self.headerStackView.addArrangedSubview(self.eyebrowLabel)
 		self.headerStackView.addArrangedSubview(self.titleLabel)
 
-		self.addChild(self.backdropHost)
-		self.backdropHost.view.backgroundColor = .clear
-		self.backdropHost.view.translatesAutoresizingMaskIntoConstraints = false
-		self.view.insertSubview(self.backdropHost.view, at: 0)
-		self.backdropHost.didMove(toParent: self)
+		self.dsEmbed(self.backdropHost)
+		self.view.sendSubviewToBack(self.backdropHost.view)
 
 		view.addSubview(headerStackView)
 		view.addSubview(segmentControl)

@@ -300,7 +300,7 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 
 	private func setupView() {
 		self.view.backgroundColor = DSColor.backgroundBase.uiColor
-		self.embed(self.backdropHost)
+		self.dsEmbed(self.backdropHost)
 		self.view.sendSubviewToBack(self.backdropHost.view)
 
 		self.navigationItem.title = "Home"
@@ -325,20 +325,10 @@ final class WeatherRecommendationViewController: UIViewController, ReuseIdentifi
 		self.weatherInfoStack.setCustomSpacing(DSSpacing.xs, after: self.weatherIconImageView)
 
 		// 섹션 제목은 내용 높이만큼만 차지해야 캐러셀이 바로 아래에 붙는다.
-		self.sectionHeaderHost.sizingOptions = .intrinsicContentSize
-		self.sectionHeaderHost.view.setContentHuggingPriority(.required, for: .vertical)
-		self.sectionHeaderHost.view.setContentCompressionResistancePriority(.required, for: .vertical)
-		self.embed(self.sectionHeaderHost, in: self.contentView)
+		self.sectionHeaderHost.dsHugContentHeight()
+		self.dsEmbed(self.sectionHeaderHost, in: self.contentView)
 		self.sectionHeaderHost.view.isHidden = true
 		self.contentView.addSubview(self.collectionView)
-	}
-
-	private func embed(_ host: UIViewController, in container: UIView? = nil) {
-		self.addChild(host)
-		host.view.backgroundColor = .clear
-		host.view.translatesAutoresizingMaskIntoConstraints = false
-		(container ?? self.view).addSubview(host.view)
-		host.didMove(toParent: self)
 	}
 
 	@objc private func handleRefresh() {
