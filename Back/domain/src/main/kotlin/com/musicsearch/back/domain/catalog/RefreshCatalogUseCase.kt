@@ -64,7 +64,7 @@ class RefreshCatalogUseCase(
 
     private class MergeResult(val added: Int, val updated: Int, val sourceGenres: Map<String, Set<String>>)
 
-    private fun replaceSnapshot() = snapshots.replace(CatalogSnapshot(catalog.loadAll().map(overrides::applyTo), vectorizer))
+    private fun replaceSnapshot() = snapshots.replace(CatalogSnapshot(overrides.applyToAll(catalog.loadAll()), vectorizer))
 
     /**
      * 같은 곡 (WTR-010): ISRC가 같으면 같은 곡. ISRC로 못 찾으면 정규화 키가 같은 곡이되, 둘 다 ISRC가 있으면서 다르면 다른 곡.

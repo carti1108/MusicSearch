@@ -1,0 +1,188 @@
+package com.musicsearch.back.domain.catalog
+
+import com.musicsearch.back.domain.recommendation.CatalogSnapshot
+import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
+import com.musicsearch.back.domain.recommendation.CatalogTrack
+import com.musicsearch.back.domain.recommendation.GenreMoodTable
+import com.musicsearch.back.domain.recommendation.GenreTaxonomy
+import com.musicsearch.back.domain.recommendation.RecommendationSettings
+import com.musicsearch.back.domain.recommendation.SparseVector
+import com.musicsearch.back.domain.recommendation.TrackKey
+import com.musicsearch.back.domain.recommendation.TrackVectorizer
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class ImportCatalogUseCaseTests {
+
+    private val now = Instant.parse("2026-10-26T04:00:00Z")
+    private val vectorizer = TrackVectorizer(
+        object : GenreTaxonomy {
+            override fun categoryOf(genre: String): String? = null
+        },
+        object : GenreMoodTable {
+            override fun moodOfCategory(category: String) = SparseVector.EMPTY
+            override fun moodOverride(genre: String): SparseVector? = null
+        },
+        RecommendationSettings(),
+    )
+    private val catalog = InMemoryCatalog()
+    private val snapshots = CatalogSnapshotHolder(CatalogSnapshot(emptyList(), vectorizer))
+    private val overrides = FakeOverrides()
+    private val reloader = CatalogSnapshotReloader(catalog, overrides, vectorizer, snapshots)
+    private val useCase = ImportCatalogUseCase(SeedArtistSelection(listOf("Daft Punk", "IU")), catalog, reloader, Clock.fixed(now, ZoneOffset.UTC))
+
+    private fun release(
+        artists: List<String>,
+        tracks: List<SourceTrack>,
+        genres: Set<String> = setOf("Electronic", "House"),
+        releaseDate: String? = "2013-05-17",
+    ) = SourceRelease(artists, genres, releaseDate, tracks)
+
+    private fun source(vararg releases: SourceRelease) = object : CatalogImportSource {
+        var readLimit: Int? = -1
+        override fun forEachRelease(limit: Int?, action: (SourceRelease) -> Unit) {
+            readLimit = limit
+            (if (limit == null) releases.toList() else releases.take(limit)).forEach(action)
+        }
+    }
+
+    @Test
+    fun `선택 기준에 맞는 아티스트의 곡만 옮기고 장르는 소문자로 넣는다`() {
+        val report = useCase.execute(
+            source(
+                release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky"), SourceTrack("Instant Crush"))),
+                release(listOf("Nobody Known"), listOf(SourceTrack("Other Song"))),
+            ),
+        )
+
+        assertEquals(setOf("Get Lucky", "Instant Crush"), catalog.tracks.values.map { it.title }.toSet())
+        assertEquals(setOf("electronic", "house"), catalog.tracks.getValue("key:get lucky|daft punk").genres)
+        assertEquals(2, report.releasesRead)
+        assertEquals(1, report.releasesSelected)
+        assertEquals(2, report.added)
+    }
+
+    @Test
+    fun `같은 곡이 여러 발매에 있으면 장르를 합치고 가장 이른 발매일을 남긴다`() {
+        useCase.execute(
+            source(
+                release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky")), setOf("Electronic", "Disco"), "2013-05-17"),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky (Radio Edit)")), setOf("Funk / Soul"), "2013-04-19"),
+            ),
+        )
+
+        val track = catalog.tracks.values.single()
+        assertEquals(setOf("electronic", "disco", "funk / soul"), track.genres)
+        assertEquals("2013-04-19", track.releaseDate)
+    }
+
+    @Test
+    fun `컴필레이션은 트랙별 아티스트로 판단한다`() {
+        useCase.execute(
+            source(
+                release(
+                    listOf("Various"),
+                    listOf(SourceTrack("Get Lucky", listOf("Daft Punk")), SourceTrack("Someone Else's Song", listOf("Stranger"))),
+                ),
+            ),
+        )
+
+        assertEquals(listOf("Get Lucky"), catalog.tracks.values.map { it.title })
+        assertEquals("Daft Punk", catalog.tracks.values.single().artist)
+    }
+
+    @Test
+    fun `이미 있는 곡은 장르를 합치고 인기도와 ISRC는 유지한다`() {
+        catalog.tracks["isrc:A"] = CatalogTrack("isrc:A", "Get Lucky", "Daft Punk", "A", null, "2013-04-19", setOf("disco"), 0.7)
+
+        val report = useCase.execute(source(release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky")))))
+
+        val track = catalog.tracks.getValue("isrc:A")
+        assertEquals(setOf("disco", "electronic", "house"), track.genres)
+        assertEquals(0.7, track.popularity)
+        assertEquals(1, catalog.tracks.size)
+        assertEquals(0, report.added)
+        assertEquals(1, report.updated)
+    }
+
+    @Test
+    fun `limit을 주면 원본에 그대로 넘겨 앞부분만 읽는다`() {
+        val source = source(
+            release(listOf("Daft Punk"), listOf(SourceTrack("One"))),
+            release(listOf("Daft Punk"), listOf(SourceTrack("Two"))),
+        )
+
+        useCase.execute(source, limit = 1)
+
+        assertEquals(1, source.readLimit)
+        assertEquals(listOf("One"), catalog.tracks.values.map { it.title })
+    }
+
+    @Test
+    fun `끝나면 스냅샷을 교체하고 가져온 시각을 남긴다`() {
+        useCase.execute(source(release(listOf("IU"), listOf(SourceTrack("밤편지")))))
+
+        assertEquals(listOf("밤편지"), snapshots.current().entries.map { it.track.title })
+        assertEquals(now, catalog.refreshedAt)
+    }
+
+    @Test
+    fun `곡명이 빈 트랙은 건너뛴다`() {
+        useCase.execute(source(release(listOf("IU"), listOf(SourceTrack(" "), SourceTrack("밤편지")))))
+
+        assertEquals(1, catalog.tracks.size)
+    }
+
+    // --- 직접 지정 표로 새 곡 추가 (CatalogSnapshotReloader) ---
+
+    @Test
+    fun `직접 지정 표의 곡은 장르를 덮어쓰고 카탈로그에 없으면 새 곡으로 스냅샷에 넣는다`() {
+        catalog.tracks["key:get lucky|daft punk"] =
+            CatalogTrack("key:get lucky|daft punk", "Get Lucky", "Daft Punk", null, null, null, setOf("house"), 0.0)
+        overrides.entries += GenreOverride("Get Lucky", "Daft Punk", setOf("disco"))
+        overrides.entries += GenreOverride("Brand New", "New Artist", setOf("dream pop"))
+
+        reloader.reload()
+
+        val inSnapshot = snapshots.current().entries.associate { it.track.title to it.track }
+        assertEquals(setOf("disco"), inSnapshot.getValue("Get Lucky").genres)
+        val added = inSnapshot.getValue("Brand New")
+        assertEquals("key:" + TrackKey.of("Brand New", "New Artist"), added.id)
+        assertEquals(setOf("dream pop"), added.genres)
+        assertTrue(catalog.tracks.keys.none { it.contains("brand new") }) // 저장소에는 쓰지 않는다
+    }
+
+    // --- 가짜 객체 ---
+
+    private class FakeOverrides : GenreOverrides {
+        val entries = mutableListOf<GenreOverride>()
+        override fun genresOf(title: String, artist: String): Set<String> =
+            entries.firstOrNull { TrackKey.of(it.title, it.artist) == TrackKey.of(title, artist) }?.genres.orEmpty()
+        override fun all(): List<GenreOverride> = entries
+    }
+
+    private class InMemoryCatalog : TrackCatalog {
+        val tracks = linkedMapOf<String, CatalogTrack>()
+        var refreshedAt: Instant? = null
+
+        override fun loadAll() = tracks.values.toList()
+        override fun upsert(tracks: List<CatalogTrack>) = tracks.forEach { this.tracks[it.id] = it }
+        override fun recordRanks(ranks: List<ChartRank>) = Unit
+        override fun ranksSince(week: LocalDate) = emptyList<ChartRank>()
+        override fun tracksWithoutGenres(limit: Int) = tracks.values.filter { it.genres.isEmpty() }.take(limit)
+        override fun updateGenres(trackId: String, genres: Set<String>) {
+            tracks[trackId] = tracks.getValue(trackId).copy(genres = genres)
+        }
+        override fun genreParents(): Map<String, Set<String>> = emptyMap()
+        override fun saveGenreParents(genre: String, parents: Set<String>) = Unit
+        override fun lastRefreshedAt() = refreshedAt
+        override fun markRefreshed(at: Instant) {
+            refreshedAt = at
+        }
+    }
+}

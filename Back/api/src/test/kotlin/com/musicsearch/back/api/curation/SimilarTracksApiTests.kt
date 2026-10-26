@@ -1,6 +1,7 @@
 package com.musicsearch.back.api.curation
 
 import com.musicsearch.back.api.error.ApiExceptionHandler
+import com.musicsearch.back.domain.catalog.GenreOverride
 import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
@@ -109,6 +110,7 @@ class SimilarTracksApiTests {
             },
             overrides = object : GenreOverrides {
                 override fun genresOf(title: String, artist: String) = emptySet<String>()
+                override fun all() = emptyList<GenreOverride>()
             },
             genreSimilarity = CosineGenreSimilarity,
             scoring = NoveltyDecayScoring(settings.lambda),

@@ -15,7 +15,7 @@ import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
 /**
- * 카탈로그 수집 실행 시점 (REC-001 3절).
+ * 보조 수집(Apple 차트·iTunes·MusicBrainz) 실행 시점 (REC-001 3절). 자동 실행은 기본 꺼짐이다(ADR-0011).
  *
  * - 매주 `recommendation.refresh.cron`
  * - 기동 시 마지막 수집이 `max-age`보다 오래됐으면 별도 스레드로 (기동을 막지 않음)
@@ -33,7 +33,7 @@ class CatalogRefreshScheduler(
 ) {
     private val running = AtomicBoolean(false)
 
-    @Scheduled(cron = "\${recommendation.refresh.cron:0 0 4 * * MON}")
+    @Scheduled(cron = "\${recommendation.refresh.cron:-}")
     fun weekly() {
         runExclusively("주간")
     }

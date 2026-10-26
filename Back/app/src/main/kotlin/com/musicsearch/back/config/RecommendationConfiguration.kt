@@ -3,7 +3,10 @@ package com.musicsearch.back.config
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
-import com.musicsearch.back.domain.catalog.applyTo
+import com.musicsearch.back.domain.catalog.CatalogSnapshotReloader
+import com.musicsearch.back.domain.catalog.ImportCatalogUseCase
+import com.musicsearch.back.domain.catalog.SeedArtistSelection
+import com.musicsearch.back.domain.catalog.applyToAll
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
 import com.musicsearch.back.domain.catalog.TrackCatalog
 import com.musicsearch.back.domain.recommendation.CatalogSimilarTrackRecommender
@@ -113,7 +116,27 @@ class RecommendationConfiguration(
      */
     @Bean
     fun catalogSnapshotHolder(catalog: TrackCatalog, vectorizer: TrackVectorizer, overrides: GenreOverrides) =
-        CatalogSnapshotHolder(CatalogSnapshot(catalog.loadAll().map(overrides::applyTo), vectorizer))
+        CatalogSnapshotHolder(CatalogSnapshot(overrides.applyToAll(catalog.loadAll()), vectorizer))
+
+    @Bean
+    fun catalogSnapshotReloader(
+        catalog: TrackCatalog,
+        overrides: GenreOverrides,
+        vectorizer: TrackVectorizer,
+        snapshots: CatalogSnapshotHolder,
+    ) = CatalogSnapshotReloader(catalog, overrides, vectorizer, snapshots)
+
+    @Bean
+    fun seedArtistsTable(): SeedArtistsTable = read(properties.tables.seedArtists, SeedArtistsTable::class.java)
+
+    /** Discogs 등 원본에서 시드 아티스트 곡을 옮긴다. 원본은 실행할 때 넘긴다 (ADR-0011) */
+    @Bean
+    fun importCatalogUseCase(
+        seedArtists: SeedArtistsTable,
+        catalog: TrackCatalog,
+        reloader: CatalogSnapshotReloader,
+        clock: Clock,
+    ) = ImportCatalogUseCase(SeedArtistSelection(seedArtists.artists), catalog, reloader, clock)
 
     @Bean
     fun scoringPolicy(settings: RecommendationSettings): ScoringPolicy = NoveltyDecayScoring(settings.lambda)
@@ -166,11 +189,10 @@ class RecommendationConfiguration(
     }
 
     @Bean
-    fun itunesArtistTrackSource(restClientBuilder: RestClient.Builder): ITunesArtistTrackSource {
+    fun itunesArtistTrackSource(restClientBuilder: RestClient.Builder, seedArtists: SeedArtistsTable): ITunesArtistTrackSource {
         val apple = properties.apple
-        val artists = read(properties.tables.seedArtists, SeedArtistsTable::class.java).artists
         return ITunesArtistTrackSource(
-            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry, artists, apple.perArtist, apple.minInterval,
+            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry, seedArtists.artists, apple.perArtist, apple.minInterval,
         )
     }
 

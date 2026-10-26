@@ -13,6 +13,7 @@ class FileGenreOverridesTests {
 
         assertEquals(setOf("disco", "funk"), overrides.genresOf("get lucky", "Daft Punk"))
         assertTrue(overrides.genresOf("One More Time", "Daft Punk").isEmpty())
+        assertEquals(listOf("Get Lucky (feat. Pharrell)" to "DAFT PUNK"), overrides.all().map { it.title to it.artist })
     }
 
     @Test

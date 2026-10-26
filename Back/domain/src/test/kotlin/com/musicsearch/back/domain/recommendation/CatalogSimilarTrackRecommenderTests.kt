@@ -1,5 +1,6 @@
 package com.musicsearch.back.domain.recommendation
 
+import com.musicsearch.back.domain.catalog.GenreOverride
 import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.common.SourceKind
@@ -34,6 +35,7 @@ class CatalogSimilarTrackRecommenderTests {
 
     private class FakeOverrides(private val table: Map<String, Set<String>> = emptyMap()) : GenreOverrides {
         override fun genresOf(title: String, artist: String): Set<String> = table[TrackKey.of(title, artist)].orEmpty()
+        override fun all(): List<GenreOverride> = emptyList()
     }
 
     private val catalog = listOf(

@@ -165,3 +165,29 @@ iTunes Search(`us` 스토어)로 아티스트당 최대 50곡을 가져온다. �
 **한국 · 힙합/R&B** (38명): Epik High, Zion.T, Crush, Dean, Jay Park, pH-1, Sik-K, Simon Dominic, Loco, GRAY, Code Kunst, Woo Won Jae, Changmo, Ash Island, Beenzino, The Quiett, Dok2, Zico, Mino, BewhY, Leellamarz, Lee Young Ji, Jamie, Colde, offonoff, Hoody, SURAN, Jvcki Wai, Paloalto, E SENS, Dynamic Duo, Primary, Giriboy, Kim Hyo Eun, Coogie, Lil Boi, Sole, Yerin Baek
 
 **한국 · 인디/록** (37명): Hyukoh, Jannabi, The Black Skirts, Se So Neon, Silica Gel, Cherry Filter, Nell, Lucid Fall, Busker Busker, Standing Egg, Hoppipolla, The Rose, Daybreak, Guckkasten, Jaurim, YB, No Brain, Crying Nut, Kiha & The Faces, Peppertones, Glen Check, Say Sue Me, Wave to Earth, Lee Jin Ah, Lee Sora, Sunwoo Jung A, So!YoON!, Bye Bye Badman, Galaxy Express, Jambinai, Parannoul, Asian Glow, Kim Sawol, Cifika, Choi Baek Ho, Kwon Jin Ah, Damons Year
+
+## 7. Discogs 장르·스타일 매핑 (ADR-0011로 추가)
+
+Discogs 덤프의 장르·스타일 이름 중 위 표에 없던 것을 대분류에 붙였다. 표기가 같은 이름(소문자 기준)은 위 표를 그대로 쓴다.
+
+- **`pop`**: Vocal, Children's, Novelty
+- **`jpop`**: Anison, Enka
+- **`ballad`**: Trot
+- **`rock`**: Prog Rock, Hardcore, Glam, Mod, Beat, Psychobilly
+- **`indie`**: Post Rock, Lo-Fi, Noise, Krautrock, Coldwave, Darkwave
+- **`metal`**: Thrash, Speed Metal
+- **`hiphop`**: Gangsta, Conscious, Thug Rap, Instrumental, Horrorcore, Bass Music, G-Funk, Crunk, Hyphy, Bounce
+- **`rnb`**: RnB/Swing, Rhythm & Blues
+- **`soul-funk`**: Funk / Soul, Afrobeat, P.Funk, Free Funk, Minneapolis Sound
+- **`electronic`**: Experimental, Abstract, Drum n Bass, Leftfield, EBM, Future Jazz
+- **`dance`**: Euro House, Future Bass, Hardstyle, Euro-Disco, Italodance, Hi NRG, Garage House
+- **`jazz`**: Contemporary Jazz, Soul-Jazz, Fusion, Post Bop, Easy Listening, Bossanova, Modal, Lounge
+- **`classical`**: Neo-Classical, Romantic, Contemporary, Brass & Military, Choral, Impressionist
+- **`folk-acoustic`**: Folk, World, & Country, Chanson
+- **`country`**: Honky Tonk
+- **`latin`**: Bolero, MPB, Samba, Tango, Corrido, Ranchera, Norteño
+- **`reggae`**: Lovers Rock, Reggae-Pop
+- **`ost`**: Stage & Screen, Score, Musical, Theme
+- **`ambient`**: Field Recording
+
+표에 이미 다른 대분류로 있어 그대로 둔 이름: Ballad: 표=ballad, Discogs 안=pop (표 유지); Alternative Rock: 표=indie, Discogs 안=rock (표 유지); Indie Pop: 표=pop, Discogs 안=indie (표 유지); Dream Pop: 표=pop, Discogs 안=indie (표 유지); Post-Punk: 표=rock, Discogs 안=indie (표 유지); Nu Metal: 표=rock, Discogs 안=metal (표 유지); Synth-pop: 표=pop, Discogs 안=electronic (표 유지); UK Garage: 표=electronic, Discogs 안=dance (표 유지); Blues Rock: 표=rock, Discogs 안=blues (표 유지)

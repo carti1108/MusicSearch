@@ -298,6 +298,7 @@ class RefreshCatalogUseCaseTests {
     private class FakeOverrides : GenreOverrides {
         val table = mutableMapOf<String, Set<String>>()
         override fun genresOf(title: String, artist: String): Set<String> = table[TrackKey.of(title, artist)].orEmpty()
+        override fun all(): List<GenreOverride> = emptyList()
     }
 
     private class InMemoryCatalog : TrackCatalog {

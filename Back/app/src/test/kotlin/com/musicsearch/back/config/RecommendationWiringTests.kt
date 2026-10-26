@@ -1,6 +1,7 @@
 package com.musicsearch.back.config
 
 import com.musicsearch.back.MusicSearchBackApplication
+import com.musicsearch.back.domain.catalog.ImportCatalogUseCase
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
 import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
 import com.musicsearch.back.domain.recommendation.CatalogWeatherRecommender
@@ -40,6 +41,7 @@ class RecommendationWiringTests(
         context.getBean(SimilarTrackRecommender::class.java)
         context.getBean(RefreshCatalogUseCase::class.java)
         context.getBean(FindSimilarTracksUseCase::class.java)
+        context.getBean(ImportCatalogUseCase::class.java)
     }
 
     @Test
