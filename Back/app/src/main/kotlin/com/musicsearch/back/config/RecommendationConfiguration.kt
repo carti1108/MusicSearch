@@ -5,6 +5,8 @@ import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.catalog.CatalogSnapshotReloader
 import com.musicsearch.back.domain.catalog.ImportCatalogUseCase
+import com.musicsearch.back.domain.catalog.OfficialReleaseSelection
+import com.musicsearch.back.domain.catalog.and
 import com.musicsearch.back.domain.catalog.SeedArtistSelection
 import com.musicsearch.back.domain.catalog.applyToAll
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
@@ -136,7 +138,10 @@ class RecommendationConfiguration(
         catalog: TrackCatalog,
         reloader: CatalogSnapshotReloader,
         clock: Clock,
-    ) = ImportCatalogUseCase(SeedArtistSelection(seedArtists.artists), catalog, reloader, clock)
+    ) = ImportCatalogUseCase(
+        SeedArtistSelection(seedArtists.artists).and(OfficialReleaseSelection),
+        catalog, reloader, clock, properties.import.maxTracksPerArtist,
+    )
 
     @Bean
     fun scoringPolicy(settings: RecommendationSettings): ScoringPolicy = NoveltyDecayScoring(settings.lambda)

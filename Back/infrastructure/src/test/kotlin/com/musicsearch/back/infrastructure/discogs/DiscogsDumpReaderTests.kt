@@ -32,6 +32,7 @@ class DiscogsDumpReaderTests {
         </release>
         <release id="2"><artists><artist><name>Various</name></artist></artists><title>Hits</title>
           <genres><genre>Pop</genre></genres><released>1998-06-00</released>
+          <formats><format name="CD" qty="1"><descriptions><description>Compilation</description><description>Unofficial Release</description></descriptions></format></formats>
           <tracklist><track><position>1</position><title>Song</title><artists><artist><name>Beyoncé*</name></artist></artists></track></tracklist>
         </release>
         <release id="3"><artists><artist><name>Nobody</name></artist></artists><title>X</title><released></released>
@@ -70,6 +71,7 @@ class DiscogsDumpReaderTests {
         val releases = readAll(write("dump.xml"))
 
         assertEquals("1998-06", releases[1].releaseDate)
+        assertEquals(listOf(true, false, true), releases.map { it.official }) // Unofficial Release 표시
         assertEquals(listOf(SourceArtist("Beyoncé")), releases[1].tracks.single().artists)
         assertEquals(null, releases[2].releaseDate)
     }

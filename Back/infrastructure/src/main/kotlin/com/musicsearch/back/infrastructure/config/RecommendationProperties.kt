@@ -53,10 +53,12 @@ class RecommendationProperties(
      *
      * @property discogsPath `discogs_YYYYMMDD_releases.xml.gz` (또는 `.xml`) 경로
      * @property limit 앞에서부터 읽을 발매 수(빠른 확인 모드). 없으면 끝까지
+     * @property maxTracksPerArtist 아티스트당 남길 곡 수. 실린 발매 수가 많은 순 (REC-001)
      */
     class Import(
         val discogsPath: Path? = null,
         val limit: Int? = null,
+        val maxTracksPerArtist: Int = 100,
     )
 
     class Apple(

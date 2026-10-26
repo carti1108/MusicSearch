@@ -13,6 +13,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlin.math.ln
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -123,14 +124,52 @@ class ImportCatalogUseCaseTests {
     }
 
     @Test
-    fun `이미 있는 곡은 장르를 합치고 인기도와 ISRC는 유지한다`() {
+    fun `공식 발매가 아니면 옮기지 않는다`() {
+        val useCase = ImportCatalogUseCase(
+            SeedArtistSelection(listOf("Daft Punk")).and(OfficialReleaseSelection), catalog, reloader, Clock.fixed(now, ZoneOffset.UTC),
+        )
+
+        useCase.execute(
+            source(
+                release(listOf("Daft Punk"), listOf(SourceTrack("Official Song"))),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Bootleg Song"))).copy(official = false),
+            ),
+        )
+
+        assertEquals(listOf("Official Song"), catalog.tracks.values.map { it.title })
+    }
+
+    @Test
+    fun `아티스트당 실린 발매 수가 많은 상위 N곡만 남기고 발매 수로 인기도를 정한다`() {
+        val useCase = ImportCatalogUseCase(
+            SeedArtistSelection(listOf("Daft Punk", "IU")), catalog, reloader, Clock.fixed(now, ZoneOffset.UTC), maxTracksPerArtist = 2,
+        )
+
+        useCase.execute(
+            source(
+                release(listOf("Daft Punk"), listOf(SourceTrack("Hit"), SourceTrack("Deep Cut"), SourceTrack("Hit"))), // 같은 발매 안 중복은 한 번
+                release(listOf("Daft Punk"), listOf(SourceTrack("Hit"), SourceTrack("Second"))),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Hit (Remastered)"), SourceTrack("Second"))),
+                release(listOf("IU"), listOf(SourceTrack("밤편지"))),
+            ),
+        )
+
+        val byTitle = catalog.tracks.values.associateBy { it.title }
+        assertEquals(setOf("Hit", "Second", "밤편지"), byTitle.keys) // Deep Cut(1회)은 상한 2곡 밖
+        assertEquals(1.0, byTitle.getValue("Hit").popularity, 1e-9) // 3회 = 최댓값
+        assertEquals(ln(3.0) / ln(4.0), byTitle.getValue("Second").popularity, 1e-9) // 2회
+        assertEquals(ln(2.0) / ln(4.0), byTitle.getValue("밤편지").popularity, 1e-9) // 1회
+    }
+
+    @Test
+    fun `이미 있는 곡은 장르를 합치고 ISRC는 유지하며 인기도는 기존 값과 발매 수 인기도 중 큰 쪽이다`() {
         catalog.tracks["isrc:A"] = CatalogTrack("isrc:A", "Get Lucky", "Daft Punk", "A", null, "2013-04-19", setOf("disco"), 0.7)
 
         val report = useCase.execute(source(release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky")))))
 
         val track = catalog.tracks.getValue("isrc:A")
         assertEquals(setOf("disco", "electronic", "house"), track.genres)
-        assertEquals(0.7, track.popularity)
+        assertEquals(1.0, track.popularity) // 발매 1회뿐이라 발매 수 인기도가 최댓값 1.0 > 기존 0.7
         assertEquals(1, catalog.tracks.size)
         assertEquals(0, report.added)
         assertEquals(1, report.updated)

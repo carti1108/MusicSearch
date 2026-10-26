@@ -6,12 +6,14 @@ package com.musicsearch.back.domain.catalog
  * @property artists 발매 아티스트
  * @property genres 원본의 장르·스타일 이름 그대로 (소문자 변환은 가져오기 유스케이스가 한다)
  * @property releaseDate `yyyy`, `yyyy-MM`, `yyyy-MM-dd` 중 하나. 모르면 null
+ * @property official 공식 발매인지 (Discogs `Unofficial Release` 표시면 false)
  */
 data class SourceRelease(
     val artists: List<SourceArtist>,
     val genres: Set<String>,
     val releaseDate: String?,
     val tracks: List<SourceTrack>,
+    val official: Boolean = true,
 )
 
 /** @property artists 트랙별 아티스트(컴필레이션 등). 비어 있으면 발매 아티스트를 쓴다 */
