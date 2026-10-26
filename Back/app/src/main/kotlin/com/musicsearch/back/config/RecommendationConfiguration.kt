@@ -35,6 +35,8 @@ import com.musicsearch.back.infrastructure.table.SeedArtistsTable
 import com.musicsearch.back.infrastructure.table.TableFiles
 import com.musicsearch.back.infrastructure.table.WeatherMoodTable
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
+import org.springframework.boot.http.client.ClientHttpRequestFactorySettings
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.web.client.RestClient
@@ -138,7 +140,11 @@ class RecommendationConfiguration(
     fun genreSource(restClientBuilder: RestClient.Builder, clock: Clock): GenreSource {
         val musicbrainz = properties.musicbrainz
         val limiter = MusicBrainzRateLimiter(musicbrainz.minInterval, clock)
-        return MusicBrainzGenreSource(restClientBuilder, musicbrainz.baseUrl, musicbrainz.userAgent, limiter)
+        val requestFactory = ClientHttpRequestFactoryBuilder.detect()
+            .build(ClientHttpRequestFactorySettings.defaults().withReadTimeout(musicbrainz.readTimeout))
+        return MusicBrainzGenreSource(
+            restClientBuilder.requestFactory(requestFactory), musicbrainz.baseUrl, musicbrainz.userAgent, limiter,
+        )
     }
 
     @Bean

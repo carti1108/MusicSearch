@@ -54,11 +54,15 @@ class RecommendationProperties(
         val minInterval: Duration = Duration.ofSeconds(3),
     )
 
-    /** @property userAgent MusicBrainz 필수 헤더. 연락처는 저장소 주소 */
+    /**
+     * @property userAgent MusicBrainz 필수 헤더. 연락처는 저장소 주소
+     * @property readTimeout MusicBrainz는 검색 응답이 3초(공통 타임아웃)를 넘기는 일이 잦아 따로 둔다 (2026-10-26 실측)
+     */
     class MusicBrainz(
         val baseUrl: String = "https://musicbrainz.org",
         val userAgent: String = "MusicSearch/0.1 ( https://github.com/carti1108/MusicSearch )",
         // 정책은 초당 1회. 경계에 붙지 않게 여유를 둔다
         val minInterval: Duration = Duration.ofMillis(1100),
+        val readTimeout: Duration = Duration.ofSeconds(10),
     )
 }

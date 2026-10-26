@@ -72,7 +72,7 @@ class ITunesArtistTrackSource(
                 )
             }
     } catch (e: Exception) {
-        log.warn("iTunes 검색 실패: artist={}, {}", artist, e.javaClass.simpleName)
+        log.warn("iTunes 검색 실패: artist={}, {}", artist, e.toString())
         null
     }
 

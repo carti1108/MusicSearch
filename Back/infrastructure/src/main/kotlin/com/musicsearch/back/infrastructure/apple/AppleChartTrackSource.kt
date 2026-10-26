@@ -49,7 +49,8 @@ class AppleChartTrackSource(
             .body(AppleChartResponse::class.java)
             ?.feed?.results.orEmpty()
     } catch (e: RestClientException) {
-        log.warn("Apple 차트 수집 실패: country={}, {}", country, e.javaClass.simpleName)
+        // RSS URL에는 키가 없어 원인 메시지를 남겨도 된다 (COM-005)
+        log.warn("Apple 차트 수집 실패: country={}, {}", country, e.mostSpecificCause.toString())
         null
     }
 

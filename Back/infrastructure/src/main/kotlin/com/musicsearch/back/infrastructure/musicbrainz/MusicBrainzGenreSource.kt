@@ -90,7 +90,8 @@ class MusicBrainzGenreSource(
                     else -> throw failure("HTTP ${e.statusCode.value()}")
                 }
             } catch (e: RestClientException) {
-                throw failure(e.javaClass.simpleName)
+                // MusicBrainz URL에는 키가 없어 원인 메시지를 남겨도 된다 (COM-005)
+                throw failure(e.mostSpecificCause.toString())
             }
         }
         throw failure("HTTP 503")
