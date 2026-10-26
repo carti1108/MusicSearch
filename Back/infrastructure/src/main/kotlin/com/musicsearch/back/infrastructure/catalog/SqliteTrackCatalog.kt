@@ -27,6 +27,8 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
         dbPath.toAbsolutePath().parent?.let(Files::createDirectories)
         withConnection { connection ->
             connection.createStatement().use { statement ->
+                // WAL: 수집이 쓰는 동안에도 읽기가 막히지 않게 한다 (파일에 저장되는 설정이라 한 번이면 된다)
+                statement.execute("PRAGMA journal_mode=WAL")
                 SCHEMA.forEach(statement::executeUpdate)
             }
         }

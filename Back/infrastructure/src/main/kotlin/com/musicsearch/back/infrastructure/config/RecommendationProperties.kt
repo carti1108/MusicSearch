@@ -58,6 +58,7 @@ class RecommendationProperties(
     class MusicBrainz(
         val baseUrl: String = "https://musicbrainz.org",
         val userAgent: String = "MusicSearch/0.1 ( https://github.com/carti1108/MusicSearch )",
-        val minInterval: Duration = Duration.ofSeconds(1),
+        // 정책은 초당 1회. 경계에 붙지 않게 여유를 둔다
+        val minInterval: Duration = Duration.ofMillis(1100),
     )
 }

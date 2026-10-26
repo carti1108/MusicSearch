@@ -69,6 +69,7 @@ class FindSimilarTracksUseCaseTests {
     @Test
     fun `시드가 공백이면 캐시도 추천도 거치지 않는다`() {
         assertFailsWith<InvalidSeedException> { useCase().execute(" ", "Daft Punk") }
+        assertFailsWith<InvalidSeedException> { useCase().execute("a".repeat(201), "Daft Punk") }
         assertEquals(0, cache.getCalls)
         assertTrue(recommender.calls.isEmpty())
     }

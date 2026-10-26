@@ -158,6 +158,14 @@ class TableAdaptersTests {
     }
 
     @Test
+    fun `모르는 키가 있으면 오타로 보고 실패한다`() {
+        val file = dir.resolve("typo.json")
+        Files.writeString(file, """{"categories": ["pop"], "genreToCategroy": {"k-pop": "pop"}}""")
+
+        assertFailsWith<IllegalStateException> { TableFiles.read(file.toString(), GenreTaxonomyTable::class.java, mapper) }
+    }
+
+    @Test
     fun `없거나 형식이 틀린 파일은 위치를 담아 실패한다`() {
         val missing = assertFailsWith<IllegalStateException> {
             TableFiles.read("classpath:nope.json", GenreTaxonomyTable::class.java, mapper)

@@ -46,12 +46,13 @@ class ITunesArtistTrackSource(
         // Content-Type이 text/javascript라 문자열로 받아 직접 파싱한다
         val body = restClient.get()
             .uri { uri ->
+                // 이름은 URI 변수로 넘겨 +, &, {} 같은 문자도 값 안에서 인코딩되게 한다
                 uri.path("/search")
-                    .queryParam("term", artist)
+                    .queryParam("term", "{term}")
                     .queryParam("entity", "song")
                     .queryParam("limit", perArtist)
                     .queryParam("country", country)
-                    .build()
+                    .build(artist)
             }
             .retrieve()
             .body(String::class.java)

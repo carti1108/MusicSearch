@@ -105,6 +105,17 @@ class AppleTrackSourcesTests {
     }
 
     @Test
+    fun `아티스트 이름의 더하기와 중괄호도 값 그대로 보낸다`() {
+        server.expect(requestTo(startsWith("https://itunes.example.com/search")))
+            .andExpect(queryParam("term", "A%2BB%20%7Bx%7D"))
+            .andRespond(withSuccess("""{"resultCount": 0, "results": []}""", MediaType.APPLICATION_JSON))
+
+        itunesSource(listOf("A+B {x}")).fetch()
+
+        server.verify()
+    }
+
+    @Test
     fun `iTunes 결과 중 시드 아티스트가 아닌 곡은 버린다`() {
         server.expect(requestTo(startsWith("https://itunes.example.com/search")))
             .andRespond(withSuccess(itunesBody, MediaType.parseMediaType("text/javascript")))

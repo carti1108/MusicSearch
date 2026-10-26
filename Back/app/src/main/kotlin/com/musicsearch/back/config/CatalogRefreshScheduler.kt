@@ -19,7 +19,8 @@ import kotlin.system.exitProcess
  *
  * - 매주 `recommendation.refresh.cron`
  * - 기동 시 마지막 수집이 `max-age`보다 오래됐으면 별도 스레드로 (기동을 막지 않음)
- * - `--recommendation.refresh.run-once=true`면 기동 후 한 번 실행하고 종료 (초기 적재용, 중단 후 다시 실행하면 이어서 진행)
+ * - `--recommendation.refresh.run-once=true`면 기동 후 한 번 실행하고 종료 (초기 적재용, 중단 후 다시 실행하면 이어서 진행).
+ *   실패하면 종료 코드 1. 웹 서버가 필요 없으면 `--spring.main.web-application-type=none`을 함께 준다
  *
  * 수집은 동시에 하나만 돈다.
  */
@@ -33,32 +34,37 @@ class CatalogRefreshScheduler(
     private val running = AtomicBoolean(false)
 
     @Scheduled(cron = "\${recommendation.refresh.cron:0 0 4 * * MON}")
-    fun weekly() = runExclusively("주간")
+    fun weekly() {
+        runExclusively("주간")
+    }
 
     @EventListener(ApplicationReadyEvent::class)
     fun onReady() {
         val refresh = properties.refresh
         when {
             refresh.runOnce -> {
-                runExclusively("수동 1회")
-                exitProcess(SpringApplication.exit(context))
+                val succeeded = runExclusively("수동 1회")
+                exitProcess(SpringApplication.exit(context, { if (succeeded) 0 else 1 }))
             }
             refresh.onStartup && refreshCatalog.isStale(refresh.maxAge) ->
                 thread(name = "catalog-refresh", isDaemon = true) { runExclusively("기동 시") }
         }
     }
 
-    private fun runExclusively(trigger: String) {
+    /** @return 수집이 예외 없이 끝났으면 true */
+    private fun runExclusively(trigger: String): Boolean {
         if (!running.compareAndSet(false, true)) {
             log.info("카탈로그 수집이 이미 실행 중이라 건너뜀 ({})", trigger)
-            return
+            return false
         }
-        try {
+        return try {
             log.info("카탈로그 수집 시작 ({})", trigger)
             val report = refreshCatalog.execute()
             log.info("카탈로그 수집 완료 ({}): {}", trigger, report)
+            true
         } catch (e: Exception) {
             log.error("카탈로그 수집 실패 ({})", trigger, e)
+            false
         } finally {
             running.set(false)
         }
