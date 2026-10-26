@@ -2,58 +2,61 @@
 
 새 세션에서 이 메모 → 스펙 → 계획 순서로 읽고 시작한다.
 
-- 스펙: `Docs/superpowers/specs/2026-10-25-own-recommendation-engine-design.md` (사용자 승인 완료)
+- 스펙: `Docs/superpowers/specs/2026-10-25-own-recommendation-engine-design.md`
 - 계획: `Docs/superpowers/plans/2026-10-25-own-recommendation-engine.md` (Task 0~16)
+- 표 검토 문서: `Docs/superpowers/specs/2026-10-25-recommendation-tables-review.md`
 
-## 현재 상태 (2026-10-25)
+## 현재 상태 (2026-10-26)
 
-- 스펙과 계획, 이 메모만 작성됨. **커밋 안 됨.** 작업 트리에 미추적 파일로 있다.
-- 지금 브랜치는 `refactor/ds-migration`(디자인 시스템 이전 작업)이다. 이 브랜치에 커밋하지 않는다.
-- 코드는 아직 하나도 안 바꿨다.
+- 브랜치 `feat/own-recommendation-engine` (main에서 분기, upstream 없음, **push 안 함**).
+- Task 0~14 완료, Task 15는 Step 1~3(표 초안·형식 확인·커밋 `e20fce9`)까지 완료.
+- **멈춘 지점: Task 15 Step 4 (사용자 표 검토·승인).** 승인 전에는 Task 16으로 가지 않는다.
+- 사용자가 "Swift만 써서 지금까지 한 것을 이해하지 못한다"고 했다. 다음 세션은 **학습 세션**이다(아래).
+- 리뷰는 계획대로 domain(Task 8 뒤)·조립(Task 13 뒤) 두 번 했고 반영했다. 남은 리뷰는 마지막 브랜치 전체 한 번.
 
-## 시작 전 확인할 것
+## 다음 세션: 학습 문서 만들기
 
-- 사용자는 2026-10-24에 "빌드 및 테스트는 내가 직접 할꺼야"라고 했다. 이 말은 iOS 작업 중에 나왔다. 백엔드 `./gradlew` 테스트를 Claude가 직접 돌려도 되는지 **첫 턴에 확인한다.** 안 된다고 하면 각 테스트 단계에서 명령과 기대 결과를 주고, 사용자가 붙여 준 결과로 다음 단계를 정한다.
+사용자는 Swift/iOS 개발자이고 Kotlin·Spring을 모른다. 문법보다 **흐름과 개념**을 먼저 이해시키는 것이 목표다. 표 승인과 초기 적재 판단에 필요해서다.
 
-## 첫 단계
+문서 하나에 아래 네 가지를 Swift 비유와 다이어그램, 실제 파일 경로를 붙여 정리한다.
+1. 요청 하나의 흐름: `GET /api/v1/curation/similar` → `SimilarTracksController` → `FindSimilarTracksUseCase` → `CatalogSimilarTrackRecommender` → 스냅샷·점수·선택 → Spotify 보강 → Redis 캐시 → 응답. 날씨 경로(`CurateMusicForWeatherUseCase` → `CatalogWeatherRecommender`)도 같이.
+2. 추천 계산을 숫자 예시로: 장르 벡터(세부장르 1.0 + `cat:대분류` 0.5), 무드 벡터(대분류 무드 평균, 예외 덮어쓰기), 코사인, `유사도 × (1 − 0.35 × 인기도)`, 상위 100곡 가중 무작위 + 아티스트당 2곡. 날씨 무드 = 상태 + 기온 + 시간대.
+3. 수집: Apple 차트 RSS·iTunes Search → 같은 곡 병합(ISRC, 정규화 키) → MusicBrainz 녹음 장르(초당 1회) → Apple 장르 대체 → SQLite → 메모리 스냅샷 교체. 중단 후 이어서 하는 원리(장르 빈 곡만 다시 조회).
+4. Swift 대응표: Gradle 모듈↔Tuist 모듈, `interface`↔`protocol`, 어댑터↔구현체, `@Bean` 조립↔RIBs Component, `data class`↔`struct`, `RestClient`↔`URLSession`, JUnit+가짜 객체↔Swift Testing+Mock.
 
-1. `main`에서 `feat/own-recommendation-engine` 브랜치를 만든다. 미추적 문서 3개는 그대로 따라온다.
-2. 문서 3개를 첫 커밋으로 넣는다.
-3. 계획 Task 0(정책·ADR 개정, `policy-manager`·`adr-manager` 스킬)부터 진행한다. 정책이 코드보다 먼저다.
+사용자는 파일 경로가 깊다고 느낀다(`src/main/kotlin/com/musicsearch/back/...`). 표준 구조이고 IntelliJ "Compact Middle Packages"로 접어 보면 된다고 안내했다. 폴더를 줄이는 리팩터링은 이 브랜치 머지 뒤 별도 브랜치에서 한다.
 
-## 사용자가 정한 것 (다시 묻지 않는다)
+## 학습 뒤 남은 작업
 
-- Last.fm은 결과가 불안정해서 **완전히 끊는다.** 폴백도 없다. 다른 외부 API(Spotify 보강, OpenWeatherMap, MusicBrainz, Apple)는 써도 된다.
-- 오디오 분석은 하지 않는다. **곡 메타데이터만**으로 추천한다.
-- 엔진은 별도 Python 서버가 아니라 `Back/`(Kotlin) 안에 둔다.
-- 개인 비상업 프로젝트다.
-- 카탈로그는 **해외곡 우선**이다. 국내곡이 없어도 해외곡은 있어야 한다.
-- 범위는 날씨 추천 + 시드 곡 디깅이다. iOS 디깅 전환은 #7에서 한다.
-- **추상화 필수.** 정책, 데이터셋, 외부 API가 바뀌어도 해당 구현체만 바뀌어야 한다.
-- 장르는 2단 분류(대분류 20개 안팎 + MusicBrainz 세부장르)다. 1단계는 계층 구조 + 직접 만든 표, 2단계는 임베딩이다.
-- 표·목록은 Claude가 초안을 만들고 사용자가 검토한다. 이번 작업에서 전환과 Last.fm 삭제까지 끝낸다.
-- 캐시: 날씨는 WTR-006 그대로, 디깅은 같은 규칙의 별도 포트를 둔다.
+1. **Task 15 Step 4**: 표·시드 아티스트 검토, 수정 반영, 승인.
+   - 알릴 점: 시드 아티스트는 822명(계획 약 1,000명), 해외 70%(하한). 한국·일본 아티스트는 iTunes `us` 스토어 로마자 표기와 다르면 곡이 안 들어온다(적재 뒤 확인).
+   - 표 생성 스크립트는 지난 세션 스크래치 폴더에 있었고 사라질 수 있다. 수정은 JSON을 직접 고치고 검토 문서도 같이 고친다.
+2. **Task 15 Step 5**: 초기 적재는 사용자가 실행한다(약 1.5~2일, 중단 후 재실행하면 이어서 진행). 상태를 폴링하지 않는다.
+   ```
+   cd Back
+   ./gradlew :app:bootRun --args='--recommendation.refresh.run-once=true --spring.main.web-application-type=none'
+   ```
+   적재 뒤 장르 빈도 상위 300개 중 대분류에 닿지 않은 것을 `genre-taxonomy.json`에 보충하고 다시 확인받는다.
+3. **Task 16**: 전환과 Last.fm 제거(계획 그대로). 추가로 할 것:
+   - COM-008 개정(승인 필요): `INVALID_REQUEST` 원인에 디깅 시드 누락·공백·200자 초과.
+   - 정책 근거 갱신: REC-001·WTR-004/005/006/010·DIG-001의 "구현 중" 칸을 실제 파일·테스트로, "전환 후 적용" 비고 삭제.
+   - 전체 `./gradlew test`는 한 번만. Redis 통합 테스트(`CurationCacheIntegrationTests`)는 Docker Desktop을 켜야 돈다(지금까지 꺼져 있어 건너뜀).
+   - `gh issue edit 14`, #7 코멘트는 사용자 확인 뒤.
+4. 마지막 브랜치 전체 리뷰(sonnet), AI 활용 기록(`Back/ai-docs/ai-usage/log/`, `project-docs:ai-usage` 스킬), PR은 요청 시.
 
-## 실행 방식 (사용자 승인)
+## 이번 세션에서 바뀐 결정 (다시 묻지 않는다)
 
-- **직접 구현**: 서브에이전트에 태스크를 나눠 맡기지 않고, 이 세션에서 계획 순서대로 구현한다.
-- **리뷰는 3번만**: Task 8 완료(domain), Task 13 완료(조립), 마지막 브랜치 전체. 리뷰어는 sonnet 모델을 쓴다.
-- **토큰 절약 규칙**:
-  - 태스크마다 `--tests`로 좁게 테스트하고, 전체 `./gradlew test`는 Task 16에서 한 번만 돌린다.
-  - Gradle은 `-q`로 실행하고, 실패 시 실패 메시지만 본다.
-  - grep으로 찾은 뒤 필요한 줄 범위만 읽는다. 이미 읽은 파일은 다시 읽지 않는다. 단순 검색은 haiku 에이전트에 맡긴다.
-  - 같은 수정이 2회 연속 실패하면 멈추고 원인을 보고한다.
-  - 태스크마다 결과만 한두 줄로 보고한다.
+- **아티스트 장르는 쓰지 않는다.** 같은 아티스트라도 곡마다 장르가 다르다. 곡 장르 순서: 직접 지정(`track-genres.json`) → MusicBrainz 녹음 장르 → Apple 장르. 직접 지정은 DB에 쓰지 않고 스냅샷에서 덮어쓴다(REC-001 개정 `63b5516`).
+- 디깅 시드 해석: 카탈로그 일치 곡 → 직접 지정 → MusicBrainz 곡 장르 실시간 조회(재시도 없음) → 실패.
+- MusicBrainz WS/2는 장르 상하위 관계를 주지 않는다(2026-10-26 확인). 대분류는 `genre-taxonomy.json` 수동 매핑만 쓴다. `parentGenres`는 빈 집합.
+- 새 ADR 번호는 ADR-0010(0009는 이미 사용 중).
 
-## 멈추고 사용자에게 넘기는 지점
+## 알아 둘 사실
 
-- Task 12: MusicBrainz가 장르 상하위 관계를 주는지 실제로 확인한 결과를 보고한다.
-- Task 15 Step 4: 표·시드 아티스트 초안을 검토받는다. 승인 전에는 Task 16으로 가지 않는다.
-- Task 15 Step 5: 초기 적재(최소 14시간)는 사용자가 실행한다. 상태를 폴링하지 않는다.
-- Task 16 Step 6: `gh issue edit 14`와 #7 코멘트는 사용자 확인 후 실행한다.
-
-## 참고
-
-- 백엔드 명령은 `Back/`에서 실행한다. Testcontainers 테스트는 Docker가 필요하다.
-- Spotify API에는 2026년 2월부터 `popularity` 필드가 없다. 인기도는 Apple 차트 순위 기록으로 만든다.
-- Apple 미리듣기 음원은 다운로드·저장하면 안 된다(약관). 이 설계는 오디오를 쓰지 않는다.
+- Windows에서 `./gradlew`는 `export JAVA_HOME=~/.jdks/corretto-21.0.12.1`가 필요하다. 백엔드 테스트는 Claude가 돌려도 된다(사용자 확인). iOS 빌드·테스트는 사용자가 한다.
+- 실측: MusicBrainz 검색은 공통 타임아웃 3초를 자주 넘겨 읽기 타임아웃을 10초로 따로 뒀다. 곡당 약 4초 → 5만 곡 약 1.5~2일.
+- 실측: MusicBrainz 검색은 같은 곡의 여러 버전을 모두 점수 100으로 돌려줘, 장르가 빈 버전이 골라질 수 있다. 빈 곡은 Apple 장르로 채워지고, 필요한 곡은 직접 지정 파일로 보완한다.
+- 5만 곡 가상 데이터 측정: 날씨 25ms, 디깅 35ms(목표 50ms).
+- 서버를 끌 때 `taskkill /IM java.exe`를 쓰지 않는다(모든 Java 프로세스가 꺼진다). 포트로 PID를 찾아 끈다.
+- MusicBrainz User-Agent 연락처는 저장소 주소를 쓴다. 사용자 이메일을 외부로 보내지 않는다.
+- 긴 heredoc을 Bash 도구가 파싱하지 못하는 일이 있었다. 긴 스크립트는 파일로 쓰고 실행한다.
