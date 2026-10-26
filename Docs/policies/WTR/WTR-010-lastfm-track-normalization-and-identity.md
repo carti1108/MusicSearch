@@ -43,16 +43,15 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 중, #14) `Back/domain/.../recommendation/TrackKey.kt` (정규화 키), `CatalogTrack.kt`, `Back/domain/.../catalog/RefreshCatalogUseCase.kt` (id 부여, 병합)
+- `Back/domain/.../recommendation/TrackKey.kt` (정규화 키), `CatalogTrack.kt`, `Back/domain/.../catalog/ImportCatalogUseCase.kt`·`RefreshCatalogUseCase.kt` (id 부여, 병합)
 
 ### 주요 값 및 원문 표현식
 - `id: isrc:{ISRC} 우선, 없으면 key:{곡명}|{아티스트} / 곡 수 상한 20`
 
 ### 검증 방법
-- (구현 중) domain TrackKeyTests: feat·괄호·리마스터·대소문자·공백 무시, 한글 유지 / RefreshCatalogUseCaseTests: ISRC 병합, 정규화 키 병합
+- domain `TrackKeyTests`: feat·괄호·리마스터·대소문자·공백 무시, 한글 유지 / `RefreshCatalogUseCaseTests`·`ImportCatalogUseCaseTests`: ISRC 병합, 정규화 키 병합
 
 ### 비고
-- `#14 전환(계획 Task 16) 후 적용. 그 전까지는 이전 규칙(LastFmTrackNormalizer: mbid 우선, 없으면 "가수|제목" 이름 기반 UUID, Last.fm 이미지 정리)으로 동작`
 - `파일명은 기존 링크 보존을 위해 유지`
 
 ### 변경 이력
@@ -60,4 +59,5 @@
 - `2026-10-17 적용 범위를 ADR-0002 구조(어댑터, :infrastructure)로 갱신`
 - `2026-10-17 BFF 구현 반영 (결정적 해시는 이름 기반 UUID로 구현, 근거 코드와 검증 테스트 기입)`
 - `2026-10-25 Last.fm 곡 정제 → 추천 카탈로그 식별자 규칙으로 개정 (ISRC 우선 id, 정규화 키, Last.fm 이미지 규칙 삭제, REC-001, ADR-0010, #14)`
+- `2026-10-26 #14 전환 완료 (근거 코드 기입, 전환 후 적용 비고 삭제)`
 </details>

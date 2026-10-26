@@ -66,19 +66,21 @@ Last.fm 호출 결과가 불안정해서, 날씨 추천과 디깅 모두 **백�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 중, #14) `Back/domain/.../recommendation/` (벡터화, 점수, 선택, 날씨·디깅 추천), `Back/domain/.../catalog/` (수집 유스케이스, 인기도), `Back/infrastructure/.../catalog/`, `table/`, `apple/`, `musicbrainz/`
+- 엔진: `Back/domain/.../recommendation/` (`TrackVectorizer`, `CatalogSnapshot`, `NoveltyDecayScoring`, `TrackSelector`, `CatalogWeatherRecommender`, `CatalogSimilarTrackRecommender`)
+- 카탈로그: `Back/domain/.../catalog/` (`ImportCatalogUseCase`, `SeedArtistSelection`, `OfficialReleaseSelection`, `TrackTitleRules`, `CatalogSnapshotReloader`, `GenreOverrides`, 보조 수집 `RefreshCatalogUseCase`)
+- 어댑터: `Back/infrastructure/.../discogs/DiscogsDumpReader.kt`, `catalog/SqliteTrackCatalog.kt`, `table/`, `apple/`, `musicbrainz/` / 조립: `Back/app/.../config/RecommendationConfiguration.kt`, `CatalogImportRunner.kt`
 - 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json`, `genre-mood.json`, `weather-mood.json`, `seed-artists.json`, `track-genres.json`
 
 ### 주요 값 및 원문 표현식
 - `λ 0.35, 후보 100곡, 아티스트당 2곡, 결과 20곡, iTunes 아티스트당 10곡, 세부장르 1.0 / 대분류 0.5, 디깅 무드 가중 0.3, 인기도 12주·주당 ×0.85, 수집 7일, 차트 국가 us·gb·jp·kr, MusicBrainz 초당 1회`
 
 ### 검증 방법
-- (구현 중) domain 엔진·선택·수집 단위 테스트, infrastructure 어댑터 테스트, app 배선 테스트
+- domain: `SparseVectorTests`, `TrackVectorizerTests`, `TrackSelectorTests`, `CatalogWeatherRecommenderTests`, `CatalogSimilarTrackRecommenderTests`, `ImportCatalogUseCaseTests`, `TrackTitleRulesTests`
+- infrastructure: `DiscogsDumpReaderTests`, `SqliteTrackCatalogTests`, `TableAdaptersTests`, `FileGenreOverridesTests` / app: `RecommendationWiringTests`, `DefaultRecommenderWiringTests`
+- 실측 (2026-10-26): Discogs 덤프 1,949만 발매 → 6.9만 곡, 서버 기동 10초, 캐시 미스 응답 0.8~1.8초(Spotify 보강 포함)
 
 ### 비고
-- `#14 전환(계획 Task 16) 후 적용. 그 전까지 날씨 추천 코드는 Last.fm 경로(WTR-004 이전 규칙)로 동작`
 - `무드 차원과 표 내용, 시드 아티스트 목록은 설계자 초안을 사용자가 검토한 뒤 확정`
-- `Discogs 가져오기 전까지 Discogs 수집원·선택 기준·빠른 확인 모드는 구현 중 (계획: 2026-10-26-discogs-bulk-import-and-custom-db-plan.md)`
 - `장르가 빈 곡 찾기: sqlite3 ~/.musicsearch/catalog.db "SELECT title, artist FROM tracks WHERE genres_json = '[]'" → 결과를 track-genres.json에 "곡명|아티스트": [장르] 로 추가`
 
 ### 추천 흐름
@@ -101,4 +103,5 @@ flowchart LR
 - `2026-10-26 카탈로그 기본 수집원을 Discogs 덤프 일괄 적재(시드 아티스트 기준, 수동, 빠른 확인 모드)로 바꾸고 기존 API 수집은 보조·수동으로, 직접 지정 표로 새 곡 추가 허용 (ADR-0011)`
 - `2026-10-26 초기 카탈로그를 약 5만 곡 → 약 8천 곡(iTunes 아티스트당 50곡 → 10곡)으로 줄임. 초기 적재 약 2일 → 약 10시간, 확인 뒤 확장`
 - `2026-10-26 장르 출처에서 아티스트 장르 제거, 장르 직접 지정 표 추가, 대분류는 수동 매핑으로(MusicBrainz 상하위 관계 없음), 시드 해석을 곡 장르 실시간 조회(재시도 없음)로 (#14)`
+- `2026-10-26 #14 전환 완료: 근거 코드·검증 칸을 실제 파일로, 전환 후 적용 비고 삭제`
 </details>

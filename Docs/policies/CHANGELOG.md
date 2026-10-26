@@ -5,6 +5,8 @@
 ---
 
 ## 2026-10-26
+- **`COM-008` 수정: INVALID_REQUEST에 디깅 시드 누락·공백·200자 초과, TRACKS_UNAVAILABLE을 자체 엔진 기준으로** ([COM-008](./COM/COM-008-bff-api-error-response.md))
+- **#14 전환 완료**: REC-001·WTR-004/005/006/010의 근거 칸을 실제 파일로 채우고 "전환 후 적용" 비고 삭제 (규칙 변경 없음). DIG-001의 iOS 전환(#7) 비고는 유지.
 - **`REC-001` 수정: 가져오기에서 곡이 아닌 제목(Bonus Tracks, Disc 1, Intro 등) 제외** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`REC-001` 수정: Discogs 선택 기준에 공식 발매만·아티스트당 상위 100곡 추가, 실린 발매 수를 인기도로** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`REC-001` 수정: Discogs 동명이인 구분 번호까지 비교** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 번호가 붙은 아티스트는 시드에 `이름 (번호)`로 적었을 때만 채택.

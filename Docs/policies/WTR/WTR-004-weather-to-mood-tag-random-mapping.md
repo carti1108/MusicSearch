@@ -43,16 +43,15 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 중, #14) `Back/infrastructure/.../table/RuleWeatherMoodMapper.kt`, `Back/app/src/main/resources/recommendation/weather-mood.json`
+- `Back/infrastructure/.../table/RuleWeatherMoodMapper.kt`, `Back/app/src/main/resources/recommendation/weather-mood.json`
 
 ### 주요 값 및 원문 표현식
 - `기온 구간: 5℃ 미만, 28℃ 이상 / 시간대: 새벽·아침·노을·밤 / 무드 = 상태 + 기온 + 시간대 합`
 
 ### 검증 방법
-- (구현 중) infrastructure RuleWeatherMoodMapperTests: 상태·기온·시간대 합, 자정 넘는 구간, 8종 누락 시 로드 실패
+- infrastructure `TableAdaptersTests`: 상태·기온·시간대 합, 자정 넘는 구간, 8종 누락 시 로드 실패
 
 ### 비고
-- `#14 전환(계획 Task 16) 후 적용. 그 전까지는 아래 이전 규칙(LastFmTagMapper, 태그 풀 무작위 1개)으로 동작`
 - `이전 태그 풀(규칙 표 초안의 출발점): 맑음 pop·dance·summer·happy·driving / 비·이슬비 jazz·blues·lofi·piano·sad / 흐림 indie·chill·acoustic·r-n-b / 눈 acoustic·classical·warm·winter / 천둥 rock·metal·dark ambient·storm / 안개 dream pop·shoegaze·ambient·electronic / unknown pop`
 
 ### 변경 이력
@@ -62,4 +61,5 @@
 - `2026-10-17 BFF 구현 반영 (LastFmTagMapper 근거 코드와 검증 테스트 기입)`
 - `2026-10-18 iOS WeatherTagMapper 삭제로 적용 범위에서 iOS 제외 (규칙 변경 없음)`
 - `2026-10-25 태그 무작위 매핑 → 날씨 상태·기온·시간대 무드 규칙 표로 개정 (REC-001, ADR-0010, #14)`
+- `2026-10-26 #14 전환 완료 (근거 코드 기입, 전환 후 적용 비고 삭제)`
 </details>

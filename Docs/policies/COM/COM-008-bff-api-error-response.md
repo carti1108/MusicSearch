@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF API 에러 응답 (`ApiExceptionHandler`) | `MusicSearch-Back` (`:api`) | 2026-10-17 |
+| `확정` | BFF API 에러 응답 (`ApiExceptionHandler`) | `MusicSearch-Back` (`:api`) | 2026-10-26 |
 
 ---
 
@@ -19,11 +19,11 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 
 | `code` | HTTP | 언제 | 기본 `message` |
 | :--- | :---: | :--- | :--- |
-| `INVALID_REQUEST` | 400 | `lat`·`lon` 누락, 숫자가 아님 | 요청 형식이 올바르지 않습니다. |
+| `INVALID_REQUEST` | 400 | `lat`·`lon` 누락, 숫자가 아님. 디깅 `title`·`artist` 누락, 공백, 200자 초과 | 요청 형식이 올바르지 않습니다. |
 | `INVALID_COORDINATE` | 400 | 위경도 범위 밖, NaN·무한대 ([WTR-006](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)) | 위치 정보가 올바르지 않습니다. |
 | `NOT_FOUND` | 404 | 없는 경로, 지원하지 않는 HTTP 메서드 | 요청한 기능을 찾을 수 없습니다. |
 | `WEATHER_UNAVAILABLE` | 502 | 날씨 조회 실패 ([COM-006](./COM-006-external-api-timeout-and-retry.md)) | 날씨 정보를 불러오지 못했습니다. |
-| `TRACKS_UNAVAILABLE` | 502 | 곡 조회 실패, 정제 후 0곡 ([WTR-010](../WTR/WTR-010-lastfm-track-normalization-and-identity.md)) | 추천 곡을 불러오지 못했습니다. |
+| `TRACKS_UNAVAILABLE` | 502 | 추천할 곡 없음: 카탈로그 비어 있음, 맞는 곡 0곡, 디깅 시드 장르를 못 찾음 ([REC-001](../REC/REC-001-recommendation-engine.md)) | 추천 곡을 불러오지 못했습니다. |
 | `INTERNAL_ERROR` | 500 | 그 외 예상하지 못한 오류 | 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. |
 
 | 규칙 | 내용 |
@@ -67,7 +67,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - `실제 서버 호출로 400(누락, 숫자 아님, 범위 밖, NaN), 404(없는 경로, POST) 확인`
 
 ### 비고
-- `외부 장애의 구분은 도메인 에러의 종류(kind)로 판단한다 (WEATHER -> WEATHER_UNAVAILABLE, TRACKS -> TRACKS_UNAVAILABLE). 어댑터 이름(weather, lastfm 등)이 아니라 도메인 개념이라 추천 소스가 바뀌어도 API 계층은 바뀌지 않는다 (ADR-0002)`
+- `외부 장애의 구분은 도메인 에러의 종류(kind)로 판단한다 (WEATHER -> WEATHER_UNAVAILABLE, TRACKS -> TRACKS_UNAVAILABLE). 어댑터 이름(weather, catalog-weather 등)이 아니라 도메인 개념이라 추천 소스가 바뀌어도 API 계층은 바뀌지 않는다 (ADR-0002)`
 - `그 외 종류(METADATA 등)나 예상하지 못한 예외는 INTERNAL_ERROR로 응답한다`
 - `요청 추적용 ID(requestId) 같은 필드는 현재 범위에서 제외`
 
@@ -75,4 +75,5 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - `2026-10-17 BFF API(Phase 5) 정책 보강으로 신설`
 - `2026-10-17 지원하지 않는 HTTP 메서드를 NOT_FOUND에 포함, 장애 구분 기준을 도메인 에러 종류(kind)로 명시`
 - `2026-10-17 BFF 구현 반영 (근거 코드와 검증 테스트 기입)`
+- `2026-10-26 INVALID_REQUEST에 디깅 시드 누락·공백·200자 초과, TRACKS_UNAVAILABLE을 자체 추천 엔진 기준(카탈로그 비어 있음, 0곡, 시드 장르 없음)으로 (REC-001, #14)`
 </details>
