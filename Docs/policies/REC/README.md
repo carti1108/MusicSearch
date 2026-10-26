@@ -9,8 +9,8 @@ MusicSearch의 음악 디깅(시드 곡 기반 탐색) 및 날씨 추천 시 활
 ```mermaid
 flowchart LR
     W[날씨 + 시각] --> WM[무드 규칙 표]
-    S[시드 곡] --> SR[시드 해석<br/>카탈로그 → 아티스트 → MusicBrainz]
-    C[(카탈로그<br/>Apple 차트·iTunes + MusicBrainz 장르<br/>주 1회 수집)] --> SIM
+    S[시드 곡] --> SR[시드 해석<br/>카탈로그 → 직접 지정 → MusicBrainz 곡 장르]
+    C[(카탈로그<br/>Apple 차트·iTunes<br/>장르: 직접 지정 → MusicBrainz 곡 → Apple<br/>주 1회 수집)] --> SIM
     WM --> SIM[장르·무드 코사인 유사도]
     SR --> SIM
     SIM --> G[인기도 감쇄 재랭킹]
@@ -23,7 +23,7 @@ flowchart LR
 
 | 정책 ID | 정책명 | 핵심 규칙 및 제약 기준 | 시스템 동작 / 장애 폴백 | 상세 링크 |
 | :---: | :--- | :--- | :--- | :---: |
-| **REC-001** | 자체 추천 엔진 (백엔드 내장) | 장르 2단 분류·무드 벡터 코사인 유사도, 인기도 감쇄($\lambda=0.35$), 날씨 무드 규칙 표, 상위 100곡 가중 무작위·아티스트당 2곡 | 카탈로그 비어 있음·0곡은 `TRACKS_UNAVAILABLE`, 폴백 없음 (#14 전환 후 적용) | [상세보기](./REC-001-recommendation-engine.md) |
+| **REC-001** | 자체 추천 엔진 (백엔드 내장) | 장르 2단 분류·무드 벡터 코사인 유사도, 인기도 감쇄($\lambda=0.35$), 날씨 무드 규칙 표, 상위 100곡 가중 무작위·아티스트당 2곡, 곡 장르는 직접 지정 → MusicBrainz → Apple(아티스트 장르 안 씀) | 카탈로그 비어 있음·0곡은 `TRACKS_UNAVAILABLE`, 폴백 없음 (#14 전환 후 적용) | [상세보기](./REC-001-recommendation-engine.md) |
 
 ---
 

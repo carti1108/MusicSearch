@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-10-26
+- **`REC-001` 수정: 장르 출처에서 아티스트 장르 제거, 장르 직접 지정 표(`track-genres.json`) 추가** ([REC-001](./REC/REC-001-recommendation-engine.md))
+  - 장르 순서: 직접 지정 → MusicBrainz 곡 장르 → Apple 장르. 대분류는 수동 매핑(MusicBrainz API는 장르 상하위 관계를 주지 않음).
+  - 디깅 시드 해석: 카탈로그 일치 곡 → 직접 지정 → MusicBrainz 곡 장르 실시간 조회(재시도 없음) → 실패.
+
 ## 2026-10-25
 - **`REC-001` 전면 개정: 백엔드 내장·곡 메타데이터 기반 자체 추천 엔진, Last.fm 폴백 폐기** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0010](../adr/ADR-0010-in-backend-metadata-recommendation-engine.md), carti1108/MusicSearch#14)
   - 장르 2단 분류·무드 벡터 코사인, λ 0.35 유지, 날씨 무드는 규칙 표(LLM 기본값 아님), 상위 100곡 가중 무작위·아티스트당 2곡, 시드 해석 순서, 카탈로그 수집 규칙(Apple 차트·iTunes, MusicBrainz 장르, 주 1회, 해외 70% 이상).
