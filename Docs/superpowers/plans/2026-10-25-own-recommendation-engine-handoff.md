@@ -5,14 +5,17 @@
 - 스펙: `Docs/superpowers/specs/2026-10-25-own-recommendation-engine-design.md`
 - 계획: `Docs/superpowers/plans/2026-10-25-own-recommendation-engine.md` (Task 0~16)
 - 표 검토 문서: `Docs/superpowers/specs/2026-10-25-recommendation-tables-review.md`
+- 학습 가이드 (완료): `Docs/superpowers/specs/2026-10-26-own-recommendation-engine-learning-guide.md`
+- **🌟 새 적재 계획 (Discogs 덤프 일괄 적재 & 커스텀 DB 전환)**: `Docs/superpowers/plans/2026-10-26-discogs-bulk-import-and-custom-db-plan.md`
 
-## 현재 상태 (2026-10-26)
+## 현재 상태 (2026-10-26 업데이트)
 
 - 브랜치 `feat/own-recommendation-engine` (main에서 분기, upstream 없음, **push 안 함**).
 - Task 0~14 완료, Task 15는 Step 1~3(표 초안·형식 확인·커밋 `e20fce9`)까지 완료.
-- **멈춘 지점: Task 15 Step 4 (사용자 표 검토·승인).** 승인 전에는 Task 16으로 가지 않는다.
-- 사용자가 "Swift만 써서 지금까지 한 것을 이해하지 못한다"고 했다. 다음 세션은 **학습 세션**이다(아래).
-- 리뷰는 계획대로 domain(Task 8 뒤)·조립(Task 13 뒤) 두 번 했고 반영했다. 남은 리뷰는 마지막 브랜치 전체 한 번.
+- 학습 문서(`2026-10-26-own-recommendation-engine-learning-guide.md`) 작성 및 설명 완료.
+- **🔥 핵심 방향 변경 (2026-10-26 사용자 결정)**:
+  - 기존처럼 외부 API(iTunes + MusicBrainz 초당 1회)를 수십 시간 호출해 적재하지 않고, **Discogs 공개 데이터(`CC0`)를 우리 DB(`catalog.db`)에 일괄 적재(Bulk Import)한 뒤 우리가 직접 커스텀해서 키우는 방식**으로 전환한다.
+  - 다음 클로드 세션에서는 **`Docs/superpowers/plans/2026-10-26-discogs-bulk-import-and-custom-db-plan.md`** 의 Task A ~ Task D 순서로 바로 진행하면 된다.
 
 ## 다음 세션: 학습 문서 만들기
 

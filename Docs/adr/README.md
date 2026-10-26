@@ -33,6 +33,7 @@ MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 핵심 아키텍�
 | **ADR-0008** | Figma를 디자인 SSOT로 하는 토큰 파이프라인(DTCG JSON + Style Dictionary) 채택 | `승인` | 2026-10-24 | `Docs/design-system`, `Tools/design-tokens`, `Tools/figma-builder`, `MSDesignSystem` | 해당 없음 | [상세보기](./ADR-0008-figma-ssot-and-token-codegen.md) |
 | **ADR-0009** | 시스템 크롬은 플랫폼 기본을 따르고 콘텐츠 컴포넌트와 토큰만 공유 | `승인` | 2026-10-25 | `MSDesignSystem`, `MusicSearch`, Android(후속), `Docs/design-system` | [SRC-009](../policies/SRC/SRC-009-search-ui-texts-and-errors.md) | [상세보기](./ADR-0009-system-chrome-platform-native.md) |
 | **ADR-0010** | 백엔드(Kotlin) 내장 곡 메타데이터 추천 엔진, Last.fm 제거 | `승인` | 2026-10-25 | `Back` | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md), [WTR-010](../policies/WTR/WTR-010-lastfm-track-normalization-and-identity.md), [DIG-001](../policies/DIG/DIG-001-seed-based-recursive-digging.md) | [상세보기](./ADR-0010-in-backend-metadata-recommendation-engine.md) |
+| **ADR-0011** | 카탈로그 초기 구축을 Discogs 덤프 일괄 적재로 (시드 아티스트 기준, 교체 가능한 원본·선택 기준·저장소) | `승인` | 2026-10-26 | `Back` | [REC-001](../policies/REC/REC-001-recommendation-engine.md) | [상세보기](./ADR-0011-discogs-dump-catalog-import.md) |
 
 ---
 

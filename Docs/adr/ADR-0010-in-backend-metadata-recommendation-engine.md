@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-10-25 | `Back` (`:domain`, `:infrastructure`, `:app`, `:api`) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md), [WTR-005](../policies/WTR/WTR-005-track-fetch-and-metadata-enrichment.md), [WTR-006](../policies/WTR/WTR-006-cache-policy-and-no-auto-refresh.md), [WTR-010](../policies/WTR/WTR-010-lastfm-track-normalization-and-identity.md), [DIG-001](../policies/DIG/DIG-001-seed-based-recursive-digging.md) |
+| `승인` (카탈로그 구축 방식은 [ADR-0011](./ADR-0011-discogs-dump-catalog-import.md)로 보완) | 2026-10-25 | `Back` (`:domain`, `:infrastructure`, `:app`, `:api`) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md), [WTR-005](../policies/WTR/WTR-005-track-fetch-and-metadata-enrichment.md), [WTR-006](../policies/WTR/WTR-006-cache-policy-and-no-auto-refresh.md), [WTR-010](../policies/WTR/WTR-010-lastfm-track-normalization-and-identity.md), [DIG-001](../policies/DIG/DIG-001-seed-based-recursive-digging.md) |
 
 ---
 

@@ -5,6 +5,10 @@
 ---
 
 ## 2026-10-26
+- **`REC-001` 수정: 카탈로그 기본 수집원을 Discogs 공식 덤프(CC0) 일괄 적재로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0011](../adr/ADR-0011-discogs-dump-catalog-import.md))
+  - 선택 기준은 시드 아티스트(교체 가능한 규칙), 가져오기는 수동, 덤프 앞 N개만 읽는 빠른 확인 모드.
+  - 기존 API 수집(Apple 차트·iTunes·MusicBrainz)은 보조·수동으로, 기동 시·주간 자동 수집은 기본 꺼짐.
+  - 장르 직접 지정 표에 적은 곡이 카탈로그에 없으면 새 곡으로 추가.
 - **`REC-001` 수정: 초기 카탈로그 약 5만 곡 → 약 8천 곡 (iTunes 아티스트당 10곡)** ([REC-001](./REC/REC-001-recommendation-engine.md))
   - 초기 적재 약 2일 → 약 10시간. 동작을 확인한 뒤 설정값으로 확장한다.
 - **`REC-001` 수정: 장르 출처에서 아티스트 장르 제거, 장르 직접 지정 표(`track-genres.json`) 추가** ([REC-001](./REC/REC-001-recommendation-engine.md))
