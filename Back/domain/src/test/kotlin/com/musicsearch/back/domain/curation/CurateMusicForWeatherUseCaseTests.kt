@@ -25,11 +25,11 @@ class CurateMusicForWeatherUseCaseTests {
     private fun useCase() = CurateMusicForWeatherUseCase(weatherRepository, recommender, enricher, cache)
 
     @Test
-    fun `캐시에 없으면 격자 좌표로 날씨를 받고 20곡을 추천받아 보강한 뒤 30분 저장한다`() {
+    fun `캐시에 없으면 격자 좌표로 날씨를 받고 후보 30곡을 추천받아 보강한 뒤 30분 저장한다`() {
         val result = useCase().execute(37.5665, 126.978)
 
         assertEquals(listOf(37.57 to 126.98), weatherRepository.calls)
-        assertEquals(listOf(20), recommender.limits)
+        assertEquals(listOf(30), recommender.limits)
         assertEquals(weather, result.weather)
         assertEquals(listOf("thumb-A", "thumb-B"), result.tracks.map { it.thumbnailUrl })
 
@@ -78,12 +78,22 @@ class CurateMusicForWeatherUseCaseTests {
     }
 
     @Test
-    fun `일부만 보강돼도 30분 저장한다`() {
+    fun `일부만 보강되면 보강된 곡만 응답하고 30분 저장한다`() {
         enricher.mode = EnrichMode.FIRST_ONLY
 
-        useCase().execute(37.5665, 126.978)
+        val result = useCase().execute(37.5665, 126.978)
 
+        assertEquals(listOf("A"), result.tracks.map { it.title }) // Spotify에서 못 찾은 B는 빠진다 (WTR-011)
         assertEquals(Duration.ofMinutes(30), cache.saved.single().ttl)
+    }
+
+    @Test
+    fun `한 곡도 보강되지 않으면 원본을 그대로 응답한다`() {
+        enricher.mode = EnrichMode.NONE
+
+        val result = useCase().execute(37.5665, 126.978)
+
+        assertEquals(listOf("A", "B"), result.tracks.map { it.title })
     }
 
     @Test

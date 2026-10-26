@@ -9,7 +9,7 @@ import com.musicsearch.back.domain.track.TrackMetadataEnricher
 /**
  * 시드 곡으로 디깅 결과를 만든다 (DIG-001, WTR-006).
  *
- * 시드 검증 -> 캐시 Hit면 반환 -> 추천 20곡 -> 보강 -> 저장 -> 반환. 날씨 경로와 같은 캐시 규칙이다.
+ * 시드 검증 -> 캐시 Hit면 반환 -> 후보 30곡 -> 보강 -> 찾은 곡 중 20곡 -> 저장 -> 반환. 날씨 경로와 같은 규칙이다(WTR-011).
  */
 class FindSimilarTracksUseCase(
     private val recommender: SimilarTrackRecommender,
@@ -29,11 +29,13 @@ class FindSimilarTracksUseCase(
         // 캐시는 정규화 키로 공유하지만 시드 표기는 이번 요청의 것을 돌려준다
         cache.get(seedKey)?.let { return it.copy(seedTitle = title, seedArtist = artist) }
 
-        val recommended = recommender.recommend(title, artist, CurateMusicForWeatherUseCase.TRACK_LIMIT)
-        val enriched = metadataEnricher.enrich(recommended)
+        val candidates = recommender.recommend(title, artist, CurateMusicForWeatherUseCase.CANDIDATE_LIMIT)
+        val picked = EnrichedPick.pick(
+            candidates, metadataEnricher.enrich(candidates), CurateMusicForWeatherUseCase.TRACK_LIMIT,
+        )
 
-        val result = SimilarTracks(title, artist, enriched)
-        cache.put(seedKey, result, CurationTtl.of(recommended, enriched))
+        val result = SimilarTracks(title, artist, picked.tracks)
+        cache.put(seedKey, result, CurationTtl.of(picked))
         return result
     }
 

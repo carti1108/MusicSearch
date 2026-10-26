@@ -21,10 +21,10 @@ class FindSimilarTracksUseCaseTests {
     private fun useCase() = FindSimilarTracksUseCase(recommender, enricher, cache)
 
     @Test
-    fun `캐시에 없으면 20곡을 추천받아 보강하고 정규화 키로 30분 저장한다`() {
+    fun `캐시에 없으면 후보 30곡을 추천받아 보강하고 정규화 키로 30분 저장한다`() {
         val result = useCase().execute("Get Lucky", "Daft Punk")
 
-        assertEquals(listOf(Triple("Get Lucky", "Daft Punk", 20)), recommender.calls)
+        assertEquals(listOf(Triple("Get Lucky", "Daft Punk", 30)), recommender.calls)
         assertEquals(SimilarTracks("Get Lucky", "Daft Punk", listOf(track("A"), track("B")).map { it.copy(thumbnailUrl = "thumb") }), result)
         val saved = cache.saved.single()
         assertEquals("get lucky|daft punk", saved.first)
