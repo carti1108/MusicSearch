@@ -17,7 +17,7 @@
 | **1단계: 요청** | iOS ➔ BFF | `GET /api/v1/curation/weather?lat={위도}&lon={경도}` **1회 호출** |
 | **2단계: 날씨 조회 및 무드 결정** | BFF ➔ OpenWeatherMap | [WTR-003](./WTR-003-weather-condition-and-temperature.md) 8종 분류, [WTR-004](./WTR-004-weather-to-mood-tag-random-mapping.md) 무드 규칙 표를 서버에서 수행 |
 | **3단계: 카탈로그 추천** | BFF 내부 추천 엔진 | 자체 카탈로그에서 [REC-001](../REC/REC-001-recommendation-engine.md) 규칙으로 **최대 20곡** 선택, 식별자는 [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md) |
-| **4단계: 메타데이터 보강** | BFF ➔ Spotify Web API | **20곡 전량 대상**, **최대 8개 동시 병렬** (`maxConcurrent: 8`), 곡 이미지는 **Spotify 값 우선**, [WTR-011](./WTR-011-spotify-metadata-enrichment.md) 규칙 적용 (매칭 검증, 보강 단계 전체 3초 상한) |
+| **4단계: 메타데이터 보강** | BFF ➔ Spotify Web API | **추천 후보 30곡을 보강하고 보강된 곡 중 최대 20곡**, **최대 8개 동시 병렬** (`maxConcurrent: 8`), 곡 이미지는 **Spotify 값 우선**, [WTR-011](./WTR-011-spotify-metadata-enrichment.md) 규칙 적용 (매칭 검증, 보강 단계 전체 3초 상한) |
 | **5단계: 응답** | BFF ➔ iOS | 날씨 요약(`condition`, `temperature`, `cityName`, `description`, `iconCode`: [WTR-003](./WTR-003-weather-condition-and-temperature.md) 정의) + 정제된 **20곡** JSON (iOS `Track` 엔티티와 1:1 호환, 곡 세부 필드는 API 명세 단계에서 확정) |
 
 ### 요청과 응답 스키마
@@ -62,7 +62,7 @@
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항**: Spotify 보강에 실패한 곡은 카탈로그 원본 정보(이미지 없음)를 유지합니다.
+- **예외 사항**: Spotify에서 찾지 못한 곡은 응답에서 빠집니다. 한 곡도 찾지 못하면(Spotify 장애) 원본 20곡을 응답합니다 ([WTR-011](./WTR-011-spotify-metadata-enrichment.md)).
 - **예외 사항**: 날씨 API 장애나 추천 실패(카탈로그 비어 있음, 0곡) 시 서버는 표준 에러 응답을 반환하며 대체 추천은 제공하지 않습니다. ([WTR-007](./WTR-007-error-handling-no-fallback-curation.md) 승계)
 - **연관 정책 / 안건**:
 - [WTR-006: 서버 Redis 캐시 및 GPS 격자화](./WTR-006-cache-policy-and-no-auto-refresh.md)
@@ -111,4 +111,5 @@
 - `2026-10-18 iOS 날씨 경로 BFF 연동 반영 (iOS 근거 코드 기입, 날씨 경로 직접 호출 제거, 규칙 변경 없음)`
 - `2026-10-25 3단계를 Last.fm 조회 → 자체 카탈로그 추천으로 개정, 이미지 폴백에서 Last.fm 제거 (REC-001, ADR-0010, #14)`
 - `2026-10-26 #14 전환 완료 (전환 후 적용 비고 삭제)`
+- `2026-10-26 4단계를 후보 30곡 보강 → 보강된 곡 중 최대 20곡으로 (WTR-011)`
 </details>

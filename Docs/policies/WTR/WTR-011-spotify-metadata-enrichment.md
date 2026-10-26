@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF 메타데이터 보강 (포트 `TrackMetadataEnricher`, 어댑터 `SpotifyMetadataEnricher`) | `MusicSearch-Back` (`:domain`, `:infrastructure`) | 2026-10-17 |
+| `확정` | BFF 메타데이터 보강 (포트 `TrackMetadataEnricher`, 어댑터 `SpotifyMetadataEnricher`) | `MusicSearch-Back` (`:domain`, `:infrastructure`) | 2026-10-26 |
 
 ---
 
@@ -14,15 +14,15 @@
 ## 2. 상세 규칙 및 기준
 | 항목 | 규칙 |
 | :--- | :--- |
-| **대상과 동시성** | 정제된 곡 전체(최대 20곡), 최대 8개 병렬 ([WTR-005](./WTR-005-track-fetch-and-metadata-enrichment.md)) |
+| **대상과 동시성** | 추천 후보 **최대 30곡**(응답 20곡의 1.5배), 최대 8개 병렬 ([WTR-005](./WTR-005-track-fetch-and-metadata-enrichment.md)) |
 | **검색 쿼리** | `track:"제목" artist:"가수"` (제목·가수의 큰따옴표 제거), `type=track`, `limit=1` |
 | **매칭 검증** | 결과 곡의 가수 중 하나가 원본의 **주 가수명**과 같을 때만 채택. 주 가수명은 원본 가수 표기에서 **`feat.`, `ft.`, `featuring`(대소문자 무시, 앞뒤에 공백이 있을 때)과 그 뒤를 제거**한 값이며, 소문자 변환·앞뒤 공백 제거 후 비교. 제거 후 빈 문자열이면 불일치. 다르면 보강하지 않음 |
 | **채우는 필드** | `imageUrl`(앨범 이미지 첫 번째 = 가장 큼), `thumbnailUrl`(마지막 = 가장 작음), `albumTitle`, `albumType`, `releaseDate`(Spotify 문자열 그대로: `yyyy`, `yyyy-MM`, `yyyy-MM-dd`), `spotifyUrl`(Spotify 곡 페이지 URL, 응답의 `external_urls.spotify`) |
 | **유지하는 필드** | `id`, `mbid`, `title`, `artist`는 원본([WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md)) 유지 |
-| **이미지 우선순위** | Spotify 이미지가 있으면 Last.fm 이미지를 대체, 없으면 Last.fm 값 유지 |
-| **시간 상한** | 보강 단계 전체 **3초**. 시간 안에 끝나지 않은 곡은 원본 유지 |
-| **실패** | 검색 0건, 가수 불일치, 타임아웃, 4xx/5xx, 토큰 실패는 **그 곡만 원본 유지** |
-| **전부 실패한 경우** | 보강이 **한 곡도 되지 않은 결과**는 캐시 TTL을 **5분**으로 줄인다 ([WTR-006](./WTR-006-cache-policy-and-no-auto-refresh.md)) |
+| **이미지** | Spotify 이미지만 쓴다. 카탈로그에는 이미지가 없다 |
+| **시간 상한** | 보강 단계 전체 **3초**. 시간 안에 끝나지 않은 곡은 보강되지 않은 곡으로 본다 |
+| **찾지 못한 곡** | 검색 0건, 가수 불일치, 타임아웃, 4xx/5xx, 토큰 실패로 보강되지 않은 곡은 **응답에서 뺀다**. 보강된 곡 중 앞에서부터 최대 20곡을 응답한다(20곡보다 적을 수 있음). 이 판단은 **응답할 때만** 하고, "Spotify에 없음"을 카탈로그에 저장하지 않는다([REC-001](../REC/REC-001-recommendation-engine.md) Spotify 저장 금지) |
+| **전부 실패한 경우** | 한 곡도 보강되지 않으면(Spotify 장애) **후보 앞 20곡을 원본 그대로 응답**하고 캐시 TTL을 **5분**으로 줄인다([WTR-006](./WTR-006-cache-policy-and-no-auto-refresh.md)). 장애 때 0곡 실패로 만들지 않기 위함 |
 
 ---
 
@@ -73,4 +73,5 @@
 - `2026-10-17 채우는 필드에 spotifyUrl 추가`
 - `2026-10-17 BFF 구현 반영 (spotifyUrl 매핑, 보강 실패 시 원본의 값 유지)`
 - `2026-10-18 가수 매칭을 주 가수명(feat., ft., featuring 이후 제거) 기준으로 개선`
+- `2026-10-26 후보 30곡 보강, 찾지 못한 곡은 응답에서 제외(응답 시점만 판단), 전부 실패 시 원본 20곡·5분 캐시, Last.fm 이미지 문구 정리 (시뮬 확인 후속)`
 </details>

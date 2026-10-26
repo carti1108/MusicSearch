@@ -16,7 +16,7 @@
 | :--- | :--- | :--- |
 | **추천 캐러셀 곡 탭** | 1. 선택된 트랙으로 상단 기준 곡(Seed Track) 헤더 즉시 교체 | 헤더 곡명/가수 갱신 |
 | | 2. 기존 진행 중인 추천 로딩 Task 즉시 취소 (`loadTask?.cancel()`) | 불필요한 네트워크 차단 |
-| | 3. 신규 시드 트랙 기반 연관 곡 비동기 재조회 및 캐러셀 갱신. 출처는 백엔드 `GET /api/v1/curation/similar?title={곡명}&artist={아티스트}` ([REC-001](../REC/REC-001-recommendation-engine.md)), 최대 20곡 | 연속 디깅 경험 제공. 실패 시 [DIG-002](./DIG-002-digging-ui-texts-and-errors.md) 알럿, 대체 추천 없음 |
+| | 3. 신규 시드 트랙 기반 연관 곡 비동기 재조회 및 캐러셀 갱신. 출처는 백엔드 `GET /api/v1/curation/similar?title={곡명}&artist={아티스트}` ([REC-001](../REC/REC-001-recommendation-engine.md)), 최대 20곡. 응답 곡은 날씨와 같은 보강 규칙([WTR-011](../WTR/WTR-011-spotify-metadata-enrichment.md))을 따른다 | 연속 디깅 경험 제공. 실패 시 [DIG-002](./DIG-002-digging-ui-texts-and-errors.md) 알럿, 대체 추천 없음 |
 
 ---
 
@@ -53,4 +53,5 @@
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-25 유사곡 출처를 백엔드 GET /api/v1/curation/similar로 명시 (REC-001, #14)`
+- `2026-10-26 응답 곡 보강 규칙(WTR-011) 연결`
 </details>

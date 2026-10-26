@@ -5,6 +5,8 @@
 ---
 
 ## 2026-10-26
+- **`REC-001` 수정: 카탈로그 정제 강화** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 영상 전용·비음악·시험용 발매 제외, 정식 유통 흔적 없는 곡·데모 전용 곡 제외, 영상 부록 제목 제외, 표시 제목은 가장 깔끔한 제목.
+- **`WTR-011`·`WTR-005`·`DIG-001` 수정: 후보 30곡 보강, Spotify에서 찾지 못한 곡은 응답에서 제외(응답 시점만), 전부 실패 시 원본 20곡** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md))
 - **`COM-008` 수정: INVALID_REQUEST에 디깅 시드 누락·공백·200자 초과, TRACKS_UNAVAILABLE을 자체 엔진 기준으로** ([COM-008](./COM/COM-008-bff-api-error-response.md))
 - **#14 전환 완료**: REC-001·WTR-004/005/006/010의 근거 칸을 실제 파일로 채우고 "전환 후 적용" 비고 삭제 (규칙 변경 없음). DIG-001의 iOS 전환(#7) 비고는 유지.
 - **`REC-001` 수정: 가져오기에서 곡이 아닌 제목(Bonus Tracks, Disc 1, Intro 등) 제외** ([REC-001](./REC/REC-001-recommendation-engine.md))
