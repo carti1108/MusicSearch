@@ -42,14 +42,14 @@ class ImportCatalogUseCaseTests {
         tracks: List<SourceTrack>,
         genres: Set<String> = setOf("Electronic", "House"),
         releaseDate: String? = "2013-05-17",
-    ) = SourceRelease(artists.map { SourceArtist(it) }, genres, releaseDate, tracks)
+    ) = SourceRelease(artists.map { SourceArtist(it) }, genres, releaseDate, tracks, grouped = true) // 기본은 정식 묶음 발매
 
     private fun releaseOf(
         artists: List<SourceArtist>,
         tracks: List<SourceTrack>,
         genres: Set<String> = setOf("Electronic", "House"),
         releaseDate: String? = "2013-05-17",
-    ) = SourceRelease(artists, genres, releaseDate, tracks)
+    ) = SourceRelease(artists, genres, releaseDate, tracks, grouped = true)
 
     private fun source(vararg releases: SourceRelease) = object : CatalogImportSource {
         var readLimit: Int? = -1
@@ -124,19 +124,64 @@ class ImportCatalogUseCaseTests {
     }
 
     @Test
-    fun `공식 발매가 아니면 옮기지 않는다`() {
-        val useCase = ImportCatalogUseCase(
-            SeedArtistSelection(listOf("Daft Punk")).and(OfficialReleaseSelection), catalog, reloader, Clock.fixed(now, ZoneOffset.UTC),
-        )
-
-        useCase.execute(
+    fun `비공식 영상 전용 비음악 시험용 발매는 옮기지 않고 사유별로 센다`() {
+        val report = useCase.execute(
             source(
                 release(listOf("Daft Punk"), listOf(SourceTrack("Official Song"))),
                 release(listOf("Daft Punk"), listOf(SourceTrack("Bootleg Song"))).copy(official = false),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Concert Song"))).copy(videoOnly = true),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Spoken Song"))).copy(nonMusic = true),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Test Press Song"))).copy(nonRetail = true),
+                release(listOf("Nobody Known"), listOf(SourceTrack("Other"))).copy(videoOnly = true), // 시드 밖은 세지 않는다
             ),
         )
 
         assertEquals(listOf("Official Song"), catalog.tracks.values.map { it.title })
+        assertEquals(mapOf("unofficial" to 1, "video-only" to 1, "non-music" to 1, "non-retail" to 1), report.excluded)
+        assertEquals(listOf("Daft Punk — Concert Song"), report.samples["video-only"])
+    }
+
+    @Test
+    fun `정식 유통 흔적이 없는 곡은 빼고 묶음 발매에 실렸거나 두 발매 이상이면 남긴다`() {
+        val report = useCase.execute(
+            source(
+                release(listOf("IU"), listOf(SourceTrack("Self Released Demo"))).copy(grouped = false),
+                release(listOf("IU"), listOf(SourceTrack("Album Song"))), // grouped = true
+                release(listOf("IU"), listOf(SourceTrack("Two Singles"))).copy(grouped = false),
+                release(listOf("IU"), listOf(SourceTrack("Two Singles"))).copy(grouped = false),
+            ),
+        )
+
+        assertEquals(setOf("Album Song", "Two Singles"), catalog.tracks.values.map { it.title }.toSet())
+        assertEquals(1, report.excluded["no-distribution"])
+    }
+
+    @Test
+    fun `데모로만 있는 곡은 빼고 정식 제목이 함께 있으면 정식 제목으로 남긴다`() {
+        val report = useCase.execute(
+            source(
+                release(listOf("IU"), listOf(SourceTrack("Only Demo (Demo)"), SourceTrack("Real Song - Demo Version"))),
+                release(listOf("IU"), listOf(SourceTrack("Real Song"))),
+            ),
+        )
+
+        assertEquals(listOf("Real Song"), catalog.tracks.values.map { it.title })
+        assertEquals(1, report.excluded["demo-only"])
+    }
+
+    @Test
+    fun `같은 곡은 꼬리 없는 제목을 남기고 없으면 더 많이 실린 제목을 남긴다`() {
+        useCase.execute(
+            source(
+                release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky (Live At Coachella)"))),
+                release(listOf("Daft Punk"), listOf(SourceTrack("Get Lucky"))),
+                release(listOf("IU"), listOf(SourceTrack("Blueming (Live)"))),
+                release(listOf("IU"), listOf(SourceTrack("Blueming [Live Ver.]"))),
+                release(listOf("IU"), listOf(SourceTrack("Blueming [Live Ver.]"))),
+            ),
+        )
+
+        assertEquals(setOf("Get Lucky", "Blueming [Live Ver.]"), catalog.tracks.values.map { it.title }.toSet())
     }
 
     @Test

@@ -6,7 +6,13 @@ package com.musicsearch.back.domain.catalog
  * @property artists 발매 아티스트
  * @property genres 원본의 장르·스타일 이름 그대로 (소문자 변환은 가져오기 유스케이스가 한다)
  * @property releaseDate `yyyy`, `yyyy-MM`, `yyyy-MM-dd` 중 하나. 모르면 null
- * @property official 공식 발매인지 (Discogs `Unofficial Release` 표시면 false)
+ * @property official 공식 발매인지 (부틀렉이면 false)
+ * @property videoOnly 영상 매체(DVD·Blu-ray·VHS 등)만 든 발매인지
+ * @property nonMusic 인터뷰·스포큰 워드·코미디·콘서트 영상 같은 비음악 발매인지
+ * @property nonRetail 시험·홍보용 음반(테스트 프레싱, 화이트 라벨)인지
+ * @property grouped 여러 판본이 묶인 정식 음반 묶음(Discogs master)에 속한 발매인지. 정식 유통의 신호다
+ *
+ * 원본 고유 단어(Discogs 형식명·장르명)로 위 값을 정하는 일은 어댑터가 한다.
  */
 data class SourceRelease(
     val artists: List<SourceArtist>,
@@ -14,6 +20,10 @@ data class SourceRelease(
     val releaseDate: String?,
     val tracks: List<SourceTrack>,
     val official: Boolean = true,
+    val videoOnly: Boolean = false,
+    val nonMusic: Boolean = false,
+    val nonRetail: Boolean = false,
+    val grouped: Boolean = false,
 )
 
 /** @property artists 트랙별 아티스트(컴필레이션 등). 비어 있으면 발매 아티스트를 쓴다 */

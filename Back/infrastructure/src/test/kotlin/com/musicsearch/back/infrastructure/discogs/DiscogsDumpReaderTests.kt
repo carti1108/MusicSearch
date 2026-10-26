@@ -38,6 +38,19 @@ class DiscogsDumpReaderTests {
         <release id="3"><artists><artist><name>Nobody</name></artist></artists><title>X</title><released></released>
           <tracklist><track><position>1</position><title>Y</title></track></tracklist>
         </release>
+        <release id="4"><artists><artist><name>IU (3)</name></artist></artists><title>Fan Meeting DVD</title>
+          <formats><format name="DVD" qty="1"><descriptions><description>PAL</description></descriptions></format></formats>
+          <genres><genre>Pop</genre></genres><tracklist><track><position>1</position><title>Song</title></track></tracklist>
+        </release>
+        <release id="5"><artists><artist><name>IU (3)</name></artist></artists><title>CD + DVD</title>
+          <formats><format name="CD" qty="1"/><format name="DVD" qty="1"/></formats>
+          <genres><genre>Non-Music</genre></genres><styles><style>Interview</style></styles>
+          <tracklist><track><position>1</position><title>Talk</title></track></tracklist>
+        </release>
+        <release id="6"><artists><artist><name>IU (3)</name></artist></artists><title>Promo</title>
+          <formats><format name="Vinyl" qty="1"><descriptions><description>Test Pressing</description></descriptions></format></formats>
+          <tracklist><track><position>1</position><title>Song</title></track></tracklist>
+        </release>
         </releases>
     """.trimIndent()
 
@@ -71,14 +84,24 @@ class DiscogsDumpReaderTests {
         val releases = readAll(write("dump.xml"))
 
         assertEquals("1998-06", releases[1].releaseDate)
-        assertEquals(listOf(true, false, true), releases.map { it.official }) // Unofficial Release 표시
+        assertEquals(listOf(true, false, true, true, true, true), releases.map { it.official }) // Unofficial Release 표시
         assertEquals(listOf(SourceArtist("Beyoncé")), releases[1].tracks.single().artists)
         assertEquals(null, releases[2].releaseDate)
     }
 
     @Test
+    fun `형식과 장르로 영상 전용 비음악 시험용 정식 묶음 여부를 표시한다`() {
+        val releases = readAll(write("dump.xml"))
+
+        assertEquals(listOf(true, false, false, false, false, false), releases.map { it.grouped }) // master_id 있음
+        assertEquals(listOf(false, false, false, true, false, false), releases.map { it.videoOnly }) // DVD뿐 (CD+DVD는 아님)
+        assertEquals(listOf(false, false, false, false, true, false), releases.map { it.nonMusic }) // Non-Music, Interview
+        assertEquals(listOf(false, false, false, false, false, true), releases.map { it.nonRetail }) // Test Pressing
+    }
+
+    @Test
     fun `gz 압축 덤프도 읽는다`() {
-        assertEquals(3, readAll(write("dump.xml.gz", gzip = true)).size)
+        assertEquals(6, readAll(write("dump.xml.gz", gzip = true)).size)
     }
 
     @Test

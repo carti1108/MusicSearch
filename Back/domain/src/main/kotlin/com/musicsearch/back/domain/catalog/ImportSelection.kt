@@ -11,15 +11,6 @@ fun interface ImportSelection {
     fun accepts(artist: SourceArtist, release: SourceRelease): Boolean
 }
 
-/** 두 기준을 모두 만족해야 옮긴다 */
-fun ImportSelection.and(other: ImportSelection): ImportSelection =
-    ImportSelection { artist, release -> accepts(artist, release) && other.accepts(artist, release) }
-
-/** 공식 발매만 (부틀렉 등 비공식 발매 제외, REC-001 3절) */
-object OfficialReleaseSelection : ImportSelection {
-    override fun accepts(artist: SourceArtist, release: SourceRelease): Boolean = release.official
-}
-
 /**
  * 시드 아티스트(`seed-artists.json`)의 곡만 (REC-001 3절). 이름은 정규화 키로 비교한다.
  *
@@ -39,5 +30,16 @@ class SeedArtistSelection(seedArtists: Collection<String>) : ImportSelection {
 
     private companion object {
         val VARIANT = Regex("""^(.*?)\s+\((\d+)\)$""")
+    }
+}
+
+/** 발매 단위 정제 규칙 (REC-001 선택 기준 ①~④). 걸리면 사유 이름, 통과하면 null */
+object ReleaseRules {
+    fun violation(release: SourceRelease): String? = when {
+        !release.official -> "unofficial"
+        release.videoOnly -> "video-only"
+        release.nonMusic -> "non-music"
+        release.nonRetail -> "non-retail"
+        else -> null
     }
 }
