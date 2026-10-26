@@ -9,11 +9,10 @@ data class MusicBrainzGenres(val genres: List<Genre> = emptyList()) {
     data class Genre(val name: String = "", val count: Int = 0)
 }
 
-/** `/isrc/{isrc}`, `/recording?query=`, `/artist?query=` 응답 */
+/** `/isrc/{isrc}`, `/recording?query=` 응답 */
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class MusicBrainzSearch(
     val recordings: List<Hit> = emptyList(),
-    val artists: List<Hit> = emptyList(),
 ) {
     /** ISRC 조회 결과에는 score가 없어 100으로 본다 */
     @JsonIgnoreProperties(ignoreUnknown = true)

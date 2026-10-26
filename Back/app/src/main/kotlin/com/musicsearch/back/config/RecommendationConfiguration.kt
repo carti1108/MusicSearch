@@ -1,7 +1,9 @@
 package com.musicsearch.back.config
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
+import com.musicsearch.back.domain.catalog.applyTo
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
 import com.musicsearch.back.domain.catalog.TrackCatalog
 import com.musicsearch.back.domain.recommendation.CatalogSimilarTrackRecommender
@@ -27,12 +29,14 @@ import com.musicsearch.back.infrastructure.config.RecommendationProperties
 import com.musicsearch.back.infrastructure.musicbrainz.MusicBrainzGenreSource
 import com.musicsearch.back.infrastructure.musicbrainz.MusicBrainzRateLimiter
 import com.musicsearch.back.infrastructure.table.FileGenreMoodTable
+import com.musicsearch.back.infrastructure.table.FileGenreOverrides
 import com.musicsearch.back.infrastructure.table.FileGenreTaxonomy
 import com.musicsearch.back.infrastructure.table.GenreMoodTableFile
 import com.musicsearch.back.infrastructure.table.GenreTaxonomyTable
 import com.musicsearch.back.infrastructure.table.RuleWeatherMoodMapper
 import com.musicsearch.back.infrastructure.table.SeedArtistsTable
 import com.musicsearch.back.infrastructure.table.TableFiles
+import com.musicsearch.back.infrastructure.table.TrackGenresTable
 import com.musicsearch.back.infrastructure.table.WeatherMoodTable
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
@@ -100,10 +104,16 @@ class RecommendationConfiguration(
     fun trackVectorizer(taxonomy: GenreTaxonomy, moodTable: GenreMoodTable, settings: RecommendationSettings) =
         TrackVectorizer(taxonomy, moodTable, settings)
 
-    /** 첫 스냅샷은 저장된 카탈로그로 만든다. 비어 있어도 기동은 성공하고, 추천은 TRACKS_UNAVAILABLE로 실패한다 */
     @Bean
-    fun catalogSnapshotHolder(catalog: TrackCatalog, vectorizer: TrackVectorizer) =
-        CatalogSnapshotHolder(CatalogSnapshot(catalog.loadAll(), vectorizer))
+    fun genreOverrides(): GenreOverrides = FileGenreOverrides(read(properties.tables.trackGenres, TrackGenresTable::class.java))
+
+    /**
+     * 첫 스냅샷은 저장된 카탈로그에 직접 지정 장르를 덮어써 만든다.
+     * 비어 있어도 기동은 성공하고, 추천은 TRACKS_UNAVAILABLE로 실패한다.
+     */
+    @Bean
+    fun catalogSnapshotHolder(catalog: TrackCatalog, vectorizer: TrackVectorizer, overrides: GenreOverrides) =
+        CatalogSnapshotHolder(CatalogSnapshot(catalog.loadAll().map(overrides::applyTo), vectorizer))
 
     @Bean
     fun scoringPolicy(settings: RecommendationSettings): ScoringPolicy = NoveltyDecayScoring(settings.lambda)
@@ -122,30 +132,32 @@ class RecommendationConfiguration(
         clock: Clock,
     ): TrackRecommender = CatalogWeatherRecommender(snapshots, moodMapper, scoring, selector, clock)
 
+    /** 디깅 요청 중 시드 장르 조회는 재시도하지 않는다 (REC-001-F, 요청이 오래 걸리지 않게) */
     @Bean
     fun similarTrackRecommender(
         snapshots: CatalogSnapshotHolder,
         vectorizer: TrackVectorizer,
-        genreSource: GenreSource,
+        restClientBuilder: RestClient.Builder,
+        limiter: MusicBrainzRateLimiter,
+        overrides: GenreOverrides,
         scoring: ScoringPolicy,
         selector: TrackSelector,
         settings: RecommendationSettings,
     ): SimilarTrackRecommender = CatalogSimilarTrackRecommender(
-        snapshots, vectorizer, genreSource, CosineGenreSimilarity, scoring, selector, settings,
+        snapshots, vectorizer, musicBrainz(restClientBuilder, limiter, maxRetries = 0), overrides,
+        CosineGenreSimilarity, scoring, selector, settings,
     )
 
     // --- 수집 ---
 
+    /** 수집과 디깅 요청이 같은 제한(초당 1회)을 나눠 쓴다 */
     @Bean
-    fun genreSource(restClientBuilder: RestClient.Builder, clock: Clock): GenreSource {
-        val musicbrainz = properties.musicbrainz
-        val limiter = MusicBrainzRateLimiter(musicbrainz.minInterval, clock)
-        val requestFactory = ClientHttpRequestFactoryBuilder.detect()
-            .build(ClientHttpRequestFactorySettings.defaults().withReadTimeout(musicbrainz.readTimeout))
-        return MusicBrainzGenreSource(
-            restClientBuilder.requestFactory(requestFactory), musicbrainz.baseUrl, musicbrainz.userAgent, limiter,
-        )
-    }
+    fun musicBrainzRateLimiter(clock: Clock) = MusicBrainzRateLimiter(properties.musicbrainz.minInterval, clock)
+
+    /** 수집용: 503이면 2회 재시도 */
+    @Bean
+    fun genreSource(restClientBuilder: RestClient.Builder, limiter: MusicBrainzRateLimiter): GenreSource =
+        musicBrainz(restClientBuilder, limiter, maxRetries = 2)
 
     @Bean
     fun appleChartTrackSource(restClientBuilder: RestClient.Builder): AppleChartTrackSource {
@@ -167,11 +179,21 @@ class RecommendationConfiguration(
         chart: AppleChartTrackSource,
         itunes: ITunesArtistTrackSource,
         genreSource: GenreSource,
+        overrides: GenreOverrides,
         catalog: TrackCatalog,
         snapshots: CatalogSnapshotHolder,
         vectorizer: TrackVectorizer,
         clock: Clock,
-    ) = RefreshCatalogUseCase(listOf(chart, itunes), genreSource, catalog, snapshots, vectorizer, clock)
+    ) = RefreshCatalogUseCase(listOf(chart, itunes), genreSource, overrides, catalog, snapshots, vectorizer, clock)
+
+    private fun musicBrainz(builder: RestClient.Builder, limiter: MusicBrainzRateLimiter, maxRetries: Int): MusicBrainzGenreSource {
+        val musicbrainz = properties.musicbrainz
+        val requestFactory = ClientHttpRequestFactoryBuilder.detect()
+            .build(ClientHttpRequestFactorySettings.defaults().withReadTimeout(musicbrainz.readTimeout))
+        return MusicBrainzGenreSource(
+            builder.requestFactory(requestFactory), musicbrainz.baseUrl, musicbrainz.userAgent, limiter, maxRetries,
+        )
+    }
 
     private fun <T> read(location: String, type: Class<T>): T = TableFiles.read(location, type, objectMapper)
 }

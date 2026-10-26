@@ -74,6 +74,7 @@ Last.fm 호출 결과가 불안정해서, 날씨 추천과 디깅 모두 **백�
 ### 비고
 - `#14 전환(계획 Task 16) 후 적용. 그 전까지 날씨 추천 코드는 Last.fm 경로(WTR-004 이전 규칙)로 동작`
 - `무드 차원과 표 내용, 시드 아티스트 목록은 설계자 초안을 사용자가 검토한 뒤 확정`
+- `장르가 빈 곡 찾기: sqlite3 ~/.musicsearch/catalog.db "SELECT title, artist FROM tracks WHERE genres_json = '[]'" → 결과를 track-genres.json에 "곡명|아티스트": [장르] 로 추가`
 
 ### 추천 흐름
 ```mermaid

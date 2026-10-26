@@ -13,7 +13,7 @@ import java.util.Locale
 /**
  * 카탈로그 수집 (REC-001 3절).
  *
- * 수집원에서 곡 받기 → 같은 곡 병합·저장 → 차트 순위 기록 → 장르 없는 곡에 장르 채우기
+ * 수집원에서 곡 받기 → 같은 곡 병합·저장 → 차트 순위 기록 → 장르 없는 곡에 장르 채우기(직접 지정 → 곡 장르 → 수집원 장르)
  * → 처음 보는 장르의 상위 장르 저장 → 인기도 갱신 → 새 스냅샷으로 교체 → 수집 시각 기록.
  *
  * 수집원 하나나 곡 하나가 실패해도 나머지는 진행한다. 장르를 못 받은 곡은 다음 실행에서 다시 조회한다.
@@ -22,6 +22,7 @@ import java.util.Locale
 class RefreshCatalogUseCase(
     private val sources: List<TrackSource>,
     private val genreSource: GenreSource,
+    private val overrides: GenreOverrides,
     private val catalog: TrackCatalog,
     private val snapshots: CatalogSnapshotHolder,
     private val vectorizer: TrackVectorizer,
@@ -63,7 +64,7 @@ class RefreshCatalogUseCase(
 
     private class MergeResult(val added: Int, val updated: Int, val sourceGenres: Map<String, Set<String>>)
 
-    private fun replaceSnapshot() = snapshots.replace(CatalogSnapshot(catalog.loadAll(), vectorizer))
+    private fun replaceSnapshot() = snapshots.replace(CatalogSnapshot(catalog.loadAll().map(overrides::applyTo), vectorizer))
 
     /**
      * 같은 곡 (WTR-010): ISRC가 같으면 같은 곡. ISRC로 못 찾으면 정규화 키가 같은 곡이되, 둘 다 ISRC가 있으면서 다르면 다른 곡.
@@ -114,18 +115,18 @@ class RefreshCatalogUseCase(
         copy(isrc = isrc ?: item.isrc, releaseDate = releaseDate ?: item.releaseDate)
 
     /**
-     * 곡 장르 → 아티스트 장르 → 수집원 장르. 한 곡의 조회 실패는 그 곡만 건너뛰고 다음 실행에서 다시 조회한다.
+     * 직접 지정이 있는 곡은 외부 조회를 하지 않는다(스냅샷에서 지정 장르로 덮어쓴다).
+     * 나머지는 곡 장르 → 수집원 장르. 아티스트 장르는 쓰지 않는다. 한 곡의 조회 실패는 그 곡만 건너뛰고 다음 실행에서 다시 조회한다.
      * 어댑터의 응답 형식 오류 같은 예상 못 한 예외도 같은 방식으로 건너뛴다(수집 전체를 멈추지 않도록).
      * [SNAPSHOT_EVERY]곡마다 스냅샷을 교체해, 긴 첫 적재 중에도 장르를 받은 곡부터 추천에 쓴다.
      */
     private fun fillMissingGenres(sourceGenres: Map<String, Set<String>>): Int {
-        val artistGenres = mutableMapOf<String, Set<String>>()
         var filled = 0
         for (track in catalog.tracksWithoutGenres(Int.MAX_VALUE)) {
+            if (overrides.genresOf(track.title, track.artist).isNotEmpty()) continue
             val genres = try {
-                genreSource.recordingGenres(track.isrc, track.title, track.artist).ifEmpty {
-                    artistGenres.getOrPut(track.artistKey) { genreSource.artistGenres(track.artist) }
-                }.ifEmpty { sourceGenres[track.id].orEmpty() }
+                genreSource.recordingGenres(track.isrc, track.title, track.artist)
+                    .ifEmpty { sourceGenres[track.id].orEmpty() }
             } catch (e: RuntimeException) {
                 continue
             }

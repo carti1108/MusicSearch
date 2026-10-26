@@ -1,5 +1,6 @@
 package com.musicsearch.back.domain.recommendation
 
+import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
@@ -14,6 +15,7 @@ class CatalogSimilarTrackRecommender(
     private val snapshots: CatalogSnapshotHolder,
     private val vectorizer: TrackVectorizer,
     private val genreSource: GenreSource,
+    private val overrides: GenreOverrides,
     private val genreSimilarity: GenreSimilarity,
     private val scoring: ScoringPolicy,
     private val selector: TrackSelector,
@@ -24,7 +26,7 @@ class CatalogSimilarTrackRecommender(
         if (title.isBlank() || artist.isBlank()) throw InvalidSeedException("시드 곡명과 아티스트가 필요함")
         val snapshot = snapshots.current()
         val seedKey = TrackKey.of(title, artist)
-        val seedGenres = resolveSeedGenres(snapshot, seedKey, artist)
+        val seedGenres = resolveSeedGenres(snapshot, seedKey, title, artist)
         if (seedGenres.isEmpty()) throw unavailable("시드 장르 없음: $seedKey")
 
         val genreVector = vectorizer.genreVector(seedGenres)
@@ -42,13 +44,14 @@ class CatalogSimilarTrackRecommender(
         return picked.map(CatalogTrack::toTrack)
     }
 
-    /** ① 카탈로그 일치 곡 → ② 같은 아티스트 곡들의 장르 합집합 → ③ 외부 아티스트 장르 (REC-001-F) */
-    private fun resolveSeedGenres(snapshot: CatalogSnapshot, seedKey: String, artist: String): Set<String> {
+    /**
+     * ① 카탈로그 일치 곡의 장르 → ② 직접 지정 → ③ 외부 곡 장르 실시간 조회 (REC-001-F).
+     * 아티스트 장르는 쓰지 않는다. ③의 재시도 여부는 조립할 때 넣는 [GenreSource]가 정한다(요청 경로는 재시도 없음).
+     */
+    private fun resolveSeedGenres(snapshot: CatalogSnapshot, seedKey: String, title: String, artist: String): Set<String> {
         snapshot.findByKey(seedKey)?.track?.genres?.takeIf { it.isNotEmpty() }?.let { return it }
-        snapshot.findByArtistKey(TrackKey.ofArtist(artist))
-            .flatMap { it.track.genres }.toSet()
-            .takeIf { it.isNotEmpty() }?.let { return it }
-        return genreSource.artistGenres(artist)
+        overrides.genresOf(title, artist).takeIf { it.isNotEmpty() }?.let { return it }
+        return genreSource.recordingGenres(null, title, artist)
     }
 
     private fun unavailable(reason: String) = SourceUnavailableException(SourceKind.TRACKS, SOURCE, reason)

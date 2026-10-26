@@ -9,6 +9,7 @@ import com.musicsearch.back.domain.recommendation.GenreMoodTable
 import com.musicsearch.back.domain.recommendation.GenreTaxonomy
 import com.musicsearch.back.domain.recommendation.RecommendationSettings
 import com.musicsearch.back.domain.recommendation.SparseVector
+import com.musicsearch.back.domain.recommendation.TrackKey
 import com.musicsearch.back.domain.recommendation.TrackVectorizer
 import java.time.Clock
 import java.time.Duration
@@ -39,10 +40,11 @@ class RefreshCatalogUseCaseTests {
     )
     private val catalog = InMemoryCatalog()
     private val genreSource = FakeGenreSource()
+    private val overrides = FakeOverrides()
     private val snapshots = CatalogSnapshotHolder(CatalogSnapshot(emptyList(), vectorizer))
 
     private fun useCase(vararg sources: TrackSource) =
-        RefreshCatalogUseCase(sources.toList(), genreSource, catalog, snapshots, vectorizer, clock)
+        RefreshCatalogUseCase(sources.toList(), genreSource, overrides, catalog, snapshots, vectorizer, clock)
 
     private fun sourced(
         title: String,
@@ -113,33 +115,38 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
-    fun `곡 장르가 없으면 아티스트 장르 그다음 소스 장르를 쓴다`() {
+    fun `직접 지정 장르가 있는 곡은 외부 조회 없이 스냅샷에서 그 장르를 쓴다`() {
+        overrides.table[TrackKey.of("Pinned", "Artist")] = setOf("disco")
+        genreSource.recording["Pinned"] = setOf("house")
+        genreSource.recording["Other"] = setOf("rock")
+        catalog.tracks["key:already|artist"] = catalogTrack("key:already|artist", "Already", genres = setOf("rock"))
+        overrides.table[TrackKey.of("Already", "Artist")] = setOf("jazz")
+
+        useCase(FakeSource("a", listOf(sourced("Pinned"), sourced("Other")))).execute()
+
+        assertEquals(listOf("Other"), genreSource.recordingCalls)
+        val inSnapshot = snapshots.current().entries.associate { it.track.title to it.track.genres }
+        assertEquals(setOf("disco"), inSnapshot["Pinned"])
+        assertEquals(setOf("jazz"), inSnapshot["Already"]) // 이미 받은 장르보다 직접 지정이 우선
+        assertTrue(catalog.genresOf("Pinned").isEmpty()) // DB에는 쓰지 않는다 (지정을 지우면 외부 장르로 돌아가게)
+    }
+
+    @Test
+    fun `곡 장르가 없으면 소스 장르를 쓰고 아티스트 장르는 쓰지 않는다`() {
         genreSource.recording["Recorded"] = setOf("house")
-        genreSource.artist["Known"] = setOf("jazz")
 
         useCase(
             FakeSource(
                 "a",
                 listOf(
                     sourced("Recorded", artist = "Someone", genres = setOf("Pop")),
-                    sourced("Other", artist = "Known", genres = setOf("Pop")),
-                    sourced("Third", artist = "Unknown", genres = setOf("Pop")),
+                    sourced("Third", artist = "Someone", genres = setOf("Pop")),
                 ),
             ),
         ).execute()
 
         assertEquals(setOf("house"), catalog.genresOf("Recorded"))
-        assertEquals(setOf("jazz"), catalog.genresOf("Other"))
         assertEquals(setOf("pop"), catalog.genresOf("Third"))
-    }
-
-    @Test
-    fun `같은 아티스트의 장르는 한 번 실행에서 한 번만 조회한다`() {
-        genreSource.artist["Known"] = setOf("jazz")
-
-        useCase(FakeSource("a", listOf(sourced("One", artist = "Known"), sourced("Two", artist = "Known")))).execute()
-
-        assertEquals(1, genreSource.artistCalls)
     }
 
     @Test
@@ -267,30 +274,30 @@ class RefreshCatalogUseCaseTests {
 
     private class FakeGenreSource : GenreSource {
         val recording = mutableMapOf<String, Set<String>>()
-        val artist = mutableMapOf<String, Set<String>>()
+        val recordingCalls = mutableListOf<String>()
         val parentsOf = mutableMapOf<String, Set<String>>()
         val failingTitles = mutableSetOf<String>()
         var unexpectedFailure = false
         var onRecording: () -> Unit = {}
-        var artistCalls = 0
         val parentCalls = mutableListOf<String>()
 
         override fun recordingGenres(isrc: String?, title: String, artist: String): Set<String> {
+            recordingCalls += title
             onRecording()
             if (unexpectedFailure) throw IllegalStateException("응답 형식 오류")
             if (title in failingTitles) throw SourceUnavailableException(SourceKind.TRACKS, "musicbrainz", "HTTP 503")
             return recording[title].orEmpty()
         }
 
-        override fun artistGenres(artist: String): Set<String> {
-            artistCalls++
-            return this.artist[artist].orEmpty()
-        }
-
         override fun parentGenres(genre: String): Set<String> {
             parentCalls += genre
             return parentsOf[genre].orEmpty()
         }
+    }
+
+    private class FakeOverrides : GenreOverrides {
+        val table = mutableMapOf<String, Set<String>>()
+        override fun genresOf(title: String, artist: String): Set<String> = table[TrackKey.of(title, artist)].orEmpty()
     }
 
     private class InMemoryCatalog : TrackCatalog {

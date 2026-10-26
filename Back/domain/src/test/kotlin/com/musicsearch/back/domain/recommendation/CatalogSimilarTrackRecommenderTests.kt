@@ -1,5 +1,6 @@
 package com.musicsearch.back.domain.recommendation
 
+import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
@@ -19,17 +20,20 @@ class CatalogSimilarTrackRecommenderTests {
     )
 
     private class FakeGenreSource(
-        private val artistGenres: Set<String> = emptySet(),
+        private val recording: Set<String> = emptySet(),
         private val failure: SourceUnavailableException? = null,
     ) : GenreSource {
-        var artistCalls = 0
-        override fun recordingGenres(isrc: String?, title: String, artist: String): Set<String> = emptySet()
-        override fun artistGenres(artist: String): Set<String> {
-            artistCalls++
+        var recordingCalls = 0
+        override fun recordingGenres(isrc: String?, title: String, artist: String): Set<String> {
+            recordingCalls++
             failure?.let { throw it }
-            return artistGenres
+            return recording
         }
         override fun parentGenres(genre: String): Set<String> = emptySet()
+    }
+
+    private class FakeOverrides(private val table: Map<String, Set<String>> = emptyMap()) : GenreOverrides {
+        override fun genresOf(title: String, artist: String): Set<String> = table[TrackKey.of(title, artist)].orEmpty()
     }
 
     private val catalog = listOf(
@@ -39,21 +43,27 @@ class CatalogSimilarTrackRecommenderTests {
         track("So What", artist = "Miles Davis", genres = setOf("jazz")),
     )
 
-    private fun recommender(tracks: List<CatalogTrack> = catalog, genreSource: GenreSource = FakeGenreSource()) =
-        CatalogSimilarTrackRecommender(
-            snapshots = CatalogSnapshotHolder(CatalogSnapshot(tracks, vectorizer)),
-            vectorizer = vectorizer,
-            genreSource = genreSource,
-            genreSimilarity = CosineGenreSimilarity,
-            scoring = NoveltyDecayScoring(settings.lambda),
-            selector = TrackSelector(settings, Random(0)),
-            settings = settings,
-        )
+    private fun recommender(
+        tracks: List<CatalogTrack> = catalog,
+        genreSource: GenreSource = FakeGenreSource(),
+        overrides: GenreOverrides = FakeOverrides(),
+    ) = CatalogSimilarTrackRecommender(
+        snapshots = CatalogSnapshotHolder(CatalogSnapshot(tracks, vectorizer)),
+        vectorizer = vectorizer,
+        genreSource = genreSource,
+        overrides = overrides,
+        genreSimilarity = CosineGenreSimilarity,
+        scoring = NoveltyDecayScoring(settings.lambda),
+        selector = TrackSelector(settings, Random(0)),
+        settings = settings,
+    )
 
     @Test
     fun `카탈로그에 시드가 있으면 그 곡의 장르로 찾고 시드 자신은 뺀다`() {
-        val titles = recommender().recommend("Get Lucky (feat. Pharrell Williams)", "Daft Punk", 20).map { it.title }
+        val source = FakeGenreSource()
+        val titles = recommender(genreSource = source).recommend("Get Lucky (feat. Pharrell Williams)", "Daft Punk", 20).map { it.title }
         assertEquals(listOf("Music Sounds Better", "Around the World"), titles)
+        assertEquals(0, source.recordingCalls)
     }
 
     @Test
@@ -64,20 +74,21 @@ class CatalogSimilarTrackRecommenderTests {
     }
 
     @Test
-    fun `시드가 없으면 같은 아티스트 곡들의 장르 합집합을 쓴다`() {
-        val source = FakeGenreSource(artistGenres = setOf("jazz"))
-        val titles = recommender(genreSource = source).recommend("One More Time", "Daft Punk", 20).map { it.title }
-        assertEquals(setOf("Get Lucky", "Around the World", "Music Sounds Better"), titles.toSet()) // jazz 아님
-
-        assertEquals(0, source.artistCalls)
+    fun `카탈로그에 없으면 직접 지정 장르를 쓰고 외부 조회는 하지 않는다`() {
+        val source = FakeGenreSource(recording = setOf("house"))
+        val overrides = FakeOverrides(mapOf(TrackKey.of("Blue in Green", "Bill Evans") to setOf("jazz")))
+        val titles = recommender(genreSource = source, overrides = overrides).recommend("Blue in Green", "Bill Evans", 20).map { it.title }
+        assertEquals(listOf("So What"), titles)
+        assertEquals(0, source.recordingCalls)
     }
 
     @Test
-    fun `아티스트도 없으면 GenreSource 아티스트 장르를 쓴다`() {
-        val source = FakeGenreSource(artistGenres = setOf("Jazz"))
-        val titles = recommender(genreSource = source).recommend("Blue in Green", "Bill Evans", 20).map { it.title }
+    fun `직접 지정도 없으면 외부 소스의 곡 장르를 쓰고 같은 아티스트 곡의 장르는 쓰지 않는다`() {
+        val source = FakeGenreSource(recording = setOf("Jazz"))
+        // Daft Punk의 카탈로그 곡은 house 계열이지만, 시드 곡 자체의 장르(jazz)로 찾는다
+        val titles = recommender(genreSource = source).recommend("Unknown Jazz Cover", "Daft Punk", 20).map { it.title }
         assertEquals(listOf("So What"), titles)
-        assertEquals(1, source.artistCalls)
+        assertEquals(1, source.recordingCalls)
     }
 
     @Test
@@ -88,7 +99,7 @@ class CatalogSimilarTrackRecommenderTests {
 
     @Test
     fun `시드 장르가 전부 미분류라 모든 유사도가 0이면 TRACKS 소스 실패다`() {
-        val source = FakeGenreSource(artistGenres = setOf("vaporwave"))
+        val source = FakeGenreSource(recording = setOf("vaporwave"))
         val e = assertFailsWith<SourceUnavailableException> {
             recommender(genreSource = source).recommend("Lisa Frank 420", "Macintosh Plus", 20)
         }
@@ -112,11 +123,11 @@ class CatalogSimilarTrackRecommenderTests {
 
     @Test
     fun `카탈로그가 비어 있으면 GenreSource를 부르기 전에 TRACKS 소스 실패다`() {
-        val source = FakeGenreSource(artistGenres = setOf("jazz"))
+        val source = FakeGenreSource(recording = setOf("jazz"))
         val e = assertFailsWith<SourceUnavailableException> {
             recommender(tracks = emptyList(), genreSource = source).recommend("Blue in Green", "Bill Evans", 20)
         }
         assertEquals(SourceKind.TRACKS, e.kind)
-        assertEquals(0, source.artistCalls)
+        assertEquals(0, source.recordingCalls)
     }
 }

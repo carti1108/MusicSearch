@@ -16,16 +16,17 @@ import java.util.Locale
  * MusicBrainz 장르 소스 (REC-001 3절). 모든 요청에 User-Agent를 붙이고 [MusicBrainzRateLimiter]로 초당 1회를 지킨다.
  *
  * - 곡: ISRC가 있으면 ISRC → 녹음, 없으면 곡명+아티스트 검색 → 녹음. 녹음의 `inc=genres` (ISRC 조회는 genres를 못 붙여 2회 호출)
- * - 아티스트: 검색 → `inc=genres`
+ * - 아티스트 장르는 쓰지 않는다(같은 아티스트라도 곡마다 장르가 다르므로, REC-001)
  * - 검색은 일치 점수 [MIN_SCORE] 이상만 쓴다(검색 1위가 엉뚱한 버전일 수 있어서)
  * - 장르는 투표 수가 붙어 오고 1표짜리 잡음이 많아, 최다 득표의 [MIN_VOTE_RATIO] 이상만 득표순 [MAX_GENRES]개까지 쓴다
- * - 404와 결과 0건은 빈 집합. 503은 간격을 두고 2회 재시도한 뒤 실패
+ * - 404와 결과 0건은 빈 집합. 503은 간격을 두고 [maxRetries]회 재시도한 뒤 실패(수집 2회, 디깅 요청 0회)
  */
 class MusicBrainzGenreSource(
     restClientBuilder: RestClient.Builder,
     baseUrl: String,
     userAgent: String,
     private val limiter: MusicBrainzRateLimiter,
+    private val maxRetries: Int = 2,
 ) : GenreSource {
 
     private val restClient = restClientBuilder.baseUrl(baseUrl).defaultHeader("User-Agent", userAgent).build()
@@ -33,12 +34,6 @@ class MusicBrainzGenreSource(
     override fun recordingGenres(isrc: String?, title: String, artist: String): Set<String> {
         val recordingId = isrc?.let(::recordingByIsrc) ?: searchRecording(title, artist) ?: return emptySet()
         return genresOf("recording", recordingId)
-    }
-
-    override fun artistGenres(artist: String): Set<String> {
-        val query = "artist:\"${escape(artist)}\""
-        val artistId = search("artist", query)?.artists?.bestMatch() ?: return emptySet()
-        return genresOf("artist", artistId)
     }
 
     /**
@@ -78,9 +73,9 @@ class MusicBrainzGenreSource(
     private fun List<MusicBrainzSearch.Hit>.bestMatch(): String? =
         firstOrNull { it.score >= MIN_SCORE && it.id.isNotBlank() }?.id
 
-    /** 404면 null. 503은 [MAX_RETRIES]회 재시도 */
+    /** 404면 null. 503은 [maxRetries]회 재시도 */
     private fun <T> get(type: Class<T>, uri: (UriBuilder) -> URI): T? {
-        repeat(MAX_RETRIES + 1) { attempt ->
+        repeat(maxRetries + 1) { attempt ->
             try {
                 return limiter.call { restClient.get().uri(uri).retrieve().body(type) }
             } catch (e: RestClientResponseException) {
@@ -110,7 +105,6 @@ class MusicBrainzGenreSource(
         const val MIN_SCORE = 90
         const val MIN_VOTE_RATIO = 0.2
         const val MAX_GENRES = 5
-        const val MAX_RETRIES = 2
         val log = LoggerFactory.getLogger(MusicBrainzGenreSource::class.java)
     }
 }

@@ -30,6 +30,7 @@ class RecommendationProperties(
         val mood: String = "classpath:recommendation/genre-mood.json",
         val weather: String = "classpath:recommendation/weather-mood.json",
         val seedArtists: String = "classpath:recommendation/seed-artists.json",
+        val trackGenres: String = "classpath:recommendation/track-genres.json",
     )
 
     /**

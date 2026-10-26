@@ -72,11 +72,11 @@ class MusicBrainzGenreSourceTests {
     @Test
     fun `검색 결과가 없거나 점수가 낮으면 빈 집합이다`() {
         server.expect(requestTo(startsWith("$base/ws/2/recording?query="))).andRespond(json("""{"recordings": []}"""))
-        server.expect(requestTo(startsWith("$base/ws/2/artist?query=")))
-            .andRespond(json("""{"artists": [{"id": "x", "score": 40}]}"""))
+        server.expect(requestTo(startsWith("$base/ws/2/recording?query=")))
+            .andRespond(json("""{"recordings": [{"id": "x", "score": 40}]}"""))
 
         assertTrue(source.recordingGenres(null, "Nothing", "Nobody").isEmpty())
-        assertTrue(source.artistGenres("Nobody").isEmpty())
+        assertTrue(source.recordingGenres(null, "Nothing", "Nobody").isEmpty())
     }
 
     @Test
@@ -98,31 +98,32 @@ class MusicBrainzGenreSourceTests {
     }
 
     @Test
-    fun `아티스트를 검색해 장르를 가져온다`() {
-        server.expect(requestTo(startsWith("$base/ws/2/artist?query=")))
-            .andRespond(json("""{"artists": [{"id": "056e4f3e", "name": "Daft Punk", "score": 100}]}"""))
-        server.expect(requestTo("$base/ws/2/artist/056e4f3e?inc=genres&fmt=json"))
-            .andRespond(json("""{"genres": [{"name": "electronic", "count": 42}, {"name": "house", "count": 22}, {"name": "trap", "count": 1}]}"""))
-
-        assertEquals(setOf("electronic", "house"), source.artistGenres("Daft Punk"))
-    }
-
-    @Test
     fun `503이면 두 번 재시도한 뒤 TRACKS 소스 실패다`() {
-        server.expect(times(3), requestTo(startsWith("$base/ws/2/artist?query="))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
+        server.expect(times(3), requestTo(startsWith("$base/ws/2/recording?query="))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
 
-        val e = assertFailsWith<SourceUnavailableException> { source.artistGenres("Daft Punk") }
+        val e = assertFailsWith<SourceUnavailableException> { source.recordingGenres(null, "Get Lucky", "Daft Punk") }
         assertEquals(SourceKind.TRACKS, e.kind)
         assertEquals("musicbrainz", e.source)
         server.verify()
     }
 
     @Test
-    fun `503 뒤에 성공하면 결과를 쓴다`() {
-        server.expect(requestTo(startsWith("$base/ws/2/artist?query="))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
-        server.expect(requestTo(startsWith("$base/ws/2/artist?query="))).andRespond(json("""{"artists": []}"""))
+    fun `재시도 0회로 만들면 503 한 번에 바로 실패한다`() {
+        val noRetry = MusicBrainzGenreSource(
+            builder, base, userAgent, MusicBrainzRateLimiter(Duration.ZERO, Clock.systemUTC(), sleeper = {}), maxRetries = 0,
+        )
+        server.expect(times(1), requestTo(startsWith("$base/ws/2/recording?query="))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
 
-        assertTrue(source.artistGenres("Daft Punk").isEmpty())
+        assertFailsWith<SourceUnavailableException> { noRetry.recordingGenres(null, "Get Lucky", "Daft Punk") }
+        server.verify()
+    }
+
+    @Test
+    fun `503 뒤에 성공하면 결과를 쓴다`() {
+        server.expect(requestTo(startsWith("$base/ws/2/recording?query="))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
+        server.expect(requestTo(startsWith("$base/ws/2/recording?query="))).andRespond(json("""{"recordings": []}"""))
+
+        assertTrue(source.recordingGenres(null, "Get Lucky", "Daft Punk").isEmpty())
     }
 
     @Test
