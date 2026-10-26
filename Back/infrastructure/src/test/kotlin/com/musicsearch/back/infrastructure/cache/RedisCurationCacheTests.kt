@@ -24,7 +24,7 @@ class RedisCurationCacheTests {
 
     private val ops = mockk<ValueOperations<String, String>>()
     private val redis = mockk<StringRedisTemplate> { every { opsForValue() } returns ops }
-    private val cache = RedisCurationCache(redis, jacksonObjectMapper())
+    private val cache = RedisCurationCache(RedisJsonCache(redis, jacksonObjectMapper()))
 
     private val coordinate = GridCoordinate.of(37.5665, 126.978)
     private val key = "curation:weather:v2:37.57:126.98"

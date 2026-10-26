@@ -34,7 +34,35 @@ internal data class CachedCurationV2(
         val albumType: String? = null,
         val releaseDate: String? = null,
         val spotifyUrl: String? = null,
-    )
+    ) {
+        fun toDomain(): Track = Track(
+            id = id,
+            title = title,
+            artist = artist,
+            mbid = mbid,
+            imageUrl = imageUrl,
+            thumbnailUrl = thumbnailUrl,
+            albumTitle = albumTitle,
+            albumType = albumType,
+            releaseDate = releaseDate,
+            spotifyUrl = spotifyUrl,
+        )
+
+        companion object {
+            fun from(track: Track): CachedTrack = CachedTrack(
+                id = track.id,
+                title = track.title,
+                artist = track.artist,
+                mbid = track.mbid,
+                imageUrl = track.imageUrl,
+                thumbnailUrl = track.thumbnailUrl,
+                albumTitle = track.albumTitle,
+                albumType = track.albumType,
+                releaseDate = track.releaseDate,
+                spotifyUrl = track.spotifyUrl,
+            )
+        }
+    }
 
     /** @throws IllegalArgumentException 알 수 없는 날씨 상태 값 (캐시 Miss로 처리된다) */
     fun toDomain(): WeatherCuration = WeatherCuration(
@@ -45,20 +73,7 @@ internal data class CachedCurationV2(
             description = weather.description,
             iconCode = weather.iconCode,
         ),
-        tracks = tracks.map {
-            Track(
-                id = it.id,
-                title = it.title,
-                artist = it.artist,
-                mbid = it.mbid,
-                imageUrl = it.imageUrl,
-                thumbnailUrl = it.thumbnailUrl,
-                albumTitle = it.albumTitle,
-                albumType = it.albumType,
-                releaseDate = it.releaseDate,
-                spotifyUrl = it.spotifyUrl,
-            )
-        },
+        tracks = tracks.map(CachedTrack::toDomain),
     )
 
     companion object {
@@ -70,20 +85,7 @@ internal data class CachedCurationV2(
                 description = curation.weather.description,
                 iconCode = curation.weather.iconCode,
             ),
-            tracks = curation.tracks.map {
-                CachedTrack(
-                    id = it.id,
-                    title = it.title,
-                    artist = it.artist,
-                    mbid = it.mbid,
-                    imageUrl = it.imageUrl,
-                    thumbnailUrl = it.thumbnailUrl,
-                    albumTitle = it.albumTitle,
-                    albumType = it.albumType,
-                    releaseDate = it.releaseDate,
-                    spotifyUrl = it.spotifyUrl,
-                )
-            },
+            tracks = curation.tracks.map(CachedTrack::from),
         )
     }
 }

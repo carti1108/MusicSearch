@@ -8,3 +8,10 @@ lastfm:
 spotify:
   client-id: test-spotify-client-id
   client-secret: test-spotify-client-secret
+
+# 테스트는 홈 폴더 카탈로그를 쓰지 않고, 기동 시 수집·주간 스케줄로 외부 API를 부르지 않는다
+recommendation:
+  catalog-path: build/test-catalog/catalog.db
+  refresh:
+    on-startup: false
+    cron: "-"

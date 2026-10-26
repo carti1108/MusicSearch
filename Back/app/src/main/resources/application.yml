@@ -31,9 +31,17 @@ management:
       exposure:
         include: health # 상태 확인 URL만 외부 공개
 
-# 추천 소스 선택 (ADR-0002): 이 값에 맞는 TrackRecommender 어댑터가 등록된다
+# 추천 소스 선택 (ADR-0002): 이 값에 맞는 TrackRecommender 어댑터가 등록된다 (lastfm | catalog)
 curation:
   recommender: lastfm
+
+# 자체 추천 엔진 (REC-001). 값을 생략하면 RecommendationProperties의 기본값(정책 값)을 쓴다
+recommendation:
+  # SQLite 카탈로그 파일. git 밖 사용자 폴더 (백업은 파일 복사)
+  catalog-path: ${RECOMMENDATION_CATALOG_PATH:${user.home}/.musicsearch/catalog.db}
+  refresh:
+    cron: "0 0 4 * * MON" # 매주 월요일 04:00
+    on-startup: true # 마지막 수집이 7일보다 오래됐으면 기동 시 백그라운드 수집
 
 # 외부 API (COM-005): 키는 .env 또는 환경변수로만 주입
 weather:

@@ -2,6 +2,9 @@ package com.musicsearch.back.config
 
 import com.musicsearch.back.domain.curation.CurateMusicForWeatherUseCase
 import com.musicsearch.back.domain.curation.CurationCache
+import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
+import com.musicsearch.back.domain.curation.SimilarTracksCache
+import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import com.musicsearch.back.domain.track.TrackRecommender
 import com.musicsearch.back.domain.weather.WeatherRepository
@@ -25,4 +28,11 @@ class CurationConfiguration {
         cache: CurationCache,
     ): CurateMusicForWeatherUseCase =
         CurateMusicForWeatherUseCase(weatherRepository, trackRecommender, metadataEnricher, cache)
+
+    @Bean
+    fun findSimilarTracksUseCase(
+        recommender: SimilarTrackRecommender,
+        metadataEnricher: TrackMetadataEnricher,
+        cache: SimilarTracksCache,
+    ): FindSimilarTracksUseCase = FindSimilarTracksUseCase(recommender, metadataEnricher, cache)
 }

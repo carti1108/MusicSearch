@@ -49,7 +49,7 @@ private fun Weather.toResponse() = WeatherResponse(
     iconCode = iconCode,
 )
 
-private fun Track.toResponse() = TrackResponse(
+internal fun Track.toResponse() = TrackResponse(
     id = id,
     mbid = mbid,
     title = title,

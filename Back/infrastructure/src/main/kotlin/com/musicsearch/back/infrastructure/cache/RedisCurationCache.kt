@@ -1,53 +1,35 @@
 package com.musicsearch.back.infrastructure.cache
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.musicsearch.back.domain.curation.CurationCache
 import com.musicsearch.back.domain.curation.GridCoordinate
 import com.musicsearch.back.domain.curation.WeatherCuration
 import org.slf4j.LoggerFactory
-import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.stereotype.Component
 import java.time.Duration
 
 /**
  * Redis 어댑터: 도메인 포트 [CurationCache]의 구현체 (ADR-0002, WTR-006).
  *
- * fail-open: Redis 장애나 읽을 수 없는 값은 모두 Cache Miss로, 저장 실패는 경고 로그만 남기고 무시한다.
- * 그래서 UseCase는 Redis 장애를 신경 쓰지 않는다.
+ * fail-open은 [RedisJsonCache]가 맡는다. 그래서 UseCase는 Redis 장애를 신경 쓰지 않는다.
  */
 @Component
 class RedisCurationCache(
-    private val redis: StringRedisTemplate,
-    private val objectMapper: ObjectMapper,
+    private val cache: RedisJsonCache,
 ) : CurationCache {
 
     override fun get(coordinate: GridCoordinate): WeatherCuration? {
-        val key = keyOf(coordinate)
-        val json = try {
-            redis.opsForValue().get(key)
-        } catch (e: RuntimeException) {
-            log.warn("캐시 조회 실패, Miss로 처리: {}", e.javaClass.simpleName)
-            return null
-        } ?: return null
-
+        val cached = cache.get(keyOf(coordinate), CachedCurationV2::class.java) ?: return null
         return try {
-            objectMapper.readValue(json, CachedCurationV2::class.java).toDomain()
-        } catch (e: Exception) {
-            // 형식이 맞지 않는 값은 읽지 않는다. TTL이 지나면 사라진다
+            cached.toDomain()
+        } catch (e: IllegalArgumentException) {
+            // 알 수 없는 날씨 상태 값 등. TTL이 지나면 사라진다
             log.warn("캐시 값을 읽을 수 없어 Miss로 처리: {}", e.javaClass.simpleName)
             null
         }
     }
 
-    override fun put(coordinate: GridCoordinate, curation: WeatherCuration, ttl: Duration) {
-        try {
-            val json = objectMapper.writeValueAsString(CachedCurationV2.from(curation))
-            redis.opsForValue().set(keyOf(coordinate), json, ttl)
-        } catch (e: Exception) {
-            // Redis 예외(RuntimeException)뿐 아니라 JSON 변환 예외(검사 예외)도 저장 실패로 보고 무시한다
-            log.warn("캐시 저장 실패, 무시: {}", e.javaClass.simpleName)
-        }
-    }
+    override fun put(coordinate: GridCoordinate, curation: WeatherCuration, ttl: Duration) =
+        cache.put(keyOf(coordinate), CachedCurationV2.from(curation), ttl)
 
     private fun keyOf(coordinate: GridCoordinate): String = "$KEY_PREFIX${coordinate.cacheKey()}"
 
