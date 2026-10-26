@@ -5,6 +5,7 @@
 ---
 
 ## 2026-10-26
+- **`REC-001` 수정: 가져오기에서 곡이 아닌 제목(Bonus Tracks, Disc 1, Intro 등) 제외** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`REC-001` 수정: Discogs 선택 기준에 공식 발매만·아티스트당 상위 100곡 추가, 실린 발매 수를 인기도로** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`REC-001` 수정: Discogs 동명이인 구분 번호까지 비교** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 번호가 붙은 아티스트는 시드에 `이름 (번호)`로 적었을 때만 채택.
 - **`REC-001` 수정: 카탈로그 기본 수집원을 Discogs 공식 덤프(CC0) 일괄 적재로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0011](../adr/ADR-0011-discogs-dump-catalog-import.md))

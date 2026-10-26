@@ -10,6 +10,7 @@ import kotlin.math.ln
  * 원본(덤프)에서 선택 기준에 맞는 곡만 카탈로그로 옮긴다 (REC-001 3절, ADR-0011).
  *
  * 원본 형식·선택 기준·저장소는 모두 포트라 이 클래스는 Discogs도 SQLite도 모른다.
+ * - 곡이 아닌 제목([TrackTitleRules])은 건너뛴다.
  * - 같은 곡(정규화 키)은 장르를 합치고 가장 이른 발매일을 남긴다.
  * - 곡이 실린 발매 수를 세어, 아티스트당 상위 [maxTracksPerArtist]곡만 남기고 그 수로 인기도(0~1)를 정한다.
  * - 이미 있는 곡의 ID·ISRC는 그대로 두고, 인기도는 기존 값(차트)과 큰 쪽을 쓴다.
@@ -41,7 +42,8 @@ class ImportCatalogUseCase(
             for (track in release.tracks) {
                 val sourceArtist = track.artists.ifEmpty { release.artists }.firstOrNull() ?: continue
                 val artist = sourceArtist.name.trim()
-                if (track.title.isBlank() || artist.isBlank() || !selection.accepts(sourceArtist, release)) continue
+                if (track.title.isBlank() || TrackTitleRules.isNotSong(track.title)) continue
+                if (artist.isBlank() || !selection.accepts(sourceArtist, release)) continue
                 val key = TrackKey.of(track.title, artist)
                 val id = idByKey.getOrPut(key) { "key:$key" }
                 byId[id] = byId[id]?.merge(genres, release.releaseDate) ?: newTrack(id, track.title, artist, genres, release.releaseDate)

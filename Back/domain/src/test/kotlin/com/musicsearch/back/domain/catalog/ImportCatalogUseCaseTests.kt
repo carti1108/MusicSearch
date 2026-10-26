@@ -197,8 +197,8 @@ class ImportCatalogUseCaseTests {
     }
 
     @Test
-    fun `곡명이 빈 트랙은 건너뛴다`() {
-        useCase.execute(source(release(listOf("IU"), listOf(SourceTrack(" "), SourceTrack("밤편지")))))
+    fun `곡명이 비었거나 곡이 아닌 제목인 트랙은 건너뛴다`() {
+        useCase.execute(source(release(listOf("IU"), listOf(SourceTrack(" "), SourceTrack("Bonus Tracks"), SourceTrack("Intro"), SourceTrack("밤편지")))))
 
         assertEquals(1, catalog.tracks.size)
     }
