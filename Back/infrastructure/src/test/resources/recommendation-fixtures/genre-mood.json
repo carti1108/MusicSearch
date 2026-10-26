@@ -1,0 +1,5 @@
+{
+  "moods": ["calm", "bright", "energetic", "dreamy", "dark"],
+  "categories": {"indie": {"calm": 0.6, "bright": 0.4}, "rock": {"energetic": 1.0}},
+  "overrides": {"Dream Pop": {"dreamy": 1.0}}
+}

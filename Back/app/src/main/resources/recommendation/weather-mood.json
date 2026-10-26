@@ -1,0 +1,14 @@
+{
+  "conditions": {
+    "THUNDERSTORM": {"dark": 1.0},
+    "DRIZZLE": {"calm": 1.0},
+    "RAIN": {"calm": 1.0},
+    "SNOW": {"warm": 1.0},
+    "ATMOSPHERE": {"dreamy": 1.0},
+    "CLEAR": {"bright": 1.0},
+    "CLOUDS": {"calm": 1.0},
+    "UNKNOWN": {"bright": 1.0}
+  },
+  "temperature": [],
+  "timeOfDay": []
+}
