@@ -7,6 +7,7 @@
 - 표 검토 문서: `Docs/superpowers/specs/2026-10-25-recommendation-tables-review.md`
 - 학습 가이드 (완료): `Docs/superpowers/specs/2026-10-26-own-recommendation-engine-learning-guide.md`
 - **🌟 새 적재 계획 (Discogs 덤프 일괄 적재 & 커스텀 DB 전환)**: `Docs/superpowers/plans/2026-10-26-discogs-bulk-import-and-custom-db-plan.md`
+- **🔎 최신 (시뮬 확인 결과, 다음 작업)**: `Docs/superpowers/plans/2026-10-26-simulator-check-findings-handoff.md` — 이미지 누락(백엔드) → 디깅 iOS 전환(#7)
 
 ## 현재 상태 (2026-10-26 업데이트)
 
