@@ -35,8 +35,9 @@ class ImportCatalogUseCase(
             val genres = release.genres.map { it.trim().lowercase(Locale.ROOT) }.filter { it.isNotEmpty() }.toSet()
             var picked = false
             for (track in release.tracks) {
-                val artist = (track.artists.ifEmpty { release.artists }).firstOrNull()?.trim().orEmpty()
-                if (track.title.isBlank() || artist.isBlank() || !selection.accepts(artist, release)) continue
+                val sourceArtist = track.artists.ifEmpty { release.artists }.firstOrNull() ?: continue
+                val artist = sourceArtist.name.trim()
+                if (track.title.isBlank() || artist.isBlank() || !selection.accepts(sourceArtist, release)) continue
                 picked = true
                 val key = TrackKey.of(track.title, artist)
                 val id = idByKey.getOrPut(key) { "key:$key" }

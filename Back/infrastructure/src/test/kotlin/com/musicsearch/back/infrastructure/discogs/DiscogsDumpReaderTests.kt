@@ -1,5 +1,6 @@
 package com.musicsearch.back.infrastructure.discogs
 
+import com.musicsearch.back.domain.catalog.SourceArtist
 import com.musicsearch.back.domain.catalog.SourceRelease
 import com.musicsearch.back.domain.catalog.SourceTrack
 import org.junit.jupiter.api.io.TempDir
@@ -52,11 +53,14 @@ class DiscogsDumpReaderTests {
     fun `발매의 아티스트 장르 스타일 발매일과 실제 곡만 읽는다`() {
         val first = readAll(write("dump.xml")).first()
 
-        assertEquals(listOf("Daft Punk"), first.artists) // 동명이인 구분 접미어 제거, extraartists 무시
+        assertEquals(listOf(SourceArtist("Daft Punk", variant = "2")), first.artists) // 구분 번호는 따로, extraartists 무시
         assertEquals(setOf("Electronic", "Funk / Soul", "Disco", "Synth-pop"), first.genres)
         assertEquals("2013-05-17", first.releaseDate)
         assertEquals(
-            listOf(SourceTrack("Give Life Back to Music"), SourceTrack("Get Lucky", listOf("Daft Punk", "Pharrell Williams"))),
+            listOf(
+                SourceTrack("Give Life Back to Music"),
+                SourceTrack("Get Lucky", listOf(SourceArtist("Daft Punk", variant = "2"), SourceArtist("Pharrell Williams"))),
+            ),
             first.tracks, // 헤딩과 빈 제목 제외
         )
     }
@@ -66,7 +70,7 @@ class DiscogsDumpReaderTests {
         val releases = readAll(write("dump.xml"))
 
         assertEquals("1998-06", releases[1].releaseDate)
-        assertEquals(listOf("Beyoncé"), releases[1].tracks.single().artists)
+        assertEquals(listOf(SourceArtist("Beyoncé")), releases[1].tracks.single().artists)
         assertEquals(null, releases[2].releaseDate)
     }
 
@@ -77,6 +81,6 @@ class DiscogsDumpReaderTests {
 
     @Test
     fun `limit을 주면 앞에서부터 그만큼만 읽는다`() {
-        assertEquals(listOf(listOf("Daft Punk")), readAll(write("dump.xml"), limit = 1).map { it.artists })
+        assertEquals(listOf("Daft Punk"), readAll(write("dump.xml"), limit = 1).flatMap { it.artists }.map { it.name })
     }
 }

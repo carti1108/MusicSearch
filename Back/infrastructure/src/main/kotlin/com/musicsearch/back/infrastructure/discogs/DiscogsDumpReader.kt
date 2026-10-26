@@ -1,6 +1,7 @@
 package com.musicsearch.back.infrastructure.discogs
 
 import com.musicsearch.back.domain.catalog.CatalogImportSource
+import com.musicsearch.back.domain.catalog.SourceArtist
 import com.musicsearch.back.domain.catalog.SourceRelease
 import com.musicsearch.back.domain.catalog.SourceTrack
 import java.io.BufferedInputStream
@@ -16,7 +17,8 @@ import javax.xml.stream.XMLStreamReader
  * Discogs 월간 덤프(`discogs_YYYYMMDD_releases.xml(.gz)`, CC0) 리더 (ADR-0011).
  *
  * 수십 GB XML이라 StAX로 한 발매씩 흘려보낸다. 읽는 것은 발매 아티스트, 장르·스타일, 발매일, 트랙(곡명, 트랙별 아티스트)뿐이다.
- * Discogs 고유 표기는 여기서 지운다: 동명이인 구분 접미어(` (2)`), 이름 변형 표시(끝의 `*`), 알 수 없는 월일(`-00`).
+ * Discogs 고유 표기는 여기서 정리한다: 동명이인 구분 번호(` (2)`)는 [SourceArtist.variant]로 떼어 내고,
+ * 이름 변형 표시(끝의 `*`)와 알 수 없는 월일(`-00`)은 지운다.
  * 헤딩·인덱스 트랙과 제목이 빈 트랙은 건너뛴다. 저장소는 모른다.
  */
 class DiscogsDumpReader(private val dumpPath: Path) : CatalogImportSource {
@@ -78,21 +80,21 @@ class DiscogsDumpReader(private val dumpPath: Path) : CatalogImportSource {
     }
 
     private class ReleaseBuilder {
-        val artists = mutableListOf<String>()
+        val artists = mutableListOf<SourceArtist>()
         val genres = linkedSetOf<String>()
         var releaseDate: String? = null
         val tracks = mutableListOf<SourceTrack>()
 
-        fun build() = SourceRelease(artists.filter { it.isNotEmpty() }, genres, releaseDate, tracks)
+        fun build() = SourceRelease(artists.filter { it.name.isNotEmpty() }, genres, releaseDate, tracks)
     }
 
     private class TrackBuilder {
         var title = ""
         var type = ""
-        val artists = mutableListOf<String>()
+        val artists = mutableListOf<SourceArtist>()
 
         fun build(): SourceTrack? =
-            if (title.isBlank() || type in SKIPPED_TYPES) null else SourceTrack(title, artists.filter { it.isNotEmpty() })
+            if (title.isBlank() || type in SKIPPED_TYPES) null else SourceTrack(title, artists.filter { it.name.isNotEmpty() })
     }
 
     private fun open(): InputStream {
@@ -119,10 +121,14 @@ class DiscogsDumpReader(private val dumpPath: Path) : CatalogImportSource {
         const val TRACK_TYPE = "releases/release/tracklist/track/type_"
         const val TRACK_ARTIST = "releases/release/tracklist/track/artists/artist/name"
         val SKIPPED_TYPES = setOf("heading", "index")
-        val DISAMBIGUATION = Regex("""\s+\(\d+\)$""")
+        val DISAMBIGUATION = Regex("""^(.*?)\s+\((\d+)\)$""")
         val UNKNOWN_DATE_PART = Regex("""(-00)+$""")
 
-        fun cleanArtist(name: String): String = name.trim().removeSuffix("*").replace(DISAMBIGUATION, "").trim()
+        fun cleanArtist(raw: String): SourceArtist {
+            val name = raw.trim().removeSuffix("*").trim()
+            val match = DISAMBIGUATION.find(name) ?: return SourceArtist(name)
+            return SourceArtist(match.groupValues[1].trim(), match.groupValues[2])
+        }
 
         fun cleanDate(value: String): String? = value.replace(UNKNOWN_DATE_PART, "").takeIf { it.isNotEmpty() && it != "0000" }
     }

@@ -41,6 +41,13 @@ class ImportCatalogUseCaseTests {
         tracks: List<SourceTrack>,
         genres: Set<String> = setOf("Electronic", "House"),
         releaseDate: String? = "2013-05-17",
+    ) = SourceRelease(artists.map { SourceArtist(it) }, genres, releaseDate, tracks)
+
+    private fun releaseOf(
+        artists: List<SourceArtist>,
+        tracks: List<SourceTrack>,
+        genres: Set<String> = setOf("Electronic", "House"),
+        releaseDate: String? = "2013-05-17",
     ) = SourceRelease(artists, genres, releaseDate, tracks)
 
     private fun source(vararg releases: SourceRelease) = object : CatalogImportSource {
@@ -87,13 +94,32 @@ class ImportCatalogUseCaseTests {
             source(
                 release(
                     listOf("Various"),
-                    listOf(SourceTrack("Get Lucky", listOf("Daft Punk")), SourceTrack("Someone Else's Song", listOf("Stranger"))),
+                    listOf(SourceTrack("Get Lucky", listOf(SourceArtist("Daft Punk"))), SourceTrack("Someone Else's Song", listOf(SourceArtist("Stranger")))),
                 ),
             ),
         )
 
         assertEquals(listOf("Get Lucky"), catalog.tracks.values.map { it.title })
         assertEquals("Daft Punk", catalog.tracks.values.single().artist)
+    }
+
+    @Test
+    fun `구분 번호가 붙은 동명이인은 시드에 번호까지 적었을 때만 옮긴다`() {
+        val selection = ImportCatalogUseCase(
+            SeedArtistSelection(listOf("Phoenix", "Dave (69)")), catalog, reloader, Clock.fixed(now, ZoneOffset.UTC),
+        )
+
+        selection.execute(
+            source(
+                releaseOf(listOf(SourceArtist("Phoenix")), listOf(SourceTrack("Lisztomania"))),
+                releaseOf(listOf(SourceArtist("Phoenix", variant = "8")), listOf(SourceTrack("Other Phoenix Song"))),
+                releaseOf(listOf(SourceArtist("Dave")), listOf(SourceTrack("Wrong Dave Song"))),
+                releaseOf(listOf(SourceArtist("Dave", variant = "69")), listOf(SourceTrack("Starlight"))),
+            ),
+        )
+
+        assertEquals(setOf("Lisztomania", "Starlight"), catalog.tracks.values.map { it.title }.toSet())
+        assertEquals("Dave", catalog.tracks.values.single { it.title == "Starlight" }.artist) // 저장 이름에는 번호가 없다
     }
 
     @Test

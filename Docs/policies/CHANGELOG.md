@@ -5,6 +5,7 @@
 ---
 
 ## 2026-10-26
+- **`REC-001` 수정: Discogs 동명이인 구분 번호까지 비교** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 번호가 붙은 아티스트는 시드에 `이름 (번호)`로 적었을 때만 채택.
 - **`REC-001` 수정: 카탈로그 기본 수집원을 Discogs 공식 덤프(CC0) 일괄 적재로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0011](../adr/ADR-0011-discogs-dump-catalog-import.md))
   - 선택 기준은 시드 아티스트(교체 가능한 규칙), 가져오기는 수동, 덤프 앞 N개만 읽는 빠른 확인 모드.
   - 기존 API 수집(Apple 차트·iTunes·MusicBrainz)은 보조·수동으로, 기동 시·주간 자동 수집은 기본 꺼짐.

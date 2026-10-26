@@ -192,7 +192,9 @@ class RecommendationConfiguration(
     fun itunesArtistTrackSource(restClientBuilder: RestClient.Builder, seedArtists: SeedArtistsTable): ITunesArtistTrackSource {
         val apple = properties.apple
         return ITunesArtistTrackSource(
-            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry, seedArtists.artists, apple.perArtist, apple.minInterval,
+            // iTunes 검색어에는 Discogs 구분 번호(`Dave (69)`의 `(69)`)를 넣지 않는다
+            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry,
+            seedArtists.artists.map { it.replace(Regex("""\s+\(\d+\)$"""), "") }, apple.perArtist, apple.minInterval,
         )
     }
 

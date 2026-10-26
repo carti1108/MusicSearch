@@ -8,12 +8,27 @@ import com.musicsearch.back.domain.recommendation.TrackKey
  */
 fun interface ImportSelection {
     /** @param artist 그 곡의 아티스트(트랙별 아티스트가 없으면 발매 아티스트) */
-    fun accepts(artist: String, release: SourceRelease): Boolean
+    fun accepts(artist: SourceArtist, release: SourceRelease): Boolean
 }
 
-/** 시드 아티스트(`seed-artists.json`)의 곡만. 아티스트 이름은 정규화 키로 비교한다 */
+/**
+ * 시드 아티스트(`seed-artists.json`)의 곡만 (REC-001 3절). 이름은 정규화 키로 비교한다.
+ *
+ * 동명이인: 시드 `Phoenix`는 구분 값이 없는 아티스트만 잡는다. 구분 값이 붙은 아티스트가 원하는 쪽이면
+ * 시드에 `Dave (69)`처럼 구분 값까지 적는다.
+ */
 class SeedArtistSelection(seedArtists: Collection<String>) : ImportSelection {
-    private val seedKeys: Set<String> = seedArtists.map(TrackKey::ofArtist).toSet()
+    private val seeds: Set<Pair<String, String?>> = seedArtists.map(::parse).toSet()
 
-    override fun accepts(artist: String, release: SourceRelease): Boolean = TrackKey.ofArtist(artist) in seedKeys
+    override fun accepts(artist: SourceArtist, release: SourceRelease): Boolean =
+        (TrackKey.ofArtist(artist.name) to artist.variant) in seeds
+
+    private fun parse(seed: String): Pair<String, String?> {
+        val match = VARIANT.find(seed.trim())
+        return if (match == null) TrackKey.ofArtist(seed) to null else TrackKey.ofArtist(match.groupValues[1]) to match.groupValues[2]
+    }
+
+    private companion object {
+        val VARIANT = Regex("""^(.*?)\s+\((\d+)\)$""")
+    }
 }
