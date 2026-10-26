@@ -1,5 +1,6 @@
 package com.musicsearch.back.domain.recommendation
 
+import java.util.PriorityQueue
 import kotlin.math.ln
 import kotlin.random.Random
 
@@ -21,12 +22,19 @@ class TrackSelector(
     private val random: Random,
 ) {
     fun select(candidates: List<Scored>, limit: Int, exclude: Set<String> = emptySet()): List<CatalogTrack> {
-        val pool = candidates
-            .filter { it.score > 0.0 && it.track.id !in exclude }
-            .sortedByDescending { it.score }
-            .take(settings.candidatePoolSize)
+        val pool = topByScore(candidates.filter { it.score > 0.0 && it.track.id !in exclude }, settings.candidatePoolSize)
         val ordered = if (settings.randomize) weightedShuffle(pool) else pool
         return pickWithArtistCap(ordered, limit)
+    }
+
+    // 카탈로그 전체(약 5만 곡)를 정렬하지 않고 크기 [size]의 최소 힙으로 상위만 남긴다 (REC-001 응답 50ms 목표)
+    private fun topByScore(candidates: List<Scored>, size: Int): List<Scored> {
+        val heap = PriorityQueue<Scored>(size + 1, compareBy { it.score })
+        for (candidate in candidates) {
+            heap.add(candidate)
+            if (heap.size > size) heap.poll()
+        }
+        return heap.sortedByDescending { it.score }
     }
 
     private fun weightedShuffle(pool: List<Scored>): List<Scored> =
