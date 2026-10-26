@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 @ActiveProfiles("test")
 class ExternalApiPropertiesTests(
     @Autowired private val weather: WeatherProperties,
-    @Autowired private val lastFm: LastFmProperties,
     @Autowired private val spotify: SpotifyProperties,
 ) {
 
@@ -18,9 +17,6 @@ class ExternalApiPropertiesTests(
     fun `yml 설정이 타입이 있는 객체로 바인딩된다`() {
         assertEquals("https://api.openweathermap.org", weather.baseUrl)
         assertEquals("test-weather-key", weather.apiKey)
-
-        assertEquals("https://ws.audioscrobbler.com", lastFm.baseUrl)
-        assertEquals("test-lastfm-key", lastFm.apiKey)
 
         assertEquals("https://accounts.spotify.com", spotify.accountsUrl)
         assertEquals("https://api.spotify.com", spotify.apiUrl)

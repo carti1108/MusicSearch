@@ -14,13 +14,6 @@ class WeatherProperties(
 )
 
 @Validated
-@ConfigurationProperties(prefix = "lastfm")
-class LastFmProperties(
-    @field:NotBlank val baseUrl: String,
-    @field:NotBlank val apiKey: String,
-)
-
-@Validated
 @ConfigurationProperties(prefix = "spotify")
 class SpotifyProperties(
     @field:NotBlank val accountsUrl: String,

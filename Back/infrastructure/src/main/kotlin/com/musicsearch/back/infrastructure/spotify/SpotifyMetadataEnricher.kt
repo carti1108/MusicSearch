@@ -136,7 +136,7 @@ class SpotifyMetadataEnricher internal constructor(
         return item.artists.any { it.name?.normalized() == expected }
     }
 
-    // Last.fm은 참여 가수를 가수명 한 줄에 붙이고("A feat. B") Spotify는 가수를 목록으로 따로 준다.
+    // 추천 곡은 참여 가수를 가수명 한 줄에 붙이고("A feat. B") Spotify는 가수를 목록으로 따로 준다.
     // 그래서 feat. 이후를 제거한 주 가수명으로 비교한다. 별칭 차이(Musiq / Musiq Soulchild)는 오탐 방지를 위해 허용하지 않는다
     private fun primaryArtist(original: String): String = original.replace(FEATURING, "").normalized()
 

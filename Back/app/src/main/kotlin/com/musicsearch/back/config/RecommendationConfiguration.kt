@@ -56,7 +56,7 @@ import kotlin.random.Random
  * 자체 추천 엔진 조립 (REC-001, ADR-0010). 도메인은 Spring을 모르므로 여기서 직접 만든다.
  *
  * 어떤 저장소·표·외부 API를 쓸지는 이 파일과 [RecommendationProperties]만 안다.
- * 날씨 추천 포트는 `curation.recommender=catalog`일 때만 이 엔진으로 바뀐다.
+ * 날씨 추천 포트는 이 엔진이 기본이다(`curation.recommender`가 없거나 `catalog`).
  */
 @Configuration
 class RecommendationConfiguration(
@@ -151,7 +151,7 @@ class RecommendationConfiguration(
     fun trackSelector(settings: RecommendationSettings) = TrackSelector(settings, Random.Default)
 
     @Bean
-    @ConditionalOnProperty(name = ["curation.recommender"], havingValue = "catalog")
+    @ConditionalOnProperty(name = ["curation.recommender"], havingValue = "catalog", matchIfMissing = true)
     fun catalogWeatherRecommender(
         snapshots: CatalogSnapshotHolder,
         moodMapper: WeatherMoodMapper,

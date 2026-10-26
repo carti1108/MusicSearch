@@ -139,11 +139,11 @@ class WeatherCurationApiTests {
 
     @Test
     fun `곡 조회 실패는 502 TRACKS_UNAVAILABLE`() {
-        tracksFailure = SourceUnavailableException(SourceKind.TRACKS, "lastfm", "정제 후 0곡")
+        tracksFailure = SourceUnavailableException(SourceKind.TRACKS, "catalog-weather", "날씨 무드에 맞는 곡 없음")
 
         val body = expectError(validRequest(), 502, "TRACKS_UNAVAILABLE", "추천 곡을 불러오지 못했습니다.")
 
-        assertFalse(body.contains("lastfm") || body.contains("정제"), "내부 사정이 노출됨: $body")
+        assertFalse(body.contains("catalog-weather") || body.contains("무드"), "내부 사정이 노출됨: $body")
     }
 
     @Test

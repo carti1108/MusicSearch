@@ -31,9 +31,9 @@ management:
       exposure:
         include: health # 상태 확인 URL만 외부 공개
 
-# 추천 소스 선택 (ADR-0002): 이 값에 맞는 TrackRecommender 어댑터가 등록된다 (lastfm | catalog)
+# 추천 소스 선택 (ADR-0002, ADR-0010): 날씨 추천은 자체 엔진(catalog)이 기본이다
 curation:
-  recommender: lastfm
+  recommender: catalog
 
 # 자체 추천 엔진 (REC-001). 값을 생략하면 RecommendationProperties의 기본값(정책 값)을 쓴다
 recommendation:
@@ -50,10 +50,6 @@ recommendation:
 weather:
   base-url: https://api.openweathermap.org
   api-key: ${OPENWEATHERMAP_API_KEY:}
-
-lastfm:
-  base-url: https://ws.audioscrobbler.com
-  api-key: ${LASTFM_API_KEY:}
 
 spotify:
   accounts-url: https://accounts.spotify.com

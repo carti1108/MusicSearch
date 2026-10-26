@@ -75,7 +75,7 @@ class SpotifyMetadataEnricherTests {
     fun `가수가 일치하면 이미지 앨범 발매일을 채우고 id 제목 가수는 유지한다`() {
         respondTo { found(artist = "Adele").createResponse(it) }
 
-        val original = track("Hello", "Adele", imageUrl = "https://lastfm/xl.png")
+        val original = track("Hello", "Adele", imageUrl = "https://source/xl.png")
         val enriched = enricher().enrich(listOf(original)).single()
 
         assertEquals(
@@ -146,10 +146,10 @@ class SpotifyMetadataEnricherTests {
             "Adele feat. A feat. B", // 처음 feat.부터 끝까지 제거
         ],
     )
-    fun `feat 표기가 붙은 가수는 주 가수명으로 비교해 채택한다`(lastFmArtist: String) {
+    fun `feat 표기가 붙은 가수는 주 가수명으로 비교해 채택한다`(sourceArtist: String) {
         respondTo { found(artist = "Adele").createResponse(it) }
 
-        val enriched = enricher().enrich(listOf(track("Hello", lastFmArtist))).single()
+        val enriched = enricher().enrich(listOf(track("Hello", sourceArtist))).single()
 
         assertEquals("https://i/640.jpg", enriched.imageUrl)
     }

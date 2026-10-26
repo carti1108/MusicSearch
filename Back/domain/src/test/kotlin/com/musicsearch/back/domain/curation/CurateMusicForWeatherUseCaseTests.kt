@@ -62,7 +62,7 @@ class CurateMusicForWeatherUseCaseTests {
 
     @Test
     fun `곡 추천이 실패하면 예외가 그대로 올라가고 저장하지 않는다`() {
-        recommender.failure = SourceUnavailableException(SourceKind.TRACKS, "lastfm", "정제 후 0곡")
+        recommender.failure = SourceUnavailableException(SourceKind.TRACKS, "catalog-weather", "날씨 무드에 맞는 곡 없음")
 
         assertFailsWith<SourceUnavailableException> { useCase().execute(37.5665, 126.978) }
         assertTrue(cache.saved.isEmpty())
