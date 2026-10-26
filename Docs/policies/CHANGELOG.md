@@ -5,6 +5,8 @@
 ---
 
 ## 2026-10-26
+- **`REC-001` 수정: 초기 카탈로그 약 5만 곡 → 약 8천 곡 (iTunes 아티스트당 10곡)** ([REC-001](./REC/REC-001-recommendation-engine.md))
+  - 초기 적재 약 2일 → 약 10시간. 동작을 확인한 뒤 설정값으로 확장한다.
 - **`REC-001` 수정: 장르 출처에서 아티스트 장르 제거, 장르 직접 지정 표(`track-genres.json`) 추가** ([REC-001](./REC/REC-001-recommendation-engine.md))
   - 장르 순서: 직접 지정 → MusicBrainz 곡 장르 → Apple 장르. 대분류는 수동 매핑(MusicBrainz API는 장르 상하위 관계를 주지 않음).
   - 디깅 시드 해석: 카탈로그 일치 곡 → 직접 지정 → MusicBrainz 곡 장르 실시간 조회(재시도 없음) → 실패.

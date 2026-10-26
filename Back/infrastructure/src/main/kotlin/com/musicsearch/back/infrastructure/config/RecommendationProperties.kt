@@ -51,7 +51,8 @@ class RecommendationProperties(
         val chartSize: Int = 100,
         val itunesBaseUrl: String = "https://itunes.apple.com",
         val itunesCountry: String = "us",
-        val perArtist: Int = 50,
+        // 초기 적재 시간을 줄이려고 10곡으로 시작한다(약 10시간). 동작을 확인한 뒤 늘린다 (REC-001)
+        val perArtist: Int = 10,
         val minInterval: Duration = Duration.ofSeconds(3),
     )
 
