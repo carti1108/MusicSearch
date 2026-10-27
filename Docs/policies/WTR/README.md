@@ -48,7 +48,7 @@ flowchart TD
 | **WTR-008** | 배경 그라데이션/심볼 | 날씨 상태별 배경 그라데이션(0.5초 전환) & iOS 17 심볼 애니메이션 | 맑음: sun pulse, 비: rain variable | [상세보기](./WTR-008-background-gradient-and-symbol-effects.md) |
 | **WTR-009** | 미사용 컴포넌트 정리 | `eyebrowLabel`, `heroTitleLabel` 등 빈 라벨이 차지하는 마진 정리 | 향후 텍스트 바인딩 또는 제거 대상 | [상세보기](./WTR-009-unused-ui-components-cleanup.md) |
 | **WTR-010** | 추천 곡 식별자 | ISRC 우선 id(`isrc:`), 없으면 정규화 키(`key:곡명\|아티스트`), 20곡 이하 허용, 0곡이면 실패(캐시 안 함) | 요청마다 같은 곡은 같은 id | [상세보기](./WTR-010-lastfm-track-normalization-and-identity.md) |
-| **WTR-011** | 곡 이미지·링크 보강 | 고른 앱의 어댑터로 이미지·곡 링크, 없으면 검색 링크. 이미지는 선택 값(못 찾은 곡도 응답). Spotify는 가수 일치 검증·3초 상한 | 이미지 없는 곡은 플레이스홀더, 곡 수는 그대로 | [상세보기](./WTR-011-spotify-metadata-enrichment.md) |
+| **WTR-011** | 곡 이미지·링크 보강 | 고른 앱의 어댑터로 이미지·곡 링크, 없으면 검색 링크. 이미지는 선택 값(못 찾은 곡도 응답). Spotify는 첫 결과 채택·0건이면 제목 꼬리 떼고 재검색·3초 상한 | 이미지 없는 곡은 플레이스홀더, 곡 수는 그대로 | [상세보기](./WTR-011-spotify-metadata-enrichment.md) |
 
 ---
 

@@ -101,7 +101,7 @@ flowchart TD
 - [**WTR-008**](./WTR/WTR-008-background-gradient-and-symbol-effects.md): 날씨 상태별 배경 그라데이션 및 심볼 이펙트
 - [**WTR-009**](./WTR/WTR-009-unused-ui-components-cleanup.md): 미사용 UI 컴포넌트 잔재 정리
 - [**WTR-010**](./WTR/WTR-010-lastfm-track-normalization-and-identity.md): 추천 곡 식별자 규칙 (ISRC 우선 id, 정규화 키, 0곡 실패)
-- [**WTR-011**](./WTR/WTR-011-spotify-metadata-enrichment.md): Spotify 메타데이터 보강 규칙 (가수 일치 검증, 보강 단계 3초 상한)
+- [**WTR-011**](./WTR/WTR-011-spotify-metadata-enrichment.md): 곡 이미지·링크 보강 (고른 앱 기준, Spotify 첫 결과 채택, 보강 단계 3초 상한)
 
 ### 📌 보관함 (`ARC`)
 - [**ARC-001**](./ARC/ARC-001-new-track-input-validation.md): 보관함 신규 트랙 필수 입력값 및 유효성 검증 (메모 500자, 이미지 5MB)

@@ -17,7 +17,7 @@
 | **1단계: 요청** | iOS ➔ BFF | `GET /api/v1/curation/weather?lat={위도}&lon={경도}&app={음악 앱}` **1회 호출** (`app`은 [SET-002](../SET/SET-002-music-app-selection.md), 생략 시 `spotify`) |
 | **2단계: 날씨 조회 및 무드 결정** | BFF ➔ OpenWeatherMap | [WTR-003](./WTR-003-weather-condition-and-temperature.md) 8종 분류, [WTR-004](./WTR-004-weather-to-mood-tag-random-mapping.md) 무드 규칙 표를 서버에서 수행 |
 | **3단계: 카탈로그 추천** | BFF 내부 추천 엔진 | 자체 카탈로그에서 [REC-001](../REC/REC-001-recommendation-engine.md) 규칙으로 **최대 20곡** 선택, 식별자는 [WTR-010](./WTR-010-lastfm-track-normalization-and-identity.md) |
-| **4단계: 이미지·링크 보강** | BFF ➔ 고른 앱의 어댑터 (Spotify Web API 등) | **추천 20곡을 그대로 보강**(못 찾은 곡도 남음), 링크 없는 곡은 검색 링크. [WTR-011](./WTR-011-spotify-metadata-enrichment.md) 규칙 적용 (Spotify는 매칭 검증, 8개 병렬, 3초 상한) |
+| **4단계: 이미지·링크 보강** | BFF ➔ 고른 앱의 어댑터 (Spotify Web API 등) | **추천 20곡을 그대로 보강**(못 찾은 곡도 남음), 링크 없는 곡은 검색 링크. [WTR-011](./WTR-011-spotify-metadata-enrichment.md) 규칙 적용 (Spotify는 첫 결과 채택·0건이면 꼬리 뗀 재검색, 8개 병렬, 3초 상한) |
 | **5단계: 응답** | BFF ➔ iOS | 날씨 요약(`condition`, `temperature`, `cityName`, `description`, `iconCode`: [WTR-003](./WTR-003-weather-condition-and-temperature.md) 정의) + 정제된 **20곡** JSON (iOS `Track` 엔티티와 1:1 호환, 곡 세부 필드는 API 명세 단계에서 확정) |
 
 ### 요청과 응답 스키마
