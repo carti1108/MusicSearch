@@ -12,9 +12,11 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withException
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
+import java.io.IOException
 import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,6 +169,19 @@ class AppleTrackSourcesTests {
         val tracks = itunesSource(listOf(ArtistProfile("Broken"), daftPunk)).fetch()
 
         assertEquals(2, tracks.size)
+    }
+
+    @Test
+    fun `연결 오류는 한 번 다시 시도하고 HTTP 오류는 다시 시도하지 않는다`() {
+        server.expect(requestTo(startsWith("https://itunes.example.com/search"))).andRespond(withException(IOException("timeout")))
+        server.expect(requestTo(startsWith("https://itunes.example.com/search")))
+            .andRespond(withSuccess(itunesBody, MediaType.parseMediaType("text/javascript")))
+        server.expect(requestTo(startsWith("https://itunes.example.com/search"))).andRespond(withStatus(HttpStatus.NOT_FOUND))
+
+        val tracks = itunesSource(listOf(daftPunk, ArtistProfile("Gone"))).fetch()
+
+        assertEquals(2, tracks.size)
+        server.verify() // 404 가수는 한 번만 불렀다
     }
 
     @Test
