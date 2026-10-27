@@ -139,11 +139,11 @@ class AppleTrackSourcesTests {
     }
 
     @Test
-    fun `별칭으로 적힌 곡도 받고 같은 곡의 다른 판은 처음 것만 남긴 뒤 앞에서 perArtist곡만 쓴다`() {
+    fun `별칭으로 적힌 곡도 받고 같은 곡의 다른 판은 처음 자리에 깔끔한 제목으로 합친 뒤 앞에서 perArtist곡만 쓴다`() {
         val body = """
             {"results": [
-              {"kind": "song", "artistName": "The Black Skirts", "trackName": "EVERYTHING", "primaryGenreName": "K-Pop"},
-              {"kind": "song", "artistName": "검정치마", "trackName": "Everything (Live)", "primaryGenreName": "K-Pop"},
+              {"kind": "song", "artistName": "The Black Skirts", "trackName": "EVERYTHING (Remastered)", "primaryGenreName": "K-Pop"},
+              {"kind": "song", "artistName": "검정치마", "trackName": "Everything", "primaryGenreName": "K-Pop"},
               {"kind": "song", "artistName": "검정치마", "trackName": "Antifreeze", "primaryGenreName": "K-Pop"},
               {"kind": "song", "artistName": "검정치마", "trackName": "Hollywood", "primaryGenreName": "K-Pop"}
             ]}
@@ -154,7 +154,8 @@ class AppleTrackSourcesTests {
         val profile = ArtistProfile("검정치마", aliases = setOf("The Black Skirts"), store = "kr")
         val tracks = itunesSource(listOf(profile), perArtist = 2).fetch()
 
-        assertEquals(listOf("EVERYTHING", "Antifreeze"), tracks.map { it.title })
+        assertEquals(listOf("Everything", "Antifreeze"), tracks.map { it.title })
+        assertEquals("The Black Skirts", tracks.first().artist) // 처음 나온 판의 가수 표기
     }
 
     @Test

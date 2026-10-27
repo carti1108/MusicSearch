@@ -139,10 +139,10 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
-    fun `이미 있는 곡도 이번에 받은 장르가 있으면 그 장르로 바꾼다`() {
+    fun `이미 있는 곡도 가수 검색으로 받은 장르가 있으면 그 장르로 바꾼다`() {
         catalog.tracks["key:song|artist"] = catalogTrack("key:song|artist", "Song", genres = setOf("rock"))
 
-        useCase(FakeSource("a", listOf(sourced("Song", genres = setOf("dream pop"))))).execute()
+        useCase(FakeSource("a", listOf(sourced("Song", genres = setOf("dream pop"), artistRank = ArtistRank(1, 1))))).execute()
 
         assertEquals(setOf("dream pop"), catalog.genresOf("Song"))
     }
@@ -205,6 +205,34 @@ class RefreshCatalogUseCaseTests {
         assertEquals(0.35, popularity.getValue("Middle"), 1e-9)
         assertEquals(1.0, popularity.getValue("Last"), 1e-9) // 이번 주 차트 1위
         assertEquals(0.6, popularity.getValue("Only"), 1e-9)
+    }
+
+    @Test
+    fun `수집원이 실패한 실행에서는 이번에 못 받은 곡의 검색 순서 인기도를 지우지 않는다`() {
+        catalog.tracks["key:old|artist"] = catalogTrack("key:old|artist", "Old").copy(popularity = 0.6)
+        val failing = FakeSource("itunes", emptyList(), SourceUnavailableException(SourceKind.TRACKS, "itunes", "HTTP 403"))
+
+        useCase(failing, FakeSource("apple-chart", listOf(sourced("Hit", chart = ChartEntry("us", 1))))).execute()
+
+        assertEquals(0.6, catalog.tracks.getValue("key:old|artist").popularity, 1e-9)
+    }
+
+    @Test
+    fun `모든 수집원이 성공한 실행에서 못 받은 곡은 차트 인기도만 남는다`() {
+        catalog.tracks["key:old|artist"] = catalogTrack("key:old|artist", "Old").copy(popularity = 0.6)
+
+        useCase(FakeSource("itunes", listOf(sourced("New", artistRank = ArtistRank(1, 1))))).execute()
+
+        assertEquals(0.0, catalog.tracks.getValue("key:old|artist").popularity)
+    }
+
+    @Test
+    fun `차트로만 다시 받은 곡은 저장된 사전 장르와 결을 지우지 않는다`() {
+        catalog.tracks["key:song|artist"] = catalogTrack("key:song|artist", "Song", genres = setOf("dream pop", "vibe:warm-analog"))
+
+        useCase(FakeSource("apple-chart", listOf(sourced("Song", genres = setOf("Pop"), chart = ChartEntry("us", 3))))).execute()
+
+        assertEquals(setOf("dream pop", "vibe:warm-analog", "pop"), catalog.genresOf("Song"))
     }
 
     @Test

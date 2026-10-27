@@ -4,6 +4,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.musicsearch.back.domain.catalog.ArtistRank
 import com.musicsearch.back.domain.catalog.SourcedTrack
 import com.musicsearch.back.domain.catalog.TrackSource
+import com.musicsearch.back.domain.catalog.TrackTitleRules
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.recommendation.ArtistProfile
@@ -16,7 +17,8 @@ import java.time.Duration
  * 가수 사전의 가수마다 iTunes Search로 곡을 받는 수집원 (REC-001 3절, ADR-0012).
  *
  * 가수의 스토어(`country`)에서 가수명으로 검색(`attribute=artistTerm`)해 넉넉히 받은 뒤,
- * 가수가 이름·별칭과 같은 곡(정규화 키 기준, feat 표기 무시)만 남기고 같은 곡(정규화 키)은 처음 것만 남겨 앞에서 [perArtist]곡을 쓴다.
+ * 가수가 이름·별칭과 같은 곡(정규화 키 기준, feat 표기 무시)만 남기고, 같은 곡(정규화 키)은 처음 나온 자리에 하나로 합쳐 앞에서 [perArtist]곡을 쓴다.
+ * 합칠 때 표시 제목은 꼬리 없는 제목 → 짧은 제목이다(REC-001 같은 곡 판정).
  * 곡 장르는 iTunes 장르 + 사전의 `genres + vibes`이고, 검색 순서를 [ArtistRank]로 담는다.
  * 가수 하나의 실패는 건너뛰고, 모든 가수가 실패하면 소스 실패다.
  * iTunes Search 호출 제한(분당 약 20회) 때문에 호출 사이에 [minInterval]을 둔다. 한 번 수집은 가수 수 × 간격만큼 걸린다.
@@ -66,7 +68,9 @@ class ITunesArtistTrackSource(
         val picked = mapper.readValue(body, ITunesSearchResponse::class.java).results
             .filter { it.kind == SONG && !it.trackName.isNullOrBlank() && it.artistName != null }
             .filter { TrackKey.ofArtist(it.artistName!!) in keys }
-            .distinctBy { TrackKey.of(it.trackName!!, artist.name) } // 이름·별칭 어느 쪽으로 적혀도 같은 곡이면 하나만
+            // 이름·별칭 어느 쪽으로 적혀도 같은 곡이면 하나로 (LinkedHashMap이라 처음 나온 순서 유지)
+            .groupBy { TrackKey.of(it.trackName!!, artist.name) }.values
+            .map { versions -> versions.first().copy(trackName = cleanestTitle(versions.map { it.trackName!! })) }
             .take(perArtist)
         picked.mapIndexed { index, it ->
             SourcedTrack(
@@ -83,6 +87,9 @@ class ITunesArtistTrackSource(
         log.warn("iTunes 검색 실패: artist={}, store={}, {}", artist.name, artist.store, e.toString())
         null
     }
+
+    private fun cleanestTitle(titles: List<String>): String =
+        titles.minWith(compareBy<String> { TrackTitleRules.hasVersionTail(it) }.thenBy { it.length })
 
     private companion object {
         const val SONG = "song"

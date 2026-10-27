@@ -14,7 +14,7 @@ import java.util.Locale
  * → 차트 순위 기록 → 인기도 갱신 → 새 스냅샷으로 교체(직접 지정 장르는 스냅샷에서 덮어씀) → 수집 시각 기록.
  *
  * 인기도(REC-001-B)는 차트 인기도와, 가수별 검색 순서로 정한 값([rankPopularityTop]에서 [rankPopularityBottom]까지 선형) 중 큰 값이다.
- * 검색 순서는 이번 수집에서 받은 곡에만 있다.
+ * 검색 순서는 이번 수집에서 받은 곡에만 있으므로, 수집원이 하나라도 실패한 실행에서는 이번에 못 받은 곡의 검색 순서 몫을 지우지 않는다.
  * 수집원 하나가 실패해도 나머지는 진행한다. 동시 실행 방지는 호출하는 쪽(스케줄러)이 한다.
  */
 class RefreshCatalogUseCase(
@@ -43,7 +43,7 @@ class RefreshCatalogUseCase(
         val (notSongs, songs) = sourced.partition { TrackTitleRules.isNotSong(it.title) }
 
         val merge = mergeIntoCatalog(songs)
-        refreshPopularity(merge.rankPopularity)
+        refreshPopularity(merge.rankPopularity, keepUnseenRank = failedSources.isNotEmpty())
         reloader.reload()
 
         val allSourcesFailed = sources.isNotEmpty() && failedSources.size == sources.size
@@ -61,7 +61,9 @@ class RefreshCatalogUseCase(
 
     /**
      * 같은 곡 (WTR-010): ISRC가 같으면 같은 곡. ISRC로 못 찾으면 정규화 키가 같은 곡이되, 둘 다 ISRC가 있으면서 다르면 다른 곡.
-     * 비어 있는 ISRC·발매일만 채우고, 표시 제목은 [cleaner]로 고른다. 장르는 이번에 받은 장르(같은 곡이 여러 번 오면 합집합)로 바꾸고, 받은 장르가 없으면 그대로 둔다.
+     * 비어 있는 ISRC·발매일만 채우고, 표시 제목은 [cleaner]로 고른다.
+     * 장르: 가수별 검색([SourcedTrack.artistRank]가 있는 곡)으로 받았으면 그 장르(가수 사전 포함)에 이번에 받은 다른 장르를 더한 값으로 바꾼다.
+     * 차트로만 받았으면 저장된 장르에 받은 장르를 더한다(가수 검색이 실패한 실행에서 사전 장르·결이 지워지지 않게).
      */
     private fun mergeIntoCatalog(sourced: List<SourcedTrack>): MergeResult {
         val existing = catalog.loadAll()
@@ -70,7 +72,8 @@ class RefreshCatalogUseCase(
         val idByIsrc = existing.mapNotNull { t -> t.isrc?.let { it to t.id } }.toMap().toMutableMap()
         val idByKey = existing.associate { it.key to it.id }.toMutableMap()
         val touched = linkedSetOf<String>()
-        val sourceGenres = mutableMapOf<String, Set<String>>()
+        val searchGenres = mutableMapOf<String, Set<String>>()
+        val otherGenres = mutableMapOf<String, Set<String>>()
         val ranks = mutableListOf<ChartRank>()
         val rankPopularity = mutableMapOf<String, Double>()
         val week = PopularityCalculator.weekOf(LocalDate.now(clock))
@@ -84,12 +87,19 @@ class RefreshCatalogUseCase(
             idByKey.putIfAbsent(key, merged.id)
             merged.isrc?.let { idByIsrc[it] = merged.id }
             touched += merged.id
-            if (item.sourceGenres.isNotEmpty()) sourceGenres.merge(merged.id, normalize(item.sourceGenres), Set<String>::plus)
+            val genres = if (item.artistRank != null) searchGenres else otherGenres
+            genres.merge(merged.id, normalize(item.sourceGenres), Set<String>::plus)
             item.chart?.let { ranks += ChartRank(merged.id, it.country, week, it.rank) }
             item.artistRank?.let { rankPopularity.merge(merged.id, popularityOf(it), ::maxOf) }
         }
 
-        catalog.upsert(touched.map { id -> byId.getValue(id).let { t -> sourceGenres[id]?.let { t.copy(genres = it) } ?: t } })
+        catalog.upsert(
+            touched.map { id ->
+                val track = byId.getValue(id)
+                val base = searchGenres[id] ?: track.genres
+                track.copy(genres = base + otherGenres[id].orEmpty())
+            },
+        )
         catalog.recordRanks(ranks)
         val added = touched.count { it !in existingIds }
         return MergeResult(added, touched.size - added, rankPopularity)
@@ -126,12 +136,14 @@ class RefreshCatalogUseCase(
         return rankPopularityTop - (rankPopularityTop - rankPopularityBottom) * position.coerceIn(0.0, 1.0)
     }
 
-    private fun refreshPopularity(rankPopularity: Map<String, Double>) {
+    /** @param keepUnseenRank true면 이번에 검색 순서를 못 받은 곡은 저장된 인기도 중 검색 순서 몫(최대 [rankPopularityTop])을 남긴다 */
+    private fun refreshPopularity(rankPopularity: Map<String, Double>, keepUnseenRank: Boolean) {
         val today = LocalDate.now(clock)
         val since = PopularityCalculator.weekOf(today).minusWeeks(POPULARITY_WEEKS - 1L)
         val popularity = PopularityCalculator.calculate(catalog.ranksSince(since), today, POPULARITY_WEEKS)
         val changed = catalog.loadAll().mapNotNull { track ->
-            val next = maxOf(popularity[track.id] ?: 0.0, rankPopularity[track.id] ?: 0.0)
+            val rank = rankPopularity[track.id] ?: if (keepUnseenRank) minOf(track.popularity, rankPopularityTop) else 0.0
+            val next = maxOf(popularity[track.id] ?: 0.0, rank)
             if (next == track.popularity) null else track.copy(popularity = next)
         }
         if (changed.isNotEmpty()) catalog.upsert(changed)
