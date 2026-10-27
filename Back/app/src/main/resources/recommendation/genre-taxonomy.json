@@ -447,6 +447,26 @@
     "Score": "ost",
     "Musical": "ost",
     "Theme": "ost",
-    "Field Recording": "ambient"
+    "Field Recording": "ambient",
+    "hypnagogic pop": "pop",
+    "experimental pop": "pop",
+    "psychedelic pop": "pop",
+    "jazz pop": "pop",
+    "yacht rock": "pop",
+    "new romantic": "pop",
+    "post-punk revival": "indie",
+    "coldwave": "indie",
+    "ethereal wave": "indie",
+    "dance-punk": "indie",
+    "slacker rock": "indie",
+    "madchester": "indie",
+    "art punk": "indie",
+    "k-indie": "indie",
+    "k-rock": "rock",
+    "garage rock revival": "rock",
+    "k-folk": "folk-acoustic",
+    "blue-eyed soul": "soul-funk",
+    "folktronica": "electronic",
+    "glitch pop": "electronic"
   }
 }
