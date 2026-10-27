@@ -102,11 +102,11 @@ class AppleTrackSourcesTests {
             .andExpect(queryParam("term", "%EA%B2%80%EC%A0%95%EC%B9%98%EB%A7%88"))
             .andExpect(queryParam("entity", "song"))
             .andExpect(queryParam("attribute", "artistTerm"))
-            .andExpect(queryParam("country", "kr"))
+            .andExpect(queryParam("country", "jp"))
             .andExpect(queryParam("limit", "200"))
             .andRespond(withSuccess("""{"resultCount": 0, "results": []}""", MediaType.parseMediaType("text/javascript")))
 
-        itunesSource(listOf(ArtistProfile("검정치마", store = "kr"))).fetch()
+        itunesSource(listOf(ArtistProfile("검정치마", store = "jp"))).fetch()
 
         server.verify()
     }
@@ -153,7 +153,7 @@ class AppleTrackSourcesTests {
         server.expect(requestTo(startsWith("https://itunes.example.com/search")))
             .andRespond(withSuccess(body, MediaType.parseMediaType("text/javascript; charset=utf-8")))
 
-        val profile = ArtistProfile("검정치마", aliases = setOf("The Black Skirts"), store = "kr")
+        val profile = ArtistProfile("검정치마", aliases = setOf("The Black Skirts"))
         val tracks = itunesSource(listOf(profile), perArtist = 2).fetch()
 
         assertEquals(listOf("Everything", "Antifreeze"), tracks.map { it.title })

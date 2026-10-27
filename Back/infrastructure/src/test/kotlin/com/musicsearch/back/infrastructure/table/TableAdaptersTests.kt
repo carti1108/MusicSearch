@@ -183,7 +183,7 @@ class TableAdaptersTests {
         val registry = seed(
             """{"artists": [
               {"name": "Mk.gee", "genres": ["Shoegaze"], "vibes": ["vibe:Warm-Analog"], "related": ["검정치마"]},
-              {"name": "검정치마", "aliases": ["The Black Skirts"], "store": "kr"}
+              {"name": "검정치마", "aliases": ["The Black Skirts"], "store": "jp"}
             ]}""",
         ).toRegistry(taxonomyTable, moodTable)
 
@@ -191,7 +191,7 @@ class TableAdaptersTests {
         assertEquals(setOf("shoegaze"), mkgee.genres)
         assertEquals(setOf("vibe:warm-analog"), mkgee.vibes)
         assertEquals("us", mkgee.store)
-        assertEquals("kr", registry.findByArtist("The Black Skirts")?.store)
+        assertEquals("jp", registry.findByArtist("The Black Skirts")?.store)
     }
 
     @Test

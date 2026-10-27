@@ -3,7 +3,7 @@ package com.musicsearch.back.domain.recommendation
 /**
  * 가수 사전의 한 가수 (REC-001 3절 가수 사전, ADR-0012).
  *
- * @property store iTunes 검색 스토어 (`us`, `kr`, `jp`)
+ * @property store iTunes 검색 스토어 (`us`, `jp`)
  * @property genres 이 가수 곡의 기본 세부장르. 곡마다 다르면 장르 직접 지정 표로 덮어쓴다
  * @property vibes 사운드 결 태그 (`vibe:*`)
  * @property related 결이 이어지는 가수 이름(사전에 있는 이름 또는 별칭)
@@ -67,7 +67,8 @@ class ArtistProfileRegistry(val profiles: List<ArtistProfile>) {
     }
 
     companion object {
-        val STORES = setOf("us", "kr", "jp")
+        // iTunes Search kr 스토어는 곡 검색이 0건이라 한국 가수도 us에서 찾는다 (2026-10-27 확인)
+        val STORES = setOf("us", "jp")
         const val DIRECT = 1.0
         const val SAME_ARTIST = 0.5
         const val SHARED = 0.4

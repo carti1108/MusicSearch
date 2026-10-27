@@ -27,6 +27,20 @@ class TrackSelectorTests {
     }
 
     @Test
+    fun `후보는 가수당 5곡까지만 모아 몇 가수가 상위를 차지해도 20곡을 채운다`() {
+        // 가수 5명이 30곡씩 상위를 차지하고(상한이 없으면 후보 60곡이 2명뿐이라 4곡), 그 아래에 가수 20명이 1곡씩 있다
+        val heavy = (1..5).flatMap { a -> (1..30).map { scored("H$a-$it", 2.0 - a * 0.01 - it * 0.0001, artist = "Heavy $a") } }
+        val light = (1..20).map { scored("L$it", 1.0 - it * 0.001) }
+        val settings = RecommendationSettings(randomize = false, candidatePoolSize = 60)
+
+        val result = TrackSelector(settings, Random(0)).select(heavy + light, limit = 20)
+
+        // 후보 45곡 = 가수 5명 × 5곡 + 가벼운 가수 20명. 결과는 무거운 가수 5명 × 2곡 + 가벼운 가수 10곡
+        assertEquals(20, result.size)
+        assertEquals(10, result.count { it.artist.startsWith("Artist L") })
+    }
+
+    @Test
     fun `후보가 모자라면 있는 만큼만 돌려준다`() =
         assertEquals(3, selector().select(listOf(scored("A", 0.9), scored("B", 0.8), scored("C", 0.7)), limit = 20).size)
 

@@ -14,7 +14,7 @@ class ArtistProfileRegistryTests {
             ArtistProfile("The Blue Nile"),
             ArtistProfile("Bon Iver"),
             ArtistProfile("Blood Orange", related = setOf("The Blue Nile")),
-            ArtistProfile("검정치마", aliases = setOf("The Black Skirts"), store = "kr", related = setOf("Mk.gee")),
+            ArtistProfile("검정치마", aliases = setOf("The Black Skirts"), related = setOf("Mk.gee")),
             ArtistProfile("Lone"),
         ),
     )
@@ -58,8 +58,8 @@ class ArtistProfileRegistryTests {
     }
 
     @Test
-    fun `스토어가 us kr jp가 아니면 실패한다`() {
-        assertFailsWith<IllegalStateException> { ArtistProfileRegistry(listOf(ArtistProfile("A", store = "gb"))) }
+    fun `스토어가 us jp가 아니면 실패한다`() {
+        assertFailsWith<IllegalStateException> { ArtistProfileRegistry(listOf(ArtistProfile("A", store = "kr"))) }
     }
 
     @Test

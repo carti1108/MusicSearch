@@ -62,6 +62,7 @@ class RecommendationConfiguration(
     fun recommendationSettings() = RecommendationSettings(
         lambda = properties.lambda,
         candidatePoolSize = properties.candidatePoolSize,
+        maxPerArtistInPool = properties.maxPerArtistInPool,
         maxPerArtist = properties.maxPerArtist,
         randomize = properties.randomize,
         subgenreWeight = properties.subgenreWeight,

@@ -5,6 +5,7 @@
 ---
 
 ## 2026-10-27
+- **`REC-001` 수정: 후보 100곡은 가수당 5곡까지, 가수 사전 스토어에서 kr 제외** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 1차 적재 측정에서 디깅이 10~14곡에 그치고 iTunes kr 스토어 곡 검색이 0건으로 확인됨.
 - **`REC-001` 수정: 카탈로그를 iTunes 스토어별 수집 + 가수 사전으로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0012](../adr/ADR-0012-itunes-catalog-and-curated-music-dictionary.md)) — Discogs·MusicBrainz 폐기, 가수 장르를 곡 기본 장르로 허용, `vibe:*` 태그, 디깅 연결망 점수(0.55/0.25/0.20), 시드 해석에 가수 사전·iTunes 실시간 조회, 차트 밖 인기도는 iTunes 순서.
 - **`WTR-004` 수정: 기온 구간 4개, 음수 가중치 허용 후 0 클램프** ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md))
 

@@ -15,6 +15,7 @@ class RecommendationProperties(
     val tables: Tables = Tables(),
     val lambda: Double = 0.35,
     val candidatePoolSize: Int = 100,
+    val maxPerArtistInPool: Int = 5,
     val maxPerArtist: Int = 2,
     val randomize: Boolean = true,
     val subgenreWeight: Double = 1.0,
