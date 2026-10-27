@@ -51,10 +51,13 @@ class RecommendationProperties(
         val chartCountries: List<String> = listOf("us", "gb", "jp", "kr"),
         val chartSize: Int = 100,
         val itunesBaseUrl: String = "https://itunes.apple.com",
+        // 카탈로그 밖 디깅 시드 장르 조회용 스토어. 수집은 가수 사전의 스토어를 쓴다
         val itunesCountry: String = "us",
-        // 초기 적재 시간을 줄이려고 10곡으로 시작한다(약 10시간). 동작을 확인한 뒤 늘린다 (REC-001)
-        val perArtist: Int = 10,
+        val perArtist: Int = 30,
         val minInterval: Duration = Duration.ofSeconds(3),
+        // 차트 밖 곡 인기도: 가수별 검색 1위 → 마지막 곡 (REC-001-B)
+        val rankPopularityTop: Double = 0.6,
+        val rankPopularityBottom: Double = 0.1,
     )
 
 }

@@ -51,7 +51,8 @@ class RefreshCatalogUseCaseTests {
         isrc: String? = null,
         genres: Set<String> = emptySet(),
         chart: ChartEntry? = null,
-    ) = SourcedTrack(title, artist, isrc, releaseDate = null, sourceGenres = genres, chart = chart)
+        artistRank: ArtistRank? = null,
+    ) = SourcedTrack(title, artist, isrc, releaseDate = null, sourceGenres = genres, chart = chart, artistRank = artistRank)
 
     @Test
     fun `ISRC가 같은 곡은 소스가 달라도 하나로 합친다`() {
@@ -167,6 +168,43 @@ class RefreshCatalogUseCaseTests {
         assertEquals(0.0, catalog.tracks.getValue("key:deep cut|artist").popularity)
         assertEquals(setOf("Hit", "Deep Cut"), snapshots.current().entries.map { it.track.title }.toSet())
         assertEquals(now, catalog.refreshedAt)
+    }
+
+    @Test
+    fun `곡이 아닌 제목은 저장하지 않고 수를 센다`() {
+        val report = useCase(FakeSource("a", listOf(sourced("Intro"), sourced("Bonus Track"), sourced("Song")))).execute()
+
+        assertEquals(listOf("Song"), catalog.tracks.values.map { it.title })
+        assertEquals(2, report.notSongs)
+    }
+
+    @Test
+    fun `같은 곡이 여러 표기로 오면 꼬리 없는 제목, 그다음 짧은 제목을 남긴다`() {
+        useCase(FakeSource("a", listOf(sourced("Creep (Remastered 2008)"), sourced("Creep"), sourced("Creep - Live")))).execute()
+
+        assertEquals(listOf("Creep"), catalog.tracks.values.map { it.title })
+    }
+
+    @Test
+    fun `가수별 검색 순서로 0점6에서 0점1까지 인기도를 주고 차트 인기도가 크면 그 값을 쓴다`() {
+        useCase(
+            FakeSource(
+                "itunes",
+                listOf(
+                    sourced("First", artistRank = ArtistRank(1, 3)),
+                    sourced("Middle", artistRank = ArtistRank(2, 3)),
+                    sourced("Last", artistRank = ArtistRank(3, 3)),
+                    sourced("Only", artist = "Solo", artistRank = ArtistRank(1, 1)),
+                ),
+            ),
+            FakeSource("apple-chart", listOf(sourced("Last", chart = ChartEntry("us", 1)))),
+        ).execute()
+
+        val popularity = catalog.tracks.values.associate { it.title to it.popularity }
+        assertEquals(0.6, popularity.getValue("First"), 1e-9)
+        assertEquals(0.35, popularity.getValue("Middle"), 1e-9)
+        assertEquals(1.0, popularity.getValue("Last"), 1e-9) // 이번 주 차트 1위
+        assertEquals(0.6, popularity.getValue("Only"), 1e-9)
     }
 
     @Test

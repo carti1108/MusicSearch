@@ -168,11 +168,9 @@ class RecommendationConfiguration(
     }
 
     @Bean
-    fun itunesArtistTrackSource(restClientBuilder: RestClient.Builder, seedArtists: SeedArtistsTable): ITunesArtistTrackSource {
+    fun itunesArtistTrackSource(restClientBuilder: RestClient.Builder, artists: ArtistProfileRegistry): ITunesArtistTrackSource {
         val apple = properties.apple
-        return ITunesArtistTrackSource(
-            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry, seedArtists.artists.map { it.name }, apple.perArtist, apple.minInterval,
-        )
+        return ITunesArtistTrackSource(restClientBuilder, apple.itunesBaseUrl, artists.profiles, apple.perArtist, apple.minInterval)
     }
 
     @Bean
@@ -182,7 +180,9 @@ class RecommendationConfiguration(
         catalog: TrackCatalog,
         reloader: CatalogSnapshotReloader,
         clock: Clock,
-    ) = RefreshCatalogUseCase(listOf(chart, itunes), catalog, reloader, clock)
+    ) = RefreshCatalogUseCase(
+        listOf(chart, itunes), catalog, reloader, clock, properties.apple.rankPopularityTop, properties.apple.rankPopularityBottom,
+    )
 
     private fun <T> read(location: String, type: Class<T>): T = TableFiles.read(location, type, objectMapper)
 }

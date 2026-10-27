@@ -10,9 +10,11 @@ import java.util.Locale
 /**
  * 카탈로그 수집 (REC-001 3절).
  *
- * 수집원에서 곡 받기 → 같은 곡 병합·저장(장르는 수집원이 준 장르) → 차트 순위 기록 → 인기도 갱신
- * → 새 스냅샷으로 교체(직접 지정 장르는 스냅샷에서 덮어씀) → 수집 시각 기록.
+ * 수집원에서 곡 받기 → 곡이 아닌 제목 빼기([TrackTitleRules]) → 같은 곡 병합·저장(장르는 수집원이 준 장르, 표시 제목은 가장 깔끔한 제목)
+ * → 차트 순위 기록 → 인기도 갱신 → 새 스냅샷으로 교체(직접 지정 장르는 스냅샷에서 덮어씀) → 수집 시각 기록.
  *
+ * 인기도(REC-001-B)는 차트 인기도와, 가수별 검색 순서로 정한 값([rankPopularityTop]에서 [rankPopularityBottom]까지 선형) 중 큰 값이다.
+ * 검색 순서는 이번 수집에서 받은 곡에만 있다.
  * 수집원 하나가 실패해도 나머지는 진행한다. 동시 실행 방지는 호출하는 쪽(스케줄러)이 한다.
  */
 class RefreshCatalogUseCase(
@@ -20,9 +22,12 @@ class RefreshCatalogUseCase(
     private val catalog: TrackCatalog,
     private val reloader: CatalogSnapshotReloader,
     private val clock: Clock,
+    private val rankPopularityTop: Double = 0.6,
+    private val rankPopularityBottom: Double = 0.1,
 ) {
 
-    data class RefreshReport(val added: Int, val updated: Int, val failedSources: List<String>)
+    /** @property notSongs 곡이 아닌 제목이라 뺀 수 */
+    data class RefreshReport(val added: Int, val updated: Int, val failedSources: List<String>, val notSongs: Int = 0)
 
     fun execute(): RefreshReport {
         val failedSources = mutableListOf<String>()
@@ -35,14 +40,15 @@ class RefreshCatalogUseCase(
             }
         }.filter { it.title.isNotBlank() && it.artist.isNotBlank() }
             .map { it.copy(isrc = normalizeIsrc(it.isrc)) }
+        val (notSongs, songs) = sourced.partition { TrackTitleRules.isNotSong(it.title) }
 
-        val merge = mergeIntoCatalog(sourced)
-        refreshPopularity()
+        val merge = mergeIntoCatalog(songs)
+        refreshPopularity(merge.rankPopularity)
         reloader.reload()
 
         val allSourcesFailed = sources.isNotEmpty() && failedSources.size == sources.size
         if (!allSourcesFailed) catalog.markRefreshed(clock.instant())
-        return RefreshReport(merge.added, merge.updated, failedSources)
+        return RefreshReport(merge.added, merge.updated, failedSources, notSongs.size)
     }
 
     /** 마지막 수집이 [maxAge]보다 오래됐거나 기록이 없으면 true */
@@ -51,11 +57,11 @@ class RefreshCatalogUseCase(
         return Duration.between(last, clock.instant()) > maxAge
     }
 
-    private class MergeResult(val added: Int, val updated: Int)
+    private class MergeResult(val added: Int, val updated: Int, val rankPopularity: Map<String, Double>)
 
     /**
      * 같은 곡 (WTR-010): ISRC가 같으면 같은 곡. ISRC로 못 찾으면 정규화 키가 같은 곡이되, 둘 다 ISRC가 있으면서 다르면 다른 곡.
-     * 비어 있는 ISRC·발매일만 채운다. 장르는 이번에 받은 장르(같은 곡이 여러 번 오면 합집합)로 바꾸고, 받은 장르가 없으면 그대로 둔다.
+     * 비어 있는 ISRC·발매일만 채우고, 표시 제목은 [cleaner]로 고른다. 장르는 이번에 받은 장르(같은 곡이 여러 번 오면 합집합)로 바꾸고, 받은 장르가 없으면 그대로 둔다.
      */
     private fun mergeIntoCatalog(sourced: List<SourcedTrack>): MergeResult {
         val existing = catalog.loadAll()
@@ -66,6 +72,7 @@ class RefreshCatalogUseCase(
         val touched = linkedSetOf<String>()
         val sourceGenres = mutableMapOf<String, Set<String>>()
         val ranks = mutableListOf<ChartRank>()
+        val rankPopularity = mutableMapOf<String, Double>()
         val week = PopularityCalculator.weekOf(LocalDate.now(clock))
 
         for (item in sourced) {
@@ -79,12 +86,13 @@ class RefreshCatalogUseCase(
             touched += merged.id
             if (item.sourceGenres.isNotEmpty()) sourceGenres.merge(merged.id, normalize(item.sourceGenres), Set<String>::plus)
             item.chart?.let { ranks += ChartRank(merged.id, it.country, week, it.rank) }
+            item.artistRank?.let { rankPopularity.merge(merged.id, popularityOf(it), ::maxOf) }
         }
 
         catalog.upsert(touched.map { id -> byId.getValue(id).let { t -> sourceGenres[id]?.let { t.copy(genres = it) } ?: t } })
         catalog.recordRanks(ranks)
         val added = touched.count { it !in existingIds }
-        return MergeResult(added, touched.size - added)
+        return MergeResult(added, touched.size - added, rankPopularity)
     }
 
     private fun newTrack(item: SourcedTrack, key: String) = CatalogTrack(
@@ -99,14 +107,31 @@ class RefreshCatalogUseCase(
     )
 
     private fun CatalogTrack.fillFrom(item: SourcedTrack) =
-        copy(isrc = isrc ?: item.isrc, releaseDate = releaseDate ?: item.releaseDate)
+        copy(isrc = isrc ?: item.isrc, releaseDate = releaseDate ?: item.releaseDate, title = cleaner(title, item.title.trim()))
 
-    private fun refreshPopularity() {
+    /** 괄호·` - ` 꼬리가 없는 제목 → 더 짧은 제목. 같으면 지금 제목을 유지한다 (REC-001 같은 곡 판정) */
+    private fun cleaner(current: String, candidate: String): String {
+        val currentTail = TrackTitleRules.hasVersionTail(current)
+        val candidateTail = TrackTitleRules.hasVersionTail(candidate)
+        return when {
+            currentTail != candidateTail -> if (candidateTail) current else candidate
+            candidate.length < current.length -> candidate
+            else -> current
+        }
+    }
+
+    private fun popularityOf(rank: ArtistRank): Double {
+        if (rank.of <= 1) return rankPopularityTop
+        val position = (rank.rank - 1).toDouble() / (rank.of - 1)
+        return rankPopularityTop - (rankPopularityTop - rankPopularityBottom) * position.coerceIn(0.0, 1.0)
+    }
+
+    private fun refreshPopularity(rankPopularity: Map<String, Double>) {
         val today = LocalDate.now(clock)
         val since = PopularityCalculator.weekOf(today).minusWeeks(POPULARITY_WEEKS - 1L)
         val popularity = PopularityCalculator.calculate(catalog.ranksSince(since), today, POPULARITY_WEEKS)
         val changed = catalog.loadAll().mapNotNull { track ->
-            val next = popularity[track.id] ?: 0.0
+            val next = maxOf(popularity[track.id] ?: 0.0, rankPopularity[track.id] ?: 0.0)
             if (next == track.popularity) null else track.copy(popularity = next)
         }
         if (changed.isNotEmpty()) catalog.upsert(changed)
