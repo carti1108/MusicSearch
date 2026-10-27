@@ -40,6 +40,10 @@ final class ExampleAppComponent: SettingsDependency {
         let mock = MockFetchUserProfileUseCase(scenario: scenario)
         return mock
     }
+    var musicAppPreferenceRepository: MusicAppPreferenceRepository {
+        MockMusicAppPreferenceRepository()
+    }
+
     var urlOpener: URLOpening {
         MockURLOpener()
     }

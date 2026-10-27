@@ -47,6 +47,7 @@ protocol RootDependency: MicroRIBs.Dependency {
 
 	// MARK: - Repositories
 	var archiveRepository: any ArchiveRepository { get }
+	var musicAppPreferenceRepository: MusicAppPreferenceRepository { get }
 
 	// MARK: - Utilities
 	var urlOpener: URLOpening { get }
@@ -91,6 +92,9 @@ final class RootComponent: Component<RootDependency>, WeatherRecommendationDepen
 	}
 	var fetchUserProfileUseCase: FetchUserProfileUseCase {
 		self.dependency.fetchUserProfileUseCase
+	}
+	var musicAppPreferenceRepository: MusicAppPreferenceRepository {
+		self.dependency.musicAppPreferenceRepository
 	}
 	var exportPlaylistUseCase: any ExportPlaylistUseCase {
 		self.dependency.exportPlaylistUseCase

@@ -81,6 +81,10 @@ final class AppComponent: RootDependency {
 		}
 	}()
 
+	private lazy var musicAppPreferenceRepositoryInstance: MusicAppPreferenceRepository = {
+		MusicAppPreferenceRepositoryImpl(keyValueStorage: UserDefaultsStorageService.shared)
+	}()
+
 	private lazy var archiveRepositoryInstance: ArchiveRepository = {
 		ArchiveRepositoryImpl(modelContainer: self.modelContainer)
 	}()
@@ -122,6 +126,9 @@ final class AppComponent: RootDependency {
 	}
 	var chartRepository: ChartRepository {
 		self.chartRepositoryInstance
+	}
+	var musicAppPreferenceRepository: MusicAppPreferenceRepository {
+		self.musicAppPreferenceRepositoryInstance
 	}
 	var musicAppService: MusicAppService {
 		self.musicAppServiceInstance
