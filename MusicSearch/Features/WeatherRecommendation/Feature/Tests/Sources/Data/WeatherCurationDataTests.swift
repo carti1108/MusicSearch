@@ -21,12 +21,14 @@ struct WeatherCurationDataTests {
 	      "id": "a1", "mbid": null, "title": "Song", "artist": "Artist",
 	      "imageUrl": "https://example.com/i.jpg", "thumbnailUrl": null,
 	      "albumTitle": "Album", "albumType": "single",
-	      "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/abc"
+	      "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/abc",
+	      "link": { "url": "https://open.spotify.com/track/abc", "kind": "track" }
 	    },
 	    {
 	      "id": "a2", "mbid": null, "title": "Bare", "artist": "Artist",
 	      "imageUrl": null, "thumbnailUrl": null, "albumTitle": null,
-	      "albumType": null, "releaseDate": null, "spotifyUrl": null
+	      "albumType": null, "releaseDate": null, "spotifyUrl": null,
+	      "link": { "url": "https://open.spotify.com/search/Bare%20Artist", "kind": "search" }
 	    }
 	  ]
 	}
@@ -46,6 +48,8 @@ struct WeatherCurationDataTests {
 		#expect(curation.tracks[0].spotifyUrl?.absoluteString == "https://open.spotify.com/track/abc")
 		#expect(curation.tracks[0].releaseDate != nil)
 		#expect(curation.tracks[0].thumbnailURL == nil)
+		#expect(curation.tracks[0].link == TrackLink(url: URL(string: "https://open.spotify.com/track/abc")!, kind: .track))
+		#expect(curation.tracks[1].link == TrackLink(url: URL(string: "https://open.spotify.com/search/Bare%20Artist")!, kind: .search))
 	}
 
 	@Test("null 필드는 옵셔널로 디코딩되는가")

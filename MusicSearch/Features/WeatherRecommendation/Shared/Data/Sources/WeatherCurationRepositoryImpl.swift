@@ -6,6 +6,7 @@
 import Foundation
 import NetworkLayer
 import MSDomain
+import MSInfrastructure
 import WeatherRecommendationDomain
 
 public struct WeatherCurationRepositoryImpl: WeatherCurationRepository {

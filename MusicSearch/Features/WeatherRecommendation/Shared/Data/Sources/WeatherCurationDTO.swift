@@ -38,39 +38,6 @@ struct WeatherSummaryDTO: Decodable {
 	}
 }
 
-struct CuratedTrackDTO: Decodable {
-	let id: String
-	let mbid: String?
-	let title: String
-	let artist: String
-	let imageUrl: String?
-	let thumbnailUrl: String?
-	let albumTitle: String?
-	let albumType: String?
-	let releaseDate: String?
-	let spotifyUrl: String?
-
-	func toDomain() -> Track {
-		Track(
-			id: self.id,
-			mbid: self.mbid,
-			title: self.title,
-			artist: self.artist,
-			imageURL: self.imageUrl.flatMap { URL(string: $0) },
-			thumbnailURL: self.thumbnailUrl.flatMap { URL(string: $0) },
-			albumTitle: self.albumTitle,
-			albumType: self.albumType,
-			releaseDate: ReleaseDateParser.parse(self.releaseDate),
-			spotifyUrl: self.spotifyUrl.flatMap { URL(string: $0) }
-		)
-	}
-}
-
-struct ServerErrorDTO: Decodable {
-	let code: String
-	let message: String
-}
-
 extension WeatherCondition {
 	init(serverValue: String) {
 		switch serverValue {
