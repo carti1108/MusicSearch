@@ -2,11 +2,14 @@ package com.musicsearch.back.infrastructure.spotify
 
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import com.musicsearch.back.infrastructure.config.SpotifyProperties
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
@@ -24,8 +27,10 @@ import java.util.concurrent.TimeUnit
  *
  * 곡마다 가상 스레드를 하나씩 쓰되 세마포어로 동시에 최대 8개까지만 호출하고,
  * 보강 단계 전체는 3초로 제한한다. 시간 안에 못 끝난 곡과 실패한 곡은 원본 그대로 둔다.
+ * `spotify.enrichment-enabled=false`면 빈으로 만들지 않아 Spotify 이미지 없이 검색 링크만 응답한다 (WTR-011, ADR-0013).
  */
 @Component
+@ConditionalOnProperty(prefix = "spotify", name = ["enrichment-enabled"], havingValue = "true", matchIfMissing = true)
 class SpotifyMetadataEnricher internal constructor(
     properties: SpotifyProperties,
     private val tokens: SpotifyAccessTokens,
@@ -38,6 +43,8 @@ class SpotifyMetadataEnricher internal constructor(
         this(properties, tokens, restClientBuilder, DEFAULT_DEADLINE)
 
     private val restClient: RestClient = restClientBuilder.baseUrl(properties.apiUrl).build()
+
+    override val app = MusicApp.SPOTIFY
 
     override fun enrich(tracks: List<Track>): List<Track> {
         if (tracks.isEmpty()) return tracks
@@ -100,7 +107,8 @@ class SpotifyMetadataEnricher internal constructor(
             albumTitle = album?.name ?: track.albumTitle,
             albumType = album?.albumType ?: track.albumType,
             releaseDate = album?.releaseDate ?: track.releaseDate,
-            spotifyUrl = item.externalUrls?.spotify?.takeIf(String::isNotBlank) ?: track.spotifyUrl,
+            link = item.externalUrls?.spotify?.takeIf(String::isNotBlank)?.let { TrackLink(app, it, TrackLink.Kind.TRACK) }
+                ?: track.link,
         )
     }
 

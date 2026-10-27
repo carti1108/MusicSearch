@@ -2,7 +2,9 @@ package com.musicsearch.back.infrastructure.spotify
 
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.infrastructure.config.SpotifyProperties
 import org.hamcrest.Matchers.startsWith
 import org.junit.jupiter.params.ParameterizedTest
@@ -85,7 +87,7 @@ class SpotifyMetadataEnricherTests {
                 albumTitle = "Album",
                 albumType = "single",
                 releaseDate = "2021-05",
-                spotifyUrl = "https://open.spotify.com/track/abc",
+                link = TrackLink(MusicApp.SPOTIFY, "https://open.spotify.com/track/abc", TrackLink.Kind.TRACK),
             ),
             enriched,
         )

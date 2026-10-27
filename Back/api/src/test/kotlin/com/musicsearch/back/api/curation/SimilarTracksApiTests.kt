@@ -7,6 +7,7 @@ import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
 import com.musicsearch.back.domain.curation.SimilarTracks
 import com.musicsearch.back.domain.curation.SimilarTracksCache
+import com.musicsearch.back.domain.curation.TrackEnrichment
 import com.musicsearch.back.domain.recommendation.CatalogSimilarTrackRecommender
 import com.musicsearch.back.domain.recommendation.CatalogSnapshot
 import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
@@ -19,7 +20,9 @@ import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
 import com.musicsearch.back.domain.recommendation.SparseVector
 import com.musicsearch.back.domain.recommendation.TrackSelector
 import com.musicsearch.back.domain.recommendation.TrackVectorizer
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
@@ -37,19 +40,20 @@ class SimilarTracksApiTests {
         id = "isrc:A", title = "Song", artist = "Artist", mbid = null,
         imageUrl = "https://i/640.jpg", thumbnailUrl = "https://i/64.jpg",
         albumTitle = "Album", albumType = "single", releaseDate = "2021-05",
-        spotifyUrl = "https://open.spotify.com/track/abc",
+        link = TrackLink(MusicApp.SPOTIFY, "https://open.spotify.com/track/abc", TrackLink.Kind.TRACK),
     )
 
     private val enricher = object : TrackMetadataEnricher {
+        override val app = MusicApp.SPOTIFY
         override fun enrich(tracks: List<Track>): List<Track> = tracks
     }
     private val noCache = object : SimilarTracksCache {
-        override fun get(seedKey: String): SimilarTracks? = null
-        override fun put(seedKey: String, result: SimilarTracks, ttl: Duration) = Unit
+        override fun get(seedKey: String, app: MusicApp): SimilarTracks? = null
+        override fun put(seedKey: String, app: MusicApp, result: SimilarTracks, ttl: Duration) = Unit
     }
 
     private fun mockMvc(recommender: SimilarTrackRecommender): MockMvc = MockMvcBuilders
-        .standaloneSetup(SimilarTracksController(FindSimilarTracksUseCase(recommender, enricher, noCache)))
+        .standaloneSetup(SimilarTracksController(FindSimilarTracksUseCase(recommender, TrackEnrichment(listOf(enricher)), noCache)))
         .setControllerAdvice(ApiExceptionHandler())
         .build()
 
@@ -67,11 +71,19 @@ class SimilarTracksApiTests {
                     {"seed": {"title": "Get Lucky", "artist": "Daft Punk"},
                      "tracks": [{"id": "isrc:A", "mbid": null, "title": "Song", "artist": "Artist",
                        "imageUrl": "https://i/640.jpg", "thumbnailUrl": "https://i/64.jpg", "albumTitle": "Album",
-                       "albumType": "single", "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/abc"}]}
+                       "albumType": "single", "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/abc",
+                       "link": {"url": "https://open.spotify.com/track/abc", "kind": "track"}}]}
                     """.trimIndent(),
                     true,
                 ),
             )
+    }
+
+    @Test
+    fun `모르는 app이면 400 INVALID_REQUEST다`() {
+        fixed.perform(get("/api/v1/curation/similar").param("title", "Get Lucky").param("artist", "Daft Punk").param("app", "melon"))
+            .andExpect(status().isBadRequest)
+            .andExpect(content().json("""{"code": "INVALID_REQUEST"}"""))
     }
 
     @Test

@@ -2,7 +2,9 @@ package com.musicsearch.back.api.curation
 
 import com.musicsearch.back.api.weather.toApiValue
 import com.musicsearch.back.domain.curation.WeatherCuration
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.domain.weather.Weather
 
 /**
@@ -33,7 +35,15 @@ data class TrackResponse(
     val albumTitle: String?,
     val albumType: String?,
     val releaseDate: String?,
+    /** 전환용(폐기 예정). iOS가 [link]로 옮기면 뺀다 (WTR-005) */
     val spotifyUrl: String?,
+    val link: LinkResponse?,
+)
+
+/** 고른 앱에서 열 주소 (WTR-011). kind는 `track` 또는 `search` */
+data class LinkResponse(
+    val url: String,
+    val kind: String,
 )
 
 fun WeatherCuration.toResponse(): WeatherCurationResponse = WeatherCurationResponse(
@@ -59,5 +69,6 @@ internal fun Track.toResponse() = TrackResponse(
     albumTitle = albumTitle,
     albumType = albumType,
     releaseDate = releaseDate,
-    spotifyUrl = spotifyUrl,
+    spotifyUrl = link?.takeIf { it.app == MusicApp.SPOTIFY && it.kind == TrackLink.Kind.TRACK }?.url,
+    link = link?.let { LinkResponse(it.url, it.kind.name.lowercase()) },
 )

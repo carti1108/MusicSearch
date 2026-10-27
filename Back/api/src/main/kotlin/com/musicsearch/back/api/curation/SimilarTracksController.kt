@@ -3,6 +3,7 @@ package com.musicsearch.back.api.curation
 import com.musicsearch.back.api.error.ApiExceptionHandler
 import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
 import com.musicsearch.back.domain.curation.SimilarTracks
+import com.musicsearch.back.domain.track.MusicApp
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -23,7 +24,8 @@ class SimilarTracksController(
     fun similar(
         @RequestParam("title") title: String,
         @RequestParam("artist") artist: String,
-    ): SimilarTracksResponse = findSimilarTracks.execute(title, artist).toResponse()
+        @RequestParam("app", required = false) app: String?,
+    ): SimilarTracksResponse = findSimilarTracks.execute(title, artist, MusicApp.of(app)).toResponse()
 }
 
 /** 디깅 API의 성공 응답. 시드는 요청 표기 그대로, 곡은 날씨 추천과 같은 [TrackResponse] */

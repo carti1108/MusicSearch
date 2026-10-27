@@ -4,7 +4,9 @@ import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.recommendation.InvalidSeedException
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLinks
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import java.time.Duration
 import kotlin.test.Test
@@ -18,17 +20,28 @@ class FindSimilarTracksUseCaseTests {
     private val enricher = FakeEnricher()
     private val cache = InMemoryCache()
 
-    private fun useCase() = FindSimilarTracksUseCase(recommender, enricher, cache)
+    private fun useCase() = FindSimilarTracksUseCase(recommender, TrackEnrichment(listOf(enricher)), cache)
 
     @Test
-    fun `캐시에 없으면 후보 30곡을 추천받아 보강하고 정규화 키로 30분 저장한다`() {
+    fun `캐시에 없으면 20곡을 추천받아 보강하고 앱과 정규화 키로 30분 저장한다`() {
         val result = useCase().execute("Get Lucky", "Daft Punk")
 
-        assertEquals(listOf(Triple("Get Lucky", "Daft Punk", 30)), recommender.calls)
-        assertEquals(SimilarTracks("Get Lucky", "Daft Punk", listOf(track("A"), track("B")).map { it.copy(thumbnailUrl = "thumb") }), result)
+        assertEquals(listOf(Triple("Get Lucky", "Daft Punk", 20)), recommender.calls)
+        val expected = listOf(track("A"), track("B")).map {
+            it.copy(thumbnailUrl = "thumb", link = TrackLinks.search(MusicApp.SPOTIFY, it.title, it.artist))
+        }
+        assertEquals(SimilarTracks("Get Lucky", "Daft Punk", expected), result)
         val saved = cache.saved.single()
-        assertEquals("get lucky|daft punk", saved.first)
+        assertEquals("get lucky|daft punk" to MusicApp.SPOTIFY, saved.first)
         assertEquals(Duration.ofMinutes(30), saved.second)
+    }
+
+    @Test
+    fun `앱이 다르면 캐시를 따로 쓴다`() {
+        useCase().execute("Get Lucky", "Daft Punk", MusicApp.SPOTIFY)
+        useCase().execute("Get Lucky", "Daft Punk", MusicApp.APPLE_MUSIC)
+
+        assertEquals(2, recommender.calls.size)
     }
 
     @Test
@@ -90,23 +103,25 @@ class FindSimilarTracksUseCaseTests {
     }
 
     private class FakeEnricher(var enabled: Boolean = true) : TrackMetadataEnricher {
+        override val app = MusicApp.SPOTIFY
+
         override fun enrich(tracks: List<Track>): List<Track> =
             if (enabled) tracks.map { it.copy(thumbnailUrl = "thumb") } else tracks
     }
 
     private class InMemoryCache : SimilarTracksCache {
-        private val store = mutableMapOf<String, SimilarTracks>()
-        val saved = mutableListOf<Pair<String, Duration>>()
+        private val store = mutableMapOf<Pair<String, MusicApp>, SimilarTracks>()
+        val saved = mutableListOf<Pair<Pair<String, MusicApp>, Duration>>()
         var getCalls = 0
 
-        override fun get(seedKey: String): SimilarTracks? {
+        override fun get(seedKey: String, app: MusicApp): SimilarTracks? {
             getCalls++
-            return store[seedKey]
+            return store[seedKey to app]
         }
 
-        override fun put(seedKey: String, result: SimilarTracks, ttl: Duration) {
-            saved += seedKey to ttl
-            store[seedKey] = result
+        override fun put(seedKey: String, app: MusicApp, result: SimilarTracks, ttl: Duration) {
+            saved += (seedKey to app) to ttl
+            store[seedKey to app] = result
         }
     }
 }

@@ -59,7 +59,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/GridCoordinate.kt` (검증, 격자화, 키 표기), `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (Hit/Miss, 실패 미저장, TTL 30분·5분), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/RedisCurationCache.kt` (키 v1, fail-open), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/CachedCurationV2.kt` (캐시 값 v2 모양), `app/src/main/resources/application.yml` (Redis 명령·연결 타임아웃 0.5초)
+- BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/GridCoordinate.kt` (검증, 격자화, 키 표기), `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (Hit/Miss, 실패 미저장, TTL 30분·5분), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/RedisCurationCache.kt` (키 v3·앱, fail-open), `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/cache/CachedCurationV3.kt` (캐시 값 v3 모양), `RedisSimilarTracksCache.kt`·`CachedSimilarTracksV2.kt` (디깅 키 v2·앱), `app/src/main/resources/application.yml` (Redis 명령·연결 타임아웃 0.5초)
 - 유지되는 기존 iOS 코드: `MusicSearch/Features/WeatherRecommendation/Feature/Sources/WeatherRecommendationInteractor.swift:56-101`
 - iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherAPI.swift` (`cachePolicy`가 `.none`)
 

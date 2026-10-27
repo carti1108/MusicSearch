@@ -2,7 +2,9 @@ package com.musicsearch.back.curation
 
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import com.musicsearch.back.domain.track.TrackRecommender
 import com.musicsearch.back.domain.weather.Weather
@@ -62,16 +64,18 @@ class CurationCacheIntegrationTests(
         Track(id = "id-B", title = "B", artist = "Artist", mbid = null, imageUrl = null),
     )
 
-    private val seoulKey = "curation:weather:v2:37.57:126.98"
+    private val seoulKey = "curation:weather:v3:spotify:37.57:126.98"
 
     @BeforeEach
     fun setUp() {
         redis.keys("curation:*").takeIf { it.isNotEmpty() }?.let { redis.delete(it) }
         every { weatherRepository.fetchCurrentWeather(any(), any()) } returns weather
         every { trackRecommender.recommend(any(), any()) } returns recommended
+        every { metadataEnricher.app } returns MusicApp.SPOTIFY
         every { metadataEnricher.enrich(any()) } answers {
             firstArg<List<Track>>().map {
-                it.copy(thumbnailUrl = "https://i/${it.title}.jpg", spotifyUrl = "https://open.spotify.com/track/${it.title}")
+                val link = TrackLink(MusicApp.SPOTIFY, "https://open.spotify.com/track/${it.title}", TrackLink.Kind.TRACK)
+                it.copy(thumbnailUrl = "https://i/${it.title}.jpg", link = link)
             }
         }
     }
@@ -82,11 +86,11 @@ class CurationCacheIntegrationTests(
             .andReturn().response.getContentAsString(Charsets.UTF_8)
 
     @Test
-    fun `첫 요청은 외부 API를 호출해 v2 키로 30분 저장하고, 같은 격자의 다음 요청은 외부 호출 없이 같은 응답을 준다`() {
+    fun `첫 요청은 외부 API를 호출해 v3 키로 30분 저장하고, 같은 격자의 다음 요청은 외부 호출 없이 같은 응답을 준다`() {
         val first = requestSeoul()
 
         verify(exactly = 1) { weatherRepository.fetchCurrentWeather(37.57, 126.98) } // 격자 좌표로 호출
-        val ttl = assertNotNull(redis.getExpire(seoulKey), "v2 키로 저장되어야 한다")
+        val ttl = assertNotNull(redis.getExpire(seoulKey), "v3 키로 저장되어야 한다")
         assertTrue(ttl in 1_700..1_800, "TTL이 30분 근처여야 한다: ${ttl}초")
 
         val second = requestSeoul(lat = 37.5701, lon = 126.9849) // 좌표는 다르지만 같은 격자
@@ -104,7 +108,7 @@ class CurationCacheIntegrationTests(
 
         verify(exactly = 2) { weatherRepository.fetchCurrentWeather(any(), any()) }
         assertEquals(
-            setOf(seoulKey, "curation:weather:v2:35.18:129.08"),
+            setOf(seoulKey, "curation:weather:v3:spotify:35.18:129.08"),
             redis.keys("curation:*"),
         )
     }
@@ -143,15 +147,15 @@ class CurationCacheIntegrationTests(
     }
 
     @Test
-    fun `옛 v1 키의 값은 읽지 않는다`() {
+    fun `옛 v2 키의 값은 읽지 않는다`() {
         redis.opsForValue().set(
-            "curation:weather:v1:37.57:126.98",
+            "curation:weather:v2:37.57:126.98",
             """{"weather":{"condition":"RAIN","temperature":1.0,"cityName":"Old","description":"","iconCode":""},"tracks":[]}""",
         )
 
         requestSeoul()
 
-        verify(exactly = 1) { weatherRepository.fetchCurrentWeather(any(), any()) } // v1을 읽지 않고 새로 만듦
+        verify(exactly = 1) { weatherRepository.fetchCurrentWeather(any(), any()) } // v2를 읽지 않고 새로 만듦
     }
 
     companion object {

@@ -2,7 +2,9 @@ package com.musicsearch.back.infrastructure.cache
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.musicsearch.back.domain.curation.SimilarTracks
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -23,7 +25,7 @@ class RedisSimilarTracksCacheTests {
     private val cache = RedisSimilarTracksCache(RedisJsonCache(redis, jacksonObjectMapper()))
 
     private val seedKey = "get lucky|daft punk"
-    private val key = "curation:similar:v1:get lucky|daft punk"
+    private val key = "curation:similar:v2:spotify:get lucky|daft punk"
     private val result = SimilarTracks(
         seedTitle = "Get Lucky",
         seedArtist = "Daft Punk",
@@ -31,7 +33,7 @@ class RedisSimilarTracksCacheTests {
             Track(
                 id = "isrc:A", title = "Song", artist = "Artist", mbid = null, imageUrl = "https://i/640.jpg",
                 thumbnailUrl = "https://i/64.jpg", albumTitle = "Album", albumType = "single", releaseDate = "2021-05",
-                spotifyUrl = "https://open.spotify.com/track/abc",
+                link = TrackLink(MusicApp.SPOTIFY, "https://open.spotify.com/track/abc", TrackLink.Kind.TRACK),
             ),
             Track(id = "key:other|artist", title = "Other", artist = "Artist", mbid = null, imageUrl = null),
         ),
@@ -42,10 +44,10 @@ class RedisSimilarTracksCacheTests {
         val json = slot<String>()
         every { ops.set(key, capture(json), Duration.ofMinutes(30)) } just Runs
 
-        cache.put(seedKey, result, Duration.ofMinutes(30))
+        cache.put(seedKey, MusicApp.SPOTIFY, result, Duration.ofMinutes(30))
         every { ops.get(key) } returns json.captured
 
-        assertEquals(result, cache.get(seedKey))
+        assertEquals(result, cache.get(seedKey, MusicApp.SPOTIFY))
     }
 
     @Test
@@ -53,14 +55,14 @@ class RedisSimilarTracksCacheTests {
         every { ops.get(any()) } throws RedisConnectionFailureException("down")
         every { ops.set(any(), any(), any<Duration>()) } throws RedisConnectionFailureException("down")
 
-        assertNull(cache.get(seedKey))
-        cache.put(seedKey, result, Duration.ofMinutes(30)) // 예외가 나오지 않는다
+        assertNull(cache.get(seedKey, MusicApp.SPOTIFY))
+        cache.put(seedKey, MusicApp.SPOTIFY, result, Duration.ofMinutes(30)) // 예외가 나오지 않는다
     }
 
     @Test
     fun `깨진 값은 Miss로 본다`() {
         every { ops.get(key) } returns "{not json"
 
-        assertNull(cache.get(seedKey))
+        assertNull(cache.get(seedKey, MusicApp.SPOTIFY))
     }
 }

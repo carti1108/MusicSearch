@@ -67,7 +67,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- BFF 공통: `domain/src/main/kotlin/com/musicsearch/back/domain/track/TrackMetadataEnricher.kt` (예외 없이 같은 순서로 반환하는 포트, 앱별 어댑터), `domain/.../track/TrackLinks.kt` (검색 링크), `domain/.../curation/EnrichedPick.kt` (빼지 않고 링크 채우기, 전부 실패 판정)
+- BFF 공통: `domain/src/main/kotlin/com/musicsearch/back/domain/track/TrackMetadataEnricher.kt` (예외 없이 같은 순서로 반환하는 포트, 앱별 어댑터), `domain/.../track/TrackLink.kt` (`TrackLinks` 검색 링크), `domain/.../curation/TrackEnrichment.kt` (앱별 어댑터 선택, 빼지 않고 링크 채우기, 다른 앱 링크 교체, 전부 실패 판정)
 - Spotify 어댑터: `infrastructure/src/main/kotlin/com/musicsearch/back/infrastructure/spotify/SpotifyMetadataEnricher.kt` (쿼리, 가수 일치 검증(`artistMatches`, 주 가수명 `primaryArtist`), 필드 매핑, 8개 병렬, 3초 상한)
 - 규칙의 출처 (iOS): `MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift (쿼리 형식, 큰따옴표 제거)`, `MusicSearch/Core/Infrastructure/Spotify/DTOs/SpotifyDTOs.swift (SpotifyTrackDTO.toDomain: 이미지 첫 번째/마지막)`
 
@@ -77,7 +77,8 @@
 
 ### 검증 방법
 - `infrastructure SpotifyMetadataEnricherTests: 쿼리 형식과 큰따옴표 제거, 제목의 & 인코딩, 주 가수명 일치 시에만 채택, 필드 매핑(곡 링크 포함), 결과 없음·5xx·토큰 실패 시 원본 유지와 순서 보존, 상한 초과 곡만 원본 유지, 동시 호출 최대 8개`
-- `domain EnrichedPickTests, TrackLinksTests: 못 찾은 곡도 같은 순서로 남고 검색 링크가 붙음, 전부 실패 판정, 검색 링크 인코딩`
+- `domain TrackEnrichmentTests, MusicAppTests: 못 찾은 곡도 같은 순서로 남고 검색 링크가 붙음, 다른 앱 링크는 교체, 어댑터 없는 앱·빈 목록은 전부 실패가 아님, 검색 링크 인코딩`
+- `2026-10-27 실서버 측정(app별): 날씨 spotify 20곡 중 이미지 17·곡 링크 17·검색 링크 3, apple-music 20곡 모두 검색 링크(0.1초), 디깅 spotify 20곡 중 이미지 17, 모르는 app은 400`
 
 ### 비고
 - `2026-10-17 실측: 20곡 중 4곡이 보강되지 않음. Last.fm은 참여 가수를 가수명 한 줄에 붙이고 Spotify는 가수 목록을 따로 주어 불일치했으므로 feat. 이후를 제거하고 비교하도록 함`
