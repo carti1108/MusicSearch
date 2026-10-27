@@ -18,6 +18,7 @@ import WeatherRecommendationDomain
 import TrackSearchDomain
 import ChartDomain
 import MusicDiggingDomain
+import MusicDiggingData
 import ArchiveDomain
 import ArchiveData
 import SwiftData
@@ -192,8 +193,10 @@ final class AppComponent: RootDependency {
 
 	var fetchSimilarTracksUseCase: any FetchSimilarTracksUseCase {
 		FetchSimilarTracksUseCaseImpl(
-			trackRepository: self.trackRepository,
-			enrichTracksUseCase: self.enrichTracksUseCaseInstance
+			similarTracksRepository: SimilarTracksRepositoryImpl(
+				networkManager: self.networkManager,
+				musicAppPreferenceRepository: self.musicAppPreferenceRepositoryInstance
+			)
 		)
 	}
 
