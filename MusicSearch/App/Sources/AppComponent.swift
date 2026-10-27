@@ -54,7 +54,8 @@ final class AppComponent: RootDependency {
 	private lazy var weatherCurationRepositoryInstance: WeatherCurationRepository = {
 		WeatherCurationRepositoryImpl(
 			networkManager: self.networkManager,
-			configuration: self.weatherAPIConfiguration
+			configuration: self.weatherAPIConfiguration,
+			musicAppPreferenceRepository: self.musicAppPreferenceRepositoryInstance
 		)
 	}()
 
