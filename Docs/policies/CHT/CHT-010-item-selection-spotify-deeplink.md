@@ -26,7 +26,7 @@
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항**: 없음
+- **예외 사항**: 날씨·디깅 추천 곡의 링크는 서버가 사용자가 고른 앱 기준으로 만든다([SET-002](../SET/SET-002-music-app-selection.md), [WTR-011](../WTR/WTR-011-spotify-metadata-enrichment.md)). 차트는 iOS가 Spotify를 직접 호출하므로 BFF 이관 때 같은 규칙으로 바꾼다.
 - **연관 정책 / 안건**:
 - [SET-001: Spotify 계정 연동](../SET/SET-001-spotify-account-connection.md)
 - [COM-004: Spotify 토큰 갱신 및 Fallback](../COM/COM-004-spotify-token-refresh-and-fallback.md)
@@ -50,4 +50,5 @@
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-10-27 고른 음악 앱 기준 링크(SET-002)와의 관계 명시 (차트 규칙 변경 없음)`
 </details>

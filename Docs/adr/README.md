@@ -35,6 +35,7 @@ MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 핵심 아키텍�
 | **ADR-0010** | 백엔드(Kotlin) 내장 곡 메타데이터 추천 엔진, Last.fm 제거 (수집·장르 출처는 ADR-0012로 갱신) | `승인` | 2026-10-25 | `Back` | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md), [WTR-010](../policies/WTR/WTR-010-lastfm-track-normalization-and-identity.md), [DIG-001](../policies/DIG/DIG-001-seed-based-recursive-digging.md) | [상세보기](./ADR-0010-in-backend-metadata-recommendation-engine.md) |
 | **ADR-0011** | 카탈로그 초기 구축을 Discogs 덤프 일괄 적재로 (시드 아티스트 기준, 교체 가능한 원본·선택 기준·저장소) | `대체됨 (→ ADR-0012)` | 2026-10-26 | `Back` | [REC-001](../policies/REC/REC-001-recommendation-engine.md) | [상세보기](./ADR-0011-discogs-dump-catalog-import.md) |
 | **ADR-0012** | 카탈로그를 iTunes 스토어별 수집과 직접 만든 음악 사전(장르·사운드 결·가수 연결망)으로, Discogs·MusicBrainz 제거 | `승인` | 2026-10-27 | `Back` | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md) | [상세보기](./ADR-0012-itunes-catalog-and-curated-music-dictionary.md) |
+| **ADR-0013** | 고른 음악 앱 기준 링크와 교체 가능한 이미지 출처 (이미지는 선택 값, 못 찾은 곡도 응답) | `승인` | 2026-10-27 | `Back`, iOS | [SET-002](../policies/SET/SET-002-music-app-selection.md), [WTR-011](../policies/WTR/WTR-011-spotify-metadata-enrichment.md), [WTR-005](../policies/WTR/WTR-005-track-fetch-and-metadata-enrichment.md), [WTR-006](../policies/WTR/WTR-006-cache-policy-and-no-auto-refresh.md) | [상세보기](./ADR-0013-music-app-links-and-optional-artwork.md) |
 
 ---
 
