@@ -5,6 +5,7 @@ import com.musicsearch.back.domain.catalog.GenreOverrides
 import com.musicsearch.back.domain.catalog.CatalogSnapshotReloader
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
 import com.musicsearch.back.domain.catalog.TrackCatalog
+import com.musicsearch.back.domain.recommendation.ArtistProfileRegistry
 import com.musicsearch.back.domain.recommendation.CatalogSimilarTrackRecommender
 import com.musicsearch.back.domain.recommendation.CatalogSnapshot
 import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
@@ -118,6 +119,11 @@ class RecommendationConfiguration(
     @Bean
     fun seedArtistsTable(): SeedArtistsTable = read(properties.tables.seedArtists, SeedArtistsTable::class.java)
 
+    /** 가수 사전. 장르·결이 표에 없거나 related가 사전 밖이면 기동 실패 (REC-001 3절) */
+    @Bean
+    fun artistProfileRegistry(seedArtists: SeedArtistsTable, taxonomy: GenreTaxonomyTable, mood: GenreMoodTableFile) =
+        seedArtists.toRegistry(taxonomy, mood)
+
     @Bean
     fun scoringPolicy(settings: RecommendationSettings): ScoringPolicy = NoveltyDecayScoring(settings.lambda)
 
@@ -165,7 +171,7 @@ class RecommendationConfiguration(
     fun itunesArtistTrackSource(restClientBuilder: RestClient.Builder, seedArtists: SeedArtistsTable): ITunesArtistTrackSource {
         val apple = properties.apple
         return ITunesArtistTrackSource(
-            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry, seedArtists.artists, apple.perArtist, apple.minInterval,
+            restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry, seedArtists.artists.map { it.name }, apple.perArtist, apple.minInterval,
         )
     }
 

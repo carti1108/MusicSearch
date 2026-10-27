@@ -144,4 +144,38 @@ class TableAdaptersTests {
         Files.writeString(file, """{"categories": "pop"}""")
         assertFailsWith<IllegalStateException> { TableFiles.read(file.toString(), GenreTaxonomyTable::class.java, mapper) }
     }
+
+    // --- 가수 사전 ---
+
+    private fun seed(json: String) = mapper.readValue(json, SeedArtistsTable::class.java)
+
+    @Test
+    fun `가수 사전을 읽어 장르·결은 소문자로 맞추고 기본 스토어는 us다`() {
+        val registry = seed(
+            """{"artists": [
+              {"name": "Mk.gee", "genres": ["Shoegaze"], "vibes": ["vibe:Warm-Analog"], "related": ["검정치마"]},
+              {"name": "검정치마", "aliases": ["The Black Skirts"], "store": "kr"}
+            ]}""",
+        ).toRegistry(taxonomyTable, moodTable)
+
+        val mkgee = registry.findByArtist("Mk.gee")!!
+        assertEquals(setOf("shoegaze"), mkgee.genres)
+        assertEquals(setOf("vibe:warm-analog"), mkgee.vibes)
+        assertEquals("us", mkgee.store)
+        assertEquals("kr", registry.findByArtist("The Black Skirts")?.store)
+    }
+
+    @Test
+    fun `장르 분류 표에 없는 장르나 무드 표에 없는 결이 있으면 실패한다`() {
+        assertFailsWith<IllegalStateException> {
+            seed("""{"artists": [{"name": "A", "genres": ["hyperpop"]}]}""").toRegistry(taxonomyTable, moodTable)
+        }
+        assertFailsWith<IllegalStateException> {
+            seed("""{"artists": [{"name": "A", "vibes": ["vibe:unknown"]}]}""").toRegistry(taxonomyTable, moodTable)
+        }
+        // 무드 표에 있어도 vibe: 접두어가 없으면 결이 아니다
+        assertFailsWith<IllegalStateException> {
+            seed("""{"artists": [{"name": "A", "vibes": ["dream pop"]}]}""").toRegistry(taxonomyTable, moodTable)
+        }
+    }
 }

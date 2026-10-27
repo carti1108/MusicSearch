@@ -3,6 +3,7 @@ package com.musicsearch.back.config
 import com.musicsearch.back.MusicSearchBackApplication
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
 import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
+import com.musicsearch.back.domain.recommendation.ArtistProfileRegistry
 import com.musicsearch.back.domain.recommendation.CatalogWeatherRecommender
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
 import com.musicsearch.back.domain.track.TrackRecommender
@@ -40,6 +41,7 @@ class RecommendationWiringTests(
         context.getBean(SimilarTrackRecommender::class.java)
         context.getBean(RefreshCatalogUseCase::class.java)
         context.getBean(FindSimilarTracksUseCase::class.java)
+        context.getBean(ArtistProfileRegistry::class.java)
     }
 
     @Test

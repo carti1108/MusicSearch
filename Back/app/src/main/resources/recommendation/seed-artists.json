@@ -1,826 +1,2470 @@
 {
   "artists": [
-    "Taylor Swift",
-    "Ariana Grande",
-    "Dua Lipa",
-    "Billie Eilish",
-    "Olivia Rodrigo",
-    "Harry Styles",
-    "Ed Sheeran",
-    "The Weeknd",
-    "Bruno Mars",
-    "Lady Gaga",
-    "Katy Perry",
-    "Rihanna",
-    "Beyoncé",
-    "Justin Bieber",
-    "Sabrina Carpenter",
-    "Chappell Roan",
-    "Charli xcx",
-    "Lorde",
-    "Sia",
-    "Adele",
-    "Shawn Mendes",
-    "Camila Cabello",
-    "Selena Gomez",
-    "Miley Cyrus",
-    "Doja Cat",
-    "Halsey",
-    "Troye Sivan",
-    "Tate McRae",
-    "Gracie Abrams",
-    "Conan Gray",
-    "Benson Boone",
-    "Teddy Swims",
-    "Lewis Capaldi",
-    "Sam Smith",
-    "Ellie Goulding",
-    "Jessie Ware",
-    "Carly Rae Jepsen",
-    "Kylie Minogue",
-    "Madonna",
-    "Britney Spears",
-    "Christina Aguilera",
-    "Kelly Clarkson",
-    "P!nk",
-    "Meghan Trainor",
-    "Charlie Puth",
-    "Jason Derulo",
-    "Maroon 5",
-    "OneRepublic",
-    "Coldplay",
-    "Imagine Dragons",
-    "The Chainsmokers",
-    "Lauv",
-    "Jeremy Zucker",
-    "Alec Benjamin",
-    "Ruel",
-    "Rex Orange County",
-    "Clairo",
-    "beabadoobee",
-    "girl in red",
-    "Laufey",
-    "Gayle",
-    "Zara Larsson",
-    "Tove Lo",
-    "Robyn",
-    "Mika",
-    "Rina Sawayama",
-    "Caroline Polachek",
-    "Lana Del Rey",
-    "Marina",
-    "Sufjan Stevens",
-    "Michael Jackson",
-    "Whitney Houston",
-    "Mariah Carey",
-    "George Michael",
-    "ABBA",
-    "Elton John",
-    "Billy Joel",
-    "Phil Collins",
-    "Cyndi Lauper",
-    "Prince",
-    "Hozier",
-    "Noah Kahan",
-    "Sombr",
-    "Arctic Monkeys",
-    "The Strokes",
-    "Radiohead",
-    "Tame Impala",
-    "Phoebe Bridgers",
-    "boygenius",
-    "Mitski",
-    "Japanese Breakfast",
-    "Snail Mail",
-    "Soccer Mommy",
-    "Big Thief",
-    "Bon Iver",
-    "Fleet Foxes",
-    "Vampire Weekend",
-    "The National",
-    "Arcade Fire",
-    "Beach House",
-    "Cigarettes After Sex",
-    "Mac DeMarco",
-    "Men I Trust",
-    "Still Woozy",
-    "Wallows",
-    "Hippo Campus",
-    "Cage the Elephant",
-    "The 1975",
-    "Glass Animals",
-    "Foals",
-    "Two Door Cinema Club",
-    "Phoenix",
-    "MGMT",
-    "Alvvays",
-    "Slowdive",
-    "My Bloody Valentine",
-    "Mazzy Star",
-    "Cocteau Twins",
-    "The Smiths",
-    "The Cure",
-    "Joy Division",
-    "New Order",
-    "Pixies",
-    "Sonic Youth",
-    "Pavement",
-    "Modest Mouse",
-    "Death Cab for Cutie",
-    "The Shins",
-    "Interpol",
-    "Yeah Yeah Yeahs",
-    "LCD Soundsystem",
-    "Grizzly Bear",
-    "Animal Collective",
-    "Car Seat Headrest",
-    "Alex G",
-    "Mk.gee",
-    "Faye Webster",
-    "Weyes Blood",
-    "Angel Olsen",
-    "Sharon Van Etten",
-    "Lucy Dacus",
-    "Julien Baker",
-    "Wednesday",
-    "Water From Your Eyes",
-    "Black Country, New Road",
-    "Fontaines D.C.",
-    "IDLES",
-    "Wet Leg",
-    "The Last Dinner Party",
-    "Florence + The Machine",
-    "Bombay Bicycle Club",
-    "Mount Kimbie",
-    "Explosions in the Sky",
-    "Sigur Rós",
-    "Mogwai",
-    "Khruangbin",
-    "Cuco",
-    "The Marías",
-    "Dayglow",
-    "Peach Pit",
-    "Current Joys",
-    "TV Girl",
-    "Duster",
-    "Have a Nice Life",
-    "Queen",
-    "The Beatles",
-    "The Rolling Stones",
-    "Led Zeppelin",
-    "Pink Floyd",
-    "AC/DC",
-    "Guns N' Roses",
-    "Nirvana",
-    "Foo Fighters",
-    "Red Hot Chili Peppers",
-    "Pearl Jam",
-    "Soundgarden",
-    "Oasis",
-    "Blur",
-    "Green Day",
-    "blink-182",
-    "Paramore",
-    "My Chemical Romance",
-    "Fall Out Boy",
-    "Linkin Park",
-    "Muse",
-    "The Killers",
-    "Kings of Leon",
-    "The White Stripes",
-    "The Black Keys",
-    "Queens of the Stone Age",
-    "Rage Against the Machine",
-    "System of a Down",
-    "Deftones",
-    "Tool",
-    "Bring Me the Horizon",
-    "Metallica",
-    "Iron Maiden",
-    "Black Sabbath",
-    "Slipknot",
-    "Gojira",
-    "Ghost",
-    "Sleep Token",
-    "Avenged Sevenfold",
-    "Pantera",
-    "Megadeth",
-    "Judas Priest",
-    "Spiritbox",
-    "Turnstile",
-    "Architects",
-    "Fleetwood Mac",
-    "Eagles",
-    "Bruce Springsteen",
-    "David Bowie",
-    "U2",
-    "R.E.M.",
-    "The Doors",
-    "Jimi Hendrix",
-    "The Who",
-    "Bon Jovi",
-    "Aerosmith",
-    "Def Leppard",
-    "Journey",
-    "Toto",
-    "The Police",
-    "Weezer",
-    "Incubus",
-    "Thirty Seconds to Mars",
-    "Royal Blood",
-    "Greta Van Fleet",
-    "Måneskin",
-    "Kendrick Lamar",
-    "Drake",
-    "J. Cole",
-    "Travis Scott",
-    "Kanye West",
-    "Jay-Z",
-    "Eminem",
-    "Nas",
-    "Tyler, The Creator",
-    "Frank Ocean",
-    "Mac Miller",
-    "A$AP Rocky",
-    "Future",
-    "Lil Uzi Vert",
-    "21 Savage",
-    "Metro Boomin",
-    "Playboi Carti",
-    "Lil Wayne",
-    "Nicki Minaj",
-    "Cardi B",
-    "Megan Thee Stallion",
-    "Doechii",
-    "Childish Gambino",
-    "Chance the Rapper",
-    "Joey Bada$$",
-    "Denzel Curry",
-    "JID",
-    "Earl Sweatshirt",
-    "Vince Staples",
-    "Run The Jewels",
-    "Outkast",
-    "A Tribe Called Quest",
-    "De La Soul",
-    "MF DOOM",
-    "Madvillain",
-    "Wu-Tang Clan",
-    "The Notorious B.I.G.",
-    "2Pac",
-    "Snoop Dogg",
-    "Dr. Dre",
-    "Lauryn Hill",
-    "Common",
-    "Mos Def",
-    "Little Simz",
-    "Dave",
-    "Stormzy",
-    "Central Cee",
-    "Skepta",
-    "Post Malone",
-    "Juice WRLD",
-    "XXXTENTACION",
-    "Lil Peep",
-    "Don Toliver",
-    "Gunna",
-    "Young Thug",
-    "Lil Baby",
-    "Baby Keem",
-    "Isaiah Rashad",
-    "Saba",
-    "Noname",
-    "Smino",
-    "Freddie Gibbs",
-    "Pusha T",
-    "Logic",
-    "Macklemore",
-    "SZA",
-    "Daniel Caesar",
-    "H.E.R.",
-    "Summer Walker",
-    "Jhené Aiko",
-    "Brent Faiyaz",
-    "Giveon",
-    "Kehlani",
-    "Steve Lacy",
-    "Victoria Monét",
-    "Usher",
-    "Chris Brown",
-    "Ne-Yo",
-    "Alicia Keys",
-    "John Legend",
-    "Miguel",
-    "Khalid",
-    "6LACK",
-    "Bryson Tiller",
-    "PARTYNEXTDOOR",
-    "Ari Lennox",
-    "Snoh Aalegra",
-    "Lucky Daye",
-    "Masego",
-    "Tems",
-    "Cleo Sol",
-    "Sault",
-    "Erykah Badu",
-    "D'Angelo",
-    "Maxwell",
-    "Anderson .Paak",
-    "Silk Sonic",
-    "Leon Bridges",
-    "Raphael Saadiq",
-    "Sade",
-    "Amy Winehouse",
-    "Marvin Gaye",
-    "Stevie Wonder",
-    "Aretha Franklin",
-    "Al Green",
-    "Otis Redding",
-    "Sam Cooke",
-    "Earth, Wind & Fire",
-    "Chic",
-    "Kool & The Gang",
-    "Bee Gees",
-    "Donna Summer",
-    "Parliament",
-    "Vulfpeck",
-    "Jamiroquai",
-    "Lizzo",
-    "Janelle Monáe",
-    "Solange",
-    "FKA twigs",
-    "Kali Uchis",
-    "Daft Punk",
-    "Justice",
-    "Calvin Harris",
-    "David Guetta",
-    "Avicii",
-    "Swedish House Mafia",
-    "Kygo",
-    "Martin Garrix",
-    "Zedd",
-    "Marshmello",
-    "Skrillex",
-    "Diplo",
-    "Disclosure",
-    "Fred again..",
-    "Four Tet",
-    "Jamie xx",
-    "Bonobo",
-    "Caribou",
-    "Flume",
-    "ODESZA",
-    "Porter Robinson",
-    "Madeon",
-    "Kaytranada",
-    "Purple Disco Machine",
-    "Fisher",
-    "Chris Lake",
-    "John Summit",
-    "Peggy Gou",
-    "Charlotte de Witte",
-    "Aphex Twin",
-    "Boards of Canada",
-    "Burial",
-    "Massive Attack",
-    "Portishead",
-    "Moby",
-    "The Chemical Brothers",
-    "The Prodigy",
-    "Underworld",
-    "Air",
-    "Röyksopp",
-    "Kraftwerk",
-    "Depeche Mode",
-    "Pet Shop Boys",
-    "Gorillaz",
-    "M83",
-    "Chvrches",
-    "Rüfüs Du Sol",
-    "Lane 8",
-    "Tycho",
-    "Nils Frahm",
-    "Jon Hopkins",
-    "Floating Points",
-    "Overmono",
-    "Barry Can't Swim",
-    "Anyma",
-    "Black Coffee",
-    "Bicep",
-    "Kavinsky",
-    "The Midnight",
-    "FM-84",
-    "Nujabes",
-    "J Dilla",
-    "Tom Misch",
-    "Jordan Rakei",
-    "Miles Davis",
-    "John Coltrane",
-    "Bill Evans",
-    "Chet Baker",
-    "Thelonious Monk",
-    "Charles Mingus",
-    "Dave Brubeck",
-    "Herbie Hancock",
-    "Duke Ellington",
-    "Ella Fitzgerald",
-    "Billie Holiday",
-    "Nina Simone",
-    "Sarah Vaughan",
-    "Louis Armstrong",
-    "Stan Getz",
-    "Antônio Carlos Jobim",
-    "João Gilberto",
-    "Norah Jones",
-    "Diana Krall",
-    "Gregory Porter",
-    "Kamasi Washington",
-    "Robert Glasper",
-    "Esperanza Spalding",
-    "Snarky Puppy",
-    "BADBADNOTGOOD",
-    "GoGo Penguin",
-    "Tigran Hamasyan",
-    "Ezra Collective",
-    "Nubya Garcia",
-    "Samara Joy",
-    "Cécile McLorin Salvant",
-    "Jacob Collier",
-    "Michael Bublé",
-    "Frank Sinatra",
-    "Nat King Cole",
-    "B.B. King",
-    "Muddy Waters",
-    "John Lee Hooker",
-    "Robert Johnson",
-    "Etta James",
-    "Stevie Ray Vaughan",
-    "Gary Clark Jr.",
-    "Joe Bonamassa",
-    "Eric Clapton",
-    "Christone \"Kingfish\" Ingram",
-    "Ludovico Einaudi",
-    "Max Richter",
-    "Ólafur Arnalds",
-    "Yiruma",
-    "Hans Zimmer",
-    "John Williams",
-    "Ennio Morricone",
-    "Joe Hisaishi",
-    "Ryuichi Sakamoto",
-    "Philip Glass",
-    "Arvo Pärt",
-    "Erik Satie",
-    "Claude Debussy",
-    "Frédéric Chopin",
-    "Johann Sebastian Bach",
-    "Wolfgang Amadeus Mozart",
-    "Ludwig van Beethoven",
-    "Pyotr Ilyich Tchaikovsky",
-    "Yo-Yo Ma",
-    "Lang Lang",
-    "Seong-Jin Cho",
-    "Brian Eno",
-    "Stars of the Lid",
-    "Hammock",
-    "Helios",
-    "Goldmund",
-    "Hania Rani",
-    "Johann Johannsson",
-    "Ludwig Göransson",
-    "Justin Hurwitz",
-    "Alan Silvestri",
-    "Howard Shore",
-    "Ramin Djawadi",
-    "Nobuo Uematsu",
-    "Koji Kondo",
-    "C418",
-    "Lena Raine",
-    "Toby Fox",
-    "Bob Dylan",
-    "Joni Mitchell",
-    "Simon & Garfunkel",
-    "Nick Drake",
-    "Elliott Smith",
-    "Iron & Wine",
-    "José González",
-    "Damien Rice",
-    "Ben Howard",
-    "Passenger",
-    "Mumford & Sons",
-    "The Lumineers",
-    "Of Monsters and Men",
-    "Novo Amor",
-    "Gregory Alan Isakov",
-    "Zach Bryan",
-    "Morgan Wallen",
-    "Luke Combs",
-    "Chris Stapleton",
-    "Kacey Musgraves",
-    "Dolly Parton",
-    "Johnny Cash",
-    "Willie Nelson",
-    "Shania Twain",
-    "Carrie Underwood",
-    "Luke Bryan",
-    "Kane Brown",
-    "Lainey Wilson",
-    "Ella Langley",
-    "Jelly Roll",
-    "Tyler Childers",
-    "Sturgill Simpson",
-    "Jason Isbell",
-    "Brandi Carlile",
-    "Margo Price",
-    "Shaboozey",
-    "Megan Moroney",
-    "Bailey Zimmerman",
-    "Bad Bunny",
-    "J Balvin",
-    "Karol G",
-    "Rosalía",
-    "Shakira",
-    "Peso Pluma",
-    "Feid",
-    "Rauw Alejandro",
-    "Ozuna",
-    "Daddy Yankee",
-    "Maluma",
-    "Anitta",
-    "Becky G",
-    "Myke Towers",
-    "Grupo Frontera",
-    "Natanael Cano",
-    "Fuerza Regida",
-    "Junior H",
-    "Romeo Santos",
-    "Marc Anthony",
-    "Celia Cruz",
-    "Buena Vista Social Club",
-    "Natalia Lafourcade",
-    "Mon Laferte",
-    "Bomba Estéreo",
-    "Gustavo Cerati",
-    "Soda Stereo",
-    "Bob Marley & The Wailers",
-    "Peter Tosh",
-    "Toots and the Maytals",
-    "Damian Marley",
-    "Chronixx",
-    "Protoje",
-    "Koffee",
-    "Sean Paul",
-    "Shaggy",
-    "UB40",
-    "Burna Boy",
-    "Wizkid",
-    "Davido",
-    "Rema",
-    "Ayra Starr",
-    "Asake",
-    "Tyla",
-    "Fela Kuti",
-    "YOASOBI",
-    "Kenshi Yonezu",
-    "Aimyon",
-    "Official HIGE DANdism",
-    "King Gnu",
-    "Mrs. GREEN APPLE",
-    "Vaundy",
-    "Fujii Kaze",
-    "Ado",
-    "LiSA",
-    "Eve",
-    "Yorushika",
-    "ZUTOMAYO",
-    "back number",
-    "Spitz",
-    "Mr.Children",
-    "Tokyo Jihen",
-    "RADWIMPS",
-    "Bump of Chicken",
-    "ONE OK ROCK",
-    "Sakanaction",
-    "Perfume",
-    "Kyary Pamyu Pamyu",
-    "Hoshino Gen",
-    "Suchmos",
-    "Lucky Tapes",
-    "Kirinji",
-    "Tatsuro Yamashita",
-    "Mariya Takeuchi",
-    "Anri",
-    "Taeko Ohnuki",
-    "Miki Matsubara",
-    "Yellow Magic Orchestra",
-    "Cornelius",
-    "Fishmans",
-    "Number Girl",
-    "Kana-Boon",
-    "Aimer",
-    "milet",
-    "Uru",
-    "Creepy Nuts",
-    "imase",
-    "Tatsuya Kitani",
-    "tuki.",
-    "Atarashii Gakko!",
-    "Number_i",
-    "Snow Man",
-    "Arashi",
-    "Nogizaka46",
-    "Yuika",
-    "Sheena Ringo",
-    "Hikaru Utada",
-    "ReoNa",
-    "Hitsujibungaku",
-    "Kroi",
-    "Lamp",
-    "Toe",
-    "Mili",
-    "Yoh Kamiyama",
-    "Daoko",
-    "BTS",
-    "BLACKPINK",
-    "TWICE",
-    "NewJeans",
-    "IVE",
-    "LE SSERAFIM",
-    "aespa",
-    "Stray Kids",
-    "SEVENTEEN",
-    "(G)I-DLE",
-    "Red Velvet",
-    "EXO",
-    "SHINee",
-    "NCT 127",
-    "NCT DREAM",
-    "ENHYPEN",
-    "TOMORROW X TOGETHER",
-    "ITZY",
-    "NMIXX",
-    "ILLIT",
-    "BABYMONSTER",
-    "RIIZE",
-    "ZEROBASEONE",
-    "BOYNEXTDOOR",
-    "TWS",
-    "KISS OF LIFE",
-    "fromis_9",
-    "MAMAMOO",
-    "Girls' Generation",
-    "BIGBANG",
-    "2NE1",
-    "Wonder Girls",
-    "f(x)",
-    "SISTAR",
-    "Apink",
-    "GFRIEND",
-    "OH MY GIRL",
-    "WINNER",
-    "iKON",
-    "MONSTA X",
-    "ATEEZ",
-    "THE BOYZ",
-    "DAY6",
-    "Jungkook",
-    "Jimin",
-    "V",
-    "RM",
-    "SUGA",
-    "j-hope",
-    "Jennie",
-    "ROSÉ",
-    "Jisoo",
-    "Taeyeon",
-    "Taemin",
-    "Baekhyun",
-    "Chung Ha",
-    "Sunmi",
-    "HyunA",
-    "Hwasa",
-    "Jessi",
-    "Somi",
-    "KATSEYE",
-    "Meovv",
-    "QWER",
-    "LUCY",
-    "N.Flying",
-    "ONEWE",
-    "IU",
-    "Sung Si Kyung",
-    "Kim Bum Soo",
-    "Naul",
-    "Lee Moon Sae",
-    "Shin Seung Hun",
-    "Yoon Jong Shin",
-    "Paul Kim",
-    "Lee Mujin",
-    "BOL4",
-    "10cm",
-    "AKMU",
-    "Davichi",
-    "Baek Ji Young",
-    "Gummy",
-    "Ailee",
-    "Lim Young Woong",
-    "Lee Juck",
-    "Kim Kwang Seok",
-    "Yoon Do Hyun",
-    "Car, the garden",
-    "Jukjae",
-    "Sam Kim",
-    "Jung Seung Hwan",
-    "Lee Hi",
-    "Heize",
-    "Younha",
-    "Lee Sun Hee",
-    "Toy",
-    "Kim Dong Ryul",
-    "Park Hyo Shin",
-    "Jang Beom June",
-    "MeloMance",
-    "Big Naughty",
-    "Lim Jae Hyun",
-    "Lee Seok Hoon",
-    "Kim Feel",
-    "Jeong Joon Il",
-    "Wheesung",
-    "BTOB",
-    "Epik High",
-    "Zion.T",
-    "Crush",
-    "Dean",
-    "Jay Park",
-    "pH-1",
-    "Sik-K",
-    "Simon Dominic",
-    "Loco",
-    "GRAY",
-    "Code Kunst",
-    "Woo Won Jae",
-    "Changmo",
-    "Ash Island",
-    "Beenzino",
-    "The Quiett",
-    "Dok2",
-    "Zico",
-    "Mino",
-    "BewhY",
-    "Leellamarz",
-    "Lee Young Ji",
-    "Jamie",
-    "Colde",
-    "offonoff",
-    "Hoody",
-    "SURAN",
-    "Jvcki Wai",
-    "Paloalto",
-    "E SENS",
-    "Dynamic Duo",
-    "Primary",
-    "Giriboy",
-    "Kim Hyo Eun",
-    "Coogie",
-    "Lil Boi",
-    "Sole",
-    "Yerin Baek",
-    "Hyukoh",
-    "Jannabi",
-    "The Black Skirts",
-    "Se So Neon",
-    "Silica Gel",
-    "Cherry Filter",
-    "Nell",
-    "Lucid Fall",
-    "Busker Busker",
-    "Standing Egg",
-    "Hoppipolla",
-    "The Rose",
-    "Daybreak",
-    "Guckkasten",
-    "Jaurim",
-    "YB",
-    "No Brain",
-    "Crying Nut",
-    "Kiha & The Faces",
-    "Peppertones",
-    "Glen Check",
-    "Say Sue Me",
-    "Wave to Earth",
-    "Lee Jin Ah",
-    "Lee Sora",
-    "Sunwoo Jung A",
-    "So!YoON!",
-    "Bye Bye Badman",
-    "Galaxy Express",
-    "Jambinai",
-    "Parannoul",
-    "Asian Glow",
-    "Kim Sawol",
-    "Cifika",
-    "Choi Baek Ho",
-    "Kwon Jin Ah",
-    "Damons Year"
+    {
+      "name": "Taylor Swift"
+    },
+    {
+      "name": "Ariana Grande"
+    },
+    {
+      "name": "Dua Lipa"
+    },
+    {
+      "name": "Billie Eilish"
+    },
+    {
+      "name": "Olivia Rodrigo"
+    },
+    {
+      "name": "Harry Styles"
+    },
+    {
+      "name": "Ed Sheeran"
+    },
+    {
+      "name": "The Weeknd"
+    },
+    {
+      "name": "Bruno Mars"
+    },
+    {
+      "name": "Lady Gaga"
+    },
+    {
+      "name": "Katy Perry"
+    },
+    {
+      "name": "Rihanna"
+    },
+    {
+      "name": "Beyoncé"
+    },
+    {
+      "name": "Justin Bieber"
+    },
+    {
+      "name": "Sabrina Carpenter"
+    },
+    {
+      "name": "Chappell Roan"
+    },
+    {
+      "name": "Charli xcx"
+    },
+    {
+      "name": "Lorde"
+    },
+    {
+      "name": "Sia"
+    },
+    {
+      "name": "Adele"
+    },
+    {
+      "name": "Shawn Mendes"
+    },
+    {
+      "name": "Camila Cabello"
+    },
+    {
+      "name": "Selena Gomez"
+    },
+    {
+      "name": "Miley Cyrus"
+    },
+    {
+      "name": "Doja Cat"
+    },
+    {
+      "name": "Halsey"
+    },
+    {
+      "name": "Troye Sivan"
+    },
+    {
+      "name": "Tate McRae"
+    },
+    {
+      "name": "Gracie Abrams"
+    },
+    {
+      "name": "Conan Gray"
+    },
+    {
+      "name": "Benson Boone"
+    },
+    {
+      "name": "Teddy Swims"
+    },
+    {
+      "name": "Lewis Capaldi"
+    },
+    {
+      "name": "Sam Smith"
+    },
+    {
+      "name": "Ellie Goulding"
+    },
+    {
+      "name": "Jessie Ware"
+    },
+    {
+      "name": "Carly Rae Jepsen"
+    },
+    {
+      "name": "Kylie Minogue"
+    },
+    {
+      "name": "Madonna"
+    },
+    {
+      "name": "Britney Spears"
+    },
+    {
+      "name": "Christina Aguilera"
+    },
+    {
+      "name": "Kelly Clarkson"
+    },
+    {
+      "name": "P!nk"
+    },
+    {
+      "name": "Meghan Trainor"
+    },
+    {
+      "name": "Charlie Puth"
+    },
+    {
+      "name": "Jason Derulo"
+    },
+    {
+      "name": "Maroon 5"
+    },
+    {
+      "name": "OneRepublic"
+    },
+    {
+      "name": "Coldplay"
+    },
+    {
+      "name": "Imagine Dragons"
+    },
+    {
+      "name": "The Chainsmokers"
+    },
+    {
+      "name": "Lauv"
+    },
+    {
+      "name": "Jeremy Zucker"
+    },
+    {
+      "name": "Alec Benjamin"
+    },
+    {
+      "name": "Ruel"
+    },
+    {
+      "name": "Rex Orange County"
+    },
+    {
+      "name": "Clairo"
+    },
+    {
+      "name": "beabadoobee"
+    },
+    {
+      "name": "girl in red"
+    },
+    {
+      "name": "Laufey"
+    },
+    {
+      "name": "Gayle"
+    },
+    {
+      "name": "Zara Larsson"
+    },
+    {
+      "name": "Tove Lo"
+    },
+    {
+      "name": "Robyn"
+    },
+    {
+      "name": "Mika"
+    },
+    {
+      "name": "Rina Sawayama"
+    },
+    {
+      "name": "Caroline Polachek"
+    },
+    {
+      "name": "Lana Del Rey"
+    },
+    {
+      "name": "Marina"
+    },
+    {
+      "name": "Sufjan Stevens"
+    },
+    {
+      "name": "Michael Jackson"
+    },
+    {
+      "name": "Whitney Houston"
+    },
+    {
+      "name": "Mariah Carey"
+    },
+    {
+      "name": "George Michael"
+    },
+    {
+      "name": "ABBA"
+    },
+    {
+      "name": "Elton John"
+    },
+    {
+      "name": "Billy Joel"
+    },
+    {
+      "name": "Phil Collins"
+    },
+    {
+      "name": "Cyndi Lauper"
+    },
+    {
+      "name": "Prince"
+    },
+    {
+      "name": "Hozier"
+    },
+    {
+      "name": "Noah Kahan"
+    },
+    {
+      "name": "Sombr"
+    },
+    {
+      "name": "Arctic Monkeys"
+    },
+    {
+      "name": "The Strokes"
+    },
+    {
+      "name": "Radiohead"
+    },
+    {
+      "name": "Tame Impala"
+    },
+    {
+      "name": "Phoebe Bridgers"
+    },
+    {
+      "name": "boygenius"
+    },
+    {
+      "name": "Mitski"
+    },
+    {
+      "name": "Japanese Breakfast"
+    },
+    {
+      "name": "Snail Mail"
+    },
+    {
+      "name": "Soccer Mommy"
+    },
+    {
+      "name": "Big Thief"
+    },
+    {
+      "name": "Bon Iver"
+    },
+    {
+      "name": "Fleet Foxes"
+    },
+    {
+      "name": "Vampire Weekend"
+    },
+    {
+      "name": "The National"
+    },
+    {
+      "name": "Arcade Fire"
+    },
+    {
+      "name": "Beach House"
+    },
+    {
+      "name": "Cigarettes After Sex"
+    },
+    {
+      "name": "Mac DeMarco"
+    },
+    {
+      "name": "Men I Trust"
+    },
+    {
+      "name": "Still Woozy"
+    },
+    {
+      "name": "Wallows"
+    },
+    {
+      "name": "Hippo Campus"
+    },
+    {
+      "name": "Cage the Elephant"
+    },
+    {
+      "name": "The 1975"
+    },
+    {
+      "name": "Glass Animals"
+    },
+    {
+      "name": "Foals"
+    },
+    {
+      "name": "Two Door Cinema Club"
+    },
+    {
+      "name": "Phoenix"
+    },
+    {
+      "name": "MGMT"
+    },
+    {
+      "name": "Alvvays"
+    },
+    {
+      "name": "Slowdive"
+    },
+    {
+      "name": "My Bloody Valentine"
+    },
+    {
+      "name": "Mazzy Star"
+    },
+    {
+      "name": "Cocteau Twins"
+    },
+    {
+      "name": "The Smiths"
+    },
+    {
+      "name": "The Cure"
+    },
+    {
+      "name": "Joy Division"
+    },
+    {
+      "name": "New Order"
+    },
+    {
+      "name": "Pixies"
+    },
+    {
+      "name": "Sonic Youth"
+    },
+    {
+      "name": "Pavement"
+    },
+    {
+      "name": "Modest Mouse"
+    },
+    {
+      "name": "Death Cab for Cutie"
+    },
+    {
+      "name": "The Shins"
+    },
+    {
+      "name": "Interpol"
+    },
+    {
+      "name": "Yeah Yeah Yeahs"
+    },
+    {
+      "name": "LCD Soundsystem"
+    },
+    {
+      "name": "Grizzly Bear"
+    },
+    {
+      "name": "Animal Collective"
+    },
+    {
+      "name": "Car Seat Headrest"
+    },
+    {
+      "name": "Alex G"
+    },
+    {
+      "name": "Mk.gee"
+    },
+    {
+      "name": "Faye Webster"
+    },
+    {
+      "name": "Weyes Blood"
+    },
+    {
+      "name": "Angel Olsen"
+    },
+    {
+      "name": "Sharon Van Etten"
+    },
+    {
+      "name": "Lucy Dacus"
+    },
+    {
+      "name": "Julien Baker"
+    },
+    {
+      "name": "Wednesday"
+    },
+    {
+      "name": "Water From Your Eyes"
+    },
+    {
+      "name": "Black Country, New Road"
+    },
+    {
+      "name": "Fontaines D.C."
+    },
+    {
+      "name": "IDLES"
+    },
+    {
+      "name": "Wet Leg"
+    },
+    {
+      "name": "The Last Dinner Party"
+    },
+    {
+      "name": "Florence + The Machine"
+    },
+    {
+      "name": "Bombay Bicycle Club"
+    },
+    {
+      "name": "Mount Kimbie"
+    },
+    {
+      "name": "Explosions in the Sky"
+    },
+    {
+      "name": "Sigur Rós"
+    },
+    {
+      "name": "Mogwai"
+    },
+    {
+      "name": "Khruangbin"
+    },
+    {
+      "name": "Cuco"
+    },
+    {
+      "name": "The Marías"
+    },
+    {
+      "name": "Dayglow"
+    },
+    {
+      "name": "Peach Pit"
+    },
+    {
+      "name": "Current Joys"
+    },
+    {
+      "name": "TV Girl"
+    },
+    {
+      "name": "Duster"
+    },
+    {
+      "name": "Have a Nice Life"
+    },
+    {
+      "name": "Queen"
+    },
+    {
+      "name": "The Beatles"
+    },
+    {
+      "name": "The Rolling Stones"
+    },
+    {
+      "name": "Led Zeppelin"
+    },
+    {
+      "name": "Pink Floyd"
+    },
+    {
+      "name": "AC/DC"
+    },
+    {
+      "name": "Guns N' Roses"
+    },
+    {
+      "name": "Nirvana"
+    },
+    {
+      "name": "Foo Fighters"
+    },
+    {
+      "name": "Red Hot Chili Peppers"
+    },
+    {
+      "name": "Pearl Jam"
+    },
+    {
+      "name": "Soundgarden"
+    },
+    {
+      "name": "Oasis"
+    },
+    {
+      "name": "Blur"
+    },
+    {
+      "name": "Green Day"
+    },
+    {
+      "name": "blink-182"
+    },
+    {
+      "name": "Paramore"
+    },
+    {
+      "name": "My Chemical Romance"
+    },
+    {
+      "name": "Fall Out Boy"
+    },
+    {
+      "name": "Linkin Park"
+    },
+    {
+      "name": "Muse"
+    },
+    {
+      "name": "The Killers"
+    },
+    {
+      "name": "Kings of Leon"
+    },
+    {
+      "name": "The White Stripes"
+    },
+    {
+      "name": "The Black Keys"
+    },
+    {
+      "name": "Queens of the Stone Age"
+    },
+    {
+      "name": "Rage Against the Machine"
+    },
+    {
+      "name": "System of a Down"
+    },
+    {
+      "name": "Deftones"
+    },
+    {
+      "name": "Tool"
+    },
+    {
+      "name": "Bring Me the Horizon"
+    },
+    {
+      "name": "Metallica"
+    },
+    {
+      "name": "Iron Maiden"
+    },
+    {
+      "name": "Black Sabbath"
+    },
+    {
+      "name": "Slipknot"
+    },
+    {
+      "name": "Gojira"
+    },
+    {
+      "name": "Ghost"
+    },
+    {
+      "name": "Sleep Token"
+    },
+    {
+      "name": "Avenged Sevenfold"
+    },
+    {
+      "name": "Pantera"
+    },
+    {
+      "name": "Megadeth"
+    },
+    {
+      "name": "Judas Priest"
+    },
+    {
+      "name": "Spiritbox"
+    },
+    {
+      "name": "Turnstile"
+    },
+    {
+      "name": "Architects"
+    },
+    {
+      "name": "Fleetwood Mac"
+    },
+    {
+      "name": "Eagles"
+    },
+    {
+      "name": "Bruce Springsteen"
+    },
+    {
+      "name": "David Bowie"
+    },
+    {
+      "name": "U2"
+    },
+    {
+      "name": "R.E.M."
+    },
+    {
+      "name": "The Doors"
+    },
+    {
+      "name": "Jimi Hendrix"
+    },
+    {
+      "name": "The Who"
+    },
+    {
+      "name": "Bon Jovi"
+    },
+    {
+      "name": "Aerosmith"
+    },
+    {
+      "name": "Def Leppard"
+    },
+    {
+      "name": "Journey"
+    },
+    {
+      "name": "Toto"
+    },
+    {
+      "name": "The Police"
+    },
+    {
+      "name": "Weezer"
+    },
+    {
+      "name": "Incubus"
+    },
+    {
+      "name": "Thirty Seconds to Mars"
+    },
+    {
+      "name": "Royal Blood"
+    },
+    {
+      "name": "Greta Van Fleet"
+    },
+    {
+      "name": "Måneskin"
+    },
+    {
+      "name": "Kendrick Lamar"
+    },
+    {
+      "name": "Drake"
+    },
+    {
+      "name": "J. Cole"
+    },
+    {
+      "name": "Travis Scott"
+    },
+    {
+      "name": "Kanye West"
+    },
+    {
+      "name": "Jay-Z"
+    },
+    {
+      "name": "Eminem"
+    },
+    {
+      "name": "Nas"
+    },
+    {
+      "name": "Tyler, The Creator"
+    },
+    {
+      "name": "Frank Ocean"
+    },
+    {
+      "name": "Mac Miller"
+    },
+    {
+      "name": "A$AP Rocky"
+    },
+    {
+      "name": "Future"
+    },
+    {
+      "name": "Lil Uzi Vert"
+    },
+    {
+      "name": "21 Savage"
+    },
+    {
+      "name": "Metro Boomin"
+    },
+    {
+      "name": "Playboi Carti"
+    },
+    {
+      "name": "Lil Wayne"
+    },
+    {
+      "name": "Nicki Minaj"
+    },
+    {
+      "name": "Cardi B"
+    },
+    {
+      "name": "Megan Thee Stallion"
+    },
+    {
+      "name": "Doechii"
+    },
+    {
+      "name": "Childish Gambino"
+    },
+    {
+      "name": "Chance the Rapper"
+    },
+    {
+      "name": "Joey Bada$$"
+    },
+    {
+      "name": "Denzel Curry"
+    },
+    {
+      "name": "JID"
+    },
+    {
+      "name": "Earl Sweatshirt"
+    },
+    {
+      "name": "Vince Staples"
+    },
+    {
+      "name": "Run The Jewels"
+    },
+    {
+      "name": "Outkast"
+    },
+    {
+      "name": "A Tribe Called Quest"
+    },
+    {
+      "name": "De La Soul"
+    },
+    {
+      "name": "MF DOOM"
+    },
+    {
+      "name": "Madvillain"
+    },
+    {
+      "name": "Wu-Tang Clan"
+    },
+    {
+      "name": "The Notorious B.I.G."
+    },
+    {
+      "name": "2Pac"
+    },
+    {
+      "name": "Snoop Dogg"
+    },
+    {
+      "name": "Dr. Dre"
+    },
+    {
+      "name": "Lauryn Hill"
+    },
+    {
+      "name": "Common"
+    },
+    {
+      "name": "Mos Def"
+    },
+    {
+      "name": "Little Simz"
+    },
+    {
+      "name": "Dave"
+    },
+    {
+      "name": "Stormzy"
+    },
+    {
+      "name": "Central Cee"
+    },
+    {
+      "name": "Skepta"
+    },
+    {
+      "name": "Post Malone"
+    },
+    {
+      "name": "Juice WRLD"
+    },
+    {
+      "name": "XXXTENTACION"
+    },
+    {
+      "name": "Lil Peep"
+    },
+    {
+      "name": "Don Toliver"
+    },
+    {
+      "name": "Gunna"
+    },
+    {
+      "name": "Young Thug"
+    },
+    {
+      "name": "Lil Baby"
+    },
+    {
+      "name": "Baby Keem"
+    },
+    {
+      "name": "Isaiah Rashad"
+    },
+    {
+      "name": "Saba"
+    },
+    {
+      "name": "Noname"
+    },
+    {
+      "name": "Smino"
+    },
+    {
+      "name": "Freddie Gibbs"
+    },
+    {
+      "name": "Pusha T"
+    },
+    {
+      "name": "Logic"
+    },
+    {
+      "name": "Macklemore"
+    },
+    {
+      "name": "SZA"
+    },
+    {
+      "name": "Daniel Caesar"
+    },
+    {
+      "name": "H.E.R."
+    },
+    {
+      "name": "Summer Walker"
+    },
+    {
+      "name": "Jhené Aiko"
+    },
+    {
+      "name": "Brent Faiyaz"
+    },
+    {
+      "name": "Giveon"
+    },
+    {
+      "name": "Kehlani"
+    },
+    {
+      "name": "Steve Lacy"
+    },
+    {
+      "name": "Victoria Monét"
+    },
+    {
+      "name": "Usher"
+    },
+    {
+      "name": "Chris Brown"
+    },
+    {
+      "name": "Ne-Yo"
+    },
+    {
+      "name": "Alicia Keys"
+    },
+    {
+      "name": "John Legend"
+    },
+    {
+      "name": "Miguel"
+    },
+    {
+      "name": "Khalid"
+    },
+    {
+      "name": "6LACK"
+    },
+    {
+      "name": "Bryson Tiller"
+    },
+    {
+      "name": "PARTYNEXTDOOR"
+    },
+    {
+      "name": "Ari Lennox"
+    },
+    {
+      "name": "Snoh Aalegra"
+    },
+    {
+      "name": "Lucky Daye"
+    },
+    {
+      "name": "Masego"
+    },
+    {
+      "name": "Tems"
+    },
+    {
+      "name": "Cleo Sol"
+    },
+    {
+      "name": "Sault"
+    },
+    {
+      "name": "Erykah Badu"
+    },
+    {
+      "name": "D'Angelo"
+    },
+    {
+      "name": "Maxwell"
+    },
+    {
+      "name": "Anderson .Paak"
+    },
+    {
+      "name": "Silk Sonic"
+    },
+    {
+      "name": "Leon Bridges"
+    },
+    {
+      "name": "Raphael Saadiq"
+    },
+    {
+      "name": "Sade"
+    },
+    {
+      "name": "Amy Winehouse"
+    },
+    {
+      "name": "Marvin Gaye"
+    },
+    {
+      "name": "Stevie Wonder"
+    },
+    {
+      "name": "Aretha Franklin"
+    },
+    {
+      "name": "Al Green"
+    },
+    {
+      "name": "Otis Redding"
+    },
+    {
+      "name": "Sam Cooke"
+    },
+    {
+      "name": "Earth, Wind & Fire"
+    },
+    {
+      "name": "Chic"
+    },
+    {
+      "name": "Kool & The Gang"
+    },
+    {
+      "name": "Bee Gees"
+    },
+    {
+      "name": "Donna Summer"
+    },
+    {
+      "name": "Parliament"
+    },
+    {
+      "name": "Vulfpeck"
+    },
+    {
+      "name": "Jamiroquai"
+    },
+    {
+      "name": "Lizzo"
+    },
+    {
+      "name": "Janelle Monáe"
+    },
+    {
+      "name": "Solange"
+    },
+    {
+      "name": "FKA twigs"
+    },
+    {
+      "name": "Kali Uchis"
+    },
+    {
+      "name": "Daft Punk"
+    },
+    {
+      "name": "Justice"
+    },
+    {
+      "name": "Calvin Harris"
+    },
+    {
+      "name": "David Guetta"
+    },
+    {
+      "name": "Avicii"
+    },
+    {
+      "name": "Swedish House Mafia"
+    },
+    {
+      "name": "Kygo"
+    },
+    {
+      "name": "Martin Garrix"
+    },
+    {
+      "name": "Zedd"
+    },
+    {
+      "name": "Marshmello"
+    },
+    {
+      "name": "Skrillex"
+    },
+    {
+      "name": "Diplo"
+    },
+    {
+      "name": "Disclosure"
+    },
+    {
+      "name": "Fred again.."
+    },
+    {
+      "name": "Four Tet"
+    },
+    {
+      "name": "Jamie xx"
+    },
+    {
+      "name": "Bonobo"
+    },
+    {
+      "name": "Caribou"
+    },
+    {
+      "name": "Flume"
+    },
+    {
+      "name": "ODESZA"
+    },
+    {
+      "name": "Porter Robinson"
+    },
+    {
+      "name": "Madeon"
+    },
+    {
+      "name": "Kaytranada"
+    },
+    {
+      "name": "Purple Disco Machine"
+    },
+    {
+      "name": "Fisher"
+    },
+    {
+      "name": "Chris Lake"
+    },
+    {
+      "name": "John Summit"
+    },
+    {
+      "name": "Peggy Gou"
+    },
+    {
+      "name": "Charlotte de Witte"
+    },
+    {
+      "name": "Aphex Twin"
+    },
+    {
+      "name": "Boards of Canada"
+    },
+    {
+      "name": "Burial"
+    },
+    {
+      "name": "Massive Attack"
+    },
+    {
+      "name": "Portishead"
+    },
+    {
+      "name": "Moby"
+    },
+    {
+      "name": "The Chemical Brothers"
+    },
+    {
+      "name": "The Prodigy"
+    },
+    {
+      "name": "Underworld"
+    },
+    {
+      "name": "Air"
+    },
+    {
+      "name": "Röyksopp"
+    },
+    {
+      "name": "Kraftwerk"
+    },
+    {
+      "name": "Depeche Mode"
+    },
+    {
+      "name": "Pet Shop Boys"
+    },
+    {
+      "name": "Gorillaz"
+    },
+    {
+      "name": "M83"
+    },
+    {
+      "name": "Chvrches"
+    },
+    {
+      "name": "Rüfüs Du Sol"
+    },
+    {
+      "name": "Lane 8"
+    },
+    {
+      "name": "Tycho"
+    },
+    {
+      "name": "Nils Frahm"
+    },
+    {
+      "name": "Jon Hopkins"
+    },
+    {
+      "name": "Floating Points"
+    },
+    {
+      "name": "Overmono"
+    },
+    {
+      "name": "Barry Can't Swim"
+    },
+    {
+      "name": "Anyma"
+    },
+    {
+      "name": "Black Coffee"
+    },
+    {
+      "name": "Bicep"
+    },
+    {
+      "name": "Kavinsky"
+    },
+    {
+      "name": "The Midnight"
+    },
+    {
+      "name": "FM-84"
+    },
+    {
+      "name": "Nujabes"
+    },
+    {
+      "name": "J Dilla"
+    },
+    {
+      "name": "Tom Misch"
+    },
+    {
+      "name": "Jordan Rakei"
+    },
+    {
+      "name": "Miles Davis"
+    },
+    {
+      "name": "John Coltrane"
+    },
+    {
+      "name": "Bill Evans"
+    },
+    {
+      "name": "Chet Baker"
+    },
+    {
+      "name": "Thelonious Monk"
+    },
+    {
+      "name": "Charles Mingus"
+    },
+    {
+      "name": "Dave Brubeck"
+    },
+    {
+      "name": "Herbie Hancock"
+    },
+    {
+      "name": "Duke Ellington"
+    },
+    {
+      "name": "Ella Fitzgerald"
+    },
+    {
+      "name": "Billie Holiday"
+    },
+    {
+      "name": "Nina Simone"
+    },
+    {
+      "name": "Sarah Vaughan"
+    },
+    {
+      "name": "Louis Armstrong"
+    },
+    {
+      "name": "Stan Getz"
+    },
+    {
+      "name": "Antônio Carlos Jobim"
+    },
+    {
+      "name": "João Gilberto"
+    },
+    {
+      "name": "Norah Jones"
+    },
+    {
+      "name": "Diana Krall"
+    },
+    {
+      "name": "Gregory Porter"
+    },
+    {
+      "name": "Kamasi Washington"
+    },
+    {
+      "name": "Robert Glasper"
+    },
+    {
+      "name": "Esperanza Spalding"
+    },
+    {
+      "name": "Snarky Puppy"
+    },
+    {
+      "name": "BADBADNOTGOOD"
+    },
+    {
+      "name": "GoGo Penguin"
+    },
+    {
+      "name": "Tigran Hamasyan"
+    },
+    {
+      "name": "Ezra Collective"
+    },
+    {
+      "name": "Nubya Garcia"
+    },
+    {
+      "name": "Samara Joy"
+    },
+    {
+      "name": "Cécile McLorin Salvant"
+    },
+    {
+      "name": "Jacob Collier"
+    },
+    {
+      "name": "Michael Bublé"
+    },
+    {
+      "name": "Frank Sinatra"
+    },
+    {
+      "name": "Nat King Cole"
+    },
+    {
+      "name": "B.B. King"
+    },
+    {
+      "name": "Muddy Waters"
+    },
+    {
+      "name": "John Lee Hooker"
+    },
+    {
+      "name": "Robert Johnson"
+    },
+    {
+      "name": "Etta James"
+    },
+    {
+      "name": "Stevie Ray Vaughan"
+    },
+    {
+      "name": "Gary Clark Jr."
+    },
+    {
+      "name": "Joe Bonamassa"
+    },
+    {
+      "name": "Eric Clapton"
+    },
+    {
+      "name": "Christone \"Kingfish\" Ingram"
+    },
+    {
+      "name": "Ludovico Einaudi"
+    },
+    {
+      "name": "Max Richter"
+    },
+    {
+      "name": "Ólafur Arnalds"
+    },
+    {
+      "name": "Yiruma"
+    },
+    {
+      "name": "Hans Zimmer"
+    },
+    {
+      "name": "John Williams"
+    },
+    {
+      "name": "Ennio Morricone"
+    },
+    {
+      "name": "Joe Hisaishi"
+    },
+    {
+      "name": "Ryuichi Sakamoto"
+    },
+    {
+      "name": "Philip Glass"
+    },
+    {
+      "name": "Arvo Pärt"
+    },
+    {
+      "name": "Erik Satie"
+    },
+    {
+      "name": "Claude Debussy"
+    },
+    {
+      "name": "Frédéric Chopin"
+    },
+    {
+      "name": "Johann Sebastian Bach"
+    },
+    {
+      "name": "Wolfgang Amadeus Mozart"
+    },
+    {
+      "name": "Ludwig van Beethoven"
+    },
+    {
+      "name": "Pyotr Ilyich Tchaikovsky"
+    },
+    {
+      "name": "Yo-Yo Ma"
+    },
+    {
+      "name": "Lang Lang"
+    },
+    {
+      "name": "Seong-Jin Cho"
+    },
+    {
+      "name": "Brian Eno"
+    },
+    {
+      "name": "Stars of the Lid"
+    },
+    {
+      "name": "Hammock"
+    },
+    {
+      "name": "Helios"
+    },
+    {
+      "name": "Goldmund"
+    },
+    {
+      "name": "Hania Rani"
+    },
+    {
+      "name": "Johann Johannsson"
+    },
+    {
+      "name": "Ludwig Göransson"
+    },
+    {
+      "name": "Justin Hurwitz"
+    },
+    {
+      "name": "Alan Silvestri"
+    },
+    {
+      "name": "Howard Shore"
+    },
+    {
+      "name": "Ramin Djawadi"
+    },
+    {
+      "name": "Nobuo Uematsu"
+    },
+    {
+      "name": "Koji Kondo"
+    },
+    {
+      "name": "C418"
+    },
+    {
+      "name": "Lena Raine"
+    },
+    {
+      "name": "Toby Fox"
+    },
+    {
+      "name": "Bob Dylan"
+    },
+    {
+      "name": "Joni Mitchell"
+    },
+    {
+      "name": "Simon & Garfunkel"
+    },
+    {
+      "name": "Nick Drake"
+    },
+    {
+      "name": "Elliott Smith"
+    },
+    {
+      "name": "Iron & Wine"
+    },
+    {
+      "name": "José González"
+    },
+    {
+      "name": "Damien Rice"
+    },
+    {
+      "name": "Ben Howard"
+    },
+    {
+      "name": "Passenger"
+    },
+    {
+      "name": "Mumford & Sons"
+    },
+    {
+      "name": "The Lumineers"
+    },
+    {
+      "name": "Of Monsters and Men"
+    },
+    {
+      "name": "Novo Amor"
+    },
+    {
+      "name": "Gregory Alan Isakov"
+    },
+    {
+      "name": "Zach Bryan"
+    },
+    {
+      "name": "Morgan Wallen"
+    },
+    {
+      "name": "Luke Combs"
+    },
+    {
+      "name": "Chris Stapleton"
+    },
+    {
+      "name": "Kacey Musgraves"
+    },
+    {
+      "name": "Dolly Parton"
+    },
+    {
+      "name": "Johnny Cash"
+    },
+    {
+      "name": "Willie Nelson"
+    },
+    {
+      "name": "Shania Twain"
+    },
+    {
+      "name": "Carrie Underwood"
+    },
+    {
+      "name": "Luke Bryan"
+    },
+    {
+      "name": "Kane Brown"
+    },
+    {
+      "name": "Lainey Wilson"
+    },
+    {
+      "name": "Ella Langley"
+    },
+    {
+      "name": "Jelly Roll"
+    },
+    {
+      "name": "Tyler Childers"
+    },
+    {
+      "name": "Sturgill Simpson"
+    },
+    {
+      "name": "Jason Isbell"
+    },
+    {
+      "name": "Brandi Carlile"
+    },
+    {
+      "name": "Margo Price"
+    },
+    {
+      "name": "Shaboozey"
+    },
+    {
+      "name": "Megan Moroney"
+    },
+    {
+      "name": "Bailey Zimmerman"
+    },
+    {
+      "name": "Bad Bunny"
+    },
+    {
+      "name": "J Balvin"
+    },
+    {
+      "name": "Karol G"
+    },
+    {
+      "name": "Rosalía"
+    },
+    {
+      "name": "Shakira"
+    },
+    {
+      "name": "Peso Pluma"
+    },
+    {
+      "name": "Feid"
+    },
+    {
+      "name": "Rauw Alejandro"
+    },
+    {
+      "name": "Ozuna"
+    },
+    {
+      "name": "Daddy Yankee"
+    },
+    {
+      "name": "Maluma"
+    },
+    {
+      "name": "Anitta"
+    },
+    {
+      "name": "Becky G"
+    },
+    {
+      "name": "Myke Towers"
+    },
+    {
+      "name": "Grupo Frontera"
+    },
+    {
+      "name": "Natanael Cano"
+    },
+    {
+      "name": "Fuerza Regida"
+    },
+    {
+      "name": "Junior H"
+    },
+    {
+      "name": "Romeo Santos"
+    },
+    {
+      "name": "Marc Anthony"
+    },
+    {
+      "name": "Celia Cruz"
+    },
+    {
+      "name": "Buena Vista Social Club"
+    },
+    {
+      "name": "Natalia Lafourcade"
+    },
+    {
+      "name": "Mon Laferte"
+    },
+    {
+      "name": "Bomba Estéreo"
+    },
+    {
+      "name": "Gustavo Cerati"
+    },
+    {
+      "name": "Soda Stereo"
+    },
+    {
+      "name": "Bob Marley & The Wailers"
+    },
+    {
+      "name": "Peter Tosh"
+    },
+    {
+      "name": "Toots and the Maytals"
+    },
+    {
+      "name": "Damian Marley"
+    },
+    {
+      "name": "Chronixx"
+    },
+    {
+      "name": "Protoje"
+    },
+    {
+      "name": "Koffee"
+    },
+    {
+      "name": "Sean Paul"
+    },
+    {
+      "name": "Shaggy"
+    },
+    {
+      "name": "UB40"
+    },
+    {
+      "name": "Burna Boy"
+    },
+    {
+      "name": "Wizkid"
+    },
+    {
+      "name": "Davido"
+    },
+    {
+      "name": "Rema"
+    },
+    {
+      "name": "Ayra Starr"
+    },
+    {
+      "name": "Asake"
+    },
+    {
+      "name": "Tyla"
+    },
+    {
+      "name": "Fela Kuti"
+    },
+    {
+      "name": "YOASOBI"
+    },
+    {
+      "name": "Kenshi Yonezu"
+    },
+    {
+      "name": "Aimyon"
+    },
+    {
+      "name": "Official HIGE DANdism"
+    },
+    {
+      "name": "King Gnu"
+    },
+    {
+      "name": "Mrs. GREEN APPLE"
+    },
+    {
+      "name": "Vaundy"
+    },
+    {
+      "name": "Fujii Kaze"
+    },
+    {
+      "name": "Ado"
+    },
+    {
+      "name": "LiSA"
+    },
+    {
+      "name": "Eve"
+    },
+    {
+      "name": "Yorushika"
+    },
+    {
+      "name": "ZUTOMAYO"
+    },
+    {
+      "name": "back number"
+    },
+    {
+      "name": "Spitz"
+    },
+    {
+      "name": "Mr.Children"
+    },
+    {
+      "name": "Tokyo Jihen"
+    },
+    {
+      "name": "RADWIMPS"
+    },
+    {
+      "name": "Bump of Chicken"
+    },
+    {
+      "name": "ONE OK ROCK"
+    },
+    {
+      "name": "Sakanaction"
+    },
+    {
+      "name": "Perfume"
+    },
+    {
+      "name": "Kyary Pamyu Pamyu"
+    },
+    {
+      "name": "Hoshino Gen"
+    },
+    {
+      "name": "Suchmos"
+    },
+    {
+      "name": "Lucky Tapes"
+    },
+    {
+      "name": "Kirinji"
+    },
+    {
+      "name": "Tatsuro Yamashita"
+    },
+    {
+      "name": "Mariya Takeuchi"
+    },
+    {
+      "name": "Anri"
+    },
+    {
+      "name": "Taeko Ohnuki"
+    },
+    {
+      "name": "Miki Matsubara"
+    },
+    {
+      "name": "Yellow Magic Orchestra"
+    },
+    {
+      "name": "Cornelius"
+    },
+    {
+      "name": "Fishmans"
+    },
+    {
+      "name": "Number Girl"
+    },
+    {
+      "name": "Kana-Boon"
+    },
+    {
+      "name": "Aimer"
+    },
+    {
+      "name": "milet"
+    },
+    {
+      "name": "Uru"
+    },
+    {
+      "name": "Creepy Nuts"
+    },
+    {
+      "name": "imase"
+    },
+    {
+      "name": "Tatsuya Kitani"
+    },
+    {
+      "name": "tuki."
+    },
+    {
+      "name": "Atarashii Gakko!"
+    },
+    {
+      "name": "Number_i"
+    },
+    {
+      "name": "Snow Man"
+    },
+    {
+      "name": "Arashi"
+    },
+    {
+      "name": "Nogizaka46"
+    },
+    {
+      "name": "Yuika"
+    },
+    {
+      "name": "Sheena Ringo"
+    },
+    {
+      "name": "Hikaru Utada"
+    },
+    {
+      "name": "ReoNa"
+    },
+    {
+      "name": "Hitsujibungaku"
+    },
+    {
+      "name": "Kroi"
+    },
+    {
+      "name": "Lamp"
+    },
+    {
+      "name": "Toe"
+    },
+    {
+      "name": "Mili"
+    },
+    {
+      "name": "Yoh Kamiyama"
+    },
+    {
+      "name": "Daoko"
+    },
+    {
+      "name": "BTS"
+    },
+    {
+      "name": "BLACKPINK"
+    },
+    {
+      "name": "TWICE"
+    },
+    {
+      "name": "NewJeans"
+    },
+    {
+      "name": "IVE"
+    },
+    {
+      "name": "LE SSERAFIM"
+    },
+    {
+      "name": "aespa"
+    },
+    {
+      "name": "Stray Kids"
+    },
+    {
+      "name": "SEVENTEEN"
+    },
+    {
+      "name": "(G)I-DLE"
+    },
+    {
+      "name": "Red Velvet"
+    },
+    {
+      "name": "EXO"
+    },
+    {
+      "name": "SHINee"
+    },
+    {
+      "name": "NCT 127"
+    },
+    {
+      "name": "NCT DREAM"
+    },
+    {
+      "name": "ENHYPEN"
+    },
+    {
+      "name": "TOMORROW X TOGETHER"
+    },
+    {
+      "name": "ITZY"
+    },
+    {
+      "name": "NMIXX"
+    },
+    {
+      "name": "ILLIT"
+    },
+    {
+      "name": "BABYMONSTER"
+    },
+    {
+      "name": "RIIZE"
+    },
+    {
+      "name": "ZEROBASEONE"
+    },
+    {
+      "name": "BOYNEXTDOOR"
+    },
+    {
+      "name": "TWS"
+    },
+    {
+      "name": "KISS OF LIFE"
+    },
+    {
+      "name": "fromis_9"
+    },
+    {
+      "name": "MAMAMOO"
+    },
+    {
+      "name": "Girls' Generation"
+    },
+    {
+      "name": "BIGBANG"
+    },
+    {
+      "name": "2NE1"
+    },
+    {
+      "name": "Wonder Girls"
+    },
+    {
+      "name": "f(x)"
+    },
+    {
+      "name": "SISTAR"
+    },
+    {
+      "name": "Apink"
+    },
+    {
+      "name": "GFRIEND"
+    },
+    {
+      "name": "OH MY GIRL"
+    },
+    {
+      "name": "WINNER"
+    },
+    {
+      "name": "iKON"
+    },
+    {
+      "name": "MONSTA X"
+    },
+    {
+      "name": "ATEEZ"
+    },
+    {
+      "name": "THE BOYZ"
+    },
+    {
+      "name": "DAY6"
+    },
+    {
+      "name": "Jungkook"
+    },
+    {
+      "name": "Jimin"
+    },
+    {
+      "name": "V"
+    },
+    {
+      "name": "RM"
+    },
+    {
+      "name": "SUGA"
+    },
+    {
+      "name": "j-hope"
+    },
+    {
+      "name": "Jennie"
+    },
+    {
+      "name": "ROSÉ"
+    },
+    {
+      "name": "Jisoo"
+    },
+    {
+      "name": "Taeyeon"
+    },
+    {
+      "name": "Taemin"
+    },
+    {
+      "name": "Baekhyun"
+    },
+    {
+      "name": "Chung Ha"
+    },
+    {
+      "name": "Sunmi"
+    },
+    {
+      "name": "HyunA"
+    },
+    {
+      "name": "Hwasa"
+    },
+    {
+      "name": "Jessi"
+    },
+    {
+      "name": "Somi"
+    },
+    {
+      "name": "KATSEYE"
+    },
+    {
+      "name": "Meovv"
+    },
+    {
+      "name": "QWER"
+    },
+    {
+      "name": "LUCY"
+    },
+    {
+      "name": "N.Flying"
+    },
+    {
+      "name": "ONEWE"
+    },
+    {
+      "name": "IU"
+    },
+    {
+      "name": "Sung Si Kyung"
+    },
+    {
+      "name": "Kim Bum Soo"
+    },
+    {
+      "name": "Naul"
+    },
+    {
+      "name": "Lee Moon Sae"
+    },
+    {
+      "name": "Shin Seung Hun"
+    },
+    {
+      "name": "Yoon Jong Shin"
+    },
+    {
+      "name": "Paul Kim"
+    },
+    {
+      "name": "Lee Mujin"
+    },
+    {
+      "name": "BOL4"
+    },
+    {
+      "name": "10cm"
+    },
+    {
+      "name": "AKMU"
+    },
+    {
+      "name": "Davichi"
+    },
+    {
+      "name": "Baek Ji Young"
+    },
+    {
+      "name": "Gummy"
+    },
+    {
+      "name": "Ailee"
+    },
+    {
+      "name": "Lim Young Woong"
+    },
+    {
+      "name": "Lee Juck"
+    },
+    {
+      "name": "Kim Kwang Seok"
+    },
+    {
+      "name": "Yoon Do Hyun"
+    },
+    {
+      "name": "Car, the garden"
+    },
+    {
+      "name": "Jukjae"
+    },
+    {
+      "name": "Sam Kim"
+    },
+    {
+      "name": "Jung Seung Hwan"
+    },
+    {
+      "name": "Lee Hi"
+    },
+    {
+      "name": "Heize"
+    },
+    {
+      "name": "Younha"
+    },
+    {
+      "name": "Lee Sun Hee"
+    },
+    {
+      "name": "Toy"
+    },
+    {
+      "name": "Kim Dong Ryul"
+    },
+    {
+      "name": "Park Hyo Shin"
+    },
+    {
+      "name": "Jang Beom June"
+    },
+    {
+      "name": "MeloMance"
+    },
+    {
+      "name": "Big Naughty"
+    },
+    {
+      "name": "Lim Jae Hyun"
+    },
+    {
+      "name": "Lee Seok Hoon"
+    },
+    {
+      "name": "Kim Feel"
+    },
+    {
+      "name": "Jeong Joon Il"
+    },
+    {
+      "name": "Wheesung"
+    },
+    {
+      "name": "BTOB"
+    },
+    {
+      "name": "Epik High"
+    },
+    {
+      "name": "Zion.T"
+    },
+    {
+      "name": "Crush"
+    },
+    {
+      "name": "Dean"
+    },
+    {
+      "name": "Jay Park"
+    },
+    {
+      "name": "pH-1"
+    },
+    {
+      "name": "Sik-K"
+    },
+    {
+      "name": "Simon Dominic"
+    },
+    {
+      "name": "Loco"
+    },
+    {
+      "name": "GRAY"
+    },
+    {
+      "name": "Code Kunst"
+    },
+    {
+      "name": "Woo Won Jae"
+    },
+    {
+      "name": "Changmo"
+    },
+    {
+      "name": "Ash Island"
+    },
+    {
+      "name": "Beenzino"
+    },
+    {
+      "name": "The Quiett"
+    },
+    {
+      "name": "Dok2"
+    },
+    {
+      "name": "Zico"
+    },
+    {
+      "name": "Mino"
+    },
+    {
+      "name": "BewhY"
+    },
+    {
+      "name": "Leellamarz"
+    },
+    {
+      "name": "Lee Young Ji"
+    },
+    {
+      "name": "Jamie"
+    },
+    {
+      "name": "Colde"
+    },
+    {
+      "name": "offonoff"
+    },
+    {
+      "name": "Hoody"
+    },
+    {
+      "name": "SURAN"
+    },
+    {
+      "name": "Jvcki Wai"
+    },
+    {
+      "name": "Paloalto"
+    },
+    {
+      "name": "E SENS"
+    },
+    {
+      "name": "Dynamic Duo"
+    },
+    {
+      "name": "Primary"
+    },
+    {
+      "name": "Giriboy"
+    },
+    {
+      "name": "Kim Hyo Eun"
+    },
+    {
+      "name": "Coogie"
+    },
+    {
+      "name": "Lil Boi"
+    },
+    {
+      "name": "Sole"
+    },
+    {
+      "name": "Yerin Baek"
+    },
+    {
+      "name": "Hyukoh"
+    },
+    {
+      "name": "Jannabi"
+    },
+    {
+      "name": "The Black Skirts"
+    },
+    {
+      "name": "Se So Neon"
+    },
+    {
+      "name": "Silica Gel"
+    },
+    {
+      "name": "Cherry Filter"
+    },
+    {
+      "name": "Nell"
+    },
+    {
+      "name": "Lucid Fall"
+    },
+    {
+      "name": "Busker Busker"
+    },
+    {
+      "name": "Standing Egg"
+    },
+    {
+      "name": "Hoppipolla"
+    },
+    {
+      "name": "The Rose"
+    },
+    {
+      "name": "Daybreak"
+    },
+    {
+      "name": "Guckkasten"
+    },
+    {
+      "name": "Jaurim"
+    },
+    {
+      "name": "YB"
+    },
+    {
+      "name": "No Brain"
+    },
+    {
+      "name": "Crying Nut"
+    },
+    {
+      "name": "Kiha & The Faces"
+    },
+    {
+      "name": "Peppertones"
+    },
+    {
+      "name": "Glen Check"
+    },
+    {
+      "name": "Say Sue Me"
+    },
+    {
+      "name": "Wave to Earth"
+    },
+    {
+      "name": "Lee Jin Ah"
+    },
+    {
+      "name": "Lee Sora"
+    },
+    {
+      "name": "Sunwoo Jung A"
+    },
+    {
+      "name": "So!YoON!"
+    },
+    {
+      "name": "Bye Bye Badman"
+    },
+    {
+      "name": "Galaxy Express"
+    },
+    {
+      "name": "Jambinai"
+    },
+    {
+      "name": "Parannoul"
+    },
+    {
+      "name": "Asian Glow"
+    },
+    {
+      "name": "Kim Sawol"
+    },
+    {
+      "name": "Cifika"
+    },
+    {
+      "name": "Choi Baek Ho"
+    },
+    {
+      "name": "Kwon Jin Ah"
+    },
+    {
+      "name": "Damons Year"
+    }
   ]
 }
