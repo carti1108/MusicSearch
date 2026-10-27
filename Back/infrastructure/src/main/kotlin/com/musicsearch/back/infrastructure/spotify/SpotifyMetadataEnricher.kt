@@ -85,19 +85,19 @@ class SpotifyMetadataEnricher internal constructor(
         }
     }
 
-    /** 실패하면 예외 대신 원본을 돌려준다 (포트의 약속) */
+    /**
+     * 실패하면 예외 대신 원본을 돌려준다 (포트의 약속).
+     * 결과가 0건이면 제목 꼬리를 떼고 1회 다시 찾는다. 첫 결과를 채택하고 가수명은 비교하지 않는다 (WTR-011 2-2).
+     */
     private fun enrichOne(track: Track): Track {
-        val query = "track:\"${track.title.withoutQuotes()}\" artist:\"${track.artist.withoutQuotes()}\""
         val item = try {
-            search(query)
+            search(track.title, track.artist) ?: track.title.withoutTail()?.let { search(it, track.artist) }
         } catch (e: SourceUnavailableException) {
             return track
         } catch (e: RestClientException) {
             log.debug("Spotify 검색 실패: {}", e.javaClass.simpleName)
             return track
         } ?: return track
-
-        if (!artistMatches(track.artist, item)) return track
 
         val album = item.album
         val images = album?.images.orEmpty().mapNotNull { it.url?.takeIf(String::isNotBlank) }
@@ -112,7 +112,8 @@ class SpotifyMetadataEnricher internal constructor(
         )
     }
 
-    private fun search(query: String): SpotifySearchResponse.TrackItem? {
+    private fun search(title: String, artist: String): SpotifySearchResponse.TrackItem? {
+        val query = "track:\"${title.withoutQuotes()}\" artist:\"${artist.withoutQuotes()}\""
         val token = tokens.token()
         return try {
             requestSearch(query, token)
@@ -137,18 +138,16 @@ class SpotifyMetadataEnricher internal constructor(
             .body(SpotifySearchResponse::class.java)
             ?.tracks?.items?.firstOrNull()
 
-    /** 결과 곡의 가수 중 하나가 원본의 주 가수명과 같을 때만 같은 곡으로 본다 (WTR-011 매칭 검증) */
-    private fun artistMatches(originalArtist: String, item: SpotifySearchResponse.TrackItem): Boolean {
-        val expected = primaryArtist(originalArtist)
-        if (expected.isEmpty()) return false
-        return item.artists.any { it.name?.normalized() == expected }
+    /** 끝의 괄호 묶음과 ` - 부제`를 모두 뗀 제목. 바뀌지 않았거나 비면 null (재검색하지 않음) */
+    private fun String.withoutTail(): String? {
+        var current = trim()
+        while (true) {
+            val next = current.replace(TAIL, "").trim()
+            if (next == current) break
+            current = next
+        }
+        return current.takeIf { it.isNotEmpty() && it != trim() }
     }
-
-    // 추천 곡은 참여 가수를 가수명 한 줄에 붙이고("A feat. B") Spotify는 가수를 목록으로 따로 준다.
-    // 그래서 feat. 이후를 제거한 주 가수명으로 비교한다. 별칭 차이(Musiq / Musiq Soulchild)는 오탐 방지를 위해 허용하지 않는다
-    private fun primaryArtist(original: String): String = original.replace(FEATURING, "").normalized()
-
-    private fun String.normalized(): String = trim().lowercase()
 
     private fun String.withoutQuotes(): String = replace("\"", "")
 
@@ -164,8 +163,8 @@ class SpotifyMetadataEnricher internal constructor(
         const val UNAUTHORIZED = 401
         val DEFAULT_DEADLINE: Duration = Duration.ofSeconds(3)
 
-        // 앞뒤에 공백이 있는 feat., ft., featuring과 그 뒤를 모두 지운다 (대소문자 무시)
-        val FEATURING = Regex("""\s+(feat\.?|ft\.?|featuring)\s+.*$""", RegexOption.IGNORE_CASE)
+        // 제목 끝의 (…)·[…] 하나 또는 ` - 부제` (Remastered, feat., Live Version 등)
+        val TAIL = Regex("""(\s*[(\[][^()\[\]]*[)\]]|\s+-\s+[^-]*)$""")
         val log = LoggerFactory.getLogger(SpotifyMetadataEnricher::class.java)
     }
 }
