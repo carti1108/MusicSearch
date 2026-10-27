@@ -38,6 +38,7 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Chart/Feature/Sources/ChartInteractor.swift:89-110, 213-229; MusicSearch/Core/Infrastructure/Spotify/SpotifyAppService.swift:40-59`
+- 서버 추천 곡(날씨·디깅): `MusicSearch/Core/Domain/UseCases/FetchTrackDeepLinkUseCase.swift` (서버가 준 `link`가 있으면 그대로 열고, 없으면 위 Spotify 규칙)
 
 ### 주요 값 및 원문 표현식
 - `1차: external_urls.spotify / 2차 폴백: https://open.spotify.com/search/{encodedQuery}`
@@ -51,4 +52,5 @@
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-27 고른 음악 앱 기준 링크(SET-002)와의 관계 명시 (차트 규칙 변경 없음)`
+- `2026-10-27 서버 추천 곡은 link 우선 근거 코드 추가 (차트 규칙 변경 없음)`
 </details>

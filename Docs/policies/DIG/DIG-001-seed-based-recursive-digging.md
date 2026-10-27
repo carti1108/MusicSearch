@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 음악 디깅 화면 (`MusicDigging`), 유사곡 API | `Features/MusicDigging`, `Back` | 2026-10-25 |
+| `확정 (개정)` | 음악 디깅 화면 (`MusicDigging`), 유사곡 API | `Features/MusicDigging`, `Back` | 2026-10-27 |
 
 ---
 
@@ -39,20 +39,23 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/MusicDigging/Feature/Sources/MusicDiggingInteractor.swift:70-78, 80-109`
+- `MusicSearch/Features/MusicDigging/Feature/Sources/MusicDiggingInteractor.swift` (시드 교체, 이전 Task 취소, 실패 알럿)
+- `MusicSearch/Features/MusicDigging/Shared/Data/Sources/SimilarTracksRepositoryImpl.swift`, `SimilarTracksAPI.swift` (BFF `/api/v1/curation/similar` 호출, 서버 에러 해석)
 
 ### 주요 값 및 원문 표현식
 - `해당 없음`
 
 ### 검증 방법
-- `없음`
+- `iOS SimilarTracksDataTests: 요청 경로·title·artist·app, 응답 변환, 서버 에러, 서버 주소 없음`
+- `iOS FetchSimilarTracksUseCaseTests, MusicDiggingInteractorTests`
 
 ### 비고
-- `유사곡 출처는 iOS 전환(#7) 후 적용. 그 전까지 iOS는 Last.fm track.getsimilar를 직접 호출 (백엔드 API는 #14에서 먼저 제공)`
+- `없음`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-25 유사곡 출처를 백엔드 GET /api/v1/curation/similar로 명시 (REC-001, #14)`
 - `2026-10-26 응답 곡 보강 규칙(WTR-011) 연결`
 - `2026-10-27 요청에 app 파라미터(SET-002)`
+- `2026-10-27 iOS 전환 완료 (#7, Last.fm track.getsimilar 직접 호출 삭제)`
 </details>

@@ -2,6 +2,8 @@
 
 브랜치 `feat/own-recommendation-engine`. 맥에서 `git pull --rebase`로 시작한다.
 
+> **2026-10-27 맥 세션 결과**: 아래 "iOS 작업" 1~5 완료. 다음은 백엔드 이미지 누락 → [2026-10-27-backend-artwork-matching-handoff.md](./2026-10-27-backend-artwork-matching-handoff.md)
+
 ## 이번에 바뀐 것 (Windows 세션)
 
 1. **카탈로그를 iTunes 수집 + 가수 사전으로 전환** (REC-001, ADR-0012)

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF `WeatherCurationController`, `CurateMusicForWeatherUseCase`, iOS `TrackRepositoryImpl` | `MusicSearch-Back`, `Features/TrackSearch/Shared/Data` | 2026-10-27 |
+| `확정 (개정)` | BFF `WeatherCurationController`, `CurateMusicForWeatherUseCase`, iOS `WeatherCurationRepositoryImpl` | `MusicSearch-Back`, `Features/WeatherRecommendation/Shared/Data` | 2026-10-27 |
 
 ---
 
@@ -34,7 +34,7 @@
     "id": "5c9e...", "mbid": null, "title": "Song", "artist": "Artist",
     "imageUrl": "https://...", "thumbnailUrl": "https://...",
     "albumTitle": "Album", "albumType": "single",
-    "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/...",
+    "releaseDate": "2021-05",
     "link": { "url": "https://open.spotify.com/track/...", "kind": "track" }
   }]
 }
@@ -49,7 +49,6 @@
 | `imageUrl`, `thumbnailUrl` | 문자열 | 예 | [WTR-011](./WTR-011-spotify-metadata-enrichment.md) (고른 앱의 어댑터 값, 없으면 null → 앱 플레이스홀더) |
 | `albumTitle`, `albumType` | 문자열 | 예 | [WTR-011](./WTR-011-spotify-metadata-enrichment.md) |
 | `releaseDate` | 문자열 | 예 | **ISO 8601 축약 날짜 그대로**: `yyyy`, `yyyy-MM`, `yyyy-MM-dd`. 앱이 세 형식을 모두 파싱 |
-| `spotifyUrl` | 문자열 | 예 | **전환용(폐기 예정)**. `app=spotify`이고 곡 링크를 찾았을 때만 값, 그 밖에는 null. iOS가 `link`로 옮기면 뺀다 |
 | `link.url` | 문자열 | 아니오 | 고른 앱에서 열 주소 ([WTR-011](./WTR-011-spotify-metadata-enrichment.md)) |
 | `link.kind` | 문자열 | 아니오 | `track`(곡 화면) 또는 `search`(검색 화면) |
 
@@ -88,18 +87,18 @@
 ### 구현 근거 코드
 - BFF 파이프라인: `domain/src/main/kotlin/com/musicsearch/back/domain/curation/CurateMusicForWeatherUseCase.kt` (날씨 → 추천 20곡 → 보강 순서), 각 단계 어댑터는 WTR-003, WTR-010, WTR-011 참조
 - 엔드포인트와 응답 스키마: `api/src/main/kotlin/com/musicsearch/back/api/curation/WeatherCurationController.kt`, `api/src/main/kotlin/com/musicsearch/back/api/curation/WeatherCurationResponse.kt` (도메인과 분리된 응답 DTO)
-- iOS 날씨 경로: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherCurationRepositoryImpl.swift` (BFF 1회 호출, 서버 에러 본문 해석), `WeatherCurationDTO.swift` (응답 DTO, null 필드는 옵셔널, 발매일은 `ReleaseDateParser`로 세 형식 파싱), `MusicSearch/Core/Domain/UseCases/FetchTrackDeepLinkUseCase.swift` (`spotifyUrl`이 있으면 재검색 없이 사용)
-- 미이관 기존 iOS 코드 (검색·차트·디깅 경로): `MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift:36-42; MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift:24-65`
+- iOS 날씨 경로: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherCurationRepositoryImpl.swift` (BFF 1회 호출, 요청마다 고른 앱을 `app`으로, 서버 에러 본문 해석), `MusicSearch/Core/Infrastructure/BFF/CuratedTrackDTO.swift` (곡·`link` 변환, null 필드는 옵셔널, 발매일은 `ReleaseDateParser`로 세 형식 파싱, 모르는 `kind`는 링크 없음), `MusicSearch/Core/Domain/UseCases/FetchTrackDeepLinkUseCase.swift` (`link`가 있으면 재검색 없이 사용)
+- 미이관 기존 iOS 코드 (검색·차트 경로): `MusicSearch/Features/TrackSearch/Shared/Data/Sources/TrackRepositoryImpl.swift`, `MusicSearch/Features/TrackSearch/Shared/Domain/Sources/EnrichTracksUseCaseImpl.swift`
 
 ### 주요 값 및 원문 표현식
-- `엔드포인트: GET /api/v1/curation/weather?lat=&lon=, 추천 최대 20곡, 메타데이터 보강 최대 동시 요청 수 8개`
+- `엔드포인트: GET /api/v1/curation/weather?lat=&lon=&app=, 추천 최대 20곡, 메타데이터 보강 최대 동시 요청 수 8개`
 
 ### 검증 방법
 - `api WeatherCurationApiTests: 성공 응답을 스키마와 엄격 비교(null 명시, moodTag 미포함, 곡 순서), 외부 호출에 격자 좌표 사용`
 - `BFF 단위/통합 테스트 (Phase 6): 응답 곡 수 20건, Spotify 보강 실패 시 원본 유지`
 
 ### 비고
-- `날씨 추천 경로의 iOS 직접 호출 코드는 제거됨. 검색·차트·디깅 경로의 TrackRepositoryImpl Last.fm/Spotify 직접 호출은 이관 전까지 유지 (OQ-COM-001)`
+- `날씨 추천 경로의 iOS 직접 호출 코드는 제거됨. 검색·차트 경로의 TrackRepositoryImpl Last.fm/Spotify 직접 호출은 이관 전까지 유지 (디깅은 #7에서 BFF로 이관) (OQ-COM-001)`
 - `요청 파라미터 검증 규칙(위경도 범위)은 WTR-006 참조`
 
 ### 변경 이력
@@ -116,4 +115,5 @@
 - `2026-10-26 #14 전환 완료 (전환 후 적용 비고 삭제)`
 - `2026-10-26 4단계를 후보 30곡 보강 → 보강된 곡 중 최대 20곡으로 (WTR-011)`
 - `2026-10-27 app 파라미터(SET-002), 4단계를 추천 20곡 그대로 보강으로(못 찾은 곡 유지), 응답에 link{url, kind} 추가, spotifyUrl은 전환용 (ADR-0013)`
+- `2026-10-27 iOS가 link로 전환, 응답에서 spotifyUrl 삭제, iOS 근거 코드 갱신 (디깅 BFF 이관 #7)`
 </details>

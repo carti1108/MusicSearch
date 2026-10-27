@@ -5,6 +5,7 @@
 ---
 
 ## 2026-10-27
+- **`WTR-005` 수정: iOS가 `link`로 전환해 응답에서 `spotifyUrl` 삭제, 디깅 iOS 전환 완료(#7)** ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md)) — `SET-002`·`DIG-001`·`CHT-010` iOS 근거 코드 갱신, `OQ-COM-001`에서 디깅 제외.
 - **`SET-002` 신설: 곡을 열 음악 앱 선택** ([SET-002](./SET/SET-002-music-app-selection.md), [ADR-0013](../adr/ADR-0013-music-app-links-and-optional-artwork.md)) — Spotify·Apple Music, 기본 Spotify, 로그인 불필요, 요청마다 `app`.
 - **`WTR-011` 개정: 곡 이미지·링크 보강을 고른 앱 기준으로** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md)) — 이미지는 선택 값(못 찾은 곡도 응답, 대상 20곡), 곡 링크와 검색 링크, 앱별 어댑터와 끄기 설정. `WTR-005`(app·link 스키마), `WTR-006`(키에 앱, 날씨 v3·디깅 v2), `DIG-001`, `COM-008`, `CHT-010` 함께 수정.
 - **`REC-001` 수정: 후보 100곡은 가수당 5곡까지, 가수 사전 스토어에서 kr 제외** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 1차 적재 측정에서 디깅이 10~14곡에 그치고 iTunes kr 스토어 곡 검색이 0건으로 확인됨.
