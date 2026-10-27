@@ -67,6 +67,7 @@ class RecommendationConfiguration(
         subgenreWeight = properties.subgenreWeight,
         categoryWeight = properties.categoryWeight,
         moodWeightInSimilarity = properties.moodWeightInSimilarity,
+        relationWeightInSimilarity = properties.relationWeightInSimilarity,
     )
 
     @Bean
@@ -151,11 +152,12 @@ class RecommendationConfiguration(
         scoring: ScoringPolicy,
         selector: TrackSelector,
         settings: RecommendationSettings,
+        artists: ArtistProfileRegistry,
     ): SimilarTrackRecommender {
         val apple = properties.apple
         return CatalogSimilarTrackRecommender(
             snapshots, vectorizer, ITunesGenreSource(restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry), overrides,
-            CosineGenreSimilarity, scoring, selector, settings,
+            CosineGenreSimilarity, scoring, selector, settings, artists,
         )
     }
 

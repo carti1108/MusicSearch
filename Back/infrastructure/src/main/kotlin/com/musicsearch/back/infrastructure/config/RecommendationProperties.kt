@@ -19,7 +19,8 @@ class RecommendationProperties(
     val randomize: Boolean = true,
     val subgenreWeight: Double = 1.0,
     val categoryWeight: Double = 0.5,
-    val moodWeightInSimilarity: Double = 0.3,
+    val moodWeightInSimilarity: Double = 0.25,
+    val relationWeightInSimilarity: Double = 0.20,
     val refresh: Refresh = Refresh(),
     val apple: Apple = Apple(),
 ) {

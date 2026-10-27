@@ -48,6 +48,7 @@ class CatalogSimilarTrackRecommenderTests {
         tracks: List<CatalogTrack> = catalog,
         genreSource: GenreSource = FakeGenreSource(),
         overrides: GenreOverrides = FakeOverrides(),
+        artists: ArtistProfileRegistry = ArtistProfileRegistry(emptyList()),
     ) = CatalogSimilarTrackRecommender(
         snapshots = CatalogSnapshotHolder(CatalogSnapshot(tracks, vectorizer)),
         vectorizer = vectorizer,
@@ -57,6 +58,7 @@ class CatalogSimilarTrackRecommenderTests {
         scoring = NoveltyDecayScoring(settings.lambda),
         selector = TrackSelector(settings, Random(0)),
         settings = settings,
+        artists = artists,
     )
 
     @Test
@@ -130,5 +132,35 @@ class CatalogSimilarTrackRecommenderTests {
         }
         assertEquals(SourceKind.TRACKS, e.kind)
         assertEquals(0, source.recordingCalls)
+    }
+
+    // --- 가수 사전 (REC-001-E, REC-001-F) ---
+
+    @Test
+    fun `카탈로그 밖 시드의 가수가 사전에 있으면 외부 조회 없이 사전 장르로 찾는다`() {
+        val source = FakeGenreSource(recording = setOf("jazz"))
+        val artists = ArtistProfileRegistry(listOf(ArtistProfile("Justice", genres = setOf("french house"))))
+
+        val result = recommender(genreSource = source, artists = artists).recommend("D.A.N.C.E.", "Justice", 2)
+
+        assertEquals(0, source.recordingCalls)
+        // 사전 장르(french house)로 찾았으므로 jazz 곡이 아니라 french house 곡이 나온다
+        assertEquals(setOf("Get Lucky", "Music Sounds Better"), result.map { it.title }.toSet())
+    }
+
+    @Test
+    fun `장르가 같으면 시드 가수와 연결된 가수의 곡이 먼저 나온다`() {
+        val tracks = listOf(
+            track("A", artist = "Stranger", genres = setOf("jazz")),
+            track("B", artist = "Friend", genres = setOf("jazz")),
+            track("Seed", artist = "Bill Evans", genres = setOf("jazz")),
+        )
+        val artists = ArtistProfileRegistry(
+            listOf(ArtistProfile("Bill Evans", related = setOf("Friend")), ArtistProfile("Friend"), ArtistProfile("Stranger")),
+        )
+
+        val result = recommender(tracks, artists = artists).recommend("Seed", "Bill Evans", 2)
+
+        assertEquals(listOf("B", "A"), result.map { it.title })
     }
 }
