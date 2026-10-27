@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-10-27
+- **`REC-001` 수정: 카탈로그를 iTunes 스토어별 수집 + 가수 사전으로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0012](../adr/ADR-0012-itunes-catalog-and-curated-music-dictionary.md)) — Discogs·MusicBrainz 폐기, 가수 장르를 곡 기본 장르로 허용, `vibe:*` 태그, 디깅 연결망 점수(0.55/0.25/0.20), 시드 해석에 가수 사전·iTunes 실시간 조회, 차트 밖 인기도는 iTunes 순서.
+- **`WTR-004` 수정: 기온 구간 4개, 음수 가중치 허용 후 0 클램프** ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md))
+
 ## 2026-10-26
 - **`REC-001` 수정: 카탈로그 정제 강화** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 영상 전용·비음악·시험용 발매 제외, 정식 유통 흔적 없는 곡·데모 전용 곡 제외, 영상 부록 제목 제외, 표시 제목은 가장 깔끔한 제목.
 - **`WTR-011`·`WTR-005`·`DIG-001` 수정: 후보 30곡 보강, Spotify에서 찾지 못한 곡은 응답에서 제외(응답 시점만), 전부 실패 시 원본 20곡** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md))

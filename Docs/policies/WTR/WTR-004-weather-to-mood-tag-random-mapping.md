@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 날씨 → 무드 매퍼 (BFF `WeatherMoodMapper` 규칙 표 구현체) | `Back` (`:domain` 포트, `:infrastructure` 표 어댑터) | 2026-10-25 |
+| `확정 (개정)` | 날씨 → 무드 매퍼 (BFF `WeatherMoodMapper` 규칙 표 구현체) | `Back` (`:domain` 포트, `:infrastructure` 표 어댑터) | 2026-10-27 |
 
 ---
 
@@ -14,9 +14,9 @@
 ## 2. 상세 규칙 및 기준
 | 항목 | 규칙 |
 | :--- | :--- |
-| **무드 계산** | 날씨 상태 무드 + 해당 기온 구간 무드 + 해당 시간대 무드의 **합** ([REC-001-C](../REC/REC-001-recommendation-engine.md)) |
+| **무드 계산** | 날씨 상태 무드 + 해당 기온 구간 무드 + 해당 시간대 무드의 **합**. 기온·시간대 규칙은 **음수 값**을 가질 수 있고(예: 추운 맑은 날 `energetic` 감소), 합한 뒤 **0보다 작은 무드는 0** ([REC-001-C](../REC/REC-001-recommendation-engine.md)) |
 | **날씨 상태** | [WTR-003](./WTR-003-weather-condition-and-temperature.md)의 8종 모두 표에 있어야 함. 하나라도 빠지면 서버 기동 실패 |
-| **기온 구간** | **5℃ 미만**, **28℃ 이상** 구간에 추가 무드. 그 사이는 기온 무드 없음 |
+| **기온 구간** | **5℃ 미만**, **5~15℃**, **15~25℃**, **25℃ 이상** 네 구간. 경계값은 위 구간에 속함(5℃는 5~15℃) |
 | **시간대** | 새벽·아침·노을·밤 구간. 자정을 넘는 구간(예: 22:00~05:00) 허용. 시각은 서버 시간대 기준 |
 | **표 위치** | 코드가 아닌 데이터 파일(`weather-mood.json`). 무드 키는 무드 표([REC-001](../REC/REC-001-recommendation-engine.md))에 정의된 것만 허용, 아니면 기동 실패 |
 | **무작위성** | 무드 결정에는 무작위가 없음. 다양성은 곡 선택 단계([REC-001-D](../REC/REC-001-recommendation-engine.md))에서 |
@@ -46,10 +46,10 @@
 - `Back/infrastructure/.../table/RuleWeatherMoodMapper.kt`, `Back/app/src/main/resources/recommendation/weather-mood.json`
 
 ### 주요 값 및 원문 표현식
-- `기온 구간: 5℃ 미만, 28℃ 이상 / 시간대: 새벽·아침·노을·밤 / 무드 = 상태 + 기온 + 시간대 합`
+- `기온 구간: 5℃ 미만, 5~15℃, 15~25℃, 25℃ 이상 / 시간대: 새벽·아침·노을·밤 / 무드 = 상태 + 기온 + 시간대 합, 음수 허용, 합 후 0 미만은 0`
 
 ### 검증 방법
-- infrastructure `TableAdaptersTests`: 상태·기온·시간대 합, 자정 넘는 구간, 8종 누락 시 로드 실패
+- infrastructure `TableAdaptersTests`: 상태·기온·시간대 합, 음수 가중치 후 0 클램프, 자정 넘는 구간, 8종 누락 시 로드 실패
 
 ### 비고
 - `이전 태그 풀(규칙 표 초안의 출발점): 맑음 pop·dance·summer·happy·driving / 비·이슬비 jazz·blues·lofi·piano·sad / 흐림 indie·chill·acoustic·r-n-b / 눈 acoustic·classical·warm·winter / 천둥 rock·metal·dark ambient·storm / 안개 dream pop·shoegaze·ambient·electronic / unknown pop`
@@ -62,4 +62,5 @@
 - `2026-10-18 iOS WeatherTagMapper 삭제로 적용 범위에서 iOS 제외 (규칙 변경 없음)`
 - `2026-10-25 태그 무작위 매핑 → 날씨 상태·기온·시간대 무드 규칙 표로 개정 (REC-001, ADR-0010, #14)`
 - `2026-10-26 #14 전환 완료 (근거 코드 기입, 전환 후 적용 비고 삭제)`
+- `2026-10-27 기온 구간 4개(5℃ 미만, 5~15℃, 15~25℃, 25℃ 이상), 음수 가중치 허용 후 0 클램프 (REC-001, ADR-0012)`
 </details>

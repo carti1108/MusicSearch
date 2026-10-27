@@ -41,7 +41,7 @@ flowchart TD
 | **WTR-001** | 위치 권한/비동기 판정 | CoreLocation 권한 요청, 미결정 시 500ms 폴링, 타임아웃 10초 제한 | 거부 시 '위치 권한 필요' 알럿 | [상세보기](./WTR-001-location-permission-handling.md) |
 | **WTR-002** | 위치 실패 Fallback 부재 | 권한 거부/GPS 실패 시 기본 도시(서울 등) 폴백 없이 즉시 에러 | '현재 위치를 찾을 수 없습니다.' 알럿 | [상세보기](./WTR-002-location-failure-no-fallback.md) |
 | **WTR-003** | 8종 날씨 분류/온도 | 서버가 OpenWeatherMap 8종 분류를 수행, 온도는 섭씨 소수로 전달하고 클라이언트가 정수(`\(Int)°`)로 표기 | `서울 • 21°` 표기 | [상세보기](./WTR-003-weather-condition-and-temperature.md) |
-| **WTR-004** | 날씨 무드 규칙 표 | 날씨 상태 8종 + 기온 구간(5℃ 미만, 28℃ 이상) + 시간대 무드의 합, 무작위 없음 | 같은 조건이면 같은 무드 | [상세보기](./WTR-004-weather-to-mood-tag-random-mapping.md) |
+| **WTR-004** | 날씨 무드 규칙 표 | 날씨 상태 8종 + 기온 구간(5℃ 미만, 5~15℃, 15~25℃, 25℃ 이상) + 시간대 무드의 합(음수 허용, 0 미만은 0), 무작위 없음 | 같은 조건이면 같은 무드 | [상세보기](./WTR-004-weather-to-mood-tag-random-mapping.md) |
 | **WTR-005** | BFF 단일 엔드포인트 수신 | 클라이언트 1회 호출, 서버가 자체 카탈로그에서 최대 20곡 추천 후 Spotify 최대 8개 병렬 보강 | 날씨 요약 + 정제된 20곡 단일 응답 (스키마 명시, 실패는 COM-008) | [상세보기](./WTR-005-track-fetch-and-metadata-enrichment.md) |
 | **WTR-006** | 서버 캐시 및 격자화 | GPS 소수점 2자리 격자 키(십진 기준 HALF_UP, 외부 API 호출에도 사용), Redis TTL 30분(보강 0곡이면 5분), Redis 장애 시 캐시 없이 응답, 디깅 캐시도 같은 규칙(`curation:similar:v1`), 화면 자동 갱신 없음 | 캐시 유효 30분간 새로고침해도 동일 결과 | [상세보기](./WTR-006-cache-policy-and-no-auto-refresh.md) |
 | **WTR-007** | 에러 시 대체 큐레이션 | 날씨/네트워크 장애 시 대체 플레이리스트 없이 빈 화면 차단 | '날씨 추천을 불러오지 못했습니다.' 알럿 | [상세보기](./WTR-007-error-handling-no-fallback-curation.md) |

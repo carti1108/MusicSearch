@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-10-26 | `Back` (`:domain` 가져오기 유스케이스·포트, `:infrastructure` Discogs 어댑터, `:app`) | [REC-001](../policies/REC/REC-001-recommendation-engine.md) |
+| `대체됨 (→ ADR-0012)` | 2026-10-26 | `Back` (`:domain` 가져오기 유스케이스·포트, `:infrastructure` Discogs 어댑터, `:app`) | [REC-001](../policies/REC/REC-001-recommendation-engine.md) |
 
 ---
 
