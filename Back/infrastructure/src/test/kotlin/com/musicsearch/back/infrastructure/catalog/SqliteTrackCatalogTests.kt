@@ -42,18 +42,6 @@ class SqliteTrackCatalogTests {
     }
 
     @Test
-    fun `장르가 빈 곡만 tracksWithoutGenres로 나온다`() {
-        catalog.upsert(listOf(track("a", setOf("pop")), track("b"), track("c")))
-
-        assertEquals(setOf("b", "c"), catalog.tracksWithoutGenres(10).map { it.id }.toSet())
-        assertEquals(1, catalog.tracksWithoutGenres(1).size)
-
-        catalog.updateGenres("b", setOf("rock"))
-        assertEquals(listOf("c"), catalog.tracksWithoutGenres(10).map { it.id })
-        assertEquals(setOf("rock"), catalog.loadAll().single { it.id == "b" }.genres)
-    }
-
-    @Test
     fun `같은 곡 같은 국가 같은 주의 순위는 한 번만 저장된다`() {
         val week = LocalDate.of(2026, 10, 19)
         catalog.recordRanks(listOf(ChartRank("a", "us", week, 3)))
@@ -90,11 +78,4 @@ class SqliteTrackCatalogTests {
         assertTrue(nested.loadAll().isEmpty())
     }
 
-    @Test
-    fun `저장한 장르 부모 관계를 genreParents로 읽는다`() {
-        catalog.saveGenreParents("nu-gaze", setOf("shoegaze"))
-        catalog.saveGenreParents("rock", emptySet())
-
-        assertEquals(mapOf("nu-gaze" to setOf("shoegaze"), "rock" to emptySet()), catalog.genreParents())
-    }
 }

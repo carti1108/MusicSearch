@@ -21,9 +21,7 @@ class RecommendationProperties(
     val categoryWeight: Double = 0.5,
     val moodWeightInSimilarity: Double = 0.3,
     val refresh: Refresh = Refresh(),
-    val import: Import = Import(),
     val apple: Apple = Apple(),
-    val musicbrainz: MusicBrainz = MusicBrainz(),
 ) {
     /** 표 파일 위치. `classpath:` 또는 파일 경로 */
     class Tables(
@@ -35,7 +33,7 @@ class RecommendationProperties(
     )
 
     /**
-     * 보조 수집(Apple 차트·iTunes·MusicBrainz). 기본은 수동이다 (REC-001, ADR-0011).
+     * 카탈로그 수집(Apple 차트·iTunes). 기본은 수동이다 (REC-001, ADR-0012).
      *
      * @property cron 주간 자동 수집 시각. 기본 `-`(꺼짐)
      * @property onStartup 기동 시 마지막 수집이 [maxAge]보다 오래됐으면 백그라운드로 수집. 기본 꺼짐
@@ -46,19 +44,6 @@ class RecommendationProperties(
         val cron: String = "-",
         val onStartup: Boolean = false,
         val runOnce: Boolean = false,
-    )
-
-    /**
-     * Discogs 덤프 가져오기 (ADR-0011). [discogsPath]를 주면 기동 후 한 번 가져오고 종료한다.
-     *
-     * @property discogsPath `discogs_YYYYMMDD_releases.xml.gz` (또는 `.xml`) 경로
-     * @property limit 앞에서부터 읽을 발매 수(빠른 확인 모드). 없으면 끝까지
-     * @property maxTracksPerArtist 아티스트당 남길 곡 수. 실린 발매 수가 많은 순 (REC-001)
-     */
-    class Import(
-        val discogsPath: Path? = null,
-        val limit: Int? = null,
-        val maxTracksPerArtist: Int = 100,
     )
 
     class Apple(
@@ -72,15 +57,4 @@ class RecommendationProperties(
         val minInterval: Duration = Duration.ofSeconds(3),
     )
 
-    /**
-     * @property userAgent MusicBrainz 필수 헤더. 연락처는 저장소 주소
-     * @property readTimeout MusicBrainz는 검색 응답이 3초(공통 타임아웃)를 넘기는 일이 잦아 따로 둔다 (2026-10-26 실측)
-     */
-    class MusicBrainz(
-        val baseUrl: String = "https://musicbrainz.org",
-        val userAgent: String = "MusicSearch/0.1 ( https://github.com/carti1108/MusicSearch )",
-        // 정책은 초당 1회. 경계에 붙지 않게 여유를 둔다
-        val minInterval: Duration = Duration.ofMillis(1100),
-        val readTimeout: Duration = Duration.ofSeconds(10),
-    )
 }

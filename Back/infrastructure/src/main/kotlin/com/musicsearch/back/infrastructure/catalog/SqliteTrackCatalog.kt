@@ -81,18 +81,6 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
             ChartRank(it.getString("track_id"), it.getString("country"), LocalDate.parse(it.getString("week")), it.getInt("rank"))
         }
 
-    override fun tracksWithoutGenres(limit: Int): List<CatalogTrack> =
-        query("SELECT * FROM tracks WHERE genres_json = '[]' ORDER BY id LIMIT ?", limit) { it.toTrack() }
-
-    override fun updateGenres(trackId: String, genres: Set<String>) =
-        update("UPDATE tracks SET genres_json = ? WHERE id = ?", genresJson(genres), trackId)
-
-    override fun genreParents(): Map<String, Set<String>> =
-        query("SELECT * FROM genre_parents") { it.getString("genre") to genres(it.getString("parents_json")) }.toMap()
-
-    override fun saveGenreParents(genre: String, parents: Set<String>) =
-        update("INSERT OR REPLACE INTO genre_parents (genre, parents_json) VALUES (?, ?)", genre, genresJson(parents))
-
     override fun lastRefreshedAt(): Instant? =
         query("SELECT value FROM meta WHERE key = ?", LAST_REFRESHED) { Instant.parse(it.getString("value")) }.firstOrNull()
 
@@ -161,7 +149,6 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
               PRIMARY KEY (track_id, country, week)
             )
             """.trimIndent(),
-            "CREATE TABLE IF NOT EXISTS genre_parents (genre TEXT PRIMARY KEY, parents_json TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
         )
     }

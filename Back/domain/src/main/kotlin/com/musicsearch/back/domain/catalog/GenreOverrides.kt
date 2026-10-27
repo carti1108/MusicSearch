@@ -7,7 +7,7 @@ import com.musicsearch.back.domain.recommendation.TrackKey
 data class GenreOverride(val title: String, val artist: String, val genres: Set<String>)
 
 /**
- * 사용자가 직접 지정한 곡 장르 (REC-001 3절). 다른 출처(Discogs, MusicBrainz, Apple)보다 우선하고,
+ * 사용자가 직접 지정한 곡 장르 (REC-001 3절). 다른 출처(가수 사전, iTunes 장르)보다 우선하고,
  * 카탈로그에 없는 곡이면 새 곡으로 추가한다. 곡명 표기 차이는 정규화 키로 맞춘다.
  */
 interface GenreOverrides {

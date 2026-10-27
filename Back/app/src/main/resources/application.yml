@@ -39,9 +39,9 @@ curation:
 recommendation:
   # SQLite 카탈로그 파일. git 밖 사용자 폴더 (백업은 파일 복사)
   catalog-path: ${RECOMMENDATION_CATALOG_PATH:${user.home}/.musicsearch/catalog.db}
-  # 카탈로그는 Discogs 덤프 가져오기로 채운다 (ADR-0011):
-  #   --recommendation.import.discogs-path=<releases.xml.gz> [--recommendation.import.limit=50000]
-  # 보조 수집(Apple 차트·iTunes·MusicBrainz)은 기본 수동. 켜려면 cron·on-startup을 바꾼다
+  # 카탈로그 수집(Apple 차트·iTunes)은 기본 수동이다 (ADR-0012):
+  #   --recommendation.refresh.run-once=true --spring.main.web-application-type=none
+  # 자동으로 돌리려면 cron·on-startup을 바꾼다
   refresh:
     cron: "-" # 주간 자동 수집 끔 (예: "0 0 4 * * MON")
     on-startup: false

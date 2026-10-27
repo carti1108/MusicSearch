@@ -30,7 +30,6 @@ class CatalogSimilarTrackRecommenderTests {
             failure?.let { throw it }
             return recording
         }
-        override fun parentGenres(genre: String): Set<String> = emptySet()
     }
 
     private class FakeOverrides(private val table: Map<String, Set<String>> = emptyMap()) : GenreOverrides {
@@ -116,7 +115,7 @@ class CatalogSimilarTrackRecommenderTests {
 
     @Test
     fun `GenreSource가 실패하면 그 예외가 그대로 나간다`() {
-        val failure = SourceUnavailableException(SourceKind.TRACKS, "musicbrainz", "HTTP 503")
+        val failure = SourceUnavailableException(SourceKind.TRACKS, "itunes-genre", "HTTP 503")
         val e = assertFailsWith<SourceUnavailableException> {
             recommender(genreSource = FakeGenreSource(failure = failure)).recommend("Blue in Green", "Bill Evans", 20)
         }

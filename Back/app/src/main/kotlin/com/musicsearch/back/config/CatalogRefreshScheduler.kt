@@ -15,11 +15,11 @@ import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 
 /**
- * 보조 수집(Apple 차트·iTunes·MusicBrainz) 실행 시점 (REC-001 3절). 자동 실행은 기본 꺼짐이다(ADR-0011).
+ * 카탈로그 수집(Apple 차트·iTunes) 실행 시점 (REC-001 3절). 자동 실행은 기본 꺼짐이다(ADR-0012).
  *
  * - 매주 `recommendation.refresh.cron`
  * - 기동 시 마지막 수집이 `max-age`보다 오래됐으면 별도 스레드로 (기동을 막지 않음)
- * - `--recommendation.refresh.run-once=true`면 기동 후 한 번 실행하고 종료 (초기 적재용, 중단 후 다시 실행하면 이어서 진행).
+ * - `--recommendation.refresh.run-once=true`면 기동 후 한 번 실행하고 종료 (초기 적재용).
  *   실패하면 종료 코드 1. 웹 서버가 필요 없으면 `--spring.main.web-application-type=none`을 함께 준다
  *
  * 수집은 동시에 하나만 돈다.

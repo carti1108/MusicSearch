@@ -6,7 +6,7 @@ import com.musicsearch.back.domain.track.Track
  * 카탈로그 곡 (REC-001 3절).
  *
  * @property id `isrc:{ISRC}`, 없으면 `key:{정규화 키}` (WTR-010)
- * @property genres 세부장르 이름 (MusicBrainz 또는 Apple 장르). 비어 있으면 장르 미수집
+ * @property genres 세부장르·사운드 결 이름 (가수 사전, Apple 장르). 비어 있으면 장르 없음
  * @property popularity 차트 순위 기록에서 계산한 0~1 값. 차트에 없던 곡은 0
  */
 data class CatalogTrack(

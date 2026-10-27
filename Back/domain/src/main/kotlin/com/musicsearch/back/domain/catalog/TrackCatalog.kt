@@ -21,16 +21,6 @@ interface TrackCatalog {
 
     fun ranksSince(week: LocalDate): List<ChartRank>
 
-    /** 장르를 아직 받지 못한 곡. 다음 수집에서 다시 조회하는 데 쓴다 */
-    fun tracksWithoutGenres(limit: Int): List<CatalogTrack>
-
-    fun updateGenres(trackId: String, genres: Set<String>)
-
-    /** 장르 → 상위 장르. 조회했지만 상위가 없는 장르는 빈 집합으로 들어 있다 */
-    fun genreParents(): Map<String, Set<String>>
-
-    fun saveGenreParents(genre: String, parents: Set<String>)
-
     fun lastRefreshedAt(): Instant?
 
     fun markRefreshed(at: Instant)

@@ -160,4 +160,36 @@ class AppleTrackSourcesTests {
 
         assertEquals(listOf(Duration.ofSeconds(3)), waits) // 첫 호출 전에는 기다리지 않는다
     }
+
+    // --- 디깅 시드 장르 (iTunes) ---
+
+    private val genreSource = ITunesGenreSource(builder, "https://itunes.example.com", "us")
+
+    @Test
+    fun `곡명과 아티스트로 검색해 같은 곡의 장르를 준다`() {
+        server.expect(requestTo(startsWith("https://itunes.example.com/search")))
+            .andExpect(queryParam("term", "Get%20Lucky%20Daft%20Punk"))
+            .andExpect(queryParam("entity", "song"))
+            .andRespond(withSuccess(itunesBody, MediaType.parseMediaType("text/javascript")))
+
+        // feat. 표기는 정규화 키에서 무시된다
+        assertEquals(setOf("Dance"), genreSource.recordingGenres(null, "Get Lucky", "Daft Punk"))
+        server.verify()
+    }
+
+    @Test
+    fun `같은 곡이 없으면 빈 집합이다`() {
+        server.expect(requestTo(startsWith("https://itunes.example.com/search")))
+            .andRespond(withSuccess(itunesBody, MediaType.parseMediaType("text/javascript")))
+
+        assertEquals(emptySet(), genreSource.recordingGenres(null, "One More Time", "Daft Punk"))
+    }
+
+    @Test
+    fun `iTunes 호출이 실패하면 TRACKS 소스 실패다`() {
+        server.expect(requestTo(startsWith("https://itunes.example.com/search"))).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE))
+
+        val e = assertFailsWith<SourceUnavailableException> { genreSource.recordingGenres(null, "Get Lucky", "Daft Punk") }
+        assertEquals("itunes-genre", e.source)
+    }
 }

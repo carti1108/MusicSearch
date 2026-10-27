@@ -29,53 +29,21 @@ class TableAdaptersTests {
 
     @Test
     fun `표에 있는 장르는 바로 대분류를 준다`() {
-        val taxonomy = FileGenreTaxonomy(taxonomyTable, parentLookup = { error("부르면 안 됨") })
+        val taxonomy = FileGenreTaxonomy(taxonomyTable)
 
         assertEquals("indie", taxonomy.categoryOf("shoegaze")) // 표의 키는 소문자로 맞춘다
         assertEquals("rock", taxonomy.categoryOf("rock"))
     }
 
     @Test
-    fun `표에 없는 장르는 부모를 따라 올라가 대분류를 찾는다`() {
-        val parents = mapOf("nu-gaze" to setOf("blackgaze"), "blackgaze" to setOf("shoegaze"))
-        val taxonomy = FileGenreTaxonomy(taxonomyTable, parentLookup = { parents[it].orEmpty() })
-
-        assertEquals("indie", taxonomy.categoryOf("nu-gaze"))
-    }
-
-    @Test
-    fun `부모 조회가 실패하거나 깊이 5를 넘으면 미분류다`() {
-        val failing = FileGenreTaxonomy(taxonomyTable, parentLookup = { throw IllegalStateException("DB 오류") })
-        assertNull(failing.categoryOf("nu-gaze"))
-
-        // g0 -> g1 -> ... -> g5 -> rock : rock은 6단계 위
-        val chain = (0..5).associate { "g$it" to setOf(if (it == 5) "rock" else "g${it + 1}") }
-        val deep = FileGenreTaxonomy(taxonomyTable, parentLookup = { chain[it].orEmpty() }, maxDepth = 5)
-        assertNull(deep.categoryOf("g0"))
-        assertEquals("rock", deep.categoryOf("g1"))
-    }
-
-    @Test
-    fun `순환하는 부모 관계에서도 끝난다`() {
-        val cycle = mapOf("a" to setOf("b"), "b" to setOf("a"))
-        assertNull(FileGenreTaxonomy(taxonomyTable, parentLookup = { cycle[it].orEmpty() }).categoryOf("a"))
-    }
-
-    @Test
-    fun `미분류는 캐시하지 않아 부모 관계가 늘면 다시 풀린다`() {
-        val parents = mutableMapOf<String, Set<String>>()
-        val taxonomy = FileGenreTaxonomy(taxonomyTable, parentLookup = { parents[it].orEmpty() })
-        assertNull(taxonomy.categoryOf("nu-gaze"))
-
-        parents["nu-gaze"] = setOf("shoegaze")
-
-        assertEquals("indie", taxonomy.categoryOf("nu-gaze"))
+    fun `표에 없는 장르는 미분류다`() {
+        assertNull(FileGenreTaxonomy(taxonomyTable).categoryOf("nu-gaze"))
     }
 
     @Test
     fun `대분류 목록에 없는 대분류로 매핑하면 로드에 실패한다`() {
         val broken = GenreTaxonomyTable(categories = listOf("indie"), genreToCategory = mapOf("rock" to "rock"))
-        assertFailsWith<IllegalStateException> { FileGenreTaxonomy(broken, parentLookup = { emptySet() }) }
+        assertFailsWith<IllegalStateException> { FileGenreTaxonomy(broken) }
     }
 
     // --- 무드 표 ---

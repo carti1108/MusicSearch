@@ -106,7 +106,6 @@ class SimilarTracksApiTests {
             vectorizer = vectorizer,
             genreSource = object : GenreSource {
                 override fun recordingGenres(isrc: String?, title: String, artist: String) = setOf("house")
-                override fun parentGenres(genre: String) = emptySet<String>()
             },
             overrides = object : GenreOverrides {
                 override fun genresOf(title: String, artist: String) = emptySet<String>()

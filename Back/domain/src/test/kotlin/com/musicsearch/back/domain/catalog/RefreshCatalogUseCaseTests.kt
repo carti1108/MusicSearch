@@ -39,12 +39,11 @@ class RefreshCatalogUseCaseTests {
         RecommendationSettings(),
     )
     private val catalog = InMemoryCatalog()
-    private val genreSource = FakeGenreSource()
     private val overrides = FakeOverrides()
     private val snapshots = CatalogSnapshotHolder(CatalogSnapshot(emptyList(), vectorizer))
 
     private fun useCase(vararg sources: TrackSource) =
-        RefreshCatalogUseCase(sources.toList(), genreSource, overrides, catalog, snapshots, vectorizer, clock)
+        RefreshCatalogUseCase(sources.toList(), catalog, CatalogSnapshotReloader(catalog, overrides, vectorizer, snapshots), clock)
 
     private fun sourced(
         title: String,
@@ -115,38 +114,36 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
-    fun `직접 지정 장르가 있는 곡은 외부 조회 없이 스냅샷에서 그 장르를 쓴다`() {
+    fun `직접 지정 장르는 스냅샷에서 덮어쓰고 DB에는 수집원 장르를 남긴다`() {
         overrides.table[TrackKey.of("Pinned", "Artist")] = setOf("disco")
-        genreSource.recording["Pinned"] = setOf("house")
-        genreSource.recording["Other"] = setOf("rock")
         catalog.tracks["key:already|artist"] = catalogTrack("key:already|artist", "Already", genres = setOf("rock"))
         overrides.table[TrackKey.of("Already", "Artist")] = setOf("jazz")
 
-        useCase(FakeSource("a", listOf(sourced("Pinned"), sourced("Other")))).execute()
+        useCase(FakeSource("a", listOf(sourced("Pinned", genres = setOf("house"))))).execute()
 
-        assertEquals(listOf("Other"), genreSource.recordingCalls)
         val inSnapshot = snapshots.current().entries.associate { it.track.title to it.track.genres }
         assertEquals(setOf("disco"), inSnapshot["Pinned"])
-        assertEquals(setOf("jazz"), inSnapshot["Already"]) // 이미 받은 장르보다 직접 지정이 우선
-        assertTrue(catalog.genresOf("Pinned").isEmpty()) // DB에는 쓰지 않는다 (지정을 지우면 외부 장르로 돌아가게)
+        assertEquals(setOf("jazz"), inSnapshot["Already"]) // 저장된 장르보다 직접 지정이 우선
+        assertEquals(setOf("house"), catalog.genresOf("Pinned")) // 지정을 지우면 수집원 장르로 돌아가게
     }
 
     @Test
-    fun `곡 장르가 없으면 소스 장르를 쓰고 아티스트 장르는 쓰지 않는다`() {
-        genreSource.recording["Recorded"] = setOf("house")
-
+    fun `수집원 장르를 소문자로 저장하고 같은 곡이 여러 번 오면 합친다`() {
         useCase(
-            FakeSource(
-                "a",
-                listOf(
-                    sourced("Recorded", artist = "Someone", genres = setOf("Pop")),
-                    sourced("Third", artist = "Someone", genres = setOf("Pop")),
-                ),
-            ),
+            FakeSource("a", listOf(sourced("Song", genres = setOf("Pop")))),
+            FakeSource("b", listOf(sourced("song", genres = setOf("vibe:warm-analog")))),
         ).execute()
 
-        assertEquals(setOf("house"), catalog.genresOf("Recorded"))
-        assertEquals(setOf("pop"), catalog.genresOf("Third"))
+        assertEquals(setOf("pop", "vibe:warm-analog"), catalog.genresOf("Song"))
+    }
+
+    @Test
+    fun `이미 있는 곡도 이번에 받은 장르가 있으면 그 장르로 바꾼다`() {
+        catalog.tracks["key:song|artist"] = catalogTrack("key:song|artist", "Song", genres = setOf("rock"))
+
+        useCase(FakeSource("a", listOf(sourced("Song", genres = setOf("dream pop"))))).execute()
+
+        assertEquals(setOf("dream pop"), catalog.genresOf("Song"))
     }
 
     @Test
@@ -157,69 +154,6 @@ class RefreshCatalogUseCaseTests {
 
         assertEquals(listOf("apple-chart"), report.failedSources)
         assertEquals(1, catalog.tracks.size)
-    }
-
-    @Test
-    fun `한 곡의 장르 조회가 실패해도 나머지는 진행되고 그 곡은 다음 실행에서 다시 조회된다`() {
-        genreSource.failingTitles += "Broken"
-        genreSource.recording["Fine"] = setOf("house")
-
-        val first = useCase(FakeSource("a", listOf(sourced("Broken"), sourced("Fine")))).execute()
-        assertEquals(1, first.genresFilled)
-        assertTrue(catalog.genresOf("Broken").isEmpty())
-
-        genreSource.failingTitles.clear()
-        genreSource.recording["Broken"] = setOf("rock")
-        useCase().execute() // 소스 없이도 장르 미수집 곡을 다시 조회한다
-
-        assertEquals(setOf("rock"), catalog.genresOf("Broken"))
-    }
-
-    @Test
-    fun `장르 조회가 예상 못 한 예외를 던져도 수집은 끝까지 진행된다`() {
-        genreSource.unexpectedFailure = true
-
-        val report = useCase(FakeSource("a", listOf(sourced("Song")))).execute()
-
-        assertEquals(0, report.genresFilled)
-        assertEquals(now, catalog.refreshedAt)
-        assertEquals(listOf("Song"), snapshots.current().entries.map { it.track.title })
-    }
-
-    @Test
-    fun `장르를 채우는 동안에도 새 곡이 스냅샷에 들어 있다`() {
-        var seenDuringFill: List<String>? = null
-        genreSource.onRecording = { seenDuringFill = snapshots.current().entries.map { it.track.title } }
-
-        useCase(FakeSource("a", listOf(sourced("Song")))).execute()
-
-        assertEquals(listOf("Song"), seenDuringFill)
-    }
-
-    @Test
-    fun `지난 실행에서 부모 조회에 실패한 상위 장르는 다음 실행에서 다시 조회한다`() {
-        catalog.tracks["key:a|artist"] = catalogTrack("key:a|artist", "A", genres = setOf("nu-gaze"))
-        catalog.parents["nu-gaze"] = setOf("shoegaze") // shoegaze의 부모는 아직 없음
-        genreSource.parentsOf["shoegaze"] = setOf("rock")
-
-        useCase().execute()
-
-        assertEquals(listOf("shoegaze", "rock"), genreSource.parentCalls)
-    }
-
-    @Test
-    fun `처음 보는 장르만 부모를 조회해 저장하고 부모의 부모도 따라간다`() {
-        catalog.parents["house"] = setOf("electronic")
-        catalog.parents["electronic"] = emptySet()
-        genreSource.recording["A"] = setOf("house", "nu-gaze")
-        genreSource.parentsOf["nu-gaze"] = setOf("shoegaze")
-        genreSource.parentsOf["shoegaze"] = setOf("rock")
-
-        useCase(FakeSource("a", listOf(sourced("A")))).execute()
-
-        assertEquals(listOf("nu-gaze", "shoegaze", "rock"), genreSource.parentCalls)
-        assertEquals(setOf("shoegaze"), catalog.parents["nu-gaze"])
-        assertEquals(emptySet(), catalog.parents["rock"])
     }
 
     @Test
@@ -272,29 +206,6 @@ class RefreshCatalogUseCaseTests {
         }
     }
 
-    private class FakeGenreSource : GenreSource {
-        val recording = mutableMapOf<String, Set<String>>()
-        val recordingCalls = mutableListOf<String>()
-        val parentsOf = mutableMapOf<String, Set<String>>()
-        val failingTitles = mutableSetOf<String>()
-        var unexpectedFailure = false
-        var onRecording: () -> Unit = {}
-        val parentCalls = mutableListOf<String>()
-
-        override fun recordingGenres(isrc: String?, title: String, artist: String): Set<String> {
-            recordingCalls += title
-            onRecording()
-            if (unexpectedFailure) throw IllegalStateException("응답 형식 오류")
-            if (title in failingTitles) throw SourceUnavailableException(SourceKind.TRACKS, "musicbrainz", "HTTP 503")
-            return recording[title].orEmpty()
-        }
-
-        override fun parentGenres(genre: String): Set<String> {
-            parentCalls += genre
-            return parentsOf[genre].orEmpty()
-        }
-    }
-
     private class FakeOverrides : GenreOverrides {
         val table = mutableMapOf<String, Set<String>>()
         override fun genresOf(title: String, artist: String): Set<String> = table[TrackKey.of(title, artist)].orEmpty()
@@ -304,7 +215,6 @@ class RefreshCatalogUseCaseTests {
     private class InMemoryCatalog : TrackCatalog {
         val tracks = linkedMapOf<String, CatalogTrack>()
         val ranks = mutableListOf<ChartRank>()
-        val parents = linkedMapOf<String, Set<String>>()
         var refreshedAt: Instant? = null
 
         fun genresOf(title: String) = tracks.values.single { it.title == title }.genres
@@ -319,18 +229,6 @@ class RefreshCatalogUseCaseTests {
         }
 
         override fun ranksSince(week: LocalDate) = ranks.filter { !it.week.isBefore(week) }
-
-        override fun tracksWithoutGenres(limit: Int) = tracks.values.filter { it.genres.isEmpty() }.take(limit)
-
-        override fun updateGenres(trackId: String, genres: Set<String>) {
-            tracks[trackId] = tracks.getValue(trackId).copy(genres = genres)
-        }
-
-        override fun genreParents(): Map<String, Set<String>> = parents.toMap()
-
-        override fun saveGenreParents(genre: String, parents: Set<String>) {
-            this.parents[genre] = parents
-        }
 
         override fun lastRefreshedAt() = refreshedAt
 
