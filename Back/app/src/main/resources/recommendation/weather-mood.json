@@ -43,15 +43,38 @@
     {
       "below": 5,
       "mood": {
-        "warm": 0.6,
-        "calm": 0.3
+        "energetic": -0.4,
+        "bright": -0.2,
+        "warm": 0.5,
+        "calm": 0.4,
+        "dreamy": 0.3,
+        "romantic": 0.2
       }
     },
     {
-      "atLeast": 28,
+      "atLeast": 5,
+      "below": 15,
       "mood": {
-        "energetic": 0.5,
-        "bright": 0.4
+        "calm": 0.3,
+        "warm": 0.3,
+        "dreamy": 0.2,
+        "energetic": -0.1
+      }
+    },
+    {
+      "atLeast": 15,
+      "below": 25,
+      "mood": {
+        "bright": 0.2,
+        "romantic": 0.1
+      }
+    },
+    {
+      "atLeast": 25,
+      "mood": {
+        "energetic": 0.4,
+        "bright": 0.3,
+        "warm": -0.3
       }
     }
   ],
@@ -62,7 +85,8 @@
       "mood": {
         "dreamy": 0.5,
         "calm": 0.4,
-        "sad": 0.3
+        "sad": 0.3,
+        "energetic": -0.4
       }
     },
     {
@@ -88,7 +112,8 @@
       "mood": {
         "calm": 0.3,
         "romantic": 0.3,
-        "dreamy": 0.3
+        "dreamy": 0.3,
+        "energetic": -0.2
       }
     }
   ]

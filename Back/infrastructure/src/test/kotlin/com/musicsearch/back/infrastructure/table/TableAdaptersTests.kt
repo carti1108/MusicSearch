@@ -95,6 +95,35 @@ class TableAdaptersTests {
     }
 
     @Test
+    fun `atLeast와 below를 함께 쓰면 그 사이 구간이고 음수는 합한 뒤 0 이하면 빠진다`() {
+        val table = weatherTable.copy(
+            temperature = listOf(
+                WeatherMoodTable.TemperatureRule(below = 5.0, mood = mapOf("bright" to -0.4, "calm" to 0.5)),
+                WeatherMoodTable.TemperatureRule(atLeast = 5.0, below = 15.0, mood = mapOf("bright" to -2.0)),
+            ),
+        )
+        val mapper = RuleWeatherMoodMapper(table, moodTable.moods.toSet())
+        val noon = LocalTime.of(12, 0)
+
+        // 맑음 bright 1.0 + 추위 bright -0.4 = 0.6
+        assertEquals(0.6, mapper.moodOf(weather(WeatherCondition.CLEAR, 2.0), noon).weights.getValue("bright"), 1e-9)
+        // 5~15도: bright 1.0 - 2.0 < 0 이라 빠진다
+        assertEquals(emptyMap(), mapper.moodOf(weather(WeatherCondition.CLEAR, 10.0), noon).weights)
+        assertEquals(mapOf("bright" to 1.0), mapper.moodOf(weather(WeatherCondition.CLEAR, 15.0), noon).weights)
+    }
+
+    @Test
+    fun `기온 구간에 범위가 없거나 거꾸로면 로드에 실패한다`() {
+        val empty = weatherTable.copy(temperature = listOf(WeatherMoodTable.TemperatureRule(mood = mapOf("calm" to 1.0))))
+        val reversed = weatherTable.copy(
+            temperature = listOf(WeatherMoodTable.TemperatureRule(atLeast = 15.0, below = 5.0, mood = mapOf("calm" to 1.0))),
+        )
+
+        assertFailsWith<IllegalStateException> { RuleWeatherMoodMapper(empty, moodTable.moods.toSet()) }
+        assertFailsWith<IllegalStateException> { RuleWeatherMoodMapper(reversed, moodTable.moods.toSet()) }
+    }
+
+    @Test
     fun `22시부터 5시 구간은 새벽 2시에도 적용되고 5시에는 다음 구간이다`() {
         val mapper = RuleWeatherMoodMapper(weatherTable, moodTable.moods.toSet())
         val clear = weather(WeatherCondition.CLEAR, 15.0)
