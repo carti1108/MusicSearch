@@ -14,7 +14,7 @@ struct CuratedTrackDTOTests {
 		{
 		  "id": "a1", "mbid": null, "title": "Song", "artist": "Artist",
 		  "imageUrl": null, "thumbnailUrl": null, "albumTitle": null,
-		  "albumType": null, "releaseDate": null, "spotifyUrl": null\(link)
+		  "albumType": null, "releaseDate": null\(link)
 		}
 		"""
 	}

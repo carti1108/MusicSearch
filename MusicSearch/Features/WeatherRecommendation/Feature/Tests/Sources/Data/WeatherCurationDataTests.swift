@@ -21,13 +21,13 @@ struct WeatherCurationDataTests {
 	      "id": "a1", "mbid": null, "title": "Song", "artist": "Artist",
 	      "imageUrl": "https://example.com/i.jpg", "thumbnailUrl": null,
 	      "albumTitle": "Album", "albumType": "single",
-	      "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/abc",
+	      "releaseDate": "2021-05",
 	      "link": { "url": "https://open.spotify.com/track/abc", "kind": "track" }
 	    },
 	    {
 	      "id": "a2", "mbid": null, "title": "Bare", "artist": "Artist",
 	      "imageUrl": null, "thumbnailUrl": null, "albumTitle": null,
-	      "albumType": null, "releaseDate": null, "spotifyUrl": null,
+	      "albumType": null, "releaseDate": null,
 	      "link": { "url": "https://open.spotify.com/search/Bare%20Artist", "kind": "search" }
 	    }
 	  ]
@@ -45,7 +45,6 @@ struct WeatherCurationDataTests {
 		#expect(curation.weather.temperature == 12.34)
 		#expect(curation.weather.cityName == "Seoul")
 		#expect(curation.tracks.count == 2)
-		#expect(curation.tracks[0].spotifyUrl?.absoluteString == "https://open.spotify.com/track/abc")
 		#expect(curation.tracks[0].releaseDate != nil)
 		#expect(curation.tracks[0].thumbnailURL == nil)
 		#expect(curation.tracks[0].link == TrackLink(url: URL(string: "https://open.spotify.com/track/abc")!, kind: .track))
@@ -62,7 +61,7 @@ struct WeatherCurationDataTests {
 		#expect(bare.imageURL == nil)
 		#expect(bare.albumTitle == nil)
 		#expect(bare.releaseDate == nil)
-		#expect(bare.spotifyUrl == nil)
+		#expect(bare.thumbnailURL == nil)
 	}
 
 	@Test("condition 문자열 8종과 알 수 없는 값이 WeatherCondition으로 매핑되는가", arguments: [

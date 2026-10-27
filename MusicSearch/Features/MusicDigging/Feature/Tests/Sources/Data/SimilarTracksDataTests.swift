@@ -29,7 +29,6 @@ struct SimilarTracksDataTests {
 	      "id": "key:through the night|iu", "mbid": null, "title": "Through the Night", "artist": "IU",
 	      "imageUrl": "https://example.com/i.jpg", "thumbnailUrl": null,
 	      "albumTitle": "Palette", "albumType": "album", "releaseDate": "2017-04-21",
-	      "spotifyUrl": null,
 	      "link": { "url": "https://music.apple.com/search?term=Through%20the%20Night%20IU", "kind": "search" }
 	    }
 	  ]

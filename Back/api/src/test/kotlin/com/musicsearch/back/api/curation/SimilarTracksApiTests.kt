@@ -71,7 +71,7 @@ class SimilarTracksApiTests {
                     {"seed": {"title": "Get Lucky", "artist": "Daft Punk"},
                      "tracks": [{"id": "isrc:A", "mbid": null, "title": "Song", "artist": "Artist",
                        "imageUrl": "https://i/640.jpg", "thumbnailUrl": "https://i/64.jpg", "albumTitle": "Album",
-                       "albumType": "single", "releaseDate": "2021-05", "spotifyUrl": "https://open.spotify.com/track/abc",
+                       "albumType": "single", "releaseDate": "2021-05",
                        "link": {"url": "https://open.spotify.com/track/abc", "kind": "track"}}]}
                     """.trimIndent(),
                     true,

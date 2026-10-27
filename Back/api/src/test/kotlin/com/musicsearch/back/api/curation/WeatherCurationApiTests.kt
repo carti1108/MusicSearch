@@ -93,11 +93,10 @@ class WeatherCurationApiTests {
                         {"id": "id-1", "mbid": "mbid-1", "title": "Song", "artist": "Artist",
                          "imageUrl": "https://i/640.jpg", "thumbnailUrl": "https://i/64.jpg",
                          "albumTitle": "Album", "albumType": "single", "releaseDate": "2021-05",
-                         "spotifyUrl": "https://open.spotify.com/track/abc",
                          "link": {"url": "https://open.spotify.com/track/abc", "kind": "track"}},
                         {"id": "id-2", "mbid": null, "title": "Bare", "artist": "Artist",
                          "imageUrl": null, "thumbnailUrl": null, "albumTitle": null, "albumType": null,
-                         "releaseDate": null, "spotifyUrl": null,
+                         "releaseDate": null,
                          "link": {"url": "https://open.spotify.com/search/Bare%20Artist", "kind": "search"}}
                       ]
                     }
@@ -110,16 +109,16 @@ class WeatherCurationApiTests {
     }
 
     @Test
-    fun `apple-music이면 검색 링크만 붙고 spotifyUrl은 null이다`() {
+    fun `apple-music이면 검색 링크만 붙는다`() {
         mockMvc.perform(get("/api/v1/curation/weather").param("lat", "37.5665").param("lon", "126.978").param("app", "apple-music"))
             .andExpect(status().isOk)
             .andExpect(
                 content().json(
                     """
                     {"tracks": [
-                      {"title": "Song", "spotifyUrl": null,
+                      {"title": "Song",
                        "link": {"url": "https://music.apple.com/search?term=Song%20Artist", "kind": "search"}},
-                      {"title": "Bare", "spotifyUrl": null,
+                      {"title": "Bare",
                        "link": {"url": "https://music.apple.com/search?term=Bare%20Artist", "kind": "search"}}
                     ]}
                     """.trimIndent(),

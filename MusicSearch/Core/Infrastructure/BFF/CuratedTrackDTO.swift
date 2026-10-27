@@ -18,7 +18,6 @@ public struct CuratedTrackDTO: Decodable, Sendable {
 	let albumTitle: String?
 	let albumType: String?
 	let releaseDate: String?
-	let spotifyUrl: String?
 	let link: TrackLinkDTO?
 
 	public func toDomain() -> Track {
@@ -32,7 +31,6 @@ public struct CuratedTrackDTO: Decodable, Sendable {
 			albumTitle: self.albumTitle,
 			albumType: self.albumType,
 			releaseDate: ReleaseDateParser.parse(self.releaseDate),
-			spotifyUrl: self.spotifyUrl.flatMap { URL(string: $0) },
 			link: self.link?.toDomain()
 		)
 	}

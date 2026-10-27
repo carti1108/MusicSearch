@@ -18,7 +18,6 @@ public struct Track: Identifiable, Equatable, Sendable, Hashable {
 	public let albumTitle: String?
 	public let albumType: String?
 	public let releaseDate: Date?
-	public let spotifyUrl: URL?
 	public let link: TrackLink?
 
 	public init(
@@ -31,7 +30,6 @@ public struct Track: Identifiable, Equatable, Sendable, Hashable {
 		albumTitle: String? = nil,
 		albumType: String? = nil,
 		releaseDate: Date? = nil,
-		spotifyUrl: URL? = nil,
 		link: TrackLink? = nil
 	) {
 		self.id = id
@@ -43,7 +41,6 @@ public struct Track: Identifiable, Equatable, Sendable, Hashable {
 		self.albumTitle = albumTitle
 		self.albumType = albumType
 		self.releaseDate = releaseDate
-		self.spotifyUrl = spotifyUrl
 		self.link = link
 	}
 }
