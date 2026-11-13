@@ -1,7 +1,7 @@
 import ProjectDescription
 
 public struct ProjectEnvironment {
-    public static let deploymentTarget: DeploymentTargets = .iOS("18.0")
+    public static let deploymentTarget: DeploymentTargets = .iOS("18.4")
     public static let bundlePrefix = "com.carti"
     
         
