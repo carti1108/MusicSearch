@@ -10,7 +10,7 @@ import FeatureWeatherRecommendationInterface
 import Foundation
 import MSDomain
 import MSUtil
-import MicroRIBs
+import CartiRIBsConcurrency
 import UIKit
 import WeatherRecommendationDomain
 

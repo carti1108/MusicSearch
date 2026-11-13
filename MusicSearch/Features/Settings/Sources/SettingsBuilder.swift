@@ -9,12 +9,12 @@ import Foundation
 import UIKit
 import SwiftUI
 import ComposableArchitecture
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureSettingsInterface
 import MSDomain
 
 @MainActor
-public protocol SettingsDependency: MicroRIBs.Dependency {
+public protocol SettingsDependency: CartiRIBsConcurrency.Dependency {
     var getMusicAccessTokenUseCase: GetMusicAccessTokenUseCase { get }
     var authorizeMusicUseCase: AuthorizeMusicUseCase { get }
     var disconnectMusicUseCase: DisconnectMusicUseCase { get }

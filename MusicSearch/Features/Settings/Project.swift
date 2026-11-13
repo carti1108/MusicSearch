@@ -10,7 +10,7 @@ let project = Project(
             interfaceDependencies: [
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "ArchiveDomain", path: .relativeToRoot("MusicSearch/Features/Archive")),
-                .external(name: "MicroRIBs")
+                .external(name: "CartiRIBsConcurrency")
             ],
             implementationDependencies: [
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),

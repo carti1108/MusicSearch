@@ -6,7 +6,7 @@
 //
 
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureChart
 import FeatureChartInterface
 import FeatureMusicDigging
@@ -29,7 +29,7 @@ import MusicDiggingDomain
 import ArchiveDomain
 
 @MainActor
-protocol RootDependency: MicroRIBs.Dependency {
+protocol RootDependency: CartiRIBsConcurrency.Dependency {
 	// MARK: - UseCases
 	var fetchMusicForWeatherUseCase: any FetchMusicForWeatherUseCase { get }
 	var fetchTrackDeepLinkUseCase: any FetchTrackDeepLinkUseCase { get }

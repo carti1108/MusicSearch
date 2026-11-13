@@ -10,7 +10,7 @@ import FeatureMusicDiggingInterface
 import Foundation
 import MSDomain
 import MSUtil
-import MicroRIBs
+import CartiRIBsConcurrency
 import MusicDiggingDomain
 import UIKit
 

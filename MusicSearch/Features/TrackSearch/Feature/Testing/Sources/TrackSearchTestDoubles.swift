@@ -11,7 +11,7 @@ import FeatureTrackSearchInterface
 import Foundation
 import MSDomain
 import MSUtil
-import MicroRIBs
+import CartiRIBsConcurrency
 import MusicDiggingDomain
 import TrackSearchDomain
 import UIKit

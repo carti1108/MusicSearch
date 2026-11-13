@@ -6,7 +6,7 @@
 //
 
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureChart
 import FeatureChartInterface
 import FeatureMusicDigging

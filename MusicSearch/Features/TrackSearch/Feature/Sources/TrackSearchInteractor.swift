@@ -8,7 +8,7 @@
 import Combine
 import Foundation
 import OSLog
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureTrackSearchInterface
 import FeatureMusicDiggingInterface
 import MSDomain

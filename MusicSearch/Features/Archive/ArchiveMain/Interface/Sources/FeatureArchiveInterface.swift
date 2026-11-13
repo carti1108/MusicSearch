@@ -1,12 +1,12 @@
 import Foundation
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 import ArchiveDomain
 import MSDomain
 import TrackSearchDomain
 
 @MainActor
-public protocol ArchiveDependency: MicroRIBs.Dependency {
+public protocol ArchiveDependency: CartiRIBsConcurrency.Dependency {
     var archiveRepository: any ArchiveRepository { get }
     var searchTracksUseCase: any SearchTracksUseCase { get }
     var exportPlaylistUseCase: any ExportPlaylistUseCase { get }

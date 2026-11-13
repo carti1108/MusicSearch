@@ -1,5 +1,5 @@
 import SwiftUI
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureArchiveInterface
 
 public final class ArchiveHostingController: UIHostingController<ArchiveView>, ViewControllable {

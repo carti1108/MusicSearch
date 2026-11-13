@@ -5,7 +5,7 @@
 //  Created by Kiseok on 3/4/26.
 //
 
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureWeatherRecommendationInterface
 
 @MainActor

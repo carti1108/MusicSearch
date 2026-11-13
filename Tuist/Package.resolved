@@ -19,12 +19,12 @@
       }
     },
     {
-      "identity" : "microribs",
+      "identity" : "carti-ribs-concurrency",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/carti1108/MicroRIBs",
+      "location" : "https://github.com/carti1108/carti-RIBs-Concurrency",
       "state" : {
         "branch" : "main",
-        "revision" : "ebaf0e519d6d1997a94cebb36d86d75ef3895e8b"
+        "revision" : "403593789d846b60230cadf3a49756602f77583c"
       }
     },
     {

@@ -1,4 +1,4 @@
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureArchiveInterface
 
 public final class ArchiveRouter: ViewableRouter<ArchiveInteractable, ViewControllable>, ArchiveRouting {

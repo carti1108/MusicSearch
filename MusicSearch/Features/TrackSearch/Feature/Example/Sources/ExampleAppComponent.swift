@@ -13,7 +13,7 @@ import FeatureMusicDiggingTesting
 import FeatureTrackSearch
 import FeatureTrackSearchInterface
 import FeatureTrackSearchTesting
-import MicroRIBs
+import CartiRIBsConcurrency
 import MSDomain
 import MSTesting
 import MSUtil
