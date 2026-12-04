@@ -13,16 +13,13 @@ import FeatureMusicDigging
 import FeatureMusicDiggingInterface
 import FeatureTrackSearch
 import FeatureTrackSearchInterface
-import FeatureWeatherRecommendation
-import FeatureWeatherRecommendationInterface
 import FeatureArchive
 import FeatureArchiveInterface
 import FeatureSettings
 import FeatureSettingsInterface
-import WeatherRecommendationDomain
 
 @MainActor
-protocol RootInteractable: Interactable, WeatherRecommendationListener, TrackSearchListener, ChartListener, SettingsListener, ArchiveListener {
+protocol RootInteractable: Interactable, TrackSearchListener, ChartListener, SettingsListener, ArchiveListener {
 	var router: RootRouting? { get set }
 	var listener: RootListener? { get set }
 }
@@ -34,13 +31,11 @@ protocol RootViewControllable: ViewControllable {
 
 @MainActor
 final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, RootRouting {
-	private let weatherRecommendationBuilder: WeatherRecommendationBuildable
 	private let trackSearchBuilder: TrackSearchBuildable
 	private let chartBuilder: ChartBuildable
 	private let settingsBuilder: SettingsBuildable
 	private let archiveBuilder: ArchiveBuildable
 
-	private var weatherRecommendationRouter: WeatherRecommendationRouting?
 	private var trackSearchRouter: TrackSearchRouting?
 	private var chartRouter: ChartRouting?
 	private var settingsRouter: SettingsRouting?
@@ -49,13 +44,11 @@ final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, Ro
 	init(
 		interactor: RootInteractable,
 		viewController: RootViewControllable,
-		weatherRecommendationBuilder: WeatherRecommendationBuildable,
 		trackSearchBuilder: TrackSearchBuildable,
 		chartBuilder: ChartBuildable,
 		archiveBuilder: ArchiveBuildable,
 		settingsBuilder: SettingsBuildable
 	) {
-		self.weatherRecommendationBuilder = weatherRecommendationBuilder
 		self.trackSearchBuilder = trackSearchBuilder
 		self.chartBuilder = chartBuilder
 		self.archiveBuilder = archiveBuilder
@@ -66,19 +59,6 @@ final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, Ro
 
 	override func didLoad() {
 		super.didLoad()
-
-		let weatherRecommendationRouter = self.weatherRecommendationBuilder.build(withListener: self.interactor)
-		self.attachChild(weatherRecommendationRouter)
-		self.weatherRecommendationRouter = weatherRecommendationRouter
-
-		let weatherRecommendationNavigationController = UINavigationController(
-			rootViewController: weatherRecommendationRouter.viewControllable.uiViewController
-		)
-		weatherRecommendationNavigationController.tabBarItem = UITabBarItem(
-			title: "Weather",
-			image: UIImage(systemName: "house.fill"),
-			selectedImage: nil
-		)
 
 		let trackSearchNavigationController = UINavigationController()
 		let trackSearchRouter = self.trackSearchBuilder.build(
@@ -127,7 +107,6 @@ final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, Ro
 		)
 
 		self.viewController.setTabs([
-			weatherRecommendationNavigationController,
 			trackSearchNavigationController,
 			archiveNavigationController,
 			chartNavigationController,
