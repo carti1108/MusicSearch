@@ -42,8 +42,6 @@ let project = Project(
             sources: ["Sources/**"],
             resources: ["Resources/**"],
             dependencies: [
-                .project(target: "FeatureChart", path: .relativeToRoot("MusicSearch/Features/Chart")),
-                .project(target: "FeatureChartInterface", path: .relativeToRoot("MusicSearch/Features/Chart")),
                 .project(target: "FeatureMusicDigging", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "FeatureMusicDiggingInterface", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "FeatureTrackSearch", path: .relativeToRoot("MusicSearch/Features/TrackSearch")),
@@ -57,7 +55,6 @@ let project = Project(
                 
                 .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSInfrastructure", path: .relativeToRoot("MusicSearch/Core")),
-                .project(target: "ChartData", path: .relativeToRoot("MusicSearch/Features/Chart")),
                 .project(target: "TrackSearchData", path: .relativeToRoot("MusicSearch/Features/TrackSearch")),
                 .project(target: "MusicDiggingData", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "ArchiveDomain", path: .relativeToRoot("MusicSearch/Features/Archive")),

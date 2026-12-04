@@ -7,8 +7,6 @@
 
 import UIKit
 import CartiRIBsConcurrency
-import FeatureChart
-import FeatureChartInterface
 import FeatureMusicDigging
 import FeatureMusicDiggingInterface
 import FeatureTrackSearch
@@ -21,7 +19,6 @@ import MSDomain
 import MSUtil
 import NetworkLayer
 import TrackSearchDomain
-import ChartDomain
 import MusicDiggingDomain
 import ArchiveDomain
 
@@ -33,8 +30,6 @@ protocol RootDependency: CartiRIBsConcurrency.Dependency {
 	var searchTracksUseCase: any SearchTracksUseCase { get }
 	var fetchTracksByTagUseCase: any FetchTracksByTagUseCase { get }
 	var fetchSimilarTracksUseCase: any FetchSimilarTracksUseCase { get }
-	var fetchChartTopTracksUseCase: any FetchChartTopTracksUseCase { get }
-	var fetchChartTopArtistsUseCase: any FetchChartTopArtistsUseCase { get }
 	var getMusicAccessTokenUseCase: GetMusicAccessTokenUseCase { get }
 	var authorizeMusicUseCase: AuthorizeMusicUseCase { get }
 	var disconnectMusicUseCase: DisconnectMusicUseCase { get }
@@ -50,7 +45,7 @@ protocol RootDependency: CartiRIBsConcurrency.Dependency {
 }
 
 @MainActor
-final class RootComponent: Component<RootDependency>, TrackSearchDependency, ChartDependency, MusicDiggingDependency, SettingsDependency, ArchiveDependency {
+final class RootComponent: Component<RootDependency>, TrackSearchDependency, MusicDiggingDependency, SettingsDependency, ArchiveDependency {
 
 	// MARK: - UseCases
 	var fetchTrackDeepLinkUseCase: any FetchTrackDeepLinkUseCase {
@@ -67,12 +62,6 @@ final class RootComponent: Component<RootDependency>, TrackSearchDependency, Cha
 	}
 	var fetchSimilarTracksUseCase: any FetchSimilarTracksUseCase {
 		self.dependency.fetchSimilarTracksUseCase
-	}
-	var fetchChartTopTracksUseCase: any FetchChartTopTracksUseCase {
-		self.dependency.fetchChartTopTracksUseCase
-	}
-	var fetchChartTopArtistsUseCase: any FetchChartTopArtistsUseCase {
-		self.dependency.fetchChartTopArtistsUseCase
 	}
 	var getMusicAccessTokenUseCase: GetMusicAccessTokenUseCase {
 		self.dependency.getMusicAccessTokenUseCase
@@ -107,9 +96,6 @@ final class RootComponent: Component<RootDependency>, TrackSearchDependency, Cha
 	var trackSearchBuilder: TrackSearchBuildable {
 		TrackSearchBuilder(dependency: self)
 	}
-	var chartBuilder: ChartBuildable {
-		ChartBuilder(dependency: self)
-	}
 	var musicDiggingBuilder: MusicDiggingBuildable {
 		MusicDiggingBuilder(dependency: self)
 	}
@@ -137,7 +123,6 @@ final class RootBuilder: Builder<RootDependency> {
 			interactor: interactor,
 			viewController: viewController,
 			trackSearchBuilder: component.trackSearchBuilder,
-			chartBuilder: component.chartBuilder,
 			archiveBuilder: component.archiveBuilder,
 			settingsBuilder: component.settingsBuilder
 		)

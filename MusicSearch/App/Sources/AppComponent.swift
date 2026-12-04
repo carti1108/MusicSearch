@@ -10,10 +10,8 @@ import NetworkLayer
 import MSDomain
 import MSInfrastructure
 import MSUtil
-import ChartData
 import TrackSearchData
 import TrackSearchDomain
-import ChartDomain
 import MusicDiggingDomain
 import MusicDiggingData
 import ArchiveDomain
@@ -47,10 +45,6 @@ final class AppComponent: RootDependency {
 		TrackRepositoryImpl(
 			networkManager: self.networkManager
 		)
-	}()
-
-	private lazy var chartRepositoryInstance: ChartRepository = {
-		ChartRepositoryImpl(networkManager: self.networkManager)
 	}()
 
 	private lazy var modelContainer: ModelContainer = {
@@ -102,9 +96,6 @@ final class AppComponent: RootDependency {
 
 	var trackRepository: TrackRepository {
 		self.trackRepositoryInstance
-	}
-	var chartRepository: ChartRepository {
-		self.chartRepositoryInstance
 	}
 	var musicAppPreferenceRepository: MusicAppPreferenceRepository {
 		self.musicAppPreferenceRepositoryInstance
@@ -167,20 +158,6 @@ final class AppComponent: RootDependency {
 				networkManager: self.networkManager,
 				musicAppPreferenceRepository: self.musicAppPreferenceRepositoryInstance
 			)
-		)
-	}
-
-	var fetchChartTopTracksUseCase: any FetchChartTopTracksUseCase {
-		FetchChartTopTracksUseCaseImpl(
-			chartRepository: self.chartRepository,
-			enrichTracksUseCase: self.enrichTracksUseCaseInstance
-		)
-	}
-
-	var fetchChartTopArtistsUseCase: any FetchChartTopArtistsUseCase {
-		FetchChartTopArtistsUseCaseImpl(
-			chartRepository: self.chartRepository,
-			artistImageService: self.artistImageService
 		)
 	}
 
