@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-04
+- **`ARC-019` 구현 근거 코드 갱신: `Shared/Core` `ArchiveItem` 모델·필터·저장소 포트 (규칙 변경 없음)** ([ARC-019](./ARC/ARC-019-album-track-archive-and-anchor.md), #38)
 - **`SRC-005`·`SRC-007` 폐기: 외부 검색을 iTunes Search 단일 출처로 전환하고 Last.fm 제거** ([SRC-005](./SRC/SRC-005-search-source-fallback.md), [SRC-007](./SRC/SRC-007-lastfm-pagination-dummy-filter.md), [ADR-0018](../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md))
 - **`ARC-010` 개정: 외부 검색 출처를 iTunes로, 앨범 검색(20건, lookup으로 수록곡)과 스토어 국가(기기 지역, 미지원 시 US) 추가** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), ADR-0018)
 - **`COM-005` 개정: Last.fm·OpenWeatherMap 키 항목 삭제, 적용 경로를 현재 BFF 기준으로 정정, 잔존 자격증명을 Spotify로 한정** ([COM-005](./COM/COM-005-external-api-credential-hiding.md), ADR-0018)

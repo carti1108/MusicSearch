@@ -7,7 +7,7 @@ import PackageDescription
 let ribs: Target.Dependency = .product(name: "RIBs", package: "carti-RIBs-Swift")
 
 /// Tuist가 모듈별로 받을 수 있도록 테스트가 아닌 타깃마다 제품을 둔다.
-let libraryNames = ["SharedCore", "SharedData", "SharedAppRoot"]
+let libraryNames = ["SharedCore", "SharedCoreTesting", "SharedData", "SharedAppRoot"]
 
 let package = Package(
     name: "Shared",
@@ -19,6 +19,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "SharedCore", dependencies: [ribs], path: "Core/Sources"),
+        // 피처 테스트도 쓰는 가짜 구현(메모리 저장소, 고정 시차 달력).
+        .target(name: "SharedCoreTesting", dependencies: ["SharedCore"], path: "Core/Testing"),
+        .testTarget(name: "SharedCoreTests", dependencies: ["SharedCore", "SharedCoreTesting"], path: "Core/Tests"),
         .target(name: "SharedData", dependencies: ["SharedCore"], path: "Data/Sources"),
         .testTarget(name: "SharedDataTests", dependencies: ["SharedData"], path: "Data/Tests"),
         .target(name: "SharedAppRoot", dependencies: [ribs, "SharedCore", "SharedData"], path: "App/Sources"),
