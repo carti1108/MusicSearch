@@ -42,7 +42,8 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 예정) `Back` (`GET /api/v1/genres/{genreId}/crate`), `Shared/Features/TasteMap`, `Core/Audio`
+- 백엔드: `Back/domain/.../curation/GetGenreCrateUseCase.kt`, `GenreCrate.kt`, `Back/api/.../genre/GenreCrateController.kt`, `Back/infrastructure/.../cache/RedisGenreCrateCache.kt` (#25)
+- (구현 예정) `Shared/Features/TasteMap`, `Core/Audio`
 
 ### 주요 값 및 원문 표현식
 - `최대 20건, 아티스트당 2건, λ 0.35, 30초 1탭/롱프레스 청음, 0건 시 TRACKS_UNAVAILABLE`

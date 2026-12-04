@@ -5,6 +5,8 @@
 ---
 
 ## 2026-12-04
+- **`REC-001-D` 개정: 크레이트 곡 소속 규칙과 대표 앨범 최대 10건(크레이트 순서, 앨범 없는 곡 제외)** ([REC-001](./REC/REC-001-recommendation-engine.md), #25)
+- **`COM-008` 개정: `GENRE_NOT_FOUND`(404) 추가, `INVALID_REQUEST`·`TRACKS_UNAVAILABLE`에 크레이트 조건 추가** ([COM-008](./COM/COM-008-bff-api-error-response.md), #25)
 - **`REC-001` 개정: 카탈로그 곡에 앨범 id·제목 저장, 같은 곡이면 처음 저장된 앨범 유지** ([REC-001](./REC/REC-001-recommendation-engine.md), #24)
 - **`REC-001-G` 신설: 디깅 유사도 장르 0.75 + 연결망 0.25(무드 제거), 가수 사전 vibe 폐기** ([REC-001](./REC/REC-001-recommendation-engine.md), #23)
 - **`COM-008` 개정: 날씨 API 제거로 `INVALID_COORDINATE`·`WEATHER_UNAVAILABLE` 폐기** ([COM-008](./COM/COM-008-bff-api-error-response.md), #23)
