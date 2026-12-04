@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 아카이브 도메인·저장소·기록 화면 (`ArchiveItem`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Features/TrackSearch` | 2026-12-03 |
+| `확정` | 아카이브 도메인·저장소·기록 화면 (`ArchiveItem`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Features/TrackSearch` | 2026-12-04 |
 
 ---
 
@@ -42,17 +42,19 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 예정) `Shared/Core` (`ArchiveItem`), `Features/Archive` (`ADR-0016`)
+- 도메인: `Shared/Core/Sources/ArchiveItem.swift` (`ArchiveItem`, `tracks(linkedTo:)`, `anchors(inGenre:)`), `ArchiveFilter.swift`, `ArchiveFolders.swift`, `ArchiveRepository.swift` (#38)
+- (구현 예정) iOS 저장소·마이그레이션 `Features/Archive` (#43)
 
 ### 주요 값 및 원문 표현식
 - `kind: track | album, isAnchor 기본값 false, 세부장르당 복수 기준점 허용, Cold Start 직접 심기 기본`
 
 ### 검증 방법
-- `Phase 2 구현 시 앨범-트랙 연결 저장·조회·마이그레이션 단위 테스트 작성`
+- `Shared/Core/Tests`: `ArchiveItemTests`(앨범-곡 연결, 기준점 복수, 기존 필드 수용), `ArchiveFilterTests`, `InMemoryArchiveRepositoryTests`. 기존 `ArchivedTrack` 무손실 변환 테스트는 #43
 
 ### 비고
 - `기존 ArchivedTrack 단독 모델에서 확장`
 
 ### 변경 이력
 - `2026-12-03 신설: 곡·앨범 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 규칙 수립 (ADR-0015)`
+- `2026-12-04 구현 근거 코드 갱신: Shared/Core ArchiveItem 모델·필터·저장소 포트 (#38)`
 </details>
