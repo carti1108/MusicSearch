@@ -36,7 +36,7 @@
 
 Tuist Workspace 기반 3계층(App, Core, Features) 분리 구조.
 
-플랫폼 공용 로직은 저장소 루트의 `Shared/` SwiftPM 패키지(`SharedCore`, `SharedData`, `SharedAppRoot`)로 옮기는 중이다(ADR-0016). 빌드·테스트: `cd Shared && swift build && swift test` (macOS·Linux).
+플랫폼 공용 로직은 저장소 루트의 `Shared/` SwiftPM 패키지(`Core/`, `Features/<피처>/Shared/{Domain,Data,Testing}`, `App/`)로 옮기는 중이다(ADR-0016). 빌드·테스트: `cd Shared && swift build && swift test` (macOS·Linux).
 
 ```text
 MusicSearch.xcworkspace

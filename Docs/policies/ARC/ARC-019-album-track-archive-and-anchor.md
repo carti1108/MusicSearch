@@ -42,14 +42,14 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- 도메인: `Shared/Core/Sources/ArchiveItem.swift` (`ArchiveItem`, `tracks(linkedTo:)`, `anchors(inGenre:)`), `ArchiveFilter.swift`, `ArchiveFolders.swift`, `ArchiveRepository.swift` (#38)
+- 도메인(`Shared/Features/Archive/Shared/Domain/Sources/`): `Entities/ArchiveItem.swift` (`ArchiveItem`, `tracks(linkedTo:)`, `anchors(inGenre:)`), `Entities/ArchiveFilter.swift`, `UseCases/FetchSmartFoldersUseCaseImpl.swift`, `UseCases/FetchFolderContentsUseCaseImpl.swift`, `Interfaces/Repositories/ArchiveRepository.swift` (#38)
 - (구현 예정) iOS 저장소·마이그레이션 `Features/Archive` (#43)
 
 ### 주요 값 및 원문 표현식
 - `kind: track | album, isAnchor 기본값 false, 세부장르당 복수 기준점 허용, Cold Start 직접 심기 기본`
 
 ### 검증 방법
-- `Shared/Core/Tests`: `ArchiveItemTests`(앨범-곡 연결, 기준점 복수, 기존 필드 수용), `ArchiveFilterTests`, `InMemoryArchiveRepositoryTests`. 기존 `ArchivedTrack` 무손실 변환 테스트는 #43
+- `Shared/Features/Archive/Shared/Domain/Tests`: `ArchiveItemTests`(앨범-곡 연결, 기준점 복수, 기존 필드 수용), `ArchiveFilterTests`, `InMemoryArchiveRepositoryTests`. 기존 `ArchivedTrack` 무손실 변환 테스트는 #43
 
 ### 비고
 - `기존 ArchivedTrack 단독 모델에서 확장`
