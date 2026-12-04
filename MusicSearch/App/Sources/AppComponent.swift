@@ -7,14 +7,11 @@
 
 import Foundation
 import NetworkLayer
-import CoreLocation
 import MSDomain
 import MSInfrastructure
 import MSUtil
 import ChartData
 import TrackSearchData
-import WeatherRecommendationData
-import WeatherRecommendationDomain
 import TrackSearchDomain
 import ChartDomain
 import MusicDiggingDomain
@@ -27,8 +24,6 @@ import SwiftData
 final class AppComponent: RootDependency {
 
 	let networkManager: NetworkRequesting
-	let locationManager: LocationManaging
-	let weatherAPIConfiguration: WeatherAPIConfiguration
 	let spotifyAPIConfiguration: SpotifyAPIConfiguration
 	let urlOpener: URLOpening
 
@@ -45,18 +40,6 @@ final class AppComponent: RootDependency {
 			configuration: self.spotifyAPIConfiguration,
 			networkManager: self.networkManager,
 			authService: self.musicAuthServiceInstance
-		)
-	}()
-
-	private lazy var locationRepositoryInstance: LocationRepository = {
-		LocationRepositoryImpl(locationManager: self.locationManager)
-	}()
-
-	private lazy var weatherCurationRepositoryInstance: WeatherCurationRepository = {
-		WeatherCurationRepositoryImpl(
-			networkManager: self.networkManager,
-			configuration: self.weatherAPIConfiguration,
-			musicAppPreferenceRepository: self.musicAppPreferenceRepositoryInstance
 		)
 	}()
 
@@ -117,12 +100,6 @@ final class AppComponent: RootDependency {
 		self.exportPlaylistUseCaseInstance
 	}
 
-	var locationRepository: LocationRepository {
-		self.locationRepositoryInstance
-	}
-	var weatherCurationRepository: WeatherCurationRepository {
-		self.weatherCurationRepositoryInstance
-	}
 	var trackRepository: TrackRepository {
 		self.trackRepositoryInstance
 	}
@@ -169,13 +146,6 @@ final class AppComponent: RootDependency {
 		FetchUserProfileUseCaseImpl(authService: self.musicAuthServiceInstance)
 	}
 
-	var fetchMusicForWeatherUseCase: any FetchMusicForWeatherUseCase {
-		FetchMusicForWeatherUseCaseImpl(
-			locationRepository: self.locationRepository,
-			curationRepository: self.weatherCurationRepository
-		)
-	}
-
 	var searchTracksUseCase: any SearchTracksUseCase {
 		SearchTracksUseCaseImpl(
 			trackRepository: self.trackRepository,
@@ -216,14 +186,10 @@ final class AppComponent: RootDependency {
 
 	init(
 		networkManager: NetworkRequesting = NetworkManager.shared,
-		locationManager: LocationManaging = CLLocationManager(),
-		weatherAPIConfiguration: WeatherAPIConfiguration = DefaultWeatherAPIConfiguration(),
 		spotifyAPIConfiguration: SpotifyAPIConfiguration = DefaultSpotifyAPIConfiguration(),
 		urlOpener: URLOpening = ApplicationURLOpener()
 	) {
 		self.networkManager = networkManager
-		self.locationManager = locationManager
-		self.weatherAPIConfiguration = weatherAPIConfiguration
 		self.spotifyAPIConfiguration = spotifyAPIConfiguration
 		self.urlOpener = urlOpener
 	}

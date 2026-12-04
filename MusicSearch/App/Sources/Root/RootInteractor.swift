@@ -7,8 +7,6 @@
 
 import UIKit
 import CartiRIBsConcurrency
-import FeatureWeatherRecommendation
-import FeatureWeatherRecommendationInterface
 import FeatureChart
 import FeatureChartInterface
 import FeatureMusicDigging
@@ -41,6 +39,5 @@ final class RootInteractor: PresentableInteractor<RootPresentable>, RootInteract
 	}
 }
 
-extension RootInteractor: WeatherRecommendationListener {}
 extension RootInteractor: TrackSearchListener {}
 extension RootInteractor: ChartListener {}

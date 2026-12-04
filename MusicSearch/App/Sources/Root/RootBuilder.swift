@@ -13,8 +13,6 @@ import FeatureMusicDigging
 import FeatureMusicDiggingInterface
 import FeatureTrackSearch
 import FeatureTrackSearchInterface
-import FeatureWeatherRecommendation
-import FeatureWeatherRecommendationInterface
 import FeatureArchive
 import FeatureArchiveInterface
 import FeatureSettings
@@ -22,7 +20,6 @@ import FeatureSettingsInterface
 import MSDomain
 import MSUtil
 import NetworkLayer
-import WeatherRecommendationDomain
 import TrackSearchDomain
 import ChartDomain
 import MusicDiggingDomain
@@ -31,7 +28,6 @@ import ArchiveDomain
 @MainActor
 protocol RootDependency: CartiRIBsConcurrency.Dependency {
 	// MARK: - UseCases
-	var fetchMusicForWeatherUseCase: any FetchMusicForWeatherUseCase { get }
 	var fetchTrackDeepLinkUseCase: any FetchTrackDeepLinkUseCase { get }
 	var fetchArtistDeepLinkUseCase: any FetchArtistDeepLinkUseCase { get }
 	var searchTracksUseCase: any SearchTracksUseCase { get }
@@ -54,12 +50,9 @@ protocol RootDependency: CartiRIBsConcurrency.Dependency {
 }
 
 @MainActor
-final class RootComponent: Component<RootDependency>, WeatherRecommendationDependency, TrackSearchDependency, ChartDependency, MusicDiggingDependency, SettingsDependency, ArchiveDependency {
+final class RootComponent: Component<RootDependency>, TrackSearchDependency, ChartDependency, MusicDiggingDependency, SettingsDependency, ArchiveDependency {
 
 	// MARK: - UseCases
-	var fetchMusicForWeatherUseCase: any FetchMusicForWeatherUseCase {
-		self.dependency.fetchMusicForWeatherUseCase
-	}
 	var fetchTrackDeepLinkUseCase: any FetchTrackDeepLinkUseCase {
 		self.dependency.fetchTrackDeepLinkUseCase
 	}
@@ -111,9 +104,6 @@ final class RootComponent: Component<RootDependency>, WeatherRecommendationDepen
 	}
 
 	// MARK: - Child Builders
-	var weatherRecommendationBuilder: WeatherRecommendationBuildable {
-		WeatherRecommendationBuilder(dependency: self)
-	}
 	var trackSearchBuilder: TrackSearchBuildable {
 		TrackSearchBuilder(dependency: self)
 	}
@@ -146,7 +136,6 @@ final class RootBuilder: Builder<RootDependency> {
 		return RootRouter(
 			interactor: interactor,
 			viewController: viewController,
-			weatherRecommendationBuilder: component.weatherRecommendationBuilder,
 			trackSearchBuilder: component.trackSearchBuilder,
 			chartBuilder: component.chartBuilder,
 			archiveBuilder: component.archiveBuilder,
