@@ -517,7 +517,7 @@ async function buildSearchField() {
     if (state === 'filled') c.appendChild(icon('close', 'color/text/secondary', 14));
     comps.push(c);
   }
-  SETS.SearchField = makeSet('SearchField', comps, 'Capsule search input. Validation (SRC-001) belongs to the screen/domain. Spec: Docs/design-system/components/SearchField.md');
+  SETS.SearchField = makeSet('System / SearchField', comps, 'Reference only: platform search bar (iOS UISearchController / .searchable, Android Material 3 SearchBar) per ADR-0009. Not a design-system component to implement in apps. Spec: Docs/design-system/components/SearchField.md');
 }
 
 async function buildSegmentedControl() {

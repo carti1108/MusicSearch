@@ -9,6 +9,7 @@ import ChartDomain
 import FeatureChartInterface
 import Foundation
 import MSDomain
+import MSTesting
 import MSUtil
 import MicroRIBs
 import UIKit
@@ -83,13 +84,3 @@ public final class MockChartDependency: ChartDependency {
 	}
 }
 
-public final class MockURLOpener: URLOpening {
-	public var openedURLs: [URL] = []
-
-	public init() {}
-
-	@MainActor
-	public func open(_ url: URL) {
-		self.openedURLs.append(url)
-	}
-}

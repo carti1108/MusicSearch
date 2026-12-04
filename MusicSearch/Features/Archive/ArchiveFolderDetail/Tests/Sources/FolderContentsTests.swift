@@ -64,3 +64,12 @@ import ArchiveSharedTesting
 		#expect(result.tracks?.count == 4)
 	}
 }
+
+/// 연도 폴더 목록과 월·주차 폴더가 같은 달력을 쓴다. 기기 달력과 무관한 그레고리력, 시간대는 기기 설정을 따라간다.
+@Suite struct ArchiveFolderCalendarTests {
+	@Test func gregorianWithAutoupdatingTimeZone() {
+		let calendar = Calendar.archiveFolder
+		#expect(calendar.identifier == .gregorian)
+		#expect(calendar.timeZone == TimeZone.autoupdatingCurrent)
+	}
+}

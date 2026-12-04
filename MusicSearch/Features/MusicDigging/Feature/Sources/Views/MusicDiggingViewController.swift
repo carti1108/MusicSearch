@@ -160,11 +160,8 @@ final class MusicDiggingViewController: UIViewController, MusicDiggingPresentabl
 	private func setupView() {
 		self.view.backgroundColor = DSColor.backgroundBase.uiColor
 
-		self.addChild(self.backdropHost)
-		self.backdropHost.view.backgroundColor = .clear
-		self.backdropHost.view.translatesAutoresizingMaskIntoConstraints = false
-		self.view.insertSubview(self.backdropHost.view, at: 0)
-		self.backdropHost.didMove(toParent: self)
+		self.dsEmbed(self.backdropHost)
+		self.view.sendSubviewToBack(self.backdropHost.view)
 
 		self.view.addSubview(self.scrollView)
 		self.scrollView.addSubview(self.contentView)

@@ -13,12 +13,15 @@ extension ArchiveRepository {
 	}
 }
 
-/// 기기 달력 설정(일본 연호 등)과 무관하게 서력 연·월·주차로 나눈다.
-private let folderCalendar: Calendar = {
-	var calendar = Calendar(identifier: .gregorian)
-	calendar.timeZone = .current
-	return calendar
-}()
+extension Calendar {
+	/// 보관함 연도·월·주차 폴더의 기준 달력. 연도 폴더 목록과 폴더 안 나누기가 함께 쓴다.
+	/// 기기 달력 설정(일본 연호 등)과 무관하게 서력, 시간대는 기기 설정을 따라간다.
+	public static var archiveFolder: Calendar {
+		var calendar = Calendar(identifier: .gregorian)
+		calendar.timeZone = .autoupdatingCurrent
+		return calendar
+	}
+}
 
 extension FolderType {
 	fileprivate func contents(in tracks: [ArchivedTrack]) -> FolderContents {
@@ -98,7 +101,7 @@ extension Array where Element == ArchivedTrack {
 extension Date {
 	/// 폴더 이름에 쓰는 연(`2026`)·월(`03`)·월 안의 주차
 	fileprivate var folderKey: (year: String, month: String, week: Int) {
-		let components = folderCalendar.dateComponents([.year, .month, .weekOfMonth], from: self)
+		let components = Calendar.archiveFolder.dateComponents([.year, .month, .weekOfMonth], from: self)
 		return (
 			year: "\(components.year ?? 0)",
 			month: String(format: "%02d", components.month ?? 0),

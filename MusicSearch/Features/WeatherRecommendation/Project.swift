@@ -33,6 +33,7 @@ let project = Project(
                 .project(target: "MSDesignSystem", path: .relativeToRoot("MusicSearch/Core"))
             ],
             testingDependencies: [
+                .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "WeatherRecommendationDomain"),
                 .project(target: "MSUtil", path: .relativeToRoot("MusicSearch/Core")),
@@ -47,6 +48,7 @@ let project = Project(
                 .target(name: "WeatherRecommendationData"),
                 .external(name: "NetworkLayer")],
             exampleDependencies: [
+                .project(target: "MSTesting", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "WeatherRecommendationDomain"),
                 .project(target: "MSUtil", path: .relativeToRoot("MusicSearch/Core"))
