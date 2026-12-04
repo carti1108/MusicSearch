@@ -8,3 +8,4 @@
 |---|---|---|
 | 001 | 2026-12-04 | [Shared/ 공용 패키지 Walking Skeleton (#37)](001-shared-walking-skeleton.md) |
 | 002 | 2026-12-04 | [곡·앨범 연결 아카이브 도메인 모델 (#38)](002-archive-item-model.md) |
+| 003 | 2026-12-04 | [2D 장르 맵 3단계 위계 판정 (#39)](003-genre-map-tiers.md) |
