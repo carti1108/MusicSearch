@@ -2,6 +2,8 @@ package com.musicsearch.back.api.error
 
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.curation.GenreNotFoundException
+import com.musicsearch.back.domain.curation.InvalidGenreIdException
 import com.musicsearch.back.domain.recommendation.InvalidSeedException
 import com.musicsearch.back.domain.track.InvalidMusicAppException
 import org.slf4j.LoggerFactory
@@ -29,6 +31,7 @@ class ApiExceptionHandler {
         MethodArgumentTypeMismatchException::class,
         InvalidSeedException::class,
         InvalidMusicAppException::class,
+        InvalidGenreIdException::class,
     )
     fun invalidRequest(e: Exception): ResponseEntity<ErrorBody> = respond(ApiError.INVALID_REQUEST)
 
@@ -38,6 +41,9 @@ class ApiExceptionHandler {
         HttpRequestMethodNotSupportedException::class,
     )
     fun notFound(e: Exception): ResponseEntity<ErrorBody> = respond(ApiError.NOT_FOUND)
+
+    @ExceptionHandler(GenreNotFoundException::class)
+    fun genreNotFound(e: GenreNotFoundException): ResponseEntity<ErrorBody> = respond(ApiError.GENRE_NOT_FOUND)
 
     @ExceptionHandler(SourceUnavailableException::class)
     fun sourceUnavailable(e: SourceUnavailableException): ResponseEntity<ErrorBody> {
@@ -75,6 +81,7 @@ data class ErrorBody(
 enum class ApiError(val status: HttpStatus, val message: String) {
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않습니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 기능을 찾을 수 없습니다."),
+    GENRE_NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 장르를 찾을 수 없습니다."),
     TRACKS_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "추천 곡을 불러오지 못했습니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),
 }
