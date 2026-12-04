@@ -12,12 +12,10 @@ import com.musicsearch.back.domain.recommendation.CatalogSimilarTrackRecommender
 import com.musicsearch.back.domain.recommendation.CatalogSnapshot
 import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
 import com.musicsearch.back.domain.recommendation.CosineGenreSimilarity
-import com.musicsearch.back.domain.recommendation.GenreMoodTable
 import com.musicsearch.back.domain.recommendation.GenreTaxonomy
 import com.musicsearch.back.domain.recommendation.NoveltyDecayScoring
 import com.musicsearch.back.domain.recommendation.RecommendationSettings
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
-import com.musicsearch.back.domain.recommendation.SparseVector
 import com.musicsearch.back.domain.recommendation.TrackSelector
 import com.musicsearch.back.domain.recommendation.TrackVectorizer
 import com.musicsearch.back.domain.track.MusicApp
@@ -106,10 +104,6 @@ class SimilarTracksApiTests {
         val vectorizer = TrackVectorizer(
             object : GenreTaxonomy {
                 override fun categoryOf(genre: String): String? = null
-            },
-            object : GenreMoodTable {
-                override fun moodOfCategory(category: String) = SparseVector.EMPTY
-                override fun moodOverride(genre: String): SparseVector? = null
             },
             settings,
         )

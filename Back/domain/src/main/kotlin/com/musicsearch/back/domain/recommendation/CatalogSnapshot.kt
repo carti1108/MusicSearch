@@ -5,11 +5,9 @@ package com.musicsearch.back.domain.recommendation
  */
 class CatalogSnapshot(tracks: List<CatalogTrack>, vectorizer: TrackVectorizer) {
 
-    data class Entry(val track: CatalogTrack, val genreVector: SparseVector, val moodVector: SparseVector)
+    data class Entry(val track: CatalogTrack, val genreVector: SparseVector)
 
-    val entries: List<Entry> = tracks.map {
-        Entry(it, vectorizer.genreVector(it.genres), vectorizer.moodVector(it.genres))
-    }
+    val entries: List<Entry> = tracks.map { Entry(it, vectorizer.genreVector(it.genres)) }
 
     private val byKey: Map<String, List<Entry>> = entries.groupBy { it.track.key }
 

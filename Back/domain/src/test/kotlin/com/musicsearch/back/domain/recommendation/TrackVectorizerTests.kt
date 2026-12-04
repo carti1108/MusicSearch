@@ -12,18 +12,7 @@ class TrackVectorizerTests {
         override fun categoryOf(genre: String): String? = table[genre]
     }
 
-    private val moodTable = object : GenreMoodTable {
-        override fun moodOfCategory(category: String): SparseVector = when (category) {
-            "indie" -> SparseVector(mapOf("calm" to 0.6, "bright" to 0.4))
-            "hiphop" -> SparseVector(mapOf("energetic" to 1.0))
-            else -> SparseVector.EMPTY
-        }
-
-        override fun moodOverride(genre: String): SparseVector? =
-            if (genre == "dream pop") SparseVector(mapOf("dreamy" to 1.0)) else null
-    }
-
-    private val vectorizer = TrackVectorizer(taxonomy, moodTable, RecommendationSettings())
+    private val vectorizer = TrackVectorizer(taxonomy, RecommendationSettings())
 
     @Test
     fun `세부장르 칸 1과 대분류 칸 0점5를 함께 넣는다`() =
@@ -44,17 +33,7 @@ class TrackVectorizerTests {
         assertEquals(mapOf("vaporwave" to 1.0), vectorizer.genreVector(setOf("vaporwave")).weights)
 
     @Test
-    fun `무드는 대분류 무드의 평균이고 세부장르 예외가 있으면 그것으로 덮어쓴다`() {
-        assertEquals(mapOf("dreamy" to 1.0), vectorizer.moodVector(setOf("dream pop")).weights)
-        assertEquals(mapOf("calm" to 0.6, "bright" to 0.4), vectorizer.moodVector(setOf("shoegaze")).weights)
-        val mixed = vectorizer.moodVector(setOf("shoegaze", "hip hop")).weights
-        assertEquals(0.3, mixed.getValue("calm"), 1e-9)
-        assertEquals(0.5, mixed.getValue("energetic"), 1e-9)
-    }
-
-    @Test
     fun `장르가 없으면 빈 벡터다`() {
-        assertTrue(vectorizer.moodVector(emptySet()).isZero())
         assertTrue(vectorizer.genreVector(emptySet()).isZero())
     }
 

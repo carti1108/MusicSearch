@@ -94,7 +94,7 @@ class AppleTrackSourcesTests {
         builder, "https://itunes.example.com", artists = artists, perArtist = perArtist, minInterval = Duration.ZERO,
     )
 
-    private val daftPunk = ArtistProfile("Daft Punk", genres = setOf("french house"), vibes = setOf("vibe:groovy-bassline"))
+    private val daftPunk = ArtistProfile("Daft Punk", genres = setOf("french house"))
 
     @Test
     fun `가수의 스토어에서 artistTerm으로 넉넉히 검색한다`() {
@@ -133,7 +133,7 @@ class AppleTrackSourcesTests {
         assertEquals(
             SourcedTrack(
                 "Get Lucky (feat. Pharrell Williams)", "Daft Punk", null, "2013-04-19",
-                setOf("Dance", "french house", "vibe:groovy-bassline"), null, ArtistRank(1, 2),
+                setOf("Dance", "french house"), null, ArtistRank(1, 2),
             ),
             tracks.first(),
         )

@@ -63,7 +63,7 @@ class RefreshCatalogUseCase(
      * 같은 곡 (WTR-010): ISRC가 같으면 같은 곡. ISRC로 못 찾으면 정규화 키가 같은 곡이되, 둘 다 ISRC가 있으면서 다르면 다른 곡.
      * 비어 있는 ISRC·발매일만 채우고, 표시 제목은 [cleaner]로 고른다.
      * 장르: 가수별 검색([SourcedTrack.artistRank]가 있는 곡)으로 받았으면 그 장르(가수 사전 포함)에 이번에 받은 다른 장르를 더한 값으로 바꾼다.
-     * 차트로만 받았으면 저장된 장르에 받은 장르를 더한다(가수 검색이 실패한 실행에서 사전 장르·결이 지워지지 않게).
+     * 차트로만 받았으면 저장된 장르에 받은 장르를 더한다(가수 검색이 실패한 실행에서 사전 장르가 지워지지 않게).
      */
     private fun mergeIntoCatalog(sourced: List<SourcedTrack>): MergeResult {
         val existing = catalog.loadAll()

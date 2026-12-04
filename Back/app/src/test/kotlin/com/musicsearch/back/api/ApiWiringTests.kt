@@ -1,11 +1,9 @@
 package com.musicsearch.back.api
 
-import com.musicsearch.back.domain.curation.CurateMusicForWeatherUseCase
-import com.musicsearch.back.domain.curation.WeatherCuration
+import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
+import com.musicsearch.back.domain.curation.SimilarTracks
 import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
-import com.musicsearch.back.domain.weather.Weather
-import com.musicsearch.back.domain.weather.WeatherCondition
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import io.mockk.verify
@@ -32,21 +30,21 @@ class ApiWiringTests(
 ) {
 
     @MockkBean
-    lateinit var useCase: CurateMusicForWeatherUseCase
+    lateinit var useCase: FindSimilarTracksUseCase
 
     @Test
     fun `GET 요청이 컨트롤러를 거쳐 UseCase에 전달되고 JSON으로 응답한다`() {
-        every { useCase.execute(37.5665, 126.978, MusicApp.SPOTIFY) } returns WeatherCuration(
-            Weather(WeatherCondition.CLEAR, 21.5, "Seoul", "clear sky", "01d"),
+        every { useCase.execute("Get Lucky", "Daft Punk", MusicApp.SPOTIFY) } returns SimilarTracks(
+            "Get Lucky", "Daft Punk",
             listOf(Track(id = "id-1", title = "Song", artist = "Artist", mbid = null, imageUrl = null)),
         )
 
-        mockMvc.perform(get("/api/v1/curation/weather").param("lat", "37.5665").param("lon", "126.978"))
+        mockMvc.perform(get("/api/v1/curation/similar").param("title", "Get Lucky").param("artist", "Daft Punk"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.weather.condition").value("clear"))
+            .andExpect(jsonPath("$.seed.title").value("Get Lucky"))
             .andExpect(jsonPath("$.tracks[0].title").value("Song"))
 
-        verify(exactly = 1) { useCase.execute(37.5665, 126.978, MusicApp.SPOTIFY) }
+        verify(exactly = 1) { useCase.execute("Get Lucky", "Daft Punk", MusicApp.SPOTIFY) }
     }
 
     @Test
@@ -58,7 +56,7 @@ class ApiWiringTests(
 
     @Test
     fun `파라미터가 없으면 COM-008 본문의 400으로 응답한다`() {
-        mockMvc.perform(get("/api/v1/curation/weather"))
+        mockMvc.perform(get("/api/v1/curation/similar"))
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
     }

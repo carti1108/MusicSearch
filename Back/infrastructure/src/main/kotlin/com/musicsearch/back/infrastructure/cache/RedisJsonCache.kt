@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component
 import java.time.Duration
 
 /**
- * Redis에 JSON 값을 읽고 쓰는 공용 헬퍼 (WTR-006). 날씨·디깅 캐시 어댑터가 같이 쓴다.
+ * Redis에 JSON 값을 읽고 쓰는 공용 헬퍼 (WTR-006 규칙 계승). 캐시 어댑터가 쓴다.
  *
  * fail-open: Redis 장애나 읽을 수 없는 값은 모두 null(Miss)로, 저장 실패는 경고 로그만 남기고 무시한다.
  */

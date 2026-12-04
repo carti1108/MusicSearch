@@ -16,7 +16,6 @@ class CatalogSimilarTrackRecommenderTests {
     private val settings = RecommendationSettings(randomize = false)
     private val vectorizer = TrackVectorizer(
         FakeGenreTaxonomy(mapOf("french house" to "electronic", "house" to "electronic", "jazz" to "jazz")),
-        FakeGenreMoodTable(categories = mapOf("electronic" to mapOf("energetic" to 1.0), "jazz" to mapOf("calm" to 1.0))),
         settings,
     )
 
@@ -162,5 +161,36 @@ class CatalogSimilarTrackRecommenderTests {
         val result = recommender(tracks, artists = artists).recommend("Seed", "Bill Evans", 2)
 
         assertEquals(listOf("B", "A"), result.map { it.title })
+    }
+
+    @Test
+    fun `유사도는 장르 코사인 0점75와 가수 연결망 0점25의 합이다`() {
+        val tracks = listOf(
+            track("Same Category", artist = "Friend", genres = setOf("house")), // 장르 코사인 0.2, 직접 연결 1.0
+            track("Other", artist = "Stranger", genres = setOf("jazz")), // 둘 다 0
+            track("Same Genre", artist = "Stranger", genres = setOf("french house")), // 장르 코사인 1.0, 연결 없음
+        )
+        val artists = ArtistProfileRegistry(
+            listOf(ArtistProfile("Justice", genres = setOf("french house"), related = setOf("Friend")), ArtistProfile("Friend"), ArtistProfile("Stranger")),
+        )
+        val similarities = mutableListOf<Double>()
+        val spy = ScoringPolicy { similarity, _ -> similarities += similarity; similarity }
+
+        CatalogSimilarTrackRecommender(
+            snapshots = CatalogSnapshotHolder(CatalogSnapshot(tracks, vectorizer)),
+            vectorizer = vectorizer,
+            genreSource = FakeGenreSource(),
+            overrides = FakeOverrides(),
+            genreSimilarity = CosineGenreSimilarity,
+            scoring = spy,
+            selector = TrackSelector(settings, Random(0)),
+            settings = settings,
+            artists = artists,
+        ).recommend("D.A.N.C.E.", "Justice", 3)
+
+        assertEquals(3, similarities.size)
+        assertEquals(0.75 * 0.2 + 0.25 * 1.0, similarities[0], 1e-9)
+        assertEquals(0.0, similarities[1], 1e-9)
+        assertEquals(0.75, similarities[2], 1e-9)
     }
 }

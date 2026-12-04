@@ -89,7 +89,7 @@ class TrackSelectorTests {
     fun `잘못된 설정값은 만들 때 거부한다`() {
         assertFailsWith<IllegalArgumentException> { RecommendationSettings(candidatePoolSize = 0) }
         assertFailsWith<IllegalArgumentException> { RecommendationSettings(maxPerArtist = 0) }
-        assertFailsWith<IllegalArgumentException> { RecommendationSettings(moodWeightInSimilarity = 1.5) }
+        assertFailsWith<IllegalArgumentException> { RecommendationSettings(relationWeightInSimilarity = 1.5) }
     }
 
     @Test

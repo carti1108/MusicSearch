@@ -1,8 +1,8 @@
 package com.musicsearch.back.config
 
-import com.musicsearch.back.domain.curation.CurateMusicForWeatherUseCase
-import com.musicsearch.back.domain.curation.CurationCache
-import com.musicsearch.back.infrastructure.cache.RedisCurationCache
+import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
+import com.musicsearch.back.domain.curation.SimilarTracksCache
+import com.musicsearch.back.infrastructure.cache.RedisSimilarTracksCache
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
@@ -14,13 +14,13 @@ import kotlin.test.assertNotNull
 @SpringBootTest
 @ActiveProfiles("test")
 class CurationWiringTests(
-    @Autowired private val useCase: CurateMusicForWeatherUseCase,
-    @Autowired private val cache: CurationCache,
+    @Autowired private val useCase: FindSimilarTracksUseCase,
+    @Autowired private val cache: SimilarTracksCache,
 ) {
 
     @Test
     fun `UseCase가 조립되고 캐시 포트에 Redis 어댑터가 주입된다`() {
         assertNotNull(useCase)
-        assertIs<RedisCurationCache>(cache)
+        assertIs<RedisSimilarTracksCache>(cache)
     }
 }

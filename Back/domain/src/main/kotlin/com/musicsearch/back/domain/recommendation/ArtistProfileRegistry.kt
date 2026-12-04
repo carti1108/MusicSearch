@@ -5,7 +5,6 @@ package com.musicsearch.back.domain.recommendation
  *
  * @property store iTunes 검색 스토어 (`us`, `jp`)
  * @property genres 이 가수 곡의 기본 세부장르. 곡마다 다르면 장르 직접 지정 표로 덮어쓴다
- * @property vibes 사운드 결 태그 (`vibe:*`)
  * @property related 결이 이어지는 가수 이름(사전에 있는 이름 또는 별칭)
  */
 data class ArtistProfile(
@@ -13,7 +12,6 @@ data class ArtistProfile(
     val aliases: Set<String> = emptySet(),
     val store: String = "us",
     val genres: Set<String> = emptySet(),
-    val vibes: Set<String> = emptySet(),
     val related: Set<String> = emptySet(),
 ) {
     /** 이름과 별칭의 정규화 키 */
@@ -21,7 +19,7 @@ data class ArtistProfile(
 }
 
 /**
- * 가수 사전 조회와 가수 연결망 점수 (REC-001-E, REC-001-F).
+ * 가수 사전 조회와 가수 연결망 점수 (REC-001-G).
  *
  * 이름·별칭은 정규화 키([TrackKey.ofArtist])로 찾는다. 만들 때 사전을 검증하고, 어기면 [IllegalStateException]이다:
  * 스토어는 [STORES] 중 하나, 이름·별칭 키 중복 없음, `related`는 사전에 있는 가수.

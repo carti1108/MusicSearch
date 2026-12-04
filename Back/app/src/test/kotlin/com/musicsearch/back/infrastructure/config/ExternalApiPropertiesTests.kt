@@ -9,15 +9,11 @@ import kotlin.test.assertEquals
 @SpringBootTest
 @ActiveProfiles("test")
 class ExternalApiPropertiesTests(
-    @Autowired private val weather: WeatherProperties,
     @Autowired private val spotify: SpotifyProperties,
 ) {
 
     @Test
     fun `yml 설정이 타입이 있는 객체로 바인딩된다`() {
-        assertEquals("https://api.openweathermap.org", weather.baseUrl)
-        assertEquals("test-weather-key", weather.apiKey)
-
         assertEquals("https://accounts.spotify.com", spotify.accountsUrl)
         assertEquals("https://api.spotify.com", spotify.apiUrl)
         assertEquals("test-spotify-client-id", spotify.clientId)

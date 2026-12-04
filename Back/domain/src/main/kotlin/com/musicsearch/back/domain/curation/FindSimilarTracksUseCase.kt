@@ -9,7 +9,7 @@ import com.musicsearch.back.domain.track.MusicApp
 /**
  * 시드 곡으로 디깅 결과를 만든다 (DIG-001, WTR-006).
  *
- * 시드 검증 -> 캐시 Hit면 반환 -> 추천 20곡 -> 고른 앱 기준 이미지·링크 -> 저장 -> 반환. 날씨 경로와 같은 규칙이다(WTR-011).
+ * 시드 검증 -> 캐시 Hit면 반환 -> 추천 [TRACK_LIMIT]곡 -> 고른 앱 기준 이미지·링크 -> 저장 -> 반환 (WTR-011 규칙 계승).
  */
 class FindSimilarTracksUseCase(
     private val recommender: SimilarTrackRecommender,
@@ -29,7 +29,7 @@ class FindSimilarTracksUseCase(
         // 캐시는 정규화 키로 공유하지만 시드 표기는 이번 요청의 것을 돌려준다
         cache.get(seedKey, app)?.let { return it.copy(seedTitle = title, seedArtist = artist) }
 
-        val candidates = recommender.recommend(title, artist, CurateMusicForWeatherUseCase.TRACK_LIMIT)
+        val candidates = recommender.recommend(title, artist, TRACK_LIMIT)
         val enriched = enrichment.enrich(candidates, app)
 
         val result = SimilarTracks(title, artist, enriched.tracks)
@@ -39,5 +39,6 @@ class FindSimilarTracksUseCase(
 
     companion object {
         const val MAX_SEED_LENGTH = 200
+        const val TRACK_LIMIT = 20
     }
 }

@@ -5,16 +5,6 @@ internal class FakeGenreTaxonomy(private val table: Map<String, String> = emptyM
     override fun categoryOf(genre: String): String? = table[genre]
 }
 
-internal class FakeGenreMoodTable(
-    private val categories: Map<String, Map<String, Double>> = emptyMap(),
-    private val overrides: Map<String, Map<String, Double>> = emptyMap(),
-) : GenreMoodTable {
-    override fun moodOfCategory(category: String): SparseVector =
-        categories[category]?.let(::SparseVector) ?: SparseVector.EMPTY
-
-    override fun moodOverride(genre: String): SparseVector? = overrides[genre]?.let(::SparseVector)
-}
-
 internal fun track(
     title: String,
     artist: String = "Artist $title",

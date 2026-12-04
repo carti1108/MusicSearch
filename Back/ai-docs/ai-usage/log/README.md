@@ -10,5 +10,6 @@
 | 002 | 2026-10-18 | [Redis 통합 테스트와 Spotify 가수 매칭 개정 (소급 기록)](002-cache-test-and-artist-matching.md) |
 | 003 | 2026-10-27 | [iTunes 수집과 가수 사전으로 카탈로그 전환](003-itunes-catalog-and-artist-dictionary.md) |
 | 004 | 2026-12-04 | [2D 장르 맵 Walking Skeleton (#22)](004-genre-map-walking-skeleton.md) |
+| 005 | 2026-12-04 | [날씨·무드 제거와 디깅 유사도 단순화 (#23)](005-remove-weather-and-mood.md) |
 
 새 항목 파일을 만들 때 이 표에 한 줄을 추가한다. 파일명은 `NNN-<영문-슬러그>.md`이고 NNN은 다음 번호다.

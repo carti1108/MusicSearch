@@ -1,7 +1,7 @@
 package com.musicsearch.back.domain.common
 
 /**
- * 외부 데이터 소스(날씨, 곡 데이터 등)를 사용할 수 없음 (WTR-007, COM-006).
+ * 외부 데이터 소스(곡 데이터 등)를 사용할 수 없음 (WTR-007, COM-006).
  *
  * 어댑터가 HTTP 클라이언트 예외 등을 이 도메인 에러로 변환한다 (ADR-0002).
  * 원인 예외(cause)와 요청 URL은 의도적으로 담지 않는다.

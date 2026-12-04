@@ -2,7 +2,7 @@ package com.musicsearch.back.domain.curation
 
 import java.time.Duration
 
-/** 추천 결과 캐시 TTL (WTR-006). 날씨와 디깅이 같은 규칙을 쓴다 */
+/** 디깅 결과 캐시 TTL (WTR-006 규칙 계승) */
 object CurationTtl {
     val DEFAULT: Duration = Duration.ofMinutes(30)
     val DEGRADED: Duration = Duration.ofMinutes(5)

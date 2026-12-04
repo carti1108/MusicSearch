@@ -1,28 +1,11 @@
 package com.musicsearch.back.api.curation
 
-import com.musicsearch.back.api.weather.toApiValue
-import com.musicsearch.back.domain.curation.WeatherCuration
 import com.musicsearch.back.domain.track.Track
-import com.musicsearch.back.domain.weather.Weather
 
 /**
- * 날씨 추천 API의 성공 응답 (WTR-005 스키마). 앱과의 계약서라서 도메인 모델과 분리한다.
+ * 추천 곡 응답 (WTR-005 스키마 계승). 앱과의 계약서라서 도메인 모델과 분리한다.
  * 값이 없는 필드는 생략하지 않고 null로 내려간다.
- * 추천 곡의 무드 태그(moodTag)는 화면에서 쓰지 않아 포함하지 않는다.
  */
-data class WeatherCurationResponse(
-    val weather: WeatherResponse,
-    val tracks: List<TrackResponse>,
-)
-
-data class WeatherResponse(
-    val condition: String,
-    val temperature: Double,
-    val cityName: String,
-    val description: String,
-    val iconCode: String,
-)
-
 data class TrackResponse(
     val id: String,
     val mbid: String?,
@@ -40,19 +23,6 @@ data class TrackResponse(
 data class LinkResponse(
     val url: String,
     val kind: String,
-)
-
-fun WeatherCuration.toResponse(): WeatherCurationResponse = WeatherCurationResponse(
-    weather = weather.toResponse(),
-    tracks = tracks.map { it.toResponse() },
-)
-
-private fun Weather.toResponse() = WeatherResponse(
-    condition = condition.toApiValue(),
-    temperature = temperature,
-    cityName = cityName,
-    description = description,
-    iconCode = iconCode,
 )
 
 internal fun Track.toResponse() = TrackResponse(
