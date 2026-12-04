@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF API 에러 응답 (`ApiExceptionHandler`) | `MusicSearch-Back` (`:api`) | 2026-10-26 |
+| `확정` | BFF API 에러 응답 (`ApiExceptionHandler`) | `MusicSearch-Back` (`:api`) | 2026-12-04 |
 
 ---
 
@@ -14,16 +14,16 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 ## 2. 상세 규칙 및 기준
 본문 형식 (`Content-Type: application/json`)
 ```json
-{ "code": "WEATHER_UNAVAILABLE", "message": "날씨 정보를 불러오지 못했습니다." }
+{ "code": "TRACKS_UNAVAILABLE", "message": "추천 곡을 불러오지 못했습니다." }
 ```
 
 | `code` | HTTP | 언제 | 기본 `message` |
 | :--- | :---: | :--- | :--- |
-| `INVALID_REQUEST` | 400 | `lat`·`lon` 누락, 숫자가 아님. 디깅 `title`·`artist` 누락, 공백, 200자 초과. `app`이 목록에 없는 값 | 요청 형식이 올바르지 않습니다. |
-| `INVALID_COORDINATE` | 400 | 위경도 범위 밖, NaN·무한대 ([WTR-006](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)) | 위치 정보가 올바르지 않습니다. |
+| `INVALID_REQUEST` | 400 | 디깅 `title`·`artist` 누락, 공백, 200자 초과. `app`이 목록에 없는 값 | 요청 형식이 올바르지 않습니다. |
+| ~~`INVALID_COORDINATE`~~ | 400 | **폐기 (2026-12-04, 날씨 API 제거)**. 위경도 범위 밖, NaN·무한대 ([WTR-006](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)) | 위치 정보가 올바르지 않습니다. |
 | `NOT_FOUND` | 404 | 없는 경로, 지원하지 않는 HTTP 메서드 | 요청한 기능을 찾을 수 없습니다. |
-| `WEATHER_UNAVAILABLE` | 502 | 날씨 조회 실패 ([COM-006](./COM-006-external-api-timeout-and-retry.md)) | 날씨 정보를 불러오지 못했습니다. |
-| `TRACKS_UNAVAILABLE` | 502 | 추천할 곡 없음: 카탈로그 비어 있음, 맞는 곡 0곡, 디깅 시드 장르를 못 찾음 ([REC-001](../REC/REC-001-recommendation-engine.md)) | 추천 곡을 불러오지 못했습니다. |
+| ~~`WEATHER_UNAVAILABLE`~~ | 502 | **폐기 (2026-12-04, 날씨 API 제거)**. 날씨 조회 실패 ([COM-006](./COM-006-external-api-timeout-and-retry.md)) | 날씨 정보를 불러오지 못했습니다. |
+| `TRACKS_UNAVAILABLE` | 502 | 추천할 곡 없음: 카탈로그 비어 있음, 맞는 곡 0곡, 디깅 시드 장르를 못 찾음, 장르 맵 활성 세부장르 0건 ([REC-001](../REC/REC-001-recommendation-engine.md)) | 추천 곡을 불러오지 못했습니다. |
 | `INTERNAL_ERROR` | 500 | 그 외 예상하지 못한 오류 | 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. |
 
 | 규칙 | 내용 |
@@ -59,19 +59,20 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - BFF: `api/src/main/kotlin/com/musicsearch/back/api/error/ApiExceptionHandler.kt` (`@RestControllerAdvice`, 코드 표 `ApiError`), `domain/src/main/kotlin/com/musicsearch/back/domain/common/SourceUnavailableException.kt` (종류 `kind`), `domain/src/main/kotlin/com/musicsearch/back/domain/common/SourceKind.kt`
 
 ### 주요 값 및 원문 표현식
-- `본문 {code, message}, 400 INVALID_REQUEST/INVALID_COORDINATE, 404 NOT_FOUND, 502 WEATHER_UNAVAILABLE/TRACKS_UNAVAILABLE, 500 INTERNAL_ERROR`
+- `본문 {code, message}, 400 INVALID_REQUEST, 404 NOT_FOUND, 502 TRACKS_UNAVAILABLE, 500 INTERNAL_ERROR`
 
 ### 검증 방법
-- `api WeatherCurationApiTests: 코드별 상태 코드와 본문(엄격 비교), 본문에 외부 상태 코드·어댑터 이름·예외 메시지가 없음`
+- `api SimilarTracksApiTests·GenreMapApiTests: 코드별 상태 코드와 본문`
 - `app ApiWiringTests: 전체 컨텍스트에서 없는 경로와 누락 파라미터가 COM-008 본문으로 응답`
 - `실제 서버 호출로 400(누락, 숫자 아님, 범위 밖, NaN), 404(없는 경로, POST) 확인`
 
 ### 비고
-- `외부 장애의 구분은 도메인 에러의 종류(kind)로 판단한다 (WEATHER -> WEATHER_UNAVAILABLE, TRACKS -> TRACKS_UNAVAILABLE). 어댑터 이름(weather, catalog-weather 등)이 아니라 도메인 개념이라 추천 소스가 바뀌어도 API 계층은 바뀌지 않는다 (ADR-0002)`
+- `외부 장애의 구분은 도메인 에러의 종류(kind)로 판단한다 (TRACKS -> TRACKS_UNAVAILABLE). 어댑터 이름(catalog 등)이 아니라 도메인 개념이라 추천 소스가 바뀌어도 API 계층은 바뀌지 않는다 (ADR-0002)`
 - `그 외 종류(METADATA 등)나 예상하지 못한 예외는 INTERNAL_ERROR로 응답한다`
 - `요청 추적용 ID(requestId) 같은 필드는 현재 범위에서 제외`
 
 ### 변경 이력
+- `2026-12-04 날씨 API 제거로 INVALID_COORDINATE·WEATHER_UNAVAILABLE 폐기, INVALID_REQUEST에서 lat·lon 제외, TRACKS_UNAVAILABLE에 장르 맵 0건 추가 (#23, ADR-0014)`
 - `2026-10-17 BFF API(Phase 5) 정책 보강으로 신설`
 - `2026-10-17 지원하지 않는 HTTP 메서드를 NOT_FOUND에 포함, 장애 구분 기준을 도메인 에러 종류(kind)로 명시`
 - `2026-10-17 BFF 구현 반영 (근거 코드와 검증 테스트 기입)`
