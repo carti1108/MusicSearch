@@ -6,7 +6,7 @@ import com.musicsearch.back.domain.track.TrackLinks
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 
 /**
- * 추천 곡에 고른 앱 기준의 이미지·링크를 붙인다 (WTR-011, ADR-0013). 날씨·디깅 공용.
+ * 추천 곡에 고른 앱 기준의 이미지·링크를 붙인다 (WTR-011, ADR-0013).
  *
  * 곡을 빼거나 순서를 바꾸지 않는다. 이미지 출처가 추천 결과를 좌우하지 않게 하기 위해서다.
  * 링크가 없는 곡에는 검색 링크를 붙인다. 이 결과는 응답과 응답 캐시에만 쓰고 카탈로그에 저장하지 않는다.

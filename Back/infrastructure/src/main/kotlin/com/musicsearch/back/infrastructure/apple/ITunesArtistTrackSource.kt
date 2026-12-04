@@ -20,7 +20,7 @@ import java.time.Duration
  * 가수의 스토어(`country`)에서 가수명으로 검색(`attribute=artistTerm`)해 넉넉히 받은 뒤,
  * 가수가 이름·별칭과 같은 곡(정규화 키 기준, feat 표기 무시)만 남기고, 같은 곡(정규화 키)은 처음 나온 자리에 하나로 합쳐 앞에서 [perArtist]곡을 쓴다.
  * 합칠 때 표시 제목은 꼬리 없는 제목 → 짧은 제목이다(REC-001 같은 곡 판정).
- * 곡 장르는 iTunes 장르 + 사전의 `genres + vibes`이고, 검색 순서를 [ArtistRank]로 담는다.
+ * 곡 장르는 iTunes 장르 + 사전의 `genres`이고, 검색 순서를 [ArtistRank]로 담는다.
  * 연결 오류(시간 초과 등)는 [minInterval] 뒤 한 번 더 시도한다. HTTP 오류는 다시 해도 같으므로 재시도하지 않는다.
  * 가수 하나의 실패는 건너뛰고, 모든 가수가 실패하면 소스 실패다.
  * iTunes Search 호출 제한(분당 약 20회) 때문에 호출 사이에 [minInterval]을 둔다. 한 번 수집은 가수 수 × 간격만큼 걸린다.
@@ -80,7 +80,7 @@ class ITunesArtistTrackSource(
             .body(String::class.java)
             .orEmpty()
         val keys = artist.keys
-        val profileGenres = artist.genres + artist.vibes
+        val profileGenres = artist.genres
         val picked = mapper.readValue(body, ITunesSearchResponse::class.java).results
             .filter { it.kind == SONG && !it.trackName.isNullOrBlank() && it.artistName != null }
             .filter { TrackKey.ofArtist(it.artistName!!) in keys }

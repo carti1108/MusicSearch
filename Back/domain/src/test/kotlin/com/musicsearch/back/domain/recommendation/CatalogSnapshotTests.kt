@@ -13,7 +13,6 @@ class CatalogSnapshotTests {
 
     private val vectorizer = TrackVectorizer(
         FakeGenreTaxonomy(mapOf("disco" to "dance")),
-        FakeGenreMoodTable(categories = mapOf("dance" to mapOf("energetic" to 1.0))),
         RecommendationSettings(),
     )
 
@@ -44,9 +43,8 @@ class CatalogSnapshotTests {
     }
 
     @Test
-    fun `생성 시 곡마다 장르 벡터와 무드 벡터를 계산해 둔다`() {
+    fun `생성 시 곡마다 장르 벡터를 계산해 둔다`() {
         val entry = snapshotOf(track("A", genres = setOf("disco"))).entries.single()
         assertEquals(mapOf("disco" to 1.0, "cat:dance" to 0.5), entry.genreVector.weights)
-        assertEquals(mapOf("energetic" to 1.0), entry.moodVector.weights)
     }
 }

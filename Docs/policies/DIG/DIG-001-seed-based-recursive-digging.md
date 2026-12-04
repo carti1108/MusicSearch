@@ -29,7 +29,7 @@
 - **예외 사항**: 로딩 중 다른 곡 선택 시 이전 태스크 취소 (`loadTask?.cancel()`)
 - **연관 정책 / 안건**:
 - [DIG-002: 디깅 UI 문구 규정](./DIG-002-digging-ui-texts-and-errors.md)
-- [REC-001: 자체 추천 엔진 (시드 해석 순서 REC-001-F)](../REC/REC-001-recommendation-engine.md)
+- [REC-001: 자체 추천 엔진 (디깅 유사도·시드 해석 REC-001-G)](../REC/REC-001-recommendation-engine.md)
 - [WTR-006: 디깅 캐시](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)
 - [SRC-012: 트랙 선택 시 디깅 화면 라우팅](../SRC/SRC-012-track-selection-digging-routing.md)
 

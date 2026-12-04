@@ -3,7 +3,7 @@ package com.musicsearch.back.domain.recommendation
 import kotlin.math.sqrt
 
 /**
- * 장르·무드 벡터 (REC-001-A). 0 이하 가중치는 생성 시 버리므로 [weights]에는 양수 칸만 있다.
+ * 장르 벡터 (REC-001-A). 0 이하 가중치는 생성 시 버리므로 [weights]에는 양수 칸만 있다.
  */
 class SparseVector(weights: Map<String, Double>) {
     val weights: Map<String, Double> = weights.filterValues { it > 0.0 }

@@ -5,7 +5,6 @@ import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.recommendation.CatalogSnapshot
 import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
 import com.musicsearch.back.domain.recommendation.CatalogTrack
-import com.musicsearch.back.domain.recommendation.GenreMoodTable
 import com.musicsearch.back.domain.recommendation.GenreTaxonomy
 import com.musicsearch.back.domain.recommendation.RecommendationSettings
 import com.musicsearch.back.domain.recommendation.SparseVector
@@ -31,10 +30,6 @@ class RefreshCatalogUseCaseTests {
     private val vectorizer = TrackVectorizer(
         object : GenreTaxonomy {
             override fun categoryOf(genre: String): String? = null
-        },
-        object : GenreMoodTable {
-            override fun moodOfCategory(category: String) = SparseVector.EMPTY
-            override fun moodOverride(genre: String): SparseVector? = null
         },
         RecommendationSettings(),
     )
@@ -132,10 +127,10 @@ class RefreshCatalogUseCaseTests {
     fun `수집원 장르를 소문자로 저장하고 같은 곡이 여러 번 오면 합친다`() {
         useCase(
             FakeSource("a", listOf(sourced("Song", genres = setOf("Pop")))),
-            FakeSource("b", listOf(sourced("song", genres = setOf("vibe:warm-analog")))),
+            FakeSource("b", listOf(sourced("song", genres = setOf("Dream Pop")))),
         ).execute()
 
-        assertEquals(setOf("pop", "vibe:warm-analog"), catalog.genresOf("Song"))
+        assertEquals(setOf("pop", "dream pop"), catalog.genresOf("Song"))
     }
 
     @Test
@@ -227,12 +222,12 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
-    fun `차트로만 다시 받은 곡은 저장된 사전 장르와 결을 지우지 않는다`() {
-        catalog.tracks["key:song|artist"] = catalogTrack("key:song|artist", "Song", genres = setOf("dream pop", "vibe:warm-analog"))
+    fun `차트로만 다시 받은 곡은 저장된 사전 장르를 지우지 않는다`() {
+        catalog.tracks["key:song|artist"] = catalogTrack("key:song|artist", "Song", genres = setOf("dream pop", "shoegaze"))
 
         useCase(FakeSource("apple-chart", listOf(sourced("Song", genres = setOf("Pop"), chart = ChartEntry("us", 3))))).execute()
 
-        assertEquals(setOf("dream pop", "vibe:warm-analog", "pop"), catalog.genresOf("Song"))
+        assertEquals(setOf("dream pop", "shoegaze", "pop"), catalog.genresOf("Song"))
     }
 
     @Test

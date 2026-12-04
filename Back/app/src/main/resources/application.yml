@@ -31,10 +31,6 @@ management:
       exposure:
         include: health # 상태 확인 URL만 외부 공개
 
-# 추천 소스 선택 (ADR-0002, ADR-0010): 날씨 추천은 자체 엔진(catalog)이 기본이다
-curation:
-  recommender: catalog
-
 # 자체 추천 엔진 (REC-001). 값을 생략하면 RecommendationProperties의 기본값(정책 값)을 쓴다
 recommendation:
   # SQLite 카탈로그 파일. git 밖 사용자 폴더 (백업은 파일 복사)
@@ -47,10 +43,6 @@ recommendation:
     on-startup: false
 
 # 외부 API (COM-005): 키는 .env 또는 환경변수로만 주입
-weather:
-  base-url: https://api.openweathermap.org
-  api-key: ${OPENWEATHERMAP_API_KEY:}
-
 spotify:
   accounts-url: https://accounts.spotify.com
   api-url: https://api.spotify.com

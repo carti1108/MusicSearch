@@ -5,9 +5,6 @@ package com.musicsearch.back.domain.common
  * 어댑터 이름(카탈로그, iTunes 등)이 아니라 도메인 개념이라, 추천 소스가 바뀌어도 API 계층은 바뀌지 않는다 (ADR-0002).
  */
 enum class SourceKind {
-    /** 날씨 */
-    WEATHER,
-
     /** 추천 곡 목록 */
     TRACKS,
 

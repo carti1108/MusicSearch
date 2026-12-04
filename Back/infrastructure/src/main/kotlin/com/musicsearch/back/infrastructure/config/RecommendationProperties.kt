@@ -20,16 +20,13 @@ class RecommendationProperties(
     val randomize: Boolean = true,
     val subgenreWeight: Double = 1.0,
     val categoryWeight: Double = 0.5,
-    val moodWeightInSimilarity: Double = 0.25,
-    val relationWeightInSimilarity: Double = 0.20,
+    val relationWeightInSimilarity: Double = 0.25,
     val refresh: Refresh = Refresh(),
     val apple: Apple = Apple(),
 ) {
     /** 표 파일 위치. `classpath:` 또는 파일 경로 */
     class Tables(
         val taxonomy: String = "classpath:recommendation/genre-taxonomy.json",
-        val mood: String = "classpath:recommendation/genre-mood.json",
-        val weather: String = "classpath:recommendation/weather-mood.json",
         val seedArtists: String = "classpath:recommendation/seed-artists.json",
         val trackGenres: String = "classpath:recommendation/track-genres.json",
     )

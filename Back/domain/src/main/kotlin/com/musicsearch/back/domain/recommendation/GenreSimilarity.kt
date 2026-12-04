@@ -1,6 +1,6 @@
 package com.musicsearch.back.domain.recommendation
 
-/** 두 장르 벡터 → 0~1 유사도 (REC-001-E). 2단계에서 임베딩 기반 soft cosine 구현체로 바꿀 자리 */
+/** 두 장르 벡터 → 0~1 유사도 (REC-001-G). 2단계에서 임베딩 기반 soft cosine 구현체로 바꿀 자리 */
 fun interface GenreSimilarity {
     fun similarity(a: SparseVector, b: SparseVector): Double
 }

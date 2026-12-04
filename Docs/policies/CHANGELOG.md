@@ -5,6 +5,8 @@
 ---
 
 ## 2026-12-04
+- **`REC-001-G` 신설: 디깅 유사도 장르 0.75 + 연결망 0.25(무드 제거), 가수 사전 vibe 폐기** ([REC-001](./REC/REC-001-recommendation-engine.md), #23)
+- **`COM-008` 개정: 날씨 API 제거로 `INVALID_COORDINATE`·`WEATHER_UNAVAILABLE` 폐기** ([COM-008](./COM/COM-008-bff-api-error-response.md), #23)
 - **`REC-001-B` 수치 확정: 장르 맵 유사도 0.40 그래프(1.0/0.6/0.3) · 0.40 공출현(Jaccard) · 0.20 연결망, 활성 세부장르(가수 1명 이상), Classical MDS −1~1 좌표, `neighborIds` 상위 6개** ([REC-001](./REC/REC-001-recommendation-engine.md), [MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md))
 
 ## 2026-12-03
