@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 취향 지도 화면 (`TasteMap`), 장르 맵 API (`GET /api/v1/genres/map`) | `Shared/Features/TasteMap`, `iOS/TasteMap`, `Back` | 2026-12-03 |
+| `확정` | 취향 지도 화면 (`TasteMap`), 장르 맵 API (`GET /api/v1/genres/map`) | `Shared/Features/TasteMap`, `iOS/TasteMap`, `Back` | 2026-12-04 |
 
 ---
 
@@ -41,7 +41,8 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 예정) `Back` (`GET /api/v1/genres/map`), `Shared/Features/TasteMap`, `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면 검토)
+- `Back`: `GET /api/v1/genres/map` (`api/.../genre/GenreMapController.kt`, 좌표·`neighborIds` 산출은 [REC-001-B](../REC/REC-001-recommendation-engine.md))
+- (구현 예정) `Shared/Features/TasteMap`, `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면 검토)
 
 ### 주요 값 및 원문 표현식
 - `3단계 위계(내 영역 >= 1건 / 인접 미개척 == 0건 & neighborIds|parentIds 연결 / 원거리), 필터: 전체 맵 | 내 주변만`
@@ -53,5 +54,6 @@
 - `시각 스타일링 세부사항은 Phase 4에서 디자인 시스템 토큰에 맞춰 폴리싱`
 
 ### 변경 이력
+- `2026-12-04 Back GET /api/v1/genres/map 구현 (#22)`
 - `2026-12-03 신설: EverySound식 2D 공간 타이포그래피 장르 맵 및 3단계 위계 규칙 수립 (ADR-0014)`
 </details>
