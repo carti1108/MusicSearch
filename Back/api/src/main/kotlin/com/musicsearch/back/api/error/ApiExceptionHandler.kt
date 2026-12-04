@@ -9,6 +9,7 @@ import com.musicsearch.back.domain.track.InvalidMusicAppException
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.ErrorResponse
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MissingServletRequestParameterException
@@ -28,6 +29,7 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(
         MissingServletRequestParameterException::class,
+        HttpMessageNotReadableException::class,
         MethodArgumentTypeMismatchException::class,
         InvalidSeedException::class,
         InvalidMusicAppException::class,

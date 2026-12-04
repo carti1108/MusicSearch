@@ -2,6 +2,7 @@ package com.musicsearch.back.config
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.musicsearch.back.domain.catalog.GenreOverrides
+import com.musicsearch.back.domain.catalog.GenreSource
 import com.musicsearch.back.domain.catalog.CatalogSnapshotReloader
 import com.musicsearch.back.domain.catalog.RefreshCatalogUseCase
 import com.musicsearch.back.domain.catalog.TrackCatalog
@@ -19,6 +20,7 @@ import com.musicsearch.back.domain.recommendation.NoveltyDecayScoring
 import com.musicsearch.back.domain.recommendation.RecommendationSettings
 import com.musicsearch.back.domain.recommendation.ScoringPolicy
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
+import com.musicsearch.back.domain.recommendation.SuggestTrackGenresUseCase
 import com.musicsearch.back.domain.recommendation.TrackSelector
 import com.musicsearch.back.domain.recommendation.TrackVectorizer
 import com.musicsearch.back.infrastructure.apple.AppleChartTrackSource
@@ -126,24 +128,36 @@ class RecommendationConfiguration(
     @Bean
     fun trackSelector(settings: RecommendationSettings) = TrackSelector(settings, Random.Default)
 
-    /** 카탈로그 밖 시드는 iTunes로 곡 장르를 한 번 조회한다 (REC-001-G ④, 재시도 없음) */
+    /** 카탈로그 밖 곡의 장르를 iTunes로 한 번 조회한다 (REC-001-E·G ④, 재시도 없음) */
+    @Bean
+    fun genreSource(restClientBuilder: RestClient.Builder): GenreSource {
+        val apple = properties.apple
+        return ITunesGenreSource(restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry)
+    }
+
     @Bean
     fun similarTrackRecommender(
         snapshots: CatalogSnapshotHolder,
         vectorizer: TrackVectorizer,
-        restClientBuilder: RestClient.Builder,
+        genreSource: GenreSource,
         overrides: GenreOverrides,
         scoring: ScoringPolicy,
         selector: TrackSelector,
         settings: RecommendationSettings,
         artists: ArtistProfileRegistry,
-    ): SimilarTrackRecommender {
-        val apple = properties.apple
-        return CatalogSimilarTrackRecommender(
-            snapshots, vectorizer, ITunesGenreSource(restClientBuilder, apple.itunesBaseUrl, apple.itunesCountry), overrides,
-            CosineGenreSimilarity, scoring, selector, settings, artists,
-        )
-    }
+    ): SimilarTrackRecommender = CatalogSimilarTrackRecommender(
+        snapshots, vectorizer, genreSource, overrides, CosineGenreSimilarity, scoring, selector, settings, artists,
+    )
+
+    /** 아카이브 기록 때 세부장르 제안 (REC-001-E) */
+    @Bean
+    fun suggestTrackGenresUseCase(
+        graph: GenreGraph,
+        snapshots: CatalogSnapshotHolder,
+        overrides: GenreOverrides,
+        artists: ArtistProfileRegistry,
+        genreSource: GenreSource,
+    ) = SuggestTrackGenresUseCase(graph, snapshots, overrides, artists, genreSource)
 
     // --- 수집 ---
 

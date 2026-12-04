@@ -19,7 +19,7 @@
 | **[REC-001-B]** | **세부장르 간 유사도 & 2D 좌표 산출** | 두 세부장르 간 유사도는 **장르 그래프 거리(계층·파생·융합)** 와 **`seed-artists.json` 아티스트 공출현(Co-occurrence) · `related` 연결망**의 가중 합으로 계산한다: 유사도 = **0.40** × 그래프 점수(계보·인접 직접 연결 **1.0**, 같은 부모 공유 **0.6**, 대분류만 같음 **0.3**, 그 밖 0) + **0.40** × 공출현(두 장르를 쓰는 가수 집합의 Jaccard) + **0.20** × 연결망(두 장르 가수 중 상대 장르의 다른 가수와 `related`로 이어진 비율). 지도에 오르는 세부장르는 가수 사전에서 가수가 **1명 이상** 쓰는 장르이고, id는 소문자·공백을 하이픈으로 바꾼 이름이다. 서버 기동 시 거리 = 1 − 유사도로 부호를 고정한 Classical MDS를 돌려 각 세부장르의 2D 좌표 `(x, y)`(−1~1 정규화)와 유사도 상위 **6개** 인접 세부장르(`neighborIds`, 0점 제외)를 산출해 메모리에 캐싱한다 | 수동 좌표 입력 없이 EverySound식 2D 공간 배치를 자동·결정적으로 생성 |
 | **[REC-001-C]** | **날씨 · 무드 규칙 폐기** | 날씨 추천(`GET /api/v1/curation/weather`)과 무드 규칙 표는 **2026-12-03 폐기** ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | 상황별 딸깍 추천 제거 |
 | **[REC-001-D]** | **크레이트 선택과 다양성** | 특정 세부장르 크레이트(`GET /api/v1/genres/{genreId}/crate`) 조회 시, 해당 세부장르에 속한 카탈로그 곡·앨범을 인기도 감쇄($\lambda=0.35$, 12주 Apple 차트 + 차트 밖 iTunes 순서 0.6~0.1)로 점수화해 **한 아티스트 최대 2곡**, 최대 **20건** 응답. 0건이면 `TRACKS_UNAVAILABLE`. **곡 소속**: 곡 장르 이름의 id(소문자, 공백→하이픈)가 `genreId`와 같으면 그 세부장르 곡이며 유사도는 1.0. 장르 사전에 없는 `genreId`는 `GENRE_NOT_FOUND`. **대표 앨범**: 크레이트 순서(점수·다양성 규칙 적용)에서 수록곡이 처음 나온 순서대로 겹치지 않는 `albumId` 최대 **10건**, 앨범이 없는 곡은 건너뜀. 앨범 필드는 `id, title, artist, imageUrl`(보강될 때만) | 특정 씬의 대표작과 깊이 있는 숨은 작품을 균형 있게 청음 |
-| **[REC-001-E]** | **세부장르 자동 제안 (`suggest`)** | `POST /api/v1/genres/suggest`는 ① 카탈로그 일치 곡/앨범의 장르 → ② 장르 직접 지정 표(`track-genres.json`) → ③ 가수 사전(`seed-artists.json`)의 `genres` → ④ iTunes Search 실시간 장르 조회(재시도 없음) 순서로 세부장르 ID 목록을 제안한다 | 아카이브 기록 시 초기 분류 마찰을 줄이되 최종 확정권은 사용자에게 부여 |
+| **[REC-001-E]** | **세부장르 자동 제안 (`suggest`)** | `POST /api/v1/genres/suggest`는 ① 카탈로그 일치 곡/앨범의 장르 → ② 장르 직접 지정 표(`track-genres.json`) → ③ 가수 사전(`seed-artists.json`)의 `genres` → ④ iTunes Search 실시간 장르 조회(재시도 없음) 순서로 세부장르 ID 목록을 제안한다. **① 카탈로그**는 같은 곡(정규화 키)을 먼저 찾고, 없으면 앨범 제목+가수가 같은 카탈로그 곡들의 장르를 합친다. **단계 넘김**: 각 단계의 장르 중 장르 사전에 있는 세부장르만 남기고, 1개 이상 남은 첫 단계의 결과를 쓴다(0개면 다음 단계). **④ 실패**(타임아웃·HTTP 오류)는 미일치로 보고 200 + 빈 목록. 응답은 `suggestedGenres: [{id, displayName, categoryId}]`(id 순), 어디에도 없으면 빈 목록. `title`·`artist` 공백·200자 초과는 `INVALID_REQUEST` | 아카이브 기록 시 초기 분류 마찰을 줄이되 최종 확정권은 사용자에게 부여 |
 | **[REC-001-F]** | **곡 식별자 및 앱별 보강 계승** | 곡 식별자(ISRC 우선, 정규화 키)와 고른 음악 앱(`SET-002`) 기준 링크·선택적 이미지 보강은 폐기된 `WTR-010`·`WTR-011`의 규칙을 그대로 계승한다 | 기존 iTunes·Spotify 링크/이미지 인프라 무중단 재사용 |
 | **[REC-001-G]** | **시드 디깅 유사도와 시드 해석** | `GET /api/v1/curation/similar`의 유사도 = **0.75** × 장르 벡터 코사인(세부장르 칸 **1.0**, 대분류 칸 **0.5**) + **0.25** × 가수 연결망 점수(한쪽이라도 `related`에 적었으면 **1.0**, 같은 가수 **0.5**, 서로의 `related`에 같은 가수가 있으면 **0.4**, 그 밖이나 시드 가수가 사전에 없으면 **0**). 무드는 쓰지 않는다. 시드 장르는 [REC-001-E]와 같은 ①~④ 순서로 찾고, 못 찾거나 모든 후보 유사도가 0이면 `TRACKS_UNAVAILABLE`. 시드 곡 자신은 제외하고 결과는 [REC-001-D]와 같은 다양성 규칙(아티스트당 2곡, 최대 20곡) | 장르만 보면 엉뚱한 가수가, 연결망만 보면 같은 가수의 다른 스타일 곡이 섞이므로 둘을 함께 |
 
@@ -72,6 +72,7 @@
 - 어댑터: `Back/infrastructure/.../catalog/SqliteTrackCatalog.kt`, `table/`, `apple/` / 조립: `Back/app/.../config/RecommendationConfiguration.kt`, `CatalogRefreshScheduler.kt`
 - 2D 장르 맵: `Back/domain/.../recommendation/` (`GenreGraph`, `GenreMapCalculator`, `ClassicalMds`, `GenreMap`), `Back/infrastructure/.../table/FileGenreTaxonomy.kt` (`relations` → 그래프), `Back/api/.../genre/GenreMapController.kt`
 - 크레이트: `Back/domain/.../curation/GetGenreCrateUseCase.kt` (곡 소속·대표 앨범 10건), `Back/api/.../genre/GenreCrateController.kt`
+- 장르 제안: `Back/domain/.../recommendation/SuggestTrackGenresUseCase.kt` (①~④, 단계 넘김), `CatalogSnapshot.findAllByAlbumKey`, `Back/api/.../genre/GenreSuggestController.kt`
 - 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json` (`relations` 포함), `seed-artists.json`, `track-genres.json`
 
 ### 주요 값 및 원문 표현식
@@ -99,6 +100,7 @@ flowchart LR
 ```
 
 ### 변경 이력
+- `2026-12-04 REC-001-E 구체화: 카탈로그 곡→앨범 매칭, 사전 세부장르 0개면 다음 단계, iTunes 실패는 빈 목록 200, 응답 필드 (#26)`
 - `2026-12-04 REC-001-D에 크레이트 곡 소속(장르 id 일치)·대표 앨범 최대 10건 규칙 추가 (#25)`
 - `2026-12-04 같은 곡 판정에 앨범 규칙 추가: 카탈로그에 albumId·albumTitle 저장, 처음 값 유지·빈 값만 채움 (#24)`
 - `2026-12-04 REC-001-G 신설: 디깅 유사도를 장르 0.75 + 연결망 0.25로(무드 제거), 시드 해석 순서 명시. 가수 사전·곡 장르에서 vibe 폐기 (#23, ADR-0014)`

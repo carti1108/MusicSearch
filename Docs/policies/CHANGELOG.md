@@ -5,6 +5,8 @@
 ---
 
 ## 2026-12-04
+- **`REC-001-E` 개정: 장르 제안의 카탈로그 곡→앨범 매칭, 사전 세부장르 0개면 다음 단계, iTunes 실패 시 빈 목록 200, 응답 필드** ([REC-001](./REC/REC-001-recommendation-engine.md), #26)
+- **`COM-008` 개정: `INVALID_REQUEST`에 장르 제안 입력 오류와 본문 JSON 형식 오류 추가** ([COM-008](./COM/COM-008-bff-api-error-response.md), #26)
 - **`REC-001-D` 개정: 크레이트 곡 소속 규칙과 대표 앨범 최대 10건(크레이트 순서, 앨범 없는 곡 제외)** ([REC-001](./REC/REC-001-recommendation-engine.md), #25)
 - **`COM-008` 개정: `GENRE_NOT_FOUND`(404) 추가, `INVALID_REQUEST`·`TRACKS_UNAVAILABLE`에 크레이트 조건 추가** ([COM-008](./COM/COM-008-bff-api-error-response.md), #25)
 - **`REC-001` 개정: 카탈로그 곡에 앨범 id·제목 저장, 같은 곡이면 처음 저장된 앨범 유지** ([REC-001](./REC/REC-001-recommendation-engine.md), #24)
