@@ -1,4 +1,7 @@
 {
   "categories": ["indie", "rock", "electronic"],
-  "genreToCategory": {"Shoegaze": "indie", "rock": "rock", "house": "electronic"}
+  "genreToCategory": {"Shoegaze": "indie", "rock": "rock", "house": "electronic", "Post Rock": "rock", "post-rock": "rock"},
+  "relations": {
+    "shoegaze": {"parentIds": ["rock"], "relatedIds": ["post rock"]}
+  }
 }

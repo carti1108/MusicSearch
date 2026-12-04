@@ -11,7 +11,11 @@ import com.musicsearch.back.domain.recommendation.CatalogSnapshot
 import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
 import com.musicsearch.back.domain.recommendation.CatalogWeatherRecommender
 import com.musicsearch.back.domain.recommendation.CosineGenreSimilarity
+import com.musicsearch.back.domain.recommendation.GenreGraph
+import com.musicsearch.back.domain.recommendation.GenreMap
+import com.musicsearch.back.domain.recommendation.GenreMapCalculator
 import com.musicsearch.back.domain.recommendation.GenreMoodTable
+import com.musicsearch.back.domain.recommendation.GetGenreMapUseCase
 import com.musicsearch.back.domain.recommendation.GenreTaxonomy
 import com.musicsearch.back.domain.recommendation.NoveltyDecayScoring
 import com.musicsearch.back.domain.recommendation.RecommendationSettings
@@ -125,6 +129,19 @@ class RecommendationConfiguration(
     @Bean
     fun artistProfileRegistry(seedArtists: SeedArtistsTable, taxonomy: GenreTaxonomyTable, mood: GenreMoodTableFile) =
         seedArtists.toRegistry(taxonomy, mood)
+
+    // --- 2D 장르 맵 (REC-001-B, MAP-001) ---
+
+    /** 계보가 사전 밖을 가리키면 기동 실패 */
+    @Bean
+    fun genreGraph(taxonomy: GenreTaxonomyTable): GenreGraph = taxonomy.toGenreGraph()
+
+    /** 기동 때 한 번 계산한다. 활성 세부장르가 없어도 기동은 성공하고 API가 TRACKS_UNAVAILABLE로 실패한다 */
+    @Bean
+    fun genreMap(graph: GenreGraph, artists: ArtistProfileRegistry): GenreMap = GenreMapCalculator().calculate(graph, artists)
+
+    @Bean
+    fun getGenreMapUseCase(map: GenreMap) = GetGenreMapUseCase(map)
 
     @Bean
     fun scoringPolicy(settings: RecommendationSettings): ScoringPolicy = NoveltyDecayScoring(settings.lambda)

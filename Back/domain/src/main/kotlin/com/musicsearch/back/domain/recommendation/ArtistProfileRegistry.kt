@@ -51,6 +51,9 @@ class ArtistProfileRegistry(val profiles: List<ArtistProfile>) {
 
     fun findByArtist(artist: String): ArtistProfile? = byKey[TrackKey.ofArtist(artist)]
 
+    /** `related`로 직접 이어진 가수 (한쪽만 적어도 양쪽). 자기 자신은 없다 */
+    fun linkedOf(profile: ArtistProfile): Set<ArtistProfile> = linked[profile].orEmpty()
+
     /**
      * 시드 가수 기준으로 점수가 0보다 큰 가수의 정규화 키(이름·별칭 모두) → 연결망 점수.
      * 같은 가수 [SAME_ARTIST], 직접 연결 [DIRECT], 서로의 `related`에 같은 가수가 있으면 [SHARED]. 시드가 사전에 없으면 빈 맵.

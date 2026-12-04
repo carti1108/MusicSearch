@@ -53,6 +53,13 @@ class ArtistProfileRegistryTests {
     }
 
     @Test
+    fun `직접 연결 가수는 한쪽만 적어도 양쪽에서 보인다`() {
+        val blueNile = registry.findByArtist("The Blue Nile")!!
+
+        assertEquals(setOf("Mk.gee", "Blood Orange"), registry.linkedOf(blueNile).map { it.name }.toSet())
+    }
+
+    @Test
     fun `사전에 없는 시드는 빈 점수다`() {
         assertEquals(emptyMap(), registry.relationScores("Nobody"))
     }
