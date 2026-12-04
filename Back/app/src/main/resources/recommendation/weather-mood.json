@@ -1,0 +1,120 @@
+{
+  "conditions": {
+    "CLEAR": {
+      "bright": 1.0,
+      "energetic": 0.5,
+      "warm": 0.3
+    },
+    "CLOUDS": {
+      "calm": 0.8,
+      "dreamy": 0.4,
+      "sad": 0.2
+    },
+    "RAIN": {
+      "calm": 0.8,
+      "sad": 0.6,
+      "romantic": 0.3
+    },
+    "DRIZZLE": {
+      "calm": 0.9,
+      "dreamy": 0.4,
+      "romantic": 0.3
+    },
+    "THUNDERSTORM": {
+      "dark": 1.0,
+      "energetic": 0.6
+    },
+    "SNOW": {
+      "warm": 0.9,
+      "calm": 0.6,
+      "dreamy": 0.4
+    },
+    "ATMOSPHERE": {
+      "dreamy": 1.0,
+      "calm": 0.5,
+      "dark": 0.2
+    },
+    "UNKNOWN": {
+      "bright": 0.5,
+      "calm": 0.5
+    }
+  },
+  "temperature": [
+    {
+      "below": 5,
+      "mood": {
+        "energetic": -0.4,
+        "bright": -0.2,
+        "warm": 0.5,
+        "calm": 0.4,
+        "dreamy": 0.3,
+        "romantic": 0.2
+      }
+    },
+    {
+      "atLeast": 5,
+      "below": 15,
+      "mood": {
+        "calm": 0.3,
+        "warm": 0.3,
+        "dreamy": 0.2,
+        "energetic": -0.1
+      }
+    },
+    {
+      "atLeast": 15,
+      "below": 25,
+      "mood": {
+        "bright": 0.2,
+        "romantic": 0.1
+      }
+    },
+    {
+      "atLeast": 25,
+      "mood": {
+        "energetic": 0.4,
+        "bright": 0.3,
+        "warm": -0.3
+      }
+    }
+  ],
+  "timeOfDay": [
+    {
+      "from": "00:00",
+      "to": "05:00",
+      "mood": {
+        "dreamy": 0.5,
+        "calm": 0.4,
+        "sad": 0.3,
+        "energetic": -0.4
+      }
+    },
+    {
+      "from": "05:00",
+      "to": "09:00",
+      "mood": {
+        "bright": 0.4,
+        "calm": 0.3
+      }
+    },
+    {
+      "from": "17:00",
+      "to": "20:00",
+      "mood": {
+        "romantic": 0.4,
+        "warm": 0.3,
+        "dreamy": 0.2
+      }
+    },
+    {
+      "from": "20:00",
+      "to": "00:00",
+      "mood": {
+        "calm": 0.3,
+        "romantic": 0.3,
+        "dreamy": 0.3,
+        "energetic": -0.2
+      }
+    }
+  ]
+}

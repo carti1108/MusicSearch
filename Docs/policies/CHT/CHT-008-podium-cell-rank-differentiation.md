@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 포디움 셀 (`PodiumCell`, `ChartViewController`) | `Features/Chart/Feature` | 2026-10-15 |
+| `폐기` | 포디움 셀 (`PodiumCell`, `ChartViewController`) | `Features/Chart/Feature` | 2026-12-03 |
 
 ---
 
@@ -49,5 +49,6 @@
 - `없음`
 
 ### 변경 이력
+- `2026-12-03 폐기: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 제거 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

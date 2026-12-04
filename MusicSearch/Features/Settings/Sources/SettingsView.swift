@@ -8,6 +8,7 @@
 import SwiftUI
 import ComposableArchitecture
 import MSDesignSystem
+import MSDomain
 
 public struct SettingsView: View {
     @Bindable var store: StoreOf<SettingsFeature>
@@ -18,6 +19,19 @@ public struct SettingsView: View {
 
     public var body: some View {
         List {
+            // SET-002: 로그인 없이 고르는 음악 앱. 추천 곡의 링크·이미지 기준
+            Section(
+                header: Text("곡을 열 음악 앱"),
+                footer: Text("추천 곡을 누르면 고른 앱에서 열립니다.")
+            ) {
+                ForEach(MusicApp.allCases, id: \.self) { app in
+                    MusicAppRow(app: app, isSelected: store.musicApp == app) {
+                        store.send(.musicAppSelected(app))
+                    }
+                    .listRowBackground(DSColor.surfaceRaised.color)
+                }
+            }
+
             Section(header: Text("계정 연동")) {
                 switch store.spotifyState {
                 case .disconnected:
@@ -76,6 +90,29 @@ public struct SettingsView: View {
         .onAppear {
             store.send(.onAppear)
         }
+    }
+}
+
+private struct MusicAppRow: View {
+    let app: MusicApp
+    let isSelected: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: self.onTap) {
+            HStack {
+                Text(self.app.displayName)
+                    .dsTypography(DSTypography.bodyMd)
+                    .foregroundStyle(DSColor.textPrimary.color)
+                Spacer()
+                if self.isSelected {
+                    DSIcon.check.image
+                        .foregroundStyle(DSColor.accentPrimary.color)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .accessibilityAddTraits(self.isSelected ? .isSelected : [])
     }
 }
 

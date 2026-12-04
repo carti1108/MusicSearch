@@ -19,8 +19,9 @@ public final class FetchTrackDeepLinkUseCaseImpl: FetchTrackDeepLinkUseCase {
     }
 
     public func execute(track: Track) async -> URL? {
-        if let spotifyUrl = track.spotifyUrl {
-            return spotifyUrl
+        // SET-002: 서버 추천 곡은 고른 앱 기준 링크(곡 또는 검색)를 받는다
+        if let link = track.link {
+            return link.url
         }
         return await self.musicAppService.fetchDeepLink(for: track)
     }

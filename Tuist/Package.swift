@@ -35,7 +35,7 @@ import PackageDescription
         productTypes: [
             "ComposableArchitecture": .framework,
             "Kingfisher": .framework,
-            "MicroRIBs": .framework,
+            "CartiRIBsConcurrency": .framework,
             "NetworkLayer": .framework
         ],
         targetSettings: Dictionary(
@@ -48,7 +48,7 @@ let package = Package(
     name: "MusicSearchDependencies",
     dependencies: [
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.0.0"),
-        .package(url: "https://github.com/carti1108/MicroRIBs", branch: "main"),
+        .package(url: "https://github.com/carti1108/carti-RIBs-Concurrency", branch: "main"),
         .package(url: "https://github.com/carti1108/NetworkLayer.git", branch: "main"),
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture.git", from: "1.10.0")
     ]

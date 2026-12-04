@@ -5,6 +5,7 @@ public final class MockNetworkManager: NetworkRequesting, @unchecked Sendable {
     public var errorToThrow: Error?
     public var responseToReturn: Any?
     public private(set) var requestCount: Int = 0
+    public private(set) var lastEndpoint: (any Requestable)?
     public var delay: Duration?
     
     public init(errorToThrow: Error? = nil, responseToReturn: Any? = nil) {
@@ -14,6 +15,7 @@ public final class MockNetworkManager: NetworkRequesting, @unchecked Sendable {
     
     public func perform<T: Decodable, E: Requestable>(with endpoint: E, as type: T.Type) async throws -> T {
         self.requestCount += 1
+        self.lastEndpoint = endpoint
         if let delay {
             try await Task.sleep(for: delay)
         }

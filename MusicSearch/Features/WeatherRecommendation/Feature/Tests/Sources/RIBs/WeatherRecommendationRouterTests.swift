@@ -9,7 +9,7 @@ import MSDomain
 
 import Testing
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 @testable import FeatureWeatherRecommendation
 @testable import FeatureWeatherRecommendationTesting
 

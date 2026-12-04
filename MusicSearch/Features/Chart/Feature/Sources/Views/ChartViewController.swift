@@ -9,7 +9,7 @@ import UIKit
 import SwiftUI
 import Combine
 import MSDesignSystem
-import MicroRIBs
+import CartiRIBsConcurrency
 import Kingfisher
 import MSUtil
 

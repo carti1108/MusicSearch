@@ -2,6 +2,7 @@ package com.musicsearch.back.api
 
 import com.musicsearch.back.domain.curation.CurateMusicForWeatherUseCase
 import com.musicsearch.back.domain.curation.WeatherCuration
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
 import com.musicsearch.back.domain.weather.Weather
 import com.musicsearch.back.domain.weather.WeatherCondition
@@ -35,7 +36,7 @@ class ApiWiringTests(
 
     @Test
     fun `GET 요청이 컨트롤러를 거쳐 UseCase에 전달되고 JSON으로 응답한다`() {
-        every { useCase.execute(37.5665, 126.978) } returns WeatherCuration(
+        every { useCase.execute(37.5665, 126.978, MusicApp.SPOTIFY) } returns WeatherCuration(
             Weather(WeatherCondition.CLEAR, 21.5, "Seoul", "clear sky", "01d"),
             listOf(Track(id = "id-1", title = "Song", artist = "Artist", mbid = null, imageUrl = null)),
         )
@@ -45,7 +46,7 @@ class ApiWiringTests(
             .andExpect(jsonPath("$.weather.condition").value("clear"))
             .andExpect(jsonPath("$.tracks[0].title").value("Song"))
 
-        verify(exactly = 1) { useCase.execute(37.5665, 126.978) }
+        verify(exactly = 1) { useCase.execute(37.5665, 126.978, MusicApp.SPOTIFY) }
     }
 
     @Test

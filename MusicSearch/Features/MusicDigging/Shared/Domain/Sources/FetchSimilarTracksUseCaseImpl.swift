@@ -8,7 +8,6 @@
 import MSDomain
 
 import Foundation
-import TrackSearchDomain
 
 public protocol FetchSimilarTracksUseCase: Sendable {
 	func execute(targetTrack: Track) async throws -> [Track]
@@ -16,16 +15,14 @@ public protocol FetchSimilarTracksUseCase: Sendable {
 
 public struct FetchSimilarTracksUseCaseImpl: FetchSimilarTracksUseCase {
 
-	private let trackRepository: TrackRepository
-	private let enrichTracksUseCase: EnrichTracksUseCase
+	private let similarTracksRepository: SimilarTracksRepository
 
-	public init(trackRepository: TrackRepository, enrichTracksUseCase: EnrichTracksUseCase) {
-		self.trackRepository = trackRepository
-		self.enrichTracksUseCase = enrichTracksUseCase
+	public init(similarTracksRepository: SimilarTracksRepository) {
+		self.similarTracksRepository = similarTracksRepository
 	}
 
+	// 서버가 고른 앱 기준으로 이미지·링크를 이미 붙여 주므로 앱에서 다시 보강하지 않는다 (WTR-011)
 	public func execute(targetTrack: Track) async throws -> [Track] {
-		let tracks = try await self.trackRepository.fetchSimilarTracks(to: targetTrack)
-		return await self.enrichTracksUseCase.execute(tracks: tracks)
+		try await self.similarTracksRepository.fetchSimilarTracks(to: targetTrack)
 	}
 }

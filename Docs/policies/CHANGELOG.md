@@ -4,7 +4,51 @@
 
 ---
 
+## 2026-12-03
+- **`CHT-001`~`CHT-012` (12건) · `WTR-001`~`WTR-011` (11건) 폐기**: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 및 날씨·무드 기반 추천 전면 제거 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)). `OQ-CHT-001`~`003`, `OQ-WTR-001`·`002`·`005` 종료 처리.
+- **`REC-001` 개정: 날씨·무드 규칙 제거, 순수 다계층 장르 그래프 + 아티스트 공출현 기반 2D 좌표·크레이트·세부장르 제안 엔진으로 전환** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md))
+- **`ARC-015` 개정: 13종 평면 장르 폐기 → 백엔드 다계층 세부장르 ID 체계 통일 및 서버 자동 제안·사용자 확정** ([ARC-015](./ARC/ARC-015-predefined-genres-metadata-scope.md))
+- **`ARC-019` 신설: 앨범-트랙 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 직접 심기** ([ARC-019](./ARC/ARC-019-album-track-archive-and-anchor.md), [ADR-0015](../adr/ADR-0015-album-track-archive-and-zero-cost-playback.md))
+- **`MAP-001`·`MAP-002` 신설: EverySound식 2D 공간 타이포그래피 장르 맵(3단계 위계) 및 세부장르 크레이트 30초 청음·편입** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), [MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), [ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md), [ADR-0015](../adr/ADR-0015-album-track-archive-and-zero-cost-playback.md))
+- **`ADR-0016` 기록: `carti-RIBs-Swift` 기반 크로스플랫폼 공유 스택 전환(iOS SwiftUI·UIKit 적재적소 혼용, Web/Android 확장 구조) 및 `Back/` 슬림화** ([ADR-0016](../adr/ADR-0016-carti-ribs-swift-multiplatform-stack-and-slim-backend.md))
+
+## 2026-10-27
+- **`WTR-011` 수정: Spotify 가수명 비교 폐기, 0건일 때 제목 꼬리 떼고 1회 재검색** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md)) — 한글·일본어 가수명과 Spotify 영문명이 달라 맞는 곡을 버리던 문제(이미지 누락 39곡 중 28곡).
+- **`WTR-005` 수정: iOS가 `link`로 전환해 응답에서 `spotifyUrl` 삭제, 디깅 iOS 전환 완료(#7)** ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md)) — `SET-002`·`DIG-001`·`CHT-010` iOS 근거 코드 갱신, `OQ-COM-001`에서 디깅 제외.
+- **`SET-002` 신설: 곡을 열 음악 앱 선택** ([SET-002](./SET/SET-002-music-app-selection.md), [ADR-0013](../adr/ADR-0013-music-app-links-and-optional-artwork.md)) — Spotify·Apple Music, 기본 Spotify, 로그인 불필요, 요청마다 `app`.
+- **`WTR-011` 개정: 곡 이미지·링크 보강을 고른 앱 기준으로** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md)) — 이미지는 선택 값(못 찾은 곡도 응답, 대상 20곡), 곡 링크와 검색 링크, 앱별 어댑터와 끄기 설정. `WTR-005`(app·link 스키마), `WTR-006`(키에 앱, 날씨 v3·디깅 v2), `DIG-001`, `COM-008`, `CHT-010` 함께 수정.
+- **`REC-001` 수정: 후보 100곡은 가수당 5곡까지, 가수 사전 스토어에서 kr 제외** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 1차 적재 측정에서 디깅이 10~14곡에 그치고 iTunes kr 스토어 곡 검색이 0건으로 확인됨.
+- **`REC-001` 수정: 카탈로그를 iTunes 스토어별 수집 + 가수 사전으로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0012](../adr/ADR-0012-itunes-catalog-and-curated-music-dictionary.md)) — Discogs·MusicBrainz 폐기, 가수 장르를 곡 기본 장르로 허용, `vibe:*` 태그, 디깅 연결망 점수(0.55/0.25/0.20), 시드 해석에 가수 사전·iTunes 실시간 조회, 차트 밖 인기도는 iTunes 순서.
+- **`WTR-004` 수정: 기온 구간 4개, 음수 가중치 허용 후 0 클램프** ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md))
+
+## 2026-10-26
+- **`REC-001` 수정: 카탈로그 정제 강화** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 영상 전용·비음악·시험용 발매 제외, 정식 유통 흔적 없는 곡·데모 전용 곡 제외, 영상 부록 제목 제외, 표시 제목은 가장 깔끔한 제목.
+- **`WTR-011`·`WTR-005`·`DIG-001` 수정: 후보 30곡 보강, Spotify에서 찾지 못한 곡은 응답에서 제외(응답 시점만), 전부 실패 시 원본 20곡** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md))
+- **`COM-008` 수정: INVALID_REQUEST에 디깅 시드 누락·공백·200자 초과, TRACKS_UNAVAILABLE을 자체 엔진 기준으로** ([COM-008](./COM/COM-008-bff-api-error-response.md))
+- **#14 전환 완료**: REC-001·WTR-004/005/006/010의 근거 칸을 실제 파일로 채우고 "전환 후 적용" 비고 삭제 (규칙 변경 없음). DIG-001의 iOS 전환(#7) 비고는 유지.
+- **`REC-001` 수정: 가져오기에서 곡이 아닌 제목(Bonus Tracks, Disc 1, Intro 등) 제외** ([REC-001](./REC/REC-001-recommendation-engine.md))
+- **`REC-001` 수정: Discogs 선택 기준에 공식 발매만·아티스트당 상위 100곡 추가, 실린 발매 수를 인기도로** ([REC-001](./REC/REC-001-recommendation-engine.md))
+- **`REC-001` 수정: Discogs 동명이인 구분 번호까지 비교** ([REC-001](./REC/REC-001-recommendation-engine.md)) — 번호가 붙은 아티스트는 시드에 `이름 (번호)`로 적었을 때만 채택.
+- **`REC-001` 수정: 카탈로그 기본 수집원을 Discogs 공식 덤프(CC0) 일괄 적재로** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0011](../adr/ADR-0011-discogs-dump-catalog-import.md))
+  - 선택 기준은 시드 아티스트(교체 가능한 규칙), 가져오기는 수동, 덤프 앞 N개만 읽는 빠른 확인 모드.
+  - 기존 API 수집(Apple 차트·iTunes·MusicBrainz)은 보조·수동으로, 기동 시·주간 자동 수집은 기본 꺼짐.
+  - 장르 직접 지정 표에 적은 곡이 카탈로그에 없으면 새 곡으로 추가.
+- **`REC-001` 수정: 초기 카탈로그 약 5만 곡 → 약 8천 곡 (iTunes 아티스트당 10곡)** ([REC-001](./REC/REC-001-recommendation-engine.md))
+  - 초기 적재 약 2일 → 약 10시간. 동작을 확인한 뒤 설정값으로 확장한다.
+- **`REC-001` 수정: 장르 출처에서 아티스트 장르 제거, 장르 직접 지정 표(`track-genres.json`) 추가** ([REC-001](./REC/REC-001-recommendation-engine.md))
+  - 장르 순서: 직접 지정 → MusicBrainz 곡 장르 → Apple 장르. 대분류는 수동 매핑(MusicBrainz API는 장르 상하위 관계를 주지 않음).
+  - 디깅 시드 해석: 카탈로그 일치 곡 → 직접 지정 → MusicBrainz 곡 장르 실시간 조회(재시도 없음) → 실패.
+
 ## 2026-10-25
+- **`REC-001` 전면 개정: 백엔드 내장·곡 메타데이터 기반 자체 추천 엔진, Last.fm 폴백 폐기** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0010](../adr/ADR-0010-in-backend-metadata-recommendation-engine.md), carti1108/MusicSearch#14)
+  - 장르 2단 분류·무드 벡터 코사인, λ 0.35 유지, 날씨 무드는 규칙 표(LLM 기본값 아님), 상위 100곡 가중 무작위·아티스트당 2곡, 시드 해석 순서, 카탈로그 수집 규칙(Apple 차트·iTunes, MusicBrainz 장르, 주 1회, 해외 70% 이상).
+  - FastAPI 로컬 서버, Gemini 무드 증폭, iOS 1.5초 Last.fm 폴백(이전 REC-001-D) 폐기. OQ-REC-001·002 정리.
+- **`WTR-004` 개정: 태그 무작위 매핑 → 날씨 상태·기온·시간대 무드 규칙 표** ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md)). OQ-WTR-003 해소.
+- **`WTR-005` 개정: 3단계를 Last.fm 조회 → 자체 카탈로그 추천으로, 이미지 폴백에서 Last.fm 제거** ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md))
+- **`WTR-006` 개정: 디깅 캐시 규칙 추가 (`curation:similar:v1:{정규화 시드 키}`, 날씨와 같은 TTL·fail-open)** ([WTR-006](./WTR/WTR-006-cache-policy-and-no-auto-refresh.md))
+- **`WTR-010` 개정: Last.fm 곡 정제 → 추천 곡 식별자 규칙 (ISRC 우선 id, 정규화 키)** ([WTR-010](./WTR/WTR-010-lastfm-track-normalization-and-identity.md))
+- **`DIG-001` 개정: 유사곡 출처를 백엔드 `GET /api/v1/curation/similar`로 명시 (iOS 전환은 #7)** ([DIG-001](./DIG/DIG-001-seed-based-recursive-digging.md))
+  - 위 6건은 #14 전환 후 적용. 그 전까지 코드는 Last.fm 경로로 동작.
 - **`SRC-009` 수정: 검색창 형태를 시스템 검색바로 되돌림** ([SRC-009](./SRC/SRC-009-search-ui-texts-and-errors.md), [ADR-0009](../adr/ADR-0009-system-chrome-platform-native.md))
   - 문구는 그대로, 형태 칸 'UISearchBar 텍스트필드' → '시스템 검색바(UISearchController)'.
 - **`CHT-012`·`WTR-008`·`SRC-009`·`SET-001`·`DIG-002` 근거 코드 위치 갱신** (디자인 시스템 이전, 규칙 변경 없음)

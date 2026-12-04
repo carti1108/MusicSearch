@@ -11,7 +11,7 @@ import Foundation
 import MSDomain
 import MSTesting
 import MSUtil
-import MicroRIBs
+import CartiRIBsConcurrency
 import UIKit
 
 @MainActor

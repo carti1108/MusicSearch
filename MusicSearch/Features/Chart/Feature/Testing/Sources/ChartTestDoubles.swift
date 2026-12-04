@@ -11,7 +11,7 @@ import FeatureChartInterface
 import Foundation
 import MSDomain
 import MSUtil
-import MicroRIBs
+import CartiRIBsConcurrency
 import UIKit
 
 @MainActor

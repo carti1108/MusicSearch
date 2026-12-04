@@ -1,4 +1,4 @@
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureArchiveInterface
 
 @MainActor

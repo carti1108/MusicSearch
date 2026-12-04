@@ -6,19 +6,23 @@
 import Foundation
 import NetworkLayer
 import MSDomain
+import MSInfrastructure
 import WeatherRecommendationDomain
 
 public struct WeatherCurationRepositoryImpl: WeatherCurationRepository {
 
 	private let networkManager: NetworkRequesting
 	private let configuration: WeatherAPIConfiguration
+	private let musicAppPreferenceRepository: MusicAppPreferenceRepository
 
 	public init(
 		networkManager: NetworkRequesting,
-		configuration: WeatherAPIConfiguration = DefaultWeatherAPIConfiguration()
+		configuration: WeatherAPIConfiguration = DefaultWeatherAPIConfiguration(),
+		musicAppPreferenceRepository: MusicAppPreferenceRepository
 	) {
 		self.networkManager = networkManager
 		self.configuration = configuration
+		self.musicAppPreferenceRepository = musicAppPreferenceRepository
 	}
 
 	public func fetchCuration(latitude: Double, longitude: Double) async throws -> WeatherMusicCuration {
@@ -28,6 +32,8 @@ public struct WeatherCurationRepositoryImpl: WeatherCurationRepository {
 				with: WeatherAPI.fetchCuration(
 					lat: latitude,
 					lon: longitude,
+					// SET-002: 설정을 바꾸면 다음 요청부터 반영되도록 요청마다 읽는다
+					app: self.musicAppPreferenceRepository.current(),
 					config: self.configuration
 				),
 				as: WeatherCurationResponseDTO.self

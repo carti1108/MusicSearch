@@ -38,14 +38,6 @@ public struct TagTrackListDTO: Decodable {
 	public let track: [LastFMTrackTagDTO]
 }
 
-public struct TrackSimilarResponseDTO: Decodable {
-	public let similartracks: SimilarTrackListDTO
-}
-
-public struct SimilarTrackListDTO: Decodable {
-	public let track: [LastFMTrackSimilarDTO]
-}
-
 public struct LastFMTrackSearchDTO: Decodable {
 	public let name: String
 	public let artist: String
@@ -72,31 +64,6 @@ public struct LastFMTrackSearchDTO: Decodable {
 }
 
 public struct LastFMTrackTagDTO: Decodable {
-	public let name: String
-	public let artist: LastFMArtistNameDTO
-	public let url: String
-	public let mbid: String?
-	public let image: [LastFMImageDTO]?
-
-	public func toDomain() -> Track {
-		let normalizedMBID = self.mbid?.trimmingCharacters(in: .whitespacesAndNewlines)
-		let resolvedMBID = (normalizedMBID?.isEmpty == false) ? normalizedMBID : nil
-		let imageString = self.image?.first { $0.size == "extralarge" && !$0.text.isEmpty }?.text
-					   ?? self.image?.first { !$0.text.isEmpty }?.text
-
-		let imageURL = LastFMURL.imageURL(from: imageString)
-
-		return Track(
-			id: resolvedMBID ?? UUID().uuidString,
-			mbid: resolvedMBID,
-			title: self.name,
-			artist: self.artist.name,
-			imageURL: imageURL
-		)
-	}
-}
-
-public struct LastFMTrackSimilarDTO: Decodable {
 	public let name: String
 	public let artist: LastFMArtistNameDTO
 	public let url: String

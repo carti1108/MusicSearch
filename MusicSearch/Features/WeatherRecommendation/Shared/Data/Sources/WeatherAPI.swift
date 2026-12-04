@@ -7,6 +7,7 @@
 
 
 import Foundation
+import MSDomain
 import NetworkLayer
 
 public protocol WeatherAPIConfiguration: Sendable {
@@ -24,7 +25,7 @@ public struct DefaultWeatherAPIConfiguration: WeatherAPIConfiguration {
 }
 
 enum WeatherAPI {
-	case fetchCuration(lat: Double, lon: Double, config: WeatherAPIConfiguration)
+	case fetchCuration(lat: Double, lon: Double, app: MusicApp, config: WeatherAPIConfiguration)
 }
 
 extension WeatherAPI: Requestable {
@@ -35,14 +36,14 @@ extension WeatherAPI: Requestable {
 
 	var baseURL: URL {
 		switch self {
-		case .fetchCuration(_, _, let config):
+		case .fetchCuration(_, _, _, let config):
 			return URL(string: config.baseURL)!
 		}
 	}
 
 	var path: String {
 		switch self {
-		case .fetchCuration(_, _, let config):
+		case .fetchCuration(_, _, _, let config):
 			return config.apiPath
 		}
 	}
@@ -57,11 +58,12 @@ extension WeatherAPI: Requestable {
 
 	var task: RequestTask {
 		switch self {
-		case .fetchCuration(let lat, let lon, _):
+		case .fetchCuration(let lat, let lon, let app, _):
 			return .requestParameters(
 				parameters: [
 					"lat": lat,
-					"lon": lon
+					"lon": lon,
+					"app": app.serverValue
 				],
 				encoding: URLQueryEncoder()
 			)

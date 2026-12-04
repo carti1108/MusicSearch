@@ -12,7 +12,6 @@ import MSDomain
 public enum LastFMAPI {
 	case searchTracks(keyword: String, limit: Int, page: Int)
 	case fetchTopTracks(tag: String)
-	case fetchSimilarTracks(track: Track)
 	case getTrackInfo(track: Track)
 	case getChartTopTracks
 	case getChartTopArtists
@@ -48,7 +47,7 @@ extension LastFMAPI: Requestable {
 		switch self {
 		case .getTrackInfo:
 			return .memory
-		case .searchTracks, .fetchTopTracks, .fetchSimilarTracks, .getChartTopTracks, .getChartTopArtists:
+		case .searchTracks, .fetchTopTracks, .getChartTopTracks, .getChartTopArtists:
 			return .disk
 		}
 	}
@@ -69,16 +68,6 @@ extension LastFMAPI: Requestable {
 		case .fetchTopTracks(let tag):
 			params["method"] = "tag.gettoptracks"
 			params["tag"] = tag
-
-		case .fetchSimilarTracks(let track):
-			params["method"] = "track.getsimilar"
-
-			if let mbid = track.mbid?.trimmingCharacters(in: .whitespacesAndNewlines), !mbid.isEmpty {
-				params["mbid"] = mbid
-			} else {
-				params["track"] = track.title
-				params["artist"] = track.artist
-			}
 
 		case .getTrackInfo(let track):
 			params["method"] = "track.getInfo"

@@ -1,0 +1,4 @@
+{
+  "categories": ["indie", "rock", "electronic"],
+  "genreToCategory": {"Shoegaze": "indie", "rock": "rock", "house": "electronic"}
+}

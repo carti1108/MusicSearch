@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 날씨 뷰 컨트롤러 (`WeatherRecommendationViewController`) | `Features/WeatherRecommendation/Feature` | 2026-10-25 |
+| `폐기` | 날씨 뷰 컨트롤러 (`WeatherRecommendationViewController`) | `Features/WeatherRecommendation/Feature` | 2026-12-03 |
 
 ---
 
@@ -52,6 +52,7 @@
 - `없음`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-25 디자인 시스템 이전에 따른 근거 코드 위치 갱신 (규칙 변경 없음)`
 </details>

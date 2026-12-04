@@ -17,7 +17,7 @@ flowchart TD
 
     subgraph 보관및설정["📦 보관 및 연동"]
         ARC["<b>ARC 보관함</b><br/>SwiftData 로컬 영구 저장<br/>4대 가상 스마트 폴더<br/>플레이리스트 Export"]
-        SET["<b>SET 설정</b><br/>Spotify OAuth 연동/해제"]
+        SET["<b>SET 설정</b><br/>음악 앱 선택 · Spotify OAuth 연동/해제"]
     end
 
     subgraph 전역공통["⚙️ 전역 공통"]
@@ -38,15 +38,16 @@ flowchart TD
 
 | 접두어 | 도메인명 | 대상 모듈 | 정책 수 | 핵심 기능 요약 | 도메인 가이드 (Hub) |
 | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`ARC`** | **보관함** (Archive) | `Features/Archive` | **18건** | SwiftData 영구 저장, 4대 스마트 폴더, 커스텀 태그, 원터치 보관, Local-First 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
-| **`SRC`** | **트랙 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, Spotify→Last.fm 폴백, 무한스크롤 | [**SRC 가이드 ➔**](./SRC/README.md) |
-| **`CHT`** | **음원 차트** (Chart) | `Features/Chart` | **12건** | 포디움 시상대(1~3위), 배경 블러 크로스페이드, 딥링크 | [**CHT 가이드 ➔**](./CHT/README.md) |
-| **`WTR`** | **날씨 추천** (Weather) | `Features/WeatherRecommendation` | **11건** | GPS 날씨 조회, 8종 분류, 무드 태그 매핑, BFF 20곡 & Redis 30분 캐시, 감성 배경 | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **`COM`** | **전역 공통** (Common) | `Core` (Util, Infra), `MusicSearch-Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 토큰 자동갱신, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
-| **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 교체 기반 연쇄 유사 음악 탐색 캐러셀 | [**DIG 가이드 ➔**](./DIG/README.md) |
-| **`REC`** | **추천 엔진** (Recommendation) | `MusicSearch-Recommend`, `Features/Digging` | **1건** | 콘텐츠 기반 추천(코사인 유사도 & 신선도 감쇄), Gemini AI 무드 증폭, 무중단 폴백 | [**REC 가이드 ➔**](./REC/README.md) |
-| **`SET`** | **설정** (Settings) | `Features/Settings` | **1건** | Spotify OAuth 계정 연동 및 즉시 연동 해제 | [**SET 가이드 ➔**](./SET/README.md) |
-| **총계** | | | **66건** | 전수 표준화 및 신규 기능 정책 수립 완료 | |
+| **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **19건** | 곡·앨범 연결 아카이빙, 기준점(Anchor), 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
+| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **2건** | EverySound식 2D 공간 타이포그래피 장르 맵(3단계 위계), 세부장르 크레이트 30초 청음·편입 | [**MAP 가이드 ➔**](./MAP/README.md) |
+| **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
+| **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, 검색 폴백, 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
+| **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
+| **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 기반 연쇄 탐색 (`MAP` 크레이트 통합 대상) | [**DIG 가이드 ➔**](./DIG/README.md) |
+| **`SET`** | **설정** (Settings) | `Features/Settings` | **2건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
+| **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
+| **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
+| **총계** | | | **활성 47건 / 폐기 23건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -94,14 +95,14 @@ flowchart TD
 - [**WTR-001**](./WTR/WTR-001-location-permission-handling.md): 위치 권한 요청 및 비동기 상태 판정 (10초 타임아웃)
 - [**WTR-002**](./WTR/WTR-002-location-failure-no-fallback.md): 위치 정보 실패 시 Fallback 부재
 - [**WTR-003**](./WTR/WTR-003-weather-condition-and-temperature.md): OpenWeatherMap 8종 날씨 분류 및 온도 정수 표기
-- [**WTR-004**](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md): 날씨 상태별 음악 무드 태그 무작위 매핑
+- [**WTR-004**](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md): 날씨 상태별 무드 결정 (상태·기온·시간대 규칙 표)
 - [**WTR-005**](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md): BFF 단일 엔드포인트를 통한 추천 트랙 수신 (20곡 정제)
 - [**WTR-006**](./WTR/WTR-006-cache-policy-and-no-auto-refresh.md): 서버 Redis 캐시(TTL 30분), GPS 격자화 및 갱신 주기
 - [**WTR-007**](./WTR/WTR-007-error-handling-no-fallback-curation.md): 에러 발생 시 사용자 안내 및 대체 추천 부재
 - [**WTR-008**](./WTR/WTR-008-background-gradient-and-symbol-effects.md): 날씨 상태별 배경 그라데이션 및 심볼 이펙트
 - [**WTR-009**](./WTR/WTR-009-unused-ui-components-cleanup.md): 미사용 UI 컴포넌트 잔재 정리
-- [**WTR-010**](./WTR/WTR-010-lastfm-track-normalization-and-identity.md): Last.fm 수신 곡 정제 및 식별자 규칙 (결정적 id, 중복 제거, 0곡 실패)
-- [**WTR-011**](./WTR/WTR-011-spotify-metadata-enrichment.md): Spotify 메타데이터 보강 규칙 (가수 일치 검증, 보강 단계 3초 상한)
+- [**WTR-010**](./WTR/WTR-010-lastfm-track-normalization-and-identity.md): 추천 곡 식별자 규칙 (ISRC 우선 id, 정규화 키, 0곡 실패)
+- [**WTR-011**](./WTR/WTR-011-spotify-metadata-enrichment.md): 곡 이미지·링크 보강 (고른 앱 기준, Spotify 첫 결과 채택, 보강 단계 3초 상한)
 
 ### 📌 보관함 (`ARC`)
 - [**ARC-001**](./ARC/ARC-001-new-track-input-validation.md): 보관함 신규 트랙 필수 입력값 및 유효성 검증 (메모 500자, 이미지 5MB)
@@ -122,16 +123,22 @@ flowchart TD
 - [**ARC-016**](./ARC/ARC-016-no-collision-one-touch-bookmark.md): 전역 무충돌 원터치 보관 제스처 및 시간차 온보딩 정책 (0.35s 더블탭, 좌측 스와이프)
 - [**ARC-017**](./ARC/ARC-017-custom-tagging-system.md): 자유 커스텀 태그 시스템 및 스마트 폴더 연계 정책 (무제한 해시태그, 가로 태그 바, FolderType.custom)
 - [**ARC-018**](./ARC/ARC-018-archive-client-server-sync.md): 보관함 클라이언트-서버 동기화 (Local-First, LWW 충돌 해결, Soft Delete)
+- [**ARC-019**](./ARC/ARC-019-album-track-archive-and-anchor.md): 앨범-트랙 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 직접 심기
+
+### 📌 취향 지도 (`MAP`)
+- [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)
+- [**MAP-002**](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md): 세부장르 크레이트(Crate) 30초 청음(`COM-009`), 외부 앱 연결(`SET-002`) 및 아카이브 편입
 
 ### 📌 음악 디깅 (`DIG`)
 - [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): 시드 트랙 기반 연쇄 유사 음악 탐색
 - [**DIG-002**](./DIG/DIG-002-digging-ui-texts-and-errors.md): 디깅 화면 안내 및 에러 문구 규정
 
 ### 📌 추천 엔진 (`REC`)
-- [**REC-001**](./REC/REC-001-recommendation-engine.md): 자체 음악 추천 알고리즘 및 무중단 폴백 정책 (코사인 유사도, Novelty 감쇄, Gemini 무드 증폭)
+- [**REC-001**](./REC/REC-001-recommendation-engine.md): 자체 음악 추천 엔진 (백엔드 내장, 곡 메타데이터, 장르·무드 코사인, Novelty 감쇄, 폴백 없음)
 
 ### 📌 설정 (`SET`)
 - [**SET-001**](./SET/SET-001-spotify-account-connection.md): Spotify 계정 연동 및 연동 해제 동작
+- [**SET-002**](./SET/SET-002-music-app-selection.md): 곡을 열 음악 앱 선택
 
 ---
 

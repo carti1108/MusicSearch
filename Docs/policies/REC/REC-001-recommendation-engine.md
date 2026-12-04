@@ -1,45 +1,65 @@
-# [REC-001] 자체 음악 추천 알고리즘 및 무중단 폴백 정책
+# [REC-001] 자체 순수 장르 그래프 · 2D 좌표 · 크레이트 엔진 (백엔드 내장)
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 음악 디깅(시드 곡 연쇄 탐색), 날씨 추천(상황별 큐레이션) | `Features/Digging`, `Features/Weather`, `Core/Recommendation` | 2026-10-22 |
+| `확정 (개정)` | 2D 장르 맵(`GET /api/v1/genres/map`), 세부장르 크레이트(`GET /api/v1/genres/{id}/crate`), 세부장르 제안(`POST /api/v1/genres/suggest`), 시드 디깅 | `Back` (`:domain` 장르 그래프·좌표 엔진, `:infrastructure` 카탈로그·사전 어댑터) | 2026-12-03 |
 
 ---
 
 ## 1. 정책 개요
-현재 글로벌 인기도 위주의 Last.fm API 의존성과 Spotify 추천 API 폐기에 대응하여, 사용자의 취향과 상황(날씨, 시간대, 감성)에 부합하는 정교한 세부 장르(Sub-genre) 및 무드(Mood) 기반의 **독자적인 콘텐츠 기반 추천 알고리즘 규칙**과 **로컬 서버 미구동 시의 투명한 무중단 Fallback 규격**을 정의합니다.
+주관적 감정 무드(`weather-mood.json`, `genre-mood.json`)와 날씨 추천을 전면 제거하고, **백엔드에 내장된 다계층 장르 그래프 + 아티스트 공출현·연결망 + iTunes 수집 카탈로그**만으로 2D 공간 장르 맵 좌표, 인접 세부장르 관계, 세부장르별 대표 크레이트(앨범·트랙)를 계산합니다. Last.fm과 외부 LLM은 쓰지 않습니다.
 
 ---
 
-## 2. 추천 알고리즘 상세 규칙 (Algorithm Rules)
+## 2. 엔진 상세 규칙
 
-| 규격 ID | 규칙 항목 | 세부 로직 및 계산 공식 | 목적 및 기대 효과 |
+| 규격 ID | 규칙 항목 | 세부 로직 | 목적 |
 | :--- | :--- | :--- | :--- |
-| **[REC-001-A]** | **다차원 태그 유사도 우선** | 단순 대분류 장르가 아닌 세부 장르(Sub-genre) 및 분위기(Mood) 태그 벡터의 **코사인 유사도(Cosine Similarity)**를 기준으로 추천 후보군을 1차 정렬 | 장르 불일치 및 엉뚱한 곡 추천 방지 |
-| **[REC-001-B]** | **신선도 보정 (Novelty Scoring)** | 최상위 인기곡들의 결과 독식을 방지하고 디깅의 묘미를 살리기 위해 정규화된 인기도에 감쇄 가중치($\lambda = 0.35$)를 적용하여 재랭킹:<br/>$$\text{FinalScore} = \text{CosineSim} \times (1 - \lambda \times \text{NormalizedPopularity})$$ | 항상 같은 차트곡만 추천되는 피로도 해소, 숨겨진 명곡 발굴 |
-| **[REC-001-C]** | **날씨 문맥 매핑 (Prompt-to-Tags)** | 날씨 상태(비, 맑음, 눈 등), 기온, 시간대(새벽, 노을, 야간 등) 정보를 Gemini Flash Free API로 전달하여 3~5개의 정밀 무드/장르 태그 세트로 증폭하여 추천 쿼리로 주입 | 날씨 상황과 곡 분위기 간의 정밀한 감성 싱크 |
+| **[REC-001-A]** | **순수 다계층 장르 그래프 (무드 제거)** | `genre-taxonomy.json`은 대분류(`categoryId`)·계보/뿌리(`parentIds`)·명시적 인접/융합(`relatedIds`)을 갖는 유향·무향 그래프로 정의한다. 감정 무드(`genre-mood.json`, `weather-mood.json`) 벡터는 사용하지 않는다 | 주관적 감정 분류를 배제하고 음악적 계통과 장르 계보의 해상도를 극대화 |
+| **[REC-001-B]** | **세부장르 간 유사도 & 2D 좌표 산출** | 두 세부장르 간 유사도는 **장르 그래프 거리(계층·파생·융합)** 와 **`seed-artists.json` 아티스트 공출현(Co-occurrence) · `related` 연결망**의 가중 합으로 계산한다. 서버 기동 시 차원 축소(MDS/PCA)로 각 세부장르의 정규화 2D 좌표 `(x, y)`와 상위 인접 세부장르(`neighborIds`)를 산출해 메모리에 캐싱한다 | 수동 좌표 입력 없이 EverySound식 2D 공간 배치를 자동·결정적으로 생성 |
+| **[REC-001-C]** | **날씨 · 무드 규칙 폐기** | 날씨 추천(`GET /api/v1/curation/weather`)과 무드 규칙 표는 **2026-12-03 폐기** ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | 상황별 딸깍 추천 제거 |
+| **[REC-001-D]** | **크레이트 선택과 다양성** | 특정 세부장르 크레이트(`GET /api/v1/genres/{genreId}/crate`) 조회 시, 해당 세부장르에 속한 카탈로그 곡·앨범을 인기도 감쇄($\lambda=0.35$, 12주 Apple 차트 + 차트 밖 iTunes 순서 0.6~0.1)로 점수화해 **한 아티스트 최대 2곡**, 최대 **20건** 응답. 0건이면 `TRACKS_UNAVAILABLE` | 특정 씬의 대표작과 깊이 있는 숨은 작품을 균형 있게 청음 |
+| **[REC-001-E]** | **세부장르 자동 제안 (`suggest`)** | `POST /api/v1/genres/suggest`는 ① 카탈로그 일치 곡/앨범의 장르 → ② 장르 직접 지정 표(`track-genres.json`) → ③ 가수 사전(`seed-artists.json`)의 `genres` → ④ iTunes Search 실시간 장르 조회(재시도 없음) 순서로 세부장르 ID 목록을 제안한다 | 아카이브 기록 시 초기 분류 마찰을 줄이되 최종 확정권은 사용자에게 부여 |
+| **[REC-001-F]** | **곡 식별자 및 앱별 보강 계승** | 곡 식별자(ISRC 우선, 정규화 키)와 고른 음악 앱(`SET-002`) 기준 링크·선택적 이미지 보강은 폐기된 `WTR-010`·`WTR-011`의 규칙을 그대로 계승한다 | 기존 iTunes·Spotify 링크/이미지 인프라 무중단 재사용 |
+
+수치($\lambda=0.35$, 아티스트당 2곡, 최대 20건, 차트 밖 인기도 0.6~0.1)는 서버 설정값이며 위가 기본값입니다.
 
 ---
 
-## 3. 예외 및 무중단 시스템 폴백 규칙 (Fallback Policy)
+## 3. 카탈로그 규칙
 
-* **[REC-001-D] 무중단 클라이언트 투명 폴백**:
-  1. iOS 클라이언트는 디깅 또는 날씨 추천 요청 시 로컬 추천 백엔드(`POST http://localhost:8000/api/recommend`)를 우선 호출합니다.
-  2. 호출 타임아웃은 **최대 1.5초**로 제한합니다.
-  3. 로컬 서버 프로세스가 실행 중이지 않거나(Connection Refused), 1.5초 타임아웃 초과 또는 5xx 오류 발생 시:
-     - 사용자에게 일체의 에러 팝업, 경고창, 실패 토스트를 노출하지 않습니다.
-     - 클라이언트는 즉시 **기존 Last.fm API 직접 호출로 투명하게 Fallback**하여 결과를 정상 렌더링합니다.
-     - 사용자는 로컬 서버 구동 여부와 무관하게 끊김 없는 추천 서비스를 경험합니다.
+| 항목 | 규칙 |
+| :--- | :--- |
+| **수집원** | Apple Music 차트 RSS(인기도용, 국가 기본 `us, gb, jp, kr`) + **iTunes Search**: 가수 사전의 가수마다 사전에 적은 스토어(`us`/`jp`)에서 가수명으로 검색(`attribute=artistTerm`), **가수당 기본 30곡**. Discogs 덤프와 MusicBrainz는 쓰지 않는다 ([ADR-0012](../../adr/ADR-0012-itunes-catalog-and-curated-music-dictionary.md)) |
+| **선택 기준** | 가수 사전(`seed-artists.json`)에 있는 가수의 곡 중 **가수 이름이 일치하는 곡**(정규화 키 기준, 별칭 인정, `feat.` 표기 무시). 곡이 아닌 제목(`Bonus Tracks` 같은 보너스 묶음·자리 표시, `Disc 1`·`Side A` 같은 디스크·면 머리, `Intro`·`Outro`·`Interlude`·`Skit`뿐인 트랙, 팬미팅·인터뷰·메이킹·코멘터리 같은 영상 부록 제목)은 제외. 라이브·리믹스·리마스터는 제외하지 않고 같은 곡으로 합친다. 기준은 교체 가능한 규칙으로 둔다 |
+| **구성** | 1차 약 300명(핵심 5개 씬) × 30곡(약 9천 곡)으로 적재·측정한 뒤 약 1,000명(15개 씬, 약 3만 곡)으로 넓힌다. **해외곡 70% 이상**은 가수 사전 비율로 보장. 국내곡이 부족해도 해외곡은 반드시 있어야 함. 넓힐 때는 가수를 추가한다 |
+| **장르** | ① 장르 직접 지정 표 → 없으면 ② **가수 사전의 `genres + vibes`와 iTunes 곡 장르(`primaryGenreName`, 소문자)의 합집합**. 장르를 외부에서 받지 않고 우리가 직접 정하므로 **가수 장르를 그 가수 곡의 기본값으로 쓴다.** 곡마다 다르면 ①로 덮어쓴다. 세부장르의 대분류는 장르 분류 표(`genre-taxonomy.json`)의 수동 매핑으로 정함 |
+| **장르 직접 지정** | `track-genres.json`에 `곡명\|아티스트` → 장르 목록을 적으면 다른 출처보다 우선하고, **카탈로그에 없는 곡이면 새 곡으로 추가**한다. 곡명 표기 차이(feat., 괄호, 대소문자)는 정규화 키([WTR-010](../WTR/WTR-010-lastfm-track-normalization-and-identity.md))로 맞춤. 다음 수집 또는 서버 재시작 때 반영 |
+| **가수 사전** | `seed-artists.json`의 각 가수는 `name, aliases, store, genres, vibes, related`를 가진다. `store`는 `us`·`jp` 중 하나(iTunes Search `kr` 스토어는 곡 검색이 0건이라 한국 가수도 `us`에서 한글 이름으로 검색, 2026-10-27 확인), `genres`·`vibes`는 장르 분류 표에 있는 값, `related`는 사전에 있는 가수, 이름·별칭 중복 없음. **하나라도 어기면 서버 기동 실패**. 사람이 검토해 넣는다 |
+| **같은 곡 판정** | ISRC가 있으면 ISRC, 없으면 정규화 키 ([WTR-010](../WTR/WTR-010-lastfm-track-normalization-and-identity.md)). 가장 이른 발매일을 남긴다. **표시 제목은 가장 깔끔한 제목**: 괄호·` - ` 꼬리가 없는 제목 → 더 많이 받은 제목 → 더 짧은 제목 순 |
+| **수집 주기** | **수동이 기본**: 기동 시 자동 수집(`on-startup`)과 주간 자동 수집(`cron`)은 **기본 꺼짐**이며 설정으로 켤 수 있다. 수집은 동시에 하나만 실행 |
+| **구조** | 수집원, 가수 사전, 카탈로그 저장소는 각각 교체 가능한 구현체로 둔다. 추천 엔진과 수집 흐름은 특정 저장소·수집원 형식을 모른다 |
+| **수집 중 응답** | 기존 카탈로그로 응답. 수집이 끝나면 새 카탈로그로 한 번에 교체 |
+| **부분 실패** | 수집원 하나, 가수 하나의 검색이 실패해도 나머지 곡은 저장 |
+| **외부 호출 제한** | iTunes 분당 약 20회(호출 간격 3초) |
+| **저장 금지** | Spotify 메타데이터는 카탈로그에 저장하지 않음(약관). 앨범 아트 보강은 응답 시점에만 ([WTR-011](../WTR/WTR-011-spotify-metadata-enrichment.md)). 오디오(미리듣기 음원)는 받지도 저장하지도 않음 |
 
 ---
 
 ## 4. 예외 및 연관 정책
-- **시드 곡 메타데이터 부재**: 입력된 시드 곡이 로컬 메타데이터 DB에 존재하지 않을 경우, 시드 아티스트의 상위 무드 태그를 대신 추출하여 유사도를 계산합니다.
+- **카탈로그가 비어 있음**(첫 기동 직후 등): 추천은 실패하고 `TRACKS_UNAVAILABLE`(502)로 응답합니다. 대체 추천은 없습니다. ([WTR-007](../WTR/WTR-007-error-handling-no-fallback-curation.md), [COM-008](../COM/COM-008-bff-api-error-response.md))
+- **디깅 시드 곡명·아티스트가 공백**: `INVALID_REQUEST`(400).
+- **폴백 없음**: 추천 실패 시 Last.fm이나 다른 소스로 대체하지 않습니다. (이전 REC-001-D 1.5초 Last.fm 폴백은 폐기)
+- **범위 밖**: 오디오 분석, 사용자 개인화(보관함 기반 선호 벡터), iOS 디깅 화면의 호출 전환(#7).
 - **연관 정책 / 안건**:
-  - [ARC-017: 자유 커스텀 태그 시스템](../ARC/ARC-017-custom-tagging-system.md) (유저 커스텀 태그를 추천 시드로 활용)
-  - [ARC-018: 보관함 클라이언트-서버 동기화](../ARC/ARC-018-archive-client-server-sync.md) (보관함 데이터를 추천 엔진의 사용자 선호 벡터로 연동)
-  - [WTR-004: 날씨-무드 태그 매핑](../WTR/WTR-004-weather-to-mood-tag-random-mapping.md) (Gemini AI 무드 생성으로 고도화)
-  - [ADR-0003: 자체 추천 엔진 및 로컬 백엔드/Gemini 채택](../../adr/ADR-0003-custom-recommendation-engine.md)
+  - [WTR-004: 날씨 무드 결정](../WTR/WTR-004-weather-to-mood-tag-random-mapping.md)
+  - [WTR-005: BFF 단일 엔드포인트 수신](../WTR/WTR-005-track-fetch-and-metadata-enrichment.md)
+  - [WTR-006: 서버 캐시 (날씨·디깅)](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)
+  - [WTR-010: 추천 곡 식별자 규칙](../WTR/WTR-010-lastfm-track-normalization-and-identity.md)
+  - [DIG-001: 시드 기반 연쇄 디깅](../DIG/DIG-001-seed-based-recursive-digging.md)
+  - [ADR-0010: 백엔드 내장 메타데이터 추천 엔진](../../adr/ADR-0010-in-backend-metadata-recommendation-engine.md)
+  - [ADR-0011: 카탈로그 초기 구축을 Discogs 덤프 일괄 적재로](../../adr/ADR-0011-discogs-dump-catalog-import.md) (대체됨)
+  - [ADR-0012: iTunes 수집과 직접 만든 음악 사전](../../adr/ADR-0012-itunes-catalog-and-curated-music-dictionary.md)
 
 ---
 
@@ -47,44 +67,46 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- Backend (FastAPI): `MusicSearch-Recommend/app/services/recommend_service.py` (코사인 유사도 & 신선도 계산)
-- Backend (FastAPI): `MusicSearch-Recommend/app/services/gemini_service.py` (날씨/문맥 무드 증폭)
-- Backend (FastAPI): `MusicSearch-Recommend/app/db/sqlite.py` (음원 메타데이터 SQLite DB)
-- iOS: `MusicSearch/Features/MusicDigging/Shared/Data/Sources/DiggingRepositoryImpl.swift` (1.5s 타임아웃 & Last.fm 무중단 Fallback)
-- iOS: `MusicSearch/Features/WeatherRecommendation/Shared/Data/Sources/WeatherRecommendationRepositoryImpl.swift`
+- 엔진: `Back/domain/.../recommendation/` (`TrackVectorizer`, `CatalogSnapshot`, `NoveltyDecayScoring`, `TrackSelector`, `CatalogWeatherRecommender`, `CatalogSimilarTrackRecommender`)
+- 카탈로그: `Back/domain/.../catalog/` (`RefreshCatalogUseCase`, `TrackTitleRules`, `CatalogSnapshotReloader`, `GenreOverrides`), 가수 사전 `Back/domain/.../recommendation/ArtistProfileRegistry.kt`
+- 어댑터: `Back/infrastructure/.../catalog/SqliteTrackCatalog.kt`, `table/`, `apple/` / 조립: `Back/app/.../config/RecommendationConfiguration.kt`, `CatalogRefreshScheduler.kt`
+- 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json`, `genre-mood.json`, `weather-mood.json`, `seed-artists.json`, `track-genres.json`
 
-### 추천 파이프라인 흐름도
+### 주요 값 및 원문 표현식
+- `λ 0.35, 후보 100곡(가수당 5곡까지), 아티스트당 2곡, 결과 20곡, iTunes 가수당 30곡·호출 간격 3초, 세부장르 1.0 / 대분류 0.5 / vibe 1.0, 디깅 0.55 장르·결 / 0.25 무드 / 0.20 연결망, 연결망 1.0·0.4·0.5, 차트 밖 인기도 0.6~0.1, 인기도 12주·주당 ×0.85, 차트 국가 us·gb·jp·kr`
+
+### 검증 방법
+- domain: `SparseVectorTests`, `TrackVectorizerTests`, `TrackSelectorTests`, `CatalogWeatherRecommenderTests`, `CatalogSimilarTrackRecommenderTests`, `RefreshCatalogUseCaseTests`, `ArtistProfileRegistryTests`, `TrackTitleRulesTests`
+- infrastructure: `ITunesArtistTrackSourceTests`, `SqliteTrackCatalogTests`, `TableAdaptersTests`, `FileGenreOverridesTests` / app: `RecommendationWiringTests`, `DefaultRecommenderWiringTests`, 가수 사전 검증 테스트
+- 실측: iTunes 1차 적재 후 기록 (이전 Discogs 실측 2026-10-26: 6.9만 곡, 캐시 미스 0.8~1.8초)
+
+### 비고
+- `무드 차원과 표 내용, 시드 아티스트 목록은 설계자 초안을 사용자가 검토한 뒤 확정`
+- `장르가 빈 곡 찾기: sqlite3 ~/.musicsearch/catalog.db "SELECT title, artist FROM tracks WHERE genres_json = '[]'" → 결과를 track-genres.json에 "곡명|아티스트": [장르] 로 추가`
+
+### 추천 흐름
 ```mermaid
 flowchart LR
-    A[입력: 시드 곡 / 날씨] --> B{AI 무드 확장 필요?}
-    B -- 날씨/복합문맥 --> C[Gemini Flash Free API<br/>무드 태그 생성]
-    B -- 시드 곡 --> D[트랙 태그 벡터 추출]
-    C --> E[SQLite 로컬 메타데이터 DB]
-    D --> E
-    E --> F[코사인 유사도 계산]
-    F --> G[인기도 감쇄 재랭킹]
-    G --> H[최종 추천 목록 반환]
+    W[날씨 + 시각] --> WM[무드 규칙 표<br/>REC-001-C]
+    S[시드 곡] --> SR[시드 해석<br/>REC-001-F]
+    WM --> SIM[카탈로그 곡과 코사인 유사도<br/>REC-001-A / E]
+    SR --> SIM
+    SIM --> SC[신선도 보정<br/>REC-001-B]
+    SC --> SEL[상위 100곡 가중 무작위<br/>후보는 가수당 5곡 · 결과는 아티스트당 2곡 · 20곡<br/>REC-001-D]
 ```
 
-### 무중단 클라이언트 폴백 시퀀스
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as 사용자
-    participant iOS as iOS 앱 (MusicSearch)
-    participant Back as 로컬 추천 서버 (FastAPI)
-    participant LFM as Last.fm API
-
-    User->>iOS: 음악 디깅 / 날씨 추천 요청
-    iOS->>Back: POST /api/recommend (Timeout: 1.5s)
-    alt 로컬 서버 정상 응답
-        Back-->>iOS: REC-001 기반 정밀 추천 목록 반환
-        iOS-->>User: 신선한 추천 결과 렌더링
-    else 로컬 서버 미구동 또는 타임아웃 (1.5s)
-        Back--xiOS: 연결 실패 / 타임아웃
-        iOS->>LFM: [Fallback] Last.fm API 직접 호출
-        LFM-->>iOS: 기존 추천 목록 반환
-        iOS-->>User: Fallback 결과 렌더링 (중단/에러 없음)
-    end
-```
+### 변경 이력
+- `2026-12-03 개정: 날씨·무드 규칙(weather-mood, genre-mood) 전면 제거, 순수 다계층 장르 그래프 + 아티스트 공출현 기반 2D 좌표 산출·세부장르 크레이트·자동 제안 엔진으로 전환 (ADR-0014)`
+- `2026-10-27 후보 100곡을 모을 때 가수당 5곡까지(가수당 30곡 수집 뒤 디깅이 10~14곡에 그침), 가수 사전 스토어에서 kr 제외(iTunes 곡 검색 0건)`
+- `2026-10-27 Discogs 덤프·MusicBrainz 폐기 → iTunes 스토어별 수집(가수당 30곡) + 가수 사전(genres·vibes·related). 가수 장르를 곡 기본 장르로 허용(직접 정하므로), vibe 태그, 디깅에 연결망 점수(0.55/0.25/0.20), 시드 해석에 가수 사전·iTunes 실시간 조회, 차트 밖 인기도는 iTunes 순서, 기온 4구간·음수 가중치·0 클램프 (ADR-0012)`
+- `2026-10-22 신설 (FastAPI 로컬 서버, Gemini 무드 증폭, 1.5초 Last.fm 폴백)`
+- `2026-10-25 전면 개정: 백엔드(Kotlin) 내장 엔진, 곡 메타데이터만 사용, 날씨 무드는 규칙 표, Last.fm 폴백 폐기, 다양성 선택·시드 해석·카탈로그 규칙 추가 (ADR-0010, #14)`
+- `2026-10-26 시뮬 확인(이미지 누락) 후속: 영상 전용·비음악·시험용 발매 제외, 정식 유통 흔적 없는 곡·데모 전용 곡 제외, 영상 부록 제목 제외, 표시 제목은 가장 깔끔한 제목 (계획 2026-10-26-sim-findings-refactor-plan.md)`
+- `2026-10-26 곡이 아닌 제목(보너스 묶음, 디스크·면 머리, Intro·Outro·Interlude·Skit) 제외 (재적재 결과 6.9만 곡 중 478곡)`
+- `2026-10-26 Discogs 선택 기준에 공식 발매만·아티스트당 상위 100곡(실린 발매 수 순) 추가, 실린 발매 수를 인기도로 (전체 적재 실측: 81만 곡 중 클래식 작곡가 37%, 응답 1.7~3초)`
+- `2026-10-26 Discogs 동명이인: 구분 번호까지 비교, 번호가 붙은 아티스트는 시드에 번호를 적었을 때만 채택 (빠른 확인에서 Air (2)·Phoenix (8) 등 오탐 확인)`
+- `2026-10-26 카탈로그 기본 수집원을 Discogs 덤프 일괄 적재(시드 아티스트 기준, 수동, 빠른 확인 모드)로 바꾸고 기존 API 수집은 보조·수동으로, 직접 지정 표로 새 곡 추가 허용 (ADR-0011)`
+- `2026-10-26 초기 카탈로그를 약 5만 곡 → 약 8천 곡(iTunes 아티스트당 50곡 → 10곡)으로 줄임. 초기 적재 약 2일 → 약 10시간, 확인 뒤 확장`
+- `2026-10-26 장르 출처에서 아티스트 장르 제거, 장르 직접 지정 표 추가, 대분류는 수동 매핑으로(MusicBrainz 상하위 관계 없음), 시드 해석을 곡 장르 실시간 조회(재시도 없음)로 (#14)`
+- `2026-10-26 #14 전환 완료: 근거 코드·검증 칸을 실제 파일로, 전환 후 적용 비고 삭제`
 </details>

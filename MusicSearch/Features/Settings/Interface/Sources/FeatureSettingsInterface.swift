@@ -5,7 +5,7 @@
 //  Created by Kiseok on 6/17/26.
 //
 
-import MicroRIBs
+import CartiRIBsConcurrency
 
 @MainActor
 public protocol SettingsBuildable: Buildable {

@@ -3,6 +3,8 @@ package com.musicsearch.back.api.error
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.curation.InvalidCoordinateException
+import com.musicsearch.back.domain.recommendation.InvalidSeedException
+import com.musicsearch.back.domain.track.InvalidMusicAppException
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -28,7 +30,12 @@ class ApiExceptionHandler {
     fun invalidCoordinate(e: InvalidCoordinateException): ResponseEntity<ErrorBody> =
         respond(ApiError.INVALID_COORDINATE)
 
-    @ExceptionHandler(MissingServletRequestParameterException::class, MethodArgumentTypeMismatchException::class)
+    @ExceptionHandler(
+        MissingServletRequestParameterException::class,
+        MethodArgumentTypeMismatchException::class,
+        InvalidSeedException::class,
+        InvalidMusicAppException::class,
+    )
     fun invalidRequest(e: Exception): ResponseEntity<ErrorBody> = respond(ApiError.INVALID_REQUEST)
 
     @ExceptionHandler(

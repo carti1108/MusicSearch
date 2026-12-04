@@ -2,7 +2,9 @@ package com.musicsearch.back.domain.curation
 
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import com.musicsearch.back.domain.track.TrackRecommender
 import com.musicsearch.back.domain.weather.Weather
@@ -22,10 +24,10 @@ class CurateMusicForWeatherUseCaseTests {
     private val enricher = FakeEnricher(EnrichMode.ALL)
     private val cache = InMemoryCache()
 
-    private fun useCase() = CurateMusicForWeatherUseCase(weatherRepository, recommender, enricher, cache)
+    private fun useCase() = CurateMusicForWeatherUseCase(weatherRepository, recommender, TrackEnrichment(listOf(enricher)), cache)
 
     @Test
-    fun `캐시에 없으면 격자 좌표로 날씨를 받고 20곡을 추천받아 보강한 뒤 30분 저장한다`() {
+    fun `캐시에 없으면 격자 좌표로 날씨를 받고 20곡을 추천받아 보강한 뒤 앱 기준으로 30분 저장한다`() {
         val result = useCase().execute(37.5665, 126.978)
 
         assertEquals(listOf(37.57 to 126.98), weatherRepository.calls)
@@ -35,6 +37,7 @@ class CurateMusicForWeatherUseCaseTests {
 
         val saved = cache.saved.single()
         assertEquals("37.57:126.98", saved.coordinate.cacheKey())
+        assertEquals(MusicApp.SPOTIFY, saved.app)
         assertEquals(result, saved.curation)
         assertEquals(Duration.ofMinutes(30), saved.ttl)
     }
@@ -42,7 +45,7 @@ class CurateMusicForWeatherUseCaseTests {
     @Test
     fun `캐시에 있으면 외부 호출 없이 그대로 돌려준다`() {
         val cached = WeatherCuration(weather, listOf(track("Cached")))
-        cache.preload(GridCoordinate.of(37.57, 126.98), cached)
+        cache.preload(GridCoordinate.of(37.57, 126.98), MusicApp.SPOTIFY, cached)
 
         val result = useCase().execute(37.5665, 126.978)
 
@@ -62,7 +65,7 @@ class CurateMusicForWeatherUseCaseTests {
 
     @Test
     fun `곡 추천이 실패하면 예외가 그대로 올라가고 저장하지 않는다`() {
-        recommender.failure = SourceUnavailableException(SourceKind.TRACKS, "lastfm", "정제 후 0곡")
+        recommender.failure = SourceUnavailableException(SourceKind.TRACKS, "catalog-weather", "날씨 무드에 맞는 곡 없음")
 
         assertFailsWith<SourceUnavailableException> { useCase().execute(37.5665, 126.978) }
         assertTrue(cache.saved.isEmpty())
@@ -78,12 +81,42 @@ class CurateMusicForWeatherUseCaseTests {
     }
 
     @Test
-    fun `일부만 보강돼도 30분 저장한다`() {
+    fun `일부만 보강돼도 곡을 빼지 않고 못 찾은 곡에는 검색 링크를 붙여 30분 저장한다`() {
         enricher.mode = EnrichMode.FIRST_ONLY
 
-        useCase().execute(37.5665, 126.978)
+        val result = useCase().execute(37.5665, 126.978)
 
+        assertEquals(listOf("A", "B"), result.tracks.map { it.title }) // 이미지 출처가 곡을 좌우하지 않는다 (WTR-011)
+        assertEquals(listOf(TrackLink.Kind.TRACK, TrackLink.Kind.SEARCH), result.tracks.map { it.link?.kind })
         assertEquals(Duration.ofMinutes(30), cache.saved.single().ttl)
+    }
+
+    @Test
+    fun `어댑터가 없는 앱은 보강 없이 검색 링크만 붙이고 30분 저장한다`() {
+        val result = useCase().execute(37.5665, 126.978, MusicApp.APPLE_MUSIC)
+
+        assertTrue(result.tracks.all { it.thumbnailUrl == null && it.link?.app == MusicApp.APPLE_MUSIC })
+        assertTrue(result.tracks.all { it.link?.kind == TrackLink.Kind.SEARCH })
+        assertEquals(MusicApp.APPLE_MUSIC, cache.saved.single().app)
+        assertEquals(Duration.ofMinutes(30), cache.saved.single().ttl)
+    }
+
+    @Test
+    fun `같은 격자라도 앱이 다르면 캐시를 따로 쓴다`() {
+        useCase().execute(37.5665, 126.978, MusicApp.SPOTIFY)
+        useCase().execute(37.5665, 126.978, MusicApp.APPLE_MUSIC)
+        useCase().execute(37.5665, 126.978, MusicApp.SPOTIFY)
+
+        assertEquals(2, weatherRepository.calls.size)
+    }
+
+    @Test
+    fun `한 곡도 보강되지 않으면 원본을 그대로 응답한다`() {
+        enricher.mode = EnrichMode.NONE
+
+        val result = useCase().execute(37.5665, 126.978)
+
+        assertEquals(listOf("A", "B"), result.tracks.map { it.title })
     }
 
     @Test
@@ -122,35 +155,41 @@ class CurateMusicForWeatherUseCaseTests {
     private enum class EnrichMode { ALL, FIRST_ONLY, NONE }
 
     private class FakeEnricher(var mode: EnrichMode) : TrackMetadataEnricher {
+        override val app = MusicApp.SPOTIFY
+
         override fun enrich(tracks: List<Track>): List<Track> = tracks.mapIndexed { index, track ->
             val shouldEnrich = when (mode) {
                 EnrichMode.ALL -> true
                 EnrichMode.FIRST_ONLY -> index == 0
                 EnrichMode.NONE -> false
             }
-            if (shouldEnrich) track.copy(thumbnailUrl = "thumb-${track.title}") else track
+            if (!shouldEnrich) {
+                track
+            } else {
+                track.copy(thumbnailUrl = "thumb-${track.title}", link = TrackLink(app, "https://s/${track.title}", TrackLink.Kind.TRACK))
+            }
         }
     }
 
     private class InMemoryCache : CurationCache {
-        data class Saved(val coordinate: GridCoordinate, val curation: WeatherCuration, val ttl: Duration)
+        data class Saved(val coordinate: GridCoordinate, val app: MusicApp, val curation: WeatherCuration, val ttl: Duration)
 
-        private val store = mutableMapOf<GridCoordinate, WeatherCuration>()
+        private val store = mutableMapOf<Pair<GridCoordinate, MusicApp>, WeatherCuration>()
         val saved = mutableListOf<Saved>()
         var getCalls = 0
 
-        fun preload(coordinate: GridCoordinate, curation: WeatherCuration) {
-            store[coordinate] = curation
+        fun preload(coordinate: GridCoordinate, app: MusicApp, curation: WeatherCuration) {
+            store[coordinate to app] = curation
         }
 
-        override fun get(coordinate: GridCoordinate): WeatherCuration? {
+        override fun get(coordinate: GridCoordinate, app: MusicApp): WeatherCuration? {
             getCalls++
-            return store[coordinate]
+            return store[coordinate to app]
         }
 
-        override fun put(coordinate: GridCoordinate, curation: WeatherCuration, ttl: Duration) {
-            saved += Saved(coordinate, curation, ttl)
-            store[coordinate] = curation
+        override fun put(coordinate: GridCoordinate, app: MusicApp, curation: WeatherCuration, ttl: Duration) {
+            saved += Saved(coordinate, app, curation, ttl)
+            store[coordinate to app] = curation
         }
     }
 }

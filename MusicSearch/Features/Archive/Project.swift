@@ -60,7 +60,7 @@ let project = Project(
                 .target(name: "FeatureArchiveFolderDetailInterface"),
                 .project(target: "FeatureSettingsInterface", path: .relativeToRoot("MusicSearch/Features/Settings")),
                 .project(target: "TrackSearchDomain", path: .relativeToRoot("MusicSearch/Features/TrackSearch")),
-                .external(name: "MicroRIBs"),
+                .external(name: "CartiRIBsConcurrency"),
                 .external(name: "ComposableArchitecture")
             ],
             implementationDependencies: [

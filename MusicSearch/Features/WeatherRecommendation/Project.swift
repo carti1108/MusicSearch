@@ -25,7 +25,7 @@ let project = Project(
             interfaceDependencies: [
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .target(name: "WeatherRecommendationDomain"),
-                .external(name: "MicroRIBs")
+                .external(name: "CartiRIBsConcurrency")
             ],
             implementationDependencies: [
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),

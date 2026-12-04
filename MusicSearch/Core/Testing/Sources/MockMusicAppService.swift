@@ -6,10 +6,12 @@ public final class MockMusicAppService: MusicAppService, @unchecked Sendable {
     public var fetchDeepLinkForArtistResult: URL?
     public var searchTracksResult: (tracks: [Track], totalResults: Int) = ([], 0)
     public var searchTracksError: Error?
+    public private(set) var fetchDeepLinkForTrackCallCount = 0
 
     public init() {}
 
     public func fetchDeepLink(for track: Track) async -> URL? {
+        fetchDeepLinkForTrackCallCount += 1
         return fetchDeepLinkForTrackResult
     }
 

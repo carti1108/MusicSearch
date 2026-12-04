@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-10-22 | 로컬 백엔드(Python FastAPI), `MusicSearch` (iOS) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [ARC-017](../policies/ARC/ARC-017-custom-tagging-system.md), [ARC-018](../policies/ARC/ARC-018-archive-client-server-sync.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md) |
+| `대체됨 (→ [ADR-0010](./ADR-0010-in-backend-metadata-recommendation-engine.md))` | 2026-10-22 | 로컬 백엔드(Python FastAPI), `MusicSearch` (iOS) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [ARC-017](../policies/ARC/ARC-017-custom-tagging-system.md), [ARC-018](../policies/ARC/ARC-018-archive-client-server-sync.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md) |
 
 ---
 

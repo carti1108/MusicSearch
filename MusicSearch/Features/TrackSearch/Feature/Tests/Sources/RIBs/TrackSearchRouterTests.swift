@@ -10,7 +10,7 @@ import MSDomain
 import Foundation
 import Testing
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 @testable import FeatureTrackSearch
 @testable import FeatureTrackSearchTesting
 import FeatureMusicDiggingTesting

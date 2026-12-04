@@ -63,13 +63,14 @@ let project = Project(
                 .project(target: "ChartData", path: .relativeToRoot("MusicSearch/Features/Chart")),
                 .project(target: "TrackSearchData", path: .relativeToRoot("MusicSearch/Features/TrackSearch")),
                 .project(target: "WeatherRecommendationData", path: .relativeToRoot("MusicSearch/Features/WeatherRecommendation")),
+                .project(target: "MusicDiggingData", path: .relativeToRoot("MusicSearch/Features/MusicDigging")),
                 .project(target: "ArchiveDomain", path: .relativeToRoot("MusicSearch/Features/Archive")),
                 .project(target: "ArchiveData", path: .relativeToRoot("MusicSearch/Features/Archive")),
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSUtil", path: .relativeToRoot("MusicSearch/Core")),
                 
                 .external(name: "NetworkLayer"),
-                .external(name: "MicroRIBs"),
+                .external(name: "CartiRIBsConcurrency"),
                 .external(name: "Kingfisher")
             ],
             settings: ProjectEnvironment.appSettings

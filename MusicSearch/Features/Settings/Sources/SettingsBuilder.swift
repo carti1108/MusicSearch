@@ -9,16 +9,17 @@ import Foundation
 import UIKit
 import SwiftUI
 import ComposableArchitecture
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureSettingsInterface
 import MSDomain
 
 @MainActor
-public protocol SettingsDependency: MicroRIBs.Dependency {
+public protocol SettingsDependency: CartiRIBsConcurrency.Dependency {
     var getMusicAccessTokenUseCase: GetMusicAccessTokenUseCase { get }
     var authorizeMusicUseCase: AuthorizeMusicUseCase { get }
     var disconnectMusicUseCase: DisconnectMusicUseCase { get }
     var fetchUserProfileUseCase: FetchUserProfileUseCase { get }
+    var musicAppPreferenceRepository: MusicAppPreferenceRepository { get }
 }
 
 final class SettingsComponent: Component<SettingsDependency> {
@@ -62,7 +63,8 @@ public final class SettingsBuilder: Builder<SettingsDependency>, SettingsBuildab
                 getMusicAccessTokenUseCase: component.dependency.getMusicAccessTokenUseCase,
                 authorizeMusicUseCase: component.dependency.authorizeMusicUseCase,
                 disconnectMusicUseCase: component.dependency.disconnectMusicUseCase,
-                fetchUserProfileUseCase: component.dependency.fetchUserProfileUseCase
+                fetchUserProfileUseCase: component.dependency.fetchUserProfileUseCase,
+                musicAppPreferenceRepository: component.dependency.musicAppPreferenceRepository
             )
         }
 

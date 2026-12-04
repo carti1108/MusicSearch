@@ -33,7 +33,13 @@ data class TrackResponse(
     val albumTitle: String?,
     val albumType: String?,
     val releaseDate: String?,
-    val spotifyUrl: String?,
+    val link: LinkResponse?,
+)
+
+/** 고른 앱에서 열 주소 (WTR-011). kind는 `track` 또는 `search` */
+data class LinkResponse(
+    val url: String,
+    val kind: String,
 )
 
 fun WeatherCuration.toResponse(): WeatherCurationResponse = WeatherCurationResponse(
@@ -49,7 +55,7 @@ private fun Weather.toResponse() = WeatherResponse(
     iconCode = iconCode,
 )
 
-private fun Track.toResponse() = TrackResponse(
+internal fun Track.toResponse() = TrackResponse(
     id = id,
     mbid = mbid,
     title = title,
@@ -59,5 +65,5 @@ private fun Track.toResponse() = TrackResponse(
     albumTitle = albumTitle,
     albumType = albumType,
     releaseDate = releaseDate,
-    spotifyUrl = spotifyUrl,
+    link = link?.let { LinkResponse(it.url, it.kind.name.lowercase()) },
 )

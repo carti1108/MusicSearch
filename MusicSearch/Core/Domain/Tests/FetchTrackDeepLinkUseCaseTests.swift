@@ -21,19 +21,27 @@ struct FetchTrackDeepLinkUseCaseTests {
         #expect(url == expectedURL)
     }
 
-    @Test("Track에 spotifyUrl이 있으면 재검색 없이 그대로 반환하는가")
-    func testExecuteReturnsSpotifyUrlWithoutSearch() async {
+    @Test("서버가 준 link가 있으면 재검색 없이 연다 (SET-002)", arguments: [
+        TrackLink.Kind.track, .search
+    ])
+    func testExecuteReturnsLinkFirst(kind: TrackLink.Kind) async {
         // Given
         let mockService = MockMusicAppService()
         mockService.fetchDeepLinkForTrackResult = URL(string: "music://track/123")
         let useCase = FetchTrackDeepLinkUseCaseImpl(musicAppService: mockService)
-        let spotifyUrl = URL(string: "https://open.spotify.com/track/abc")
-        let track = Track(title: "Title", artist: "Artist", imageURL: nil, spotifyUrl: spotifyUrl)
+        let linkURL = URL(string: "https://music.apple.com/search?term=Title%20Artist")!
+        let track = Track(
+            title: "Title",
+            artist: "Artist",
+            imageURL: nil,
+            link: TrackLink(url: linkURL, kind: kind)
+        )
 
         // When
         let url = await useCase.execute(track: track)
 
         // Then
-        #expect(url == spotifyUrl)
+        #expect(url == linkURL)
+        #expect(mockService.fetchDeepLinkForTrackCallCount == 0)
     }
 }

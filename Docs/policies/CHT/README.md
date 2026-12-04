@@ -1,4 +1,7 @@
-# 📊 CHT (Chart - 음원 차트) 정책 가이드
+# 📊 CHT (Chart - 음원 차트) 정책 가이드 (폐기)
+
+> [!WARNING]
+> **도메인 전체 폐기 (2026-12-03)**: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 기능이 제거되어 `CHT-001`~`CHT-012` 전수 폐기되었습니다. ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md))
 
 MusicSearch의 글로벌 인기 음원 및 아티스트 차트, 시상대(Podium) 레이아웃, 패럴랙스 스크롤 애니메이션, 인메모리 캐싱 및 Spotify 딥링크 정책입니다.
 
@@ -46,7 +49,7 @@ flowchart TD
 | **CHT-007** | 패럴랙스 스크롤 | 스크롤 시 포디움 Fade-Out (1→0), 리스트 Fade-In (0→1) | 스크롤에 맞춘 유기적 애니메이션 | [상세보기](./CHT-007-crossfade-and-parallax-scroll.md) |
 | **CHT-008** | 포디움 1위 강조 | 1위: 배율 1.05, 위로 돌출(-14pt), 54pt 폰트 / 2·3위: 배율 0.85, 42pt | 입체적인 시상대 형태 구현 | [상세보기](./CHT-008-podium-cell-rank-differentiation.md) |
 | **CHT-009** | 아티스트 이미지 보강 | Last.fm 미제공 아티스트 사진을 Spotify 병렬(최대 8개) 검색으로 주입 | 최고화질 원본 자동 채택 | [상세보기](./CHT-009-artist-image-spotify-enrichment.md) |
-| **CHT-010** | Spotify 딥링크 연동 | 아이템 탭 시 Spotify 앱 딥링크 우선 호출, 실패 시 웹 검색 폴백 | Spotify 즉시 재생 및 탐색 | [상세보기](./CHT-010-item-selection-spotify-deeplink.md) |
+| **CHT-010** | Spotify 딥링크 연동 | 아이템 탭 시 Spotify 앱 딥링크 우선 호출, 실패 시 웹 검색 폴백 (날씨·디깅은 SET-002 고른 앱 기준) | Spotify 즉시 재생 및 탐색 | [상세보기](./CHT-010-item-selection-spotify-deeplink.md) |
 | **CHT-011** | 차트 UI 문구 표준 | 'Chart', '지금 가장 뜨거운 트랙과 아티스트', 실패 시 '재시도' 알럿 | 표준 UI 텍스트 일관 유지 | [상세보기](./CHT-011-chart-ui-texts-and-errors.md) |
 | **CHT-012** | 4위 이하 리스트 셀 | 썸네일 40x40pt(r8), 순위 30pt, 제목/가수 1줄 말줄임(.byTruncatingTail) | 정돈된 1줄 행 레이아웃 | [상세보기](./CHT-012-rank-list-cell-layout-truncation.md) |
 

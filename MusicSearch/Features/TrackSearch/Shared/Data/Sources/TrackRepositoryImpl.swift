@@ -41,14 +41,6 @@ public struct TrackRepositoryImpl: TrackRepository {
 		return response.tracks.track.map { $0.toDomain() }
 	}
 
-	public func fetchSimilarTracks(to track: Track) async throws -> [Track] {
-		let response: TrackSimilarResponseDTO = try await self.networkManager.perform(
-			with: LastFMAPI.fetchSimilarTracks(track: track),
-			as: TrackSimilarResponseDTO.self
-		)
-		return response.similartracks.track.map { $0.toDomain() }
-	}
-
 	public func fetchTrackInfo(for track: Track) async throws -> Track {
 		if track.thumbnailURL != nil {
 			return track

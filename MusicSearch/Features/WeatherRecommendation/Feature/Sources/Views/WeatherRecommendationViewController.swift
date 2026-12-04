@@ -9,7 +9,7 @@ import UIKit
 import SwiftUI
 import Kingfisher
 import MSDesignSystem
-import MicroRIBs
+import CartiRIBsConcurrency
 import MSDomain
 import MSUtil
 import WeatherRecommendationDomain

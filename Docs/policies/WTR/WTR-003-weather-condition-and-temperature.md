@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF 날씨 어댑터 (`OpenWeatherMapWeatherRepository`), iOS 뷰 (`WeatherRecommendationViewController`) | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-17 |
+| `폐기` | BFF 날씨 어댑터 (`OpenWeatherMapWeatherRepository`), iOS 뷰 (`WeatherRecommendationViewController`) | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-12-03 |
 
 ---
 
@@ -69,6 +69,7 @@ BFF가 OpenWeatherMap 응답의 Condition ID를 **8종 도메인 상태로 분�
 - `기존 표의 ".unknown (기본 .clear 간주)" 문구는 빈 weather 배열 예외와 혼동되어 정정`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (분류를 서버가 수행, 응답 필드 명세 추가, 범위 표기를 코드 기준으로 정정)`
 - `2026-10-17 BFF 구현 반영 (ADR-0002 구조의 실제 클래스명, 근거 코드, 검증 테스트 기입)`

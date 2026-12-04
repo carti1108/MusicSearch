@@ -2,7 +2,9 @@ package com.musicsearch.back.infrastructure.spotify
 
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.infrastructure.config.SpotifyProperties
 import org.hamcrest.Matchers.startsWith
 import org.junit.jupiter.params.ParameterizedTest
@@ -72,10 +74,10 @@ class SpotifyMetadataEnricherTests {
             ?.let { URLDecoder.decode(it.getOrElse(1) { "" }, Charsets.UTF_8) }
 
     @Test
-    fun `가수가 일치하면 이미지 앨범 발매일을 채우고 id 제목 가수는 유지한다`() {
+    fun `첫 결과로 이미지 앨범 발매일 링크를 채우고 id 제목 가수는 유지한다`() {
         respondTo { found(artist = "Adele").createResponse(it) }
 
-        val original = track("Hello", "Adele", imageUrl = "https://lastfm/xl.png")
+        val original = track("Hello", "Adele", imageUrl = "https://source/xl.png")
         val enriched = enricher().enrich(listOf(original)).single()
 
         assertEquals(
@@ -85,7 +87,7 @@ class SpotifyMetadataEnricherTests {
                 albumTitle = "Album",
                 albumType = "single",
                 releaseDate = "2021-05",
-                spotifyUrl = "https://open.spotify.com/track/abc",
+                link = TrackLink(MusicApp.SPOTIFY, "https://open.spotify.com/track/abc", TrackLink.Kind.TRACK),
             ),
             enriched,
         )
@@ -117,71 +119,55 @@ class SpotifyMetadataEnricherTests {
         assertEquals("track", param(request, "type"))
     }
 
-    @Test
-    fun `가수가 다르면 보강하지 않는다 (커버곡 등)`() {
-        respondTo { found(artist = "Cover Band").createResponse(it) }
+    @ParameterizedTest(name = "[{0}]")
+    @ValueSource(strings = ["아일릿", "藤井 風", "Post Malone & Swae Lee", "Broccoli you too", "Adele feat. Someone"])
+    fun `가수 표기가 Spotify와 달라도 첫 결과를 채택한다`(sourceArtist: String) {
+        respondTo { found(artist = "ILLIT").createResponse(it) }
 
-        val original = track("Hello", "Adele")
+        val enriched = enricher().enrich(listOf(track("Magnetic", sourceArtist))).single()
 
-        assertEquals(original, enricher().enrich(listOf(original)).single())
+        assertEquals("https://i/640.jpg", enriched.imageUrl)
     }
 
     @Test
-    fun `가수 비교는 대소문자와 앞뒤 공백을 무시한다`() {
-        respondTo { found(artist = "  ADELE ").createResponse(it) }
+    fun `0건이면 제목 꼬리를 떼고 한 번 더 찾는다`() {
+        val queries = mutableListOf<String?>()
+        respondTo { request ->
+            val q = param(request, "q")
+            synchronized(queries) { queries += q }
+            (if (q == "track:\"Fast Car\" artist:\"Tracy Chapman\"") found("Tracy Chapman") else notFound()).createResponse(request)
+        }
 
-        val enriched = enricher().enrich(listOf(track("Hello", "adele"))).single()
+        val enriched = enricher().enrich(listOf(track("Fast Car (Mixed) [2024] - Live Version", "Tracy Chapman"))).single()
 
         assertEquals("https://i/640.jpg", enriched.imageUrl)
+        assertEquals("Fast Car (Mixed) [2024] - Live Version", enriched.title) // 표시 제목은 원본 그대로
+        assertEquals(
+            listOf<String?>("track:\"Fast Car (Mixed) [2024] - Live Version\" artist:\"Tracy Chapman\"", "track:\"Fast Car\" artist:\"Tracy Chapman\""),
+            queries,
+        )
+    }
+
+    @Test
+    fun `결과가 있으면 재검색하지 않는다`() {
+        val calls = AtomicInteger()
+        respondTo { calls.incrementAndGet(); found("Adele").createResponse(it) }
+
+        enricher().enrich(listOf(track("Hello (Live)", "Adele")))
+
+        assertEquals(1, calls.get())
     }
 
     @ParameterizedTest(name = "[{0}]")
-    @ValueSource(
-        strings = [
-            "Adele feat. Someone Else",
-            "Adele ft. Someone",
-            "Adele featuring Someone",
-            "Adele FEAT. Someone",
-            "Adele Feat Someone",
-            "Adele feat. A feat. B", // 처음 feat.부터 끝까지 제거
-        ],
-    )
-    fun `feat 표기가 붙은 가수는 주 가수명으로 비교해 채택한다`(lastFmArtist: String) {
-        respondTo { found(artist = "Adele").createResponse(it) }
+    @ValueSource(strings = ["Hello", "(Intro)", "Song-Title"])
+    fun `뗄 꼬리가 없거나 떼면 비는 제목은 재검색하지 않는다`(title: String) {
+        val calls = AtomicInteger()
+        respondTo { calls.incrementAndGet(); notFound().createResponse(it) }
 
-        val enriched = enricher().enrich(listOf(track("Hello", lastFmArtist))).single()
-
-        assertEquals("https://i/640.jpg", enriched.imageUrl)
-    }
-
-    @Test
-    fun `별칭 차이는 허용하지 않는다 (Musiq와 Musiq Soulchild)`() {
-        respondTo { found(artist = "Musiq Soulchild").createResponse(it) }
-
-        val original = track("Babygirl", "Musiq")
+        val original = track(title, "Adele")
 
         assertEquals(original, enricher().enrich(listOf(original)).single())
-    }
-
-    @Test
-    fun `공백으로 구분되지 않은 feat는 자르지 않는다`() {
-        respondTo { found(artist = "Featurist").createResponse(it) }
-
-        // 이름 안에 feat가 들어 있어도 공백으로 구분되지 않으면 이름의 일부다
-        assertEquals("https://i/640.jpg", enricher().enrich(listOf(track("Song", "Featurist"))).single().imageUrl)
-
-        // feat.와 다음 이름 사이에 공백이 없으면 구분자로 보지 않아 불일치다
-        val original = track("Song", "Adele feat.Someone")
-        assertEquals(original, enricher().enrich(listOf(original)).single())
-    }
-
-    @Test
-    fun `feat를 제거한 뒤 빈 문자열이면 불일치다`() {
-        respondTo { found(artist = "").createResponse(it) }
-
-        val original = track("Song", " feat. Someone")
-
-        assertEquals(original, enricher().enrich(listOf(original)).single())
+        assertEquals(1, calls.get())
     }
 
     @Test

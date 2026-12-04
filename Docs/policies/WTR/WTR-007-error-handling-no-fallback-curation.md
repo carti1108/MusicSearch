@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 날씨 인터랙터 및 뷰 (`WeatherRecommendationInteractor`, `WeatherRecommendationViewController`) | `Features/WeatherRecommendation/Feature` | 2026-10-15 |
+| `폐기` | 날씨 인터랙터 및 뷰 (`WeatherRecommendationInteractor`, `WeatherRecommendationViewController`) | `Features/WeatherRecommendation/Feature` | 2026-12-03 |
 
 ---
 
@@ -54,6 +54,7 @@
 - `open-question OQ-WTR-005 관련 (일시 장애 시 탑 차트 등 대체 큐레이션 노출 제안 검토 중)`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-17 BFF 연동 후 서버 에러 코드(COM-008) 표시 규칙 추가`
 - `2026-10-18 iOS BFF 연동 반영 (서버 message 표시 근거 코드 기입, 400 계열은 재시도 버튼 제외를 코드에 반영, 규칙 변경 없음)`

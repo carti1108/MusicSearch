@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import MicroRIBs
+import CartiRIBsConcurrency
 import MSDomain
 import MSUtil
 import MusicDiggingDomain

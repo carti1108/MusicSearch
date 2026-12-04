@@ -1,0 +1,4505 @@
+{
+  "artists": [
+    {
+      "name": "Mk.gee",
+      "genres": [
+        "alternative r&b",
+        "hypnagogic pop",
+        "sophisti-pop",
+        "experimental pop"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:80s-nocturnal",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Dijon",
+        "mlbuch",
+        "Jai Paul",
+        "Bon Iver",
+        "Blood Orange",
+        "The Blue Nile",
+        "Choker",
+        "Nourished by Time"
+      ]
+    },
+    {
+      "name": "Dijon",
+      "genres": [
+        "alternative r&b",
+        "indie folk",
+        "experimental pop"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:raw-confessional",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "Mk.gee",
+        "Bon Iver",
+        "Frank Ocean",
+        "Choker",
+        "Moses Sumney"
+      ]
+    },
+    {
+      "name": "mlbuch",
+      "genres": [
+        "art pop",
+        "experimental pop",
+        "alternative r&b"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:bedroom-experimental",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Mk.gee",
+        "Saya Gray",
+        "Tirzah",
+        "Smerz"
+      ]
+    },
+    {
+      "name": "Jai Paul",
+      "genres": [
+        "alternative r&b",
+        "experimental pop",
+        "glitch pop"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:falsetto-soul",
+        "vibe:glitchy-collage"
+      ],
+      "related": [
+        "Mk.gee",
+        "Nourished by Time",
+        "Blood Orange",
+        "Frank Ocean",
+        "Toro y Moi"
+      ]
+    },
+    {
+      "name": "Nourished by Time",
+      "genres": [
+        "alternative r&b",
+        "hypnagogic pop",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:warped-tape",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Jai Paul",
+        "Mk.gee",
+        "Arthur Russell",
+        "Blood Orange",
+        "Toro y Moi"
+      ]
+    },
+    {
+      "name": "Choker",
+      "genres": [
+        "alternative r&b",
+        "experimental pop",
+        "bedroom pop"
+      ],
+      "vibes": [
+        "vibe:bedroom-experimental",
+        "vibe:glitchy-collage",
+        "vibe:falsetto-soul"
+      ],
+      "related": [
+        "Mk.gee",
+        "Dijon",
+        "Frank Ocean",
+        "Steve Lacy",
+        "Brent Faiyaz"
+      ]
+    },
+    {
+      "name": "Saya Gray",
+      "genres": [
+        "art pop",
+        "experimental pop",
+        "indie folk"
+      ],
+      "vibes": [
+        "vibe:bedroom-experimental",
+        "vibe:glitchy-collage",
+        "vibe:acoustic-intimate"
+      ],
+      "related": [
+        "mlbuch",
+        "Vegyn",
+        "Tirzah",
+        "Helado Negro",
+        "Bon Iver"
+      ]
+    },
+    {
+      "name": "Vegyn",
+      "genres": [
+        "electronica",
+        "experimental hip hop",
+        "downtempo"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:bedroom-experimental",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Saya Gray",
+        "James Blake",
+        "Smerz"
+      ]
+    },
+    {
+      "name": "Frank Ocean",
+      "genres": [
+        "alternative r&b",
+        "contemporary r&b",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:falsetto-soul",
+        "vibe:late-night-drive",
+        "vibe:bedroom-experimental",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Blood Orange",
+        "Solange",
+        "SZA",
+        "Steve Lacy",
+        "James Blake",
+        "Dijon",
+        "Vegyn"
+      ]
+    },
+    {
+      "name": "Blood Orange",
+      "genres": [
+        "alternative r&b",
+        "sophisti-pop",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:city-night",
+        "vibe:falsetto-soul"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Solange",
+        "The Blue Nile",
+        "Prefab Sprout",
+        "Mk.gee",
+        "Arthur Russell",
+        "Kelela"
+      ]
+    },
+    {
+      "name": "Steve Lacy",
+      "genres": [
+        "alternative r&b",
+        "funk",
+        "bedroom pop"
+      ],
+      "vibes": [
+        "vibe:groovy-bassline",
+        "vibe:warped-tape",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Choker",
+        "Omar Apollo",
+        "Dominic Fike",
+        "Ravyn Lenae",
+        "Rex Orange County"
+      ]
+    },
+    {
+      "name": "Solange",
+      "genres": [
+        "neo soul",
+        "alternative r&b",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:falsetto-soul",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Blood Orange",
+        "Kelela",
+        "Moses Sumney",
+        "Sampha"
+      ]
+    },
+    {
+      "name": "Moses Sumney",
+      "genres": [
+        "art pop",
+        "alternative r&b",
+        "chamber folk"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:falsetto-soul",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Solange",
+        "James Blake",
+        "Sampha",
+        "Bon Iver",
+        "Dijon"
+      ]
+    },
+    {
+      "name": "James Blake",
+      "genres": [
+        "electronica",
+        "alternative r&b",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:rainy-night",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Bon Iver",
+        "Frank Ocean",
+        "Sampha",
+        "Moses Sumney",
+        "Vegyn"
+      ]
+    },
+    {
+      "name": "Bon Iver",
+      "genres": [
+        "indie folk",
+        "folktronica",
+        "experimental pop"
+      ],
+      "vibes": [
+        "vibe:crisp-winter",
+        "vibe:acoustic-intimate",
+        "vibe:bedroom-experimental"
+      ],
+      "related": [
+        "James Blake",
+        "Dijon",
+        "Mk.gee",
+        "Big Thief",
+        "Moses Sumney"
+      ]
+    },
+    {
+      "name": "Yves Tumor",
+      "genres": [
+        "experimental rock",
+        "art pop",
+        "neo-psychedelia"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:glitchy-collage",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Blood Orange",
+        "FKA twigs",
+        "Kelela",
+        "Spellling"
+      ]
+    },
+    {
+      "name": "Sampha",
+      "genres": [
+        "alternative r&b",
+        "art pop",
+        "electronica"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:raw-confessional",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "James Blake",
+        "Solange",
+        "Moses Sumney",
+        "Jorja Smith"
+      ]
+    },
+    {
+      "name": "Kelela",
+      "genres": [
+        "alternative r&b",
+        "electronica",
+        "uk garage"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:city-night",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Solange",
+        "FKA twigs",
+        "Blood Orange",
+        "Yves Tumor",
+        "Erika de Casier"
+      ]
+    },
+    {
+      "name": "FKA twigs",
+      "genres": [
+        "alternative r&b",
+        "art pop",
+        "electronica"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:lush-reverb-vocal",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Kelela",
+        "Yves Tumor",
+        "James Blake"
+      ]
+    },
+    {
+      "name": "King Krule",
+      "genres": [
+        "post-punk",
+        "jazz rap",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:raw-confessional",
+        "vibe:slacker-haze"
+      ],
+      "related": [
+        "Puma Blue",
+        "Mk.gee",
+        "Connan Mockasin",
+        "Tirzah"
+      ]
+    },
+    {
+      "name": "Puma Blue",
+      "genres": [
+        "alternative r&b",
+        "lo-fi indie",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:lush-reverb-vocal",
+        "vibe:warped-tape"
+      ],
+      "related": [
+        "King Krule",
+        "Jordan Rakei",
+        "Charlotte Day Wilson",
+        "Men I Trust"
+      ]
+    },
+    {
+      "name": "Rex Orange County",
+      "genres": [
+        "bedroom pop",
+        "indie pop",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Steve Lacy",
+        "Still Woozy",
+        "Boy Pablo",
+        "Clairo"
+      ]
+    },
+    {
+      "name": "Omar Apollo",
+      "genres": [
+        "alternative r&b",
+        "bedroom pop",
+        "latin pop"
+      ],
+      "vibes": [
+        "vibe:falsetto-soul",
+        "vibe:heartbreak",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Steve Lacy",
+        "Kali Uchis",
+        "Dominic Fike",
+        "Daniel Caesar"
+      ]
+    },
+    {
+      "name": "Ravyn Lenae",
+      "genres": [
+        "alternative r&b",
+        "neo soul"
+      ],
+      "vibes": [
+        "vibe:falsetto-soul",
+        "vibe:groovy-bassline",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Steve Lacy",
+        "Kali Uchis",
+        "SZA"
+      ]
+    },
+    {
+      "name": "Kali Uchis",
+      "genres": [
+        "alternative r&b",
+        "latin pop",
+        "neo soul"
+      ],
+      "vibes": [
+        "vibe:golden-hour",
+        "vibe:lush-reverb-vocal",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Omar Apollo",
+        "Ravyn Lenae",
+        "SZA",
+        "Steve Lacy"
+      ]
+    },
+    {
+      "name": "Daniel Caesar",
+      "genres": [
+        "contemporary r&b",
+        "neo soul",
+        "alternative r&b"
+      ],
+      "vibes": [
+        "vibe:falsetto-soul",
+        "vibe:warm-analog",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Brent Faiyaz",
+        "Omar Apollo",
+        "Charlotte Day Wilson"
+      ]
+    },
+    {
+      "name": "Brent Faiyaz",
+      "genres": [
+        "contemporary r&b",
+        "alternative r&b",
+        "trap soul"
+      ],
+      "vibes": [
+        "vibe:late-night-drive",
+        "vibe:city-night",
+        "vibe:falsetto-soul"
+      ],
+      "related": [
+        "Daniel Caesar",
+        "SZA",
+        "Frank Ocean",
+        "Choker"
+      ]
+    },
+    {
+      "name": "SZA",
+      "genres": [
+        "contemporary r&b",
+        "alternative r&b",
+        "neo soul"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:raw-confessional",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Brent Faiyaz",
+        "Kali Uchis",
+        "Solange"
+      ]
+    },
+    {
+      "name": "Toro y Moi",
+      "genres": [
+        "chillwave",
+        "psychedelic pop",
+        "funk"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:groovy-bassline",
+        "vibe:warped-tape"
+      ],
+      "related": [
+        "Washed Out",
+        "Unknown Mortal Orchestra",
+        "Connan Mockasin",
+        "Jai Paul",
+        "Mac DeMarco"
+      ]
+    },
+    {
+      "name": "Connan Mockasin",
+      "genres": [
+        "psychedelic pop",
+        "experimental pop",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:slacker-haze",
+        "vibe:falsetto-soul"
+      ],
+      "related": [
+        "Mac DeMarco",
+        "Toro y Moi",
+        "King Krule",
+        "Ariel Pink",
+        "Unknown Mortal Orchestra"
+      ]
+    },
+    {
+      "name": "Ariel Pink",
+      "genres": [
+        "hypnagogic pop",
+        "psychedelic pop",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:80s-nocturnal",
+        "vibe:bedroom-experimental"
+      ],
+      "related": [
+        "Connan Mockasin",
+        "Mac DeMarco",
+        "Nourished by Time",
+        "Toro y Moi"
+      ]
+    },
+    {
+      "name": "Unknown Mortal Orchestra",
+      "genres": [
+        "neo-psychedelia",
+        "psychedelic pop",
+        "funk"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "Tame Impala",
+        "Toro y Moi",
+        "Connan Mockasin",
+        "Mac DeMarco"
+      ]
+    },
+    {
+      "name": "Tirzah",
+      "genres": [
+        "experimental pop",
+        "alternative r&b",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:bedroom-experimental",
+        "vibe:raw-confessional"
+      ],
+      "related": [
+        "mlbuch",
+        "Saya Gray",
+        "King Krule",
+        "Smerz"
+      ]
+    },
+    {
+      "name": "Erika de Casier",
+      "genres": [
+        "contemporary r&b",
+        "uk garage",
+        "downtempo"
+      ],
+      "vibes": [
+        "vibe:city-night",
+        "vibe:lush-reverb-vocal",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Kelela",
+        "Smerz",
+        "Charlotte Day Wilson"
+      ]
+    },
+    {
+      "name": "Smerz",
+      "genres": [
+        "experimental pop",
+        "electronica",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:cold-synth",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Erika de Casier",
+        "mlbuch",
+        "Tirzah",
+        "Vegyn"
+      ]
+    },
+    {
+      "name": "Charlotte Day Wilson",
+      "genres": [
+        "contemporary r&b",
+        "neo soul",
+        "soul"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:falsetto-soul",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Daniel Caesar",
+        "Puma Blue",
+        "Erika de Casier",
+        "Jordan Rakei"
+      ]
+    },
+    {
+      "name": "Jorja Smith",
+      "genres": [
+        "contemporary r&b",
+        "neo soul",
+        "uk garage"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:heartbreak",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Sampha",
+        "Arlo Parks",
+        "Jordan Rakei",
+        "SZA"
+      ]
+    },
+    {
+      "name": "Arlo Parks",
+      "genres": [
+        "indie pop",
+        "bedroom pop",
+        "neo soul"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:sunlit-breeze",
+        "vibe:raw-confessional"
+      ],
+      "related": [
+        "Jorja Smith",
+        "Clairo",
+        "Phoebe Bridgers",
+        "Rex Orange County"
+      ]
+    },
+    {
+      "name": "Still Woozy",
+      "genres": [
+        "bedroom pop",
+        "indie pop",
+        "funk"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:groovy-bassline",
+        "vibe:warped-tape"
+      ],
+      "related": [
+        "Rex Orange County",
+        "Dominic Fike",
+        "Boy Pablo",
+        "Steve Lacy"
+      ]
+    },
+    {
+      "name": "Dominic Fike",
+      "genres": [
+        "indie pop",
+        "alternative r&b",
+        "pop rock"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:midsummer-heat",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Steve Lacy",
+        "Still Woozy",
+        "Omar Apollo",
+        "Remi Wolf"
+      ]
+    },
+    {
+      "name": "Remi Wolf",
+      "genres": [
+        "indie pop",
+        "funk",
+        "bedroom pop"
+      ],
+      "vibes": [
+        "vibe:groovy-bassline",
+        "vibe:midsummer-heat"
+      ],
+      "related": [
+        "Dominic Fike",
+        "Still Woozy",
+        "Steve Lacy"
+      ]
+    },
+    {
+      "name": "Jordan Rakei",
+      "genres": [
+        "neo soul",
+        "nu jazz",
+        "alternative r&b"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:groovy-bassline",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Puma Blue",
+        "Charlotte Day Wilson",
+        "Jorja Smith"
+      ]
+    },
+    {
+      "name": "Helado Negro",
+      "genres": [
+        "experimental pop",
+        "folktronica",
+        "latin"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:golden-hour",
+        "vibe:bedroom-experimental"
+      ],
+      "related": [
+        "Saya Gray",
+        "Toro y Moi",
+        "Bon Iver"
+      ]
+    },
+    {
+      "name": "Spellling",
+      "genres": [
+        "art pop",
+        "experimental pop",
+        "alternative r&b"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:80s-nocturnal",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Yves Tumor",
+        "Kelela",
+        "Weyes Blood"
+      ]
+    },
+    {
+      "name": "Joji",
+      "genres": [
+        "alternative r&b",
+        "lo-fi indie",
+        "bedroom pop"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:rainy-night",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Frank Ocean",
+        "Rex Orange County",
+        "Daniel Caesar"
+      ]
+    },
+    {
+      "name": "The Blue Nile",
+      "genres": [
+        "sophisti-pop",
+        "synth-pop",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:rainy-night",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Prefab Sprout",
+        "Talk Talk",
+        "Mk.gee",
+        "Blood Orange",
+        "Sade",
+        "Destroyer"
+      ]
+    },
+    {
+      "name": "Prefab Sprout",
+      "genres": [
+        "sophisti-pop",
+        "jangle pop",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:golden-hour",
+        "vibe:jangly-guitar"
+      ],
+      "related": [
+        "The Blue Nile",
+        "Aztec Camera",
+        "Lloyd Cole and the Commotions",
+        "Scritti Politti",
+        "The Go-Betweens"
+      ]
+    },
+    {
+      "name": "Talk Talk",
+      "genres": [
+        "art rock",
+        "post-rock",
+        "sophisti-pop"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:cinematic-chamber",
+        "vibe:80s-nocturnal"
+      ],
+      "related": [
+        "The Blue Nile",
+        "David Sylvian",
+        "Japan",
+        "Radiohead"
+      ]
+    },
+    {
+      "name": "The Cure",
+      "genres": [
+        "post-punk",
+        "gothic rock",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:rainy-night",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Siouxsie and the Banshees",
+        "The Smiths",
+        "Joy Division",
+        "Cocteau Twins",
+        "Echo & the Bunnymen"
+      ]
+    },
+    {
+      "name": "New Order",
+      "genres": [
+        "synth-pop",
+        "new wave",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:late-night-drive",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Joy Division",
+        "Pet Shop Boys",
+        "Depeche Mode",
+        "The Smiths",
+        "LCD Soundsystem"
+      ]
+    },
+    {
+      "name": "The Smiths",
+      "genres": [
+        "jangle pop",
+        "indie rock",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:heartbreak",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "The Cure",
+        "Orange Juice",
+        "Aztec Camera",
+        "Felt",
+        "Real Estate"
+      ]
+    },
+    {
+      "name": "Joy Division",
+      "genres": [
+        "post-punk",
+        "gothic rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:cold-synth",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "New Order",
+        "The Cure",
+        "Bauhaus",
+        "Interpol",
+        "The Chameleons"
+      ]
+    },
+    {
+      "name": "Depeche Mode",
+      "genres": [
+        "synth-pop",
+        "dark wave",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:cold-synth",
+        "vibe:synth-drive",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "New Order",
+        "Pet Shop Boys",
+        "Tears for Fears",
+        "Molchat Doma",
+        "Boy Harsher"
+      ]
+    },
+    {
+      "name": "Cocteau Twins",
+      "genres": [
+        "ethereal wave",
+        "dream pop",
+        "shoegaze"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:lush-reverb-vocal",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "Slowdive",
+        "Beach House",
+        "The Cure",
+        "Mazzy Star",
+        "Lush"
+      ]
+    },
+    {
+      "name": "Tears for Fears",
+      "genres": [
+        "synth-pop",
+        "new wave",
+        "sophisti-pop"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:anthemic-build",
+        "vibe:80s-nocturnal"
+      ],
+      "related": [
+        "Talk Talk",
+        "Depeche Mode",
+        "Simple Minds",
+        "Duran Duran"
+      ]
+    },
+    {
+      "name": "Roxy Music",
+      "genres": [
+        "art rock",
+        "glam rock",
+        "sophisti-pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:city-night",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Bryan Ferry",
+        "Japan",
+        "David Sylvian",
+        "Destroyer"
+      ]
+    },
+    {
+      "name": "Bryan Ferry",
+      "genres": [
+        "sophisti-pop",
+        "art rock",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Roxy Music",
+        "The Blue Nile",
+        "Sade"
+      ]
+    },
+    {
+      "name": "Sade",
+      "genres": [
+        "sophisti-pop",
+        "quiet storm",
+        "smooth jazz"
+      ],
+      "vibes": [
+        "vibe:city-night",
+        "vibe:falsetto-soul",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "The Blue Nile",
+        "Everything but the Girl",
+        "The Style Council",
+        "Bryan Ferry"
+      ]
+    },
+    {
+      "name": "Everything but the Girl",
+      "genres": [
+        "sophisti-pop",
+        "jazz pop",
+        "downtempo"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:acoustic-intimate",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Sade",
+        "The Style Council",
+        "Aztec Camera",
+        "The Blue Nile"
+      ]
+    },
+    {
+      "name": "The Style Council",
+      "genres": [
+        "sophisti-pop",
+        "blue-eyed soul",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:golden-hour",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "Everything but the Girl",
+        "Sade",
+        "Swing Out Sister",
+        "Prefab Sprout"
+      ]
+    },
+    {
+      "name": "Swing Out Sister",
+      "genres": [
+        "sophisti-pop",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:city-night"
+      ],
+      "related": [
+        "The Style Council",
+        "Sade",
+        "Everything but the Girl"
+      ]
+    },
+    {
+      "name": "Aztec Camera",
+      "genres": [
+        "jangle pop",
+        "sophisti-pop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:sunlit-breeze",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Orange Juice",
+        "Prefab Sprout",
+        "The Smiths",
+        "Lloyd Cole and the Commotions"
+      ]
+    },
+    {
+      "name": "Orange Juice",
+      "genres": [
+        "jangle pop",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "Aztec Camera",
+        "The Smiths",
+        "Felt",
+        "The Go-Betweens"
+      ]
+    },
+    {
+      "name": "Lloyd Cole and the Commotions",
+      "genres": [
+        "jangle pop",
+        "sophisti-pop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Prefab Sprout",
+        "Aztec Camera",
+        "The Go-Betweens"
+      ]
+    },
+    {
+      "name": "The Go-Betweens",
+      "genres": [
+        "jangle pop",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:nostalgic-youth",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "Orange Juice",
+        "Felt",
+        "Prefab Sprout",
+        "Real Estate"
+      ]
+    },
+    {
+      "name": "Felt",
+      "genres": [
+        "jangle pop",
+        "dream pop",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:shimmering-chorus",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "The Smiths",
+        "Orange Juice",
+        "Galaxie 500",
+        "The Durutti Column"
+      ]
+    },
+    {
+      "name": "The Durutti Column",
+      "genres": [
+        "post-punk",
+        "ambient",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:sparse-minimal",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "Felt",
+        "Cocteau Twins",
+        "Joy Division"
+      ]
+    },
+    {
+      "name": "Scritti Politti",
+      "genres": [
+        "sophisti-pop",
+        "synth-pop",
+        "blue-eyed soul"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:falsetto-soul"
+      ],
+      "related": [
+        "Prefab Sprout",
+        "Jai Paul",
+        "The Blue Nile"
+      ]
+    },
+    {
+      "name": "Japan",
+      "genres": [
+        "new romantic",
+        "art rock",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:sparse-minimal",
+        "vibe:cold-synth"
+      ],
+      "related": [
+        "David Sylvian",
+        "Roxy Music",
+        "Talk Talk",
+        "Duran Duran"
+      ]
+    },
+    {
+      "name": "David Sylvian",
+      "genres": [
+        "art pop",
+        "ambient",
+        "sophisti-pop"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:crisp-winter",
+        "vibe:cinematic-chamber"
+      ],
+      "related": [
+        "Japan",
+        "Talk Talk",
+        "The Blue Nile"
+      ]
+    },
+    {
+      "name": "Talking Heads",
+      "genres": [
+        "new wave",
+        "art punk",
+        "funk"
+      ],
+      "vibes": [
+        "vibe:groovy-bassline",
+        "vibe:angular-guitar"
+      ],
+      "related": [
+        "LCD Soundsystem",
+        "Arthur Russell",
+        "Vampire Weekend",
+        "Gang of Four"
+      ]
+    },
+    {
+      "name": "Arthur Russell",
+      "genres": [
+        "experimental pop",
+        "disco",
+        "chamber folk"
+      ],
+      "vibes": [
+        "vibe:bedroom-experimental",
+        "vibe:sparse-minimal",
+        "vibe:warped-tape"
+      ],
+      "related": [
+        "Talking Heads",
+        "Nourished by Time",
+        "Blood Orange",
+        "Connan Mockasin"
+      ]
+    },
+    {
+      "name": "Siouxsie and the Banshees",
+      "genres": [
+        "post-punk",
+        "gothic rock",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:shimmering-chorus"
+      ],
+      "related": [
+        "The Cure",
+        "Bauhaus",
+        "Cocteau Twins",
+        "Echo & the Bunnymen"
+      ]
+    },
+    {
+      "name": "Echo & the Bunnymen",
+      "genres": [
+        "post-punk",
+        "neo-psychedelia",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:anthemic-build",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "The Cure",
+        "The Psychedelic Furs",
+        "The Chameleons",
+        "Siouxsie and the Banshees"
+      ]
+    },
+    {
+      "name": "The Psychedelic Furs",
+      "genres": [
+        "post-punk",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Echo & the Bunnymen",
+        "The Cure",
+        "Simple Minds"
+      ]
+    },
+    {
+      "name": "The Chameleons",
+      "genres": [
+        "post-punk",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:wall-of-noise"
+      ],
+      "related": [
+        "Joy Division",
+        "Echo & the Bunnymen",
+        "Interpol",
+        "The Sound"
+      ]
+    },
+    {
+      "name": "The Sound",
+      "genres": [
+        "post-punk",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "The Chameleons",
+        "Joy Division",
+        "Echo & the Bunnymen"
+      ]
+    },
+    {
+      "name": "Bauhaus",
+      "genres": [
+        "gothic rock",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:cold-synth",
+        "vibe:angular-guitar"
+      ],
+      "related": [
+        "Joy Division",
+        "Siouxsie and the Banshees",
+        "The Cure"
+      ]
+    },
+    {
+      "name": "Wire",
+      "genres": [
+        "post-punk",
+        "art punk"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Gang of Four",
+        "Joy Division",
+        "Fontaines D.C.",
+        "Squid"
+      ]
+    },
+    {
+      "name": "Gang of Four",
+      "genres": [
+        "post-punk",
+        "art punk",
+        "funk"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "Wire",
+        "Talking Heads",
+        "Bloc Party",
+        "Franz Ferdinand"
+      ]
+    },
+    {
+      "name": "Simple Minds",
+      "genres": [
+        "new wave",
+        "synth-pop",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "Tears for Fears",
+        "The Psychedelic Furs",
+        "Duran Duran"
+      ]
+    },
+    {
+      "name": "Duran Duran",
+      "genres": [
+        "new romantic",
+        "synth-pop",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:midsummer-heat"
+      ],
+      "related": [
+        "Japan",
+        "Tears for Fears",
+        "Simple Minds",
+        "Pet Shop Boys"
+      ]
+    },
+    {
+      "name": "Pet Shop Boys",
+      "genres": [
+        "synth-pop",
+        "dance-pop",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:city-night"
+      ],
+      "related": [
+        "New Order",
+        "Depeche Mode",
+        "Eurythmics",
+        "Duran Duran"
+      ]
+    },
+    {
+      "name": "Eurythmics",
+      "genres": [
+        "synth-pop",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:cold-synth",
+        "vibe:synth-drive"
+      ],
+      "related": [
+        "Pet Shop Boys",
+        "Depeche Mode",
+        "Kate Bush"
+      ]
+    },
+    {
+      "name": "Kate Bush",
+      "genres": [
+        "art pop",
+        "baroque pop",
+        "art rock"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Eurythmics",
+        "Cocteau Twins",
+        "Weyes Blood",
+        "Caroline Polachek"
+      ]
+    },
+    {
+      "name": "Orchestral Manoeuvres in the Dark",
+      "genres": [
+        "synth-pop",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:nostalgic-youth",
+        "vibe:cold-synth"
+      ],
+      "related": [
+        "Depeche Mode",
+        "New Order",
+        "Tears for Fears"
+      ]
+    },
+    {
+      "name": "China Crisis",
+      "genres": [
+        "sophisti-pop",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Prefab Sprout",
+        "The Blue Nile",
+        "Orchestral Manoeuvres in the Dark"
+      ]
+    },
+    {
+      "name": "Destroyer",
+      "genres": [
+        "sophisti-pop",
+        "indie rock",
+        "art pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:city-night"
+      ],
+      "related": [
+        "The Blue Nile",
+        "Roxy Music",
+        "Prefab Sprout",
+        "The War on Drugs"
+      ]
+    },
+    {
+      "name": "Molchat Doma",
+      "genres": [
+        "coldwave",
+        "post-punk",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:cold-synth",
+        "vibe:synth-drive",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Joy Division",
+        "Depeche Mode",
+        "Boy Harsher",
+        "Drab Majesty"
+      ]
+    },
+    {
+      "name": "Boy Harsher",
+      "genres": [
+        "coldwave",
+        "dark wave",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:cold-synth",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Molchat Doma",
+        "Drab Majesty",
+        "Depeche Mode"
+      ]
+    },
+    {
+      "name": "Drab Majesty",
+      "genres": [
+        "dark wave",
+        "coldwave",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:cold-synth",
+        "vibe:shimmering-chorus",
+        "vibe:80s-nocturnal"
+      ],
+      "related": [
+        "Molchat Doma",
+        "Boy Harsher",
+        "The Chameleons",
+        "Cocteau Twins"
+      ]
+    },
+    {
+      "name": "Beach House",
+      "genres": [
+        "dream pop",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:shimmering-chorus",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Cocteau Twins",
+        "Mazzy Star",
+        "Slowdive",
+        "Cigarettes After Sex",
+        "Grouper",
+        "Wild Nothing"
+      ]
+    },
+    {
+      "name": "Slowdive",
+      "genres": [
+        "shoegaze",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:lush-reverb-vocal",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "My Bloody Valentine",
+        "Ride",
+        "Lush",
+        "Cocteau Twins",
+        "Beach House",
+        "Chapterhouse"
+      ]
+    },
+    {
+      "name": "My Bloody Valentine",
+      "genres": [
+        "shoegaze",
+        "noise pop"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Slowdive",
+        "Ride",
+        "Lush",
+        "Sweet Trip",
+        "Nothing"
+      ]
+    },
+    {
+      "name": "Mazzy Star",
+      "genres": [
+        "dream pop",
+        "neo-psychedelia",
+        "slowcore"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:rainy-night",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Beach House",
+        "Galaxie 500",
+        "Cigarettes After Sex",
+        "Low",
+        "Cocteau Twins"
+      ]
+    },
+    {
+      "name": "Alvvays",
+      "genres": [
+        "indie pop",
+        "jangle pop",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:jangly-guitar",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Real Estate",
+        "Beach Fossils",
+        "Snail Mail",
+        "Japanese Breakfast",
+        "The Smiths",
+        "Hatchie"
+      ]
+    },
+    {
+      "name": "Cigarettes After Sex",
+      "genres": [
+        "dream pop",
+        "slowcore"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:rainy-night",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Mazzy Star",
+        "Beach House",
+        "Low",
+        "Men I Trust"
+      ]
+    },
+    {
+      "name": "Clairo",
+      "genres": [
+        "bedroom pop",
+        "indie pop",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:warm-analog",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Faye Webster",
+        "beabadoobee",
+        "Rex Orange County",
+        "Men I Trust",
+        "Japanese Breakfast",
+        "Soccer Mommy"
+      ]
+    },
+    {
+      "name": "Men I Trust",
+      "genres": [
+        "dream pop",
+        "indie pop",
+        "funk"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:groovy-bassline",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Clairo",
+        "Mac DeMarco",
+        "Homeshake",
+        "Cigarettes After Sex",
+        "Puma Blue"
+      ]
+    },
+    {
+      "name": "Mac DeMarco",
+      "genres": [
+        "slacker rock",
+        "indie pop",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:warped-tape",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "Homeshake",
+        "Connan Mockasin",
+        "Men I Trust",
+        "Toro y Moi",
+        "Alex G"
+      ]
+    },
+    {
+      "name": "Homeshake",
+      "genres": [
+        "bedroom pop",
+        "alternative r&b",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:slacker-haze",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Mac DeMarco",
+        "Men I Trust",
+        "Toro y Moi"
+      ]
+    },
+    {
+      "name": "Faye Webster",
+      "genres": [
+        "indie pop",
+        "alternative country",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:slacker-haze",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Clairo",
+        "Men I Trust",
+        "Japanese Breakfast",
+        "Snail Mail"
+      ]
+    },
+    {
+      "name": "Ride",
+      "genres": [
+        "shoegaze",
+        "britpop",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:jangly-guitar"
+      ],
+      "related": [
+        "Slowdive",
+        "My Bloody Valentine",
+        "Lush",
+        "Chapterhouse"
+      ]
+    },
+    {
+      "name": "Lush",
+      "genres": [
+        "shoegaze",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:shimmering-chorus"
+      ],
+      "related": [
+        "Slowdive",
+        "Ride",
+        "Cocteau Twins",
+        "Pale Saints"
+      ]
+    },
+    {
+      "name": "Chapterhouse",
+      "genres": [
+        "shoegaze",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Slowdive",
+        "Ride",
+        "Pale Saints"
+      ]
+    },
+    {
+      "name": "Pale Saints",
+      "genres": [
+        "shoegaze",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "Lush",
+        "Chapterhouse",
+        "Cocteau Twins"
+      ]
+    },
+    {
+      "name": "Galaxie 500",
+      "genres": [
+        "dream pop",
+        "slowcore",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Low",
+        "Mazzy Star",
+        "Yo La Tengo",
+        "Felt"
+      ]
+    },
+    {
+      "name": "Low",
+      "genres": [
+        "slowcore",
+        "dream pop",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:crisp-winter",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Galaxie 500",
+        "Grouper",
+        "Mazzy Star",
+        "Duster"
+      ]
+    },
+    {
+      "name": "Grouper",
+      "genres": [
+        "ambient",
+        "dream pop",
+        "drone"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:sparse-minimal",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Low",
+        "Beach House",
+        "Duster"
+      ]
+    },
+    {
+      "name": "Duster",
+      "genres": [
+        "slowcore",
+        "lo-fi indie",
+        "space ambient"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:warped-tape",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "Low",
+        "Grouper",
+        "Hum",
+        "Alex G"
+      ]
+    },
+    {
+      "name": "Hum",
+      "genres": [
+        "alternative rock",
+        "shoegaze",
+        "post-grunge"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Duster",
+        "Nothing",
+        "Whirr"
+      ]
+    },
+    {
+      "name": "Nothing",
+      "genres": [
+        "shoegaze",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "My Bloody Valentine",
+        "Whirr",
+        "Hum",
+        "DIIV"
+      ]
+    },
+    {
+      "name": "Whirr",
+      "genres": [
+        "shoegaze",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "Nothing",
+        "Slowdive",
+        "Hum"
+      ]
+    },
+    {
+      "name": "Sweet Trip",
+      "genres": [
+        "shoegaze",
+        "idm",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:wall-of-noise",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "My Bloody Valentine",
+        "Duster"
+      ]
+    },
+    {
+      "name": "DIIV",
+      "genres": [
+        "shoegaze",
+        "dream pop",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:wall-of-noise"
+      ],
+      "related": [
+        "Beach Fossils",
+        "Wild Nothing",
+        "Nothing",
+        "Slowdive"
+      ]
+    },
+    {
+      "name": "Beach Fossils",
+      "genres": [
+        "dream pop",
+        "jangle pop",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:jangly-guitar",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "DIIV",
+        "Wild Nothing",
+        "Real Estate",
+        "Alvvays",
+        "The Smiths"
+      ]
+    },
+    {
+      "name": "Wild Nothing",
+      "genres": [
+        "dream pop",
+        "synth-pop",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:shimmering-chorus"
+      ],
+      "related": [
+        "Beach Fossils",
+        "DIIV",
+        "Beach House",
+        "Washed Out",
+        "The Cure"
+      ]
+    },
+    {
+      "name": "Real Estate",
+      "genres": [
+        "jangle pop",
+        "indie rock",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:sunlit-breeze",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Beach Fossils",
+        "Alvvays",
+        "Kurt Vile",
+        "The Go-Betweens",
+        "The Smiths"
+      ]
+    },
+    {
+      "name": "Washed Out",
+      "genres": [
+        "chillwave",
+        "dream pop",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:warped-tape",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Toro y Moi",
+        "Wild Nothing",
+        "Tennis"
+      ]
+    },
+    {
+      "name": "Tennis",
+      "genres": [
+        "indie pop",
+        "soft rock",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:golden-hour",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "Washed Out",
+        "Alvvays",
+        "Men I Trust"
+      ]
+    },
+    {
+      "name": "Hatchie",
+      "genres": [
+        "dream pop",
+        "shoegaze",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Alvvays",
+        "Cocteau Twins",
+        "Beach House"
+      ]
+    },
+    {
+      "name": "Japanese Breakfast",
+      "genres": [
+        "indie pop",
+        "dream pop",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:heartbreak",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Mitski",
+        "Alvvays",
+        "Snail Mail",
+        "Jay Som",
+        "Clairo",
+        "Soccer Mommy"
+      ]
+    },
+    {
+      "name": "Jay Som",
+      "genres": [
+        "bedroom pop",
+        "dream pop",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:bedroom-experimental",
+        "vibe:shimmering-chorus"
+      ],
+      "related": [
+        "Japanese Breakfast",
+        "Soccer Mommy",
+        "Clairo"
+      ]
+    },
+    {
+      "name": "Soccer Mommy",
+      "genres": [
+        "indie rock",
+        "bedroom pop"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Snail Mail",
+        "Japanese Breakfast",
+        "Phoebe Bridgers",
+        "Clairo",
+        "Jay Som"
+      ]
+    },
+    {
+      "name": "Snail Mail",
+      "genres": [
+        "indie rock",
+        "jangle pop"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:heartbreak",
+        "vibe:jangly-guitar"
+      ],
+      "related": [
+        "Soccer Mommy",
+        "Alvvays",
+        "Japanese Breakfast",
+        "Phoebe Bridgers"
+      ]
+    },
+    {
+      "name": "girl in red",
+      "genres": [
+        "bedroom pop",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "beabadoobee",
+        "Clairo",
+        "Soccer Mommy"
+      ]
+    },
+    {
+      "name": "beabadoobee",
+      "genres": [
+        "bedroom pop",
+        "indie rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:wall-of-noise"
+      ],
+      "related": [
+        "Clairo",
+        "girl in red",
+        "Snail Mail",
+        "Wallows"
+      ]
+    },
+    {
+      "name": "Boy Pablo",
+      "genres": [
+        "bedroom pop",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:nostalgic-youth",
+        "vibe:jangly-guitar"
+      ],
+      "related": [
+        "Rex Orange County",
+        "Cuco",
+        "Still Woozy",
+        "Mac DeMarco"
+      ]
+    },
+    {
+      "name": "Cuco",
+      "genres": [
+        "bedroom pop",
+        "psychedelic pop",
+        "latin"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Boy Pablo",
+        "Omar Apollo",
+        "Mac DeMarco"
+      ]
+    },
+    {
+      "name": "Wallows",
+      "genres": [
+        "indie rock",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "beabadoobee",
+        "Dominic Fike",
+        "Boy Pablo"
+      ]
+    },
+    {
+      "name": "Crumb",
+      "genres": [
+        "neo-psychedelia",
+        "dream pop",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:groovy-bassline",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Men I Trust",
+        "Mac DeMarco",
+        "Unknown Mortal Orchestra"
+      ]
+    },
+    {
+      "name": "Widowspeak",
+      "genres": [
+        "dream pop",
+        "slowcore"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Mazzy Star",
+        "Galaxie 500",
+        "Real Estate"
+      ]
+    },
+    {
+      "name": "Julee Cruise",
+      "genres": [
+        "dream pop",
+        "ambient"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:80s-nocturnal"
+      ],
+      "related": [
+        "Mazzy Star",
+        "Cocteau Twins",
+        "Beach House"
+      ]
+    },
+    {
+      "name": "Weyes Blood",
+      "genres": [
+        "chamber pop",
+        "baroque pop",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:lush-reverb-vocal",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Kate Bush",
+        "Spellling",
+        "Angel Olsen",
+        "Beach House"
+      ]
+    },
+    {
+      "name": "Caroline Polachek",
+      "genres": [
+        "art pop",
+        "experimental pop",
+        "electropop"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:glitchy-collage"
+      ],
+      "related": [
+        "Kate Bush",
+        "Weyes Blood",
+        "FKA twigs"
+      ]
+    },
+    {
+      "name": "Radiohead",
+      "genres": [
+        "alternative rock",
+        "art rock",
+        "experimental rock"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:cinematic-chamber",
+        "vibe:glitchy-collage"
+      ],
+      "related": [
+        "The Smile",
+        "Thom Yorke",
+        "Talk Talk",
+        "Grizzly Bear"
+      ]
+    },
+    {
+      "name": "The Smile",
+      "genres": [
+        "art rock",
+        "alternative rock",
+        "post-punk"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:cinematic-chamber"
+      ],
+      "related": [
+        "Radiohead",
+        "Thom Yorke",
+        "black midi"
+      ]
+    },
+    {
+      "name": "Thom Yorke",
+      "genres": [
+        "electronica",
+        "art rock",
+        "experimental pop"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:sparse-minimal",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Radiohead",
+        "The Smile",
+        "James Blake"
+      ]
+    },
+    {
+      "name": "Arctic Monkeys",
+      "genres": [
+        "indie rock",
+        "garage rock revival",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:city-night",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "The Strokes",
+        "Franz Ferdinand",
+        "The Last Shadow Puppets",
+        "Bloc Party",
+        "Interpol"
+      ]
+    },
+    {
+      "name": "The Last Shadow Puppets",
+      "genres": [
+        "baroque pop",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Arctic Monkeys",
+        "Destroyer",
+        "Roxy Music"
+      ]
+    },
+    {
+      "name": "The Strokes",
+      "genres": [
+        "garage rock revival",
+        "indie rock",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:nostalgic-youth",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Arctic Monkeys",
+        "Interpol",
+        "Yeah Yeah Yeahs",
+        "The Walkmen",
+        "Television"
+      ]
+    },
+    {
+      "name": "Television",
+      "genres": [
+        "post-punk",
+        "art punk",
+        "punk rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:jangly-guitar"
+      ],
+      "related": [
+        "The Strokes",
+        "Talking Heads",
+        "Wire"
+      ]
+    },
+    {
+      "name": "Tame Impala",
+      "genres": [
+        "neo-psychedelia",
+        "psychedelic pop",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:warped-tape",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "Unknown Mortal Orchestra",
+        "MGMT",
+        "Toro y Moi",
+        "Pond"
+      ]
+    },
+    {
+      "name": "Pond",
+      "genres": [
+        "neo-psychedelia",
+        "psychedelic pop"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:midsummer-heat"
+      ],
+      "related": [
+        "Tame Impala",
+        "Unknown Mortal Orchestra",
+        "MGMT"
+      ]
+    },
+    {
+      "name": "MGMT",
+      "genres": [
+        "neo-psychedelia",
+        "synth-pop",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Tame Impala",
+        "Pond",
+        "Phoenix",
+        "Animal Collective"
+      ]
+    },
+    {
+      "name": "Vampire Weekend",
+      "genres": [
+        "indie pop",
+        "indie rock",
+        "baroque pop"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:jangly-guitar",
+        "vibe:midsummer-heat"
+      ],
+      "related": [
+        "Talking Heads",
+        "Phoenix",
+        "Grizzly Bear",
+        "The Strokes"
+      ]
+    },
+    {
+      "name": "Phoenix",
+      "genres": [
+        "indie pop",
+        "synth-pop",
+        "new wave"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:synth-drive"
+      ],
+      "related": [
+        "Vampire Weekend",
+        "MGMT",
+        "Two Door Cinema Club"
+      ]
+    },
+    {
+      "name": "Two Door Cinema Club",
+      "genres": [
+        "indie rock",
+        "dance-punk",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:midsummer-heat",
+        "vibe:jangly-guitar"
+      ],
+      "related": [
+        "Phoenix",
+        "Bloc Party",
+        "Foals"
+      ]
+    },
+    {
+      "name": "The National",
+      "genres": [
+        "indie rock",
+        "chamber pop",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:heartbreak",
+        "vibe:cinematic-chamber"
+      ],
+      "related": [
+        "Interpol",
+        "The War on Drugs",
+        "Sharon Van Etten",
+        "Bon Iver",
+        "Phoebe Bridgers"
+      ]
+    },
+    {
+      "name": "Interpol",
+      "genres": [
+        "post-punk revival",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:city-night",
+        "vibe:cold-synth"
+      ],
+      "related": [
+        "Joy Division",
+        "The Strokes",
+        "The National",
+        "Editors"
+      ]
+    },
+    {
+      "name": "Editors",
+      "genres": [
+        "post-punk revival",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "Interpol",
+        "Bloc Party",
+        "Joy Division"
+      ]
+    },
+    {
+      "name": "Big Thief",
+      "genres": [
+        "indie folk",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:raw-confessional",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "Adrianne Lenker",
+        "Bon Iver",
+        "Angel Olsen",
+        "Wednesday",
+        "Phoebe Bridgers"
+      ]
+    },
+    {
+      "name": "Adrianne Lenker",
+      "genres": [
+        "indie folk",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "Big Thief",
+        "Julien Baker",
+        "Phoebe Bridgers"
+      ]
+    },
+    {
+      "name": "Mitski",
+      "genres": [
+        "indie rock",
+        "art pop",
+        "chamber pop"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:raw-confessional",
+        "vibe:cinematic-chamber"
+      ],
+      "related": [
+        "Japanese Breakfast",
+        "Phoebe Bridgers",
+        "Weyes Blood",
+        "Angel Olsen",
+        "Soccer Mommy"
+      ]
+    },
+    {
+      "name": "Phoebe Bridgers",
+      "genres": [
+        "indie folk",
+        "indie rock",
+        "sadcore"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:acoustic-intimate",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "boygenius",
+        "Julien Baker",
+        "Lucy Dacus",
+        "Mitski",
+        "Big Thief",
+        "The National"
+      ]
+    },
+    {
+      "name": "boygenius",
+      "genres": [
+        "indie rock",
+        "indie folk"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "Phoebe Bridgers",
+        "Julien Baker",
+        "Lucy Dacus"
+      ]
+    },
+    {
+      "name": "Julien Baker",
+      "genres": [
+        "indie rock",
+        "sadcore",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Phoebe Bridgers",
+        "Lucy Dacus",
+        "boygenius",
+        "Adrianne Lenker"
+      ]
+    },
+    {
+      "name": "Lucy Dacus",
+      "genres": [
+        "indie rock",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Phoebe Bridgers",
+        "Julien Baker",
+        "boygenius",
+        "Snail Mail"
+      ]
+    },
+    {
+      "name": "Angel Olsen",
+      "genres": [
+        "indie rock",
+        "indie folk",
+        "chamber pop"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Sharon Van Etten",
+        "Weyes Blood",
+        "Mitski",
+        "Big Thief"
+      ]
+    },
+    {
+      "name": "Sharon Van Etten",
+      "genres": [
+        "indie rock",
+        "singer-songwriter",
+        "synth-pop"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:late-night-drive"
+      ],
+      "related": [
+        "Angel Olsen",
+        "The National",
+        "Big Thief"
+      ]
+    },
+    {
+      "name": "Fontaines D.C.",
+      "genres": [
+        "post-punk",
+        "post-punk revival",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "Idles",
+        "Shame",
+        "Dry Cleaning",
+        "The Smiths",
+        "Joy Division"
+      ]
+    },
+    {
+      "name": "Idles",
+      "genres": [
+        "post-punk",
+        "punk rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "Fontaines D.C.",
+        "Shame",
+        "Squid"
+      ]
+    },
+    {
+      "name": "Shame",
+      "genres": [
+        "post-punk",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:angular-guitar"
+      ],
+      "related": [
+        "Fontaines D.C.",
+        "Idles",
+        "Squid",
+        "Dry Cleaning"
+      ]
+    },
+    {
+      "name": "Dry Cleaning",
+      "genres": [
+        "post-punk",
+        "art punk"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Wire",
+        "Shame",
+        "Fontaines D.C.",
+        "Wet Leg"
+      ]
+    },
+    {
+      "name": "Squid",
+      "genres": [
+        "post-punk",
+        "art punk",
+        "experimental rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:glitchy-collage"
+      ],
+      "related": [
+        "black midi",
+        "Black Country, New Road",
+        "Wire",
+        "Idles"
+      ]
+    },
+    {
+      "name": "black midi",
+      "genres": [
+        "experimental rock",
+        "math rock",
+        "art punk"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:glitchy-collage"
+      ],
+      "related": [
+        "Squid",
+        "Black Country, New Road",
+        "The Smile"
+      ]
+    },
+    {
+      "name": "Black Country, New Road",
+      "genres": [
+        "post-rock",
+        "chamber pop",
+        "art rock"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:raw-confessional"
+      ],
+      "related": [
+        "black midi",
+        "Squid",
+        "Arcade Fire",
+        "Weyes Blood"
+      ]
+    },
+    {
+      "name": "Wet Leg",
+      "genres": [
+        "indie rock",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:angular-guitar"
+      ],
+      "related": [
+        "Dry Cleaning",
+        "Courtney Barnett",
+        "Yeah Yeah Yeahs"
+      ]
+    },
+    {
+      "name": "Car Seat Headrest",
+      "genres": [
+        "indie rock",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:anthemic-build",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Alex G",
+        "Pavement",
+        "Modest Mouse",
+        "Wednesday"
+      ]
+    },
+    {
+      "name": "Alex G",
+      "genres": [
+        "indie rock",
+        "lo-fi indie",
+        "indie folk"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:slacker-haze",
+        "vibe:bedroom-experimental"
+      ],
+      "related": [
+        "Car Seat Headrest",
+        "Duster",
+        "Mac DeMarco",
+        "Big Thief"
+      ]
+    },
+    {
+      "name": "Wednesday",
+      "genres": [
+        "indie rock",
+        "alternative country",
+        "shoegaze"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:raw-confessional"
+      ],
+      "related": [
+        "MJ Lenderman",
+        "Big Thief",
+        "Car Seat Headrest"
+      ]
+    },
+    {
+      "name": "MJ Lenderman",
+      "genres": [
+        "indie rock",
+        "alternative country",
+        "slacker rock"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "Wednesday",
+        "Kurt Vile",
+        "Pavement"
+      ]
+    },
+    {
+      "name": "Pavement",
+      "genres": [
+        "indie rock",
+        "slacker rock",
+        "lo-fi indie"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:jangly-guitar",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "Built to Spill",
+        "Modest Mouse",
+        "Car Seat Headrest",
+        "Yo La Tengo"
+      ]
+    },
+    {
+      "name": "Built to Spill",
+      "genres": [
+        "indie rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "Pavement",
+        "Modest Mouse",
+        "Duster"
+      ]
+    },
+    {
+      "name": "Modest Mouse",
+      "genres": [
+        "indie rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:raw-confessional"
+      ],
+      "related": [
+        "Pavement",
+        "Built to Spill",
+        "Car Seat Headrest"
+      ]
+    },
+    {
+      "name": "Yo La Tengo",
+      "genres": [
+        "indie rock",
+        "dream pop",
+        "noise pop"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:wall-of-noise",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "Galaxie 500",
+        "Pavement",
+        "Low"
+      ]
+    },
+    {
+      "name": "Kurt Vile",
+      "genres": [
+        "indie rock",
+        "slacker rock",
+        "neo-psychedelia"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "The War on Drugs",
+        "Courtney Barnett",
+        "Real Estate",
+        "MJ Lenderman"
+      ]
+    },
+    {
+      "name": "The War on Drugs",
+      "genres": [
+        "heartland rock",
+        "neo-psychedelia",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:late-night-drive",
+        "vibe:shimmering-chorus",
+        "vibe:80s-nocturnal"
+      ],
+      "related": [
+        "Kurt Vile",
+        "The National",
+        "Destroyer"
+      ]
+    },
+    {
+      "name": "Courtney Barnett",
+      "genres": [
+        "indie rock",
+        "slacker rock"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "Kurt Vile",
+        "Wet Leg",
+        "Snail Mail"
+      ]
+    },
+    {
+      "name": "LCD Soundsystem",
+      "genres": [
+        "dance-punk",
+        "electronic",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:groovy-bassline",
+        "vibe:city-night"
+      ],
+      "related": [
+        "Talking Heads",
+        "New Order",
+        "Hot Chip",
+        "Yeah Yeah Yeahs"
+      ]
+    },
+    {
+      "name": "Hot Chip",
+      "genres": [
+        "synth-pop",
+        "dance-punk",
+        "electronic"
+      ],
+      "vibes": [
+        "vibe:synth-drive",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "LCD Soundsystem",
+        "New Order",
+        "Pet Shop Boys"
+      ]
+    },
+    {
+      "name": "Yeah Yeah Yeahs",
+      "genres": [
+        "garage rock revival",
+        "dance-punk",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:city-night"
+      ],
+      "related": [
+        "The Strokes",
+        "LCD Soundsystem",
+        "Interpol"
+      ]
+    },
+    {
+      "name": "The Walkmen",
+      "genres": [
+        "indie rock",
+        "post-punk revival"
+      ],
+      "vibes": [
+        "vibe:city-night",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "The Strokes",
+        "The National",
+        "Interpol"
+      ]
+    },
+    {
+      "name": "Bloc Party",
+      "genres": [
+        "post-punk revival",
+        "dance-punk",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:synth-drive"
+      ],
+      "related": [
+        "Franz Ferdinand",
+        "Foals",
+        "Editors",
+        "Arctic Monkeys"
+      ]
+    },
+    {
+      "name": "Franz Ferdinand",
+      "genres": [
+        "post-punk revival",
+        "dance-punk",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "Bloc Party",
+        "Arctic Monkeys",
+        "Gang of Four"
+      ]
+    },
+    {
+      "name": "Foals",
+      "genres": [
+        "math rock",
+        "dance-punk",
+        "indie rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:anthemic-build",
+        "vibe:midsummer-heat"
+      ],
+      "related": [
+        "Bloc Party",
+        "Two Door Cinema Club",
+        "Alt-J"
+      ]
+    },
+    {
+      "name": "Alt-J",
+      "genres": [
+        "indie rock",
+        "art pop",
+        "folktronica"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "Foals",
+        "Radiohead",
+        "Grizzly Bear"
+      ]
+    },
+    {
+      "name": "Grizzly Bear",
+      "genres": [
+        "chamber pop",
+        "indie rock",
+        "neo-psychedelia"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Radiohead",
+        "Animal Collective",
+        "Vampire Weekend",
+        "Deerhunter"
+      ]
+    },
+    {
+      "name": "Animal Collective",
+      "genres": [
+        "neo-psychedelia",
+        "experimental pop",
+        "freak folk"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:midsummer-heat",
+        "vibe:bedroom-experimental"
+      ],
+      "related": [
+        "Grizzly Bear",
+        "MGMT",
+        "Deerhunter",
+        "Panda Bear"
+      ]
+    },
+    {
+      "name": "Panda Bear",
+      "genres": [
+        "neo-psychedelia",
+        "experimental pop",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:glitchy-collage",
+        "vibe:sunlit-breeze",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "Animal Collective",
+        "Washed Out",
+        "Deerhunter"
+      ]
+    },
+    {
+      "name": "Deerhunter",
+      "genres": [
+        "indie rock",
+        "neo-psychedelia",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:shimmering-chorus",
+        "vibe:warped-tape"
+      ],
+      "related": [
+        "Animal Collective",
+        "Grizzly Bear",
+        "DIIV",
+        "Panda Bear"
+      ]
+    },
+    {
+      "name": "Arcade Fire",
+      "genres": [
+        "indie rock",
+        "baroque pop",
+        "chamber pop"
+      ],
+      "vibes": [
+        "vibe:anthemic-build",
+        "vibe:cinematic-chamber",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "The National",
+        "Black Country, New Road",
+        "Grizzly Bear"
+      ]
+    },
+    {
+      "name": "The xx",
+      "genres": [
+        "indie pop",
+        "dream pop",
+        "electronica"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:city-night",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "Beach House",
+        "Cigarettes After Sex",
+        "James Blake"
+      ]
+    },
+    {
+      "name": "Spoon",
+      "genres": [
+        "indie rock",
+        "art rock"
+      ],
+      "vibes": [
+        "vibe:angular-guitar",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "The Walkmen",
+        "The Strokes",
+        "Built to Spill"
+      ]
+    },
+    {
+      "name": "Wilco",
+      "genres": [
+        "alternative country",
+        "indie rock",
+        "art rock"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:glitchy-collage"
+      ],
+      "related": [
+        "Big Thief",
+        "The National",
+        "Yo La Tengo"
+      ]
+    },
+    {
+      "name": "검정치마",
+      "aliases": [
+        "The Black Skirts"
+      ],
+      "genres": [
+        "k-indie",
+        "indie rock",
+        "dream pop"
+      ],
+      "vibes": [
+        "vibe:80s-nocturnal",
+        "vibe:warm-analog",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "잔나비",
+        "혁오",
+        "백예린",
+        "Cigarettes After Sex",
+        "Beach House",
+        "The Smiths"
+      ]
+    },
+    {
+      "name": "잔나비",
+      "aliases": [
+        "JANNABI"
+      ],
+      "genres": [
+        "k-indie",
+        "k-rock",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:nostalgic-youth",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "검정치마",
+        "카더가든",
+        "새소년",
+        "산울림",
+        "김광석"
+      ]
+    },
+    {
+      "name": "혁오",
+      "aliases": [
+        "HYUKOH"
+      ],
+      "genres": [
+        "k-indie",
+        "indie rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:angular-guitar",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "새소년",
+        "실리카겔",
+        "검정치마",
+        "The Strokes",
+        "Mac DeMarco"
+      ]
+    },
+    {
+      "name": "실리카겔",
+      "aliases": [
+        "Silica Gel"
+      ],
+      "genres": [
+        "k-indie",
+        "neo-psychedelia",
+        "experimental rock"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:glitchy-collage",
+        "vibe:synth-drive"
+      ],
+      "related": [
+        "혁오",
+        "새소년",
+        "까데호",
+        "Tame Impala"
+      ]
+    },
+    {
+      "name": "새소년",
+      "aliases": [
+        "SE SO NEON"
+      ],
+      "genres": [
+        "k-indie",
+        "indie rock",
+        "neo-psychedelia"
+      ],
+      "vibes": [
+        "vibe:warped-tape",
+        "vibe:shimmering-chorus",
+        "vibe:city-night"
+      ],
+      "related": [
+        "혁오",
+        "실리카겔",
+        "검정치마",
+        "Men I Trust"
+      ]
+    },
+    {
+      "name": "백예린",
+      "aliases": [
+        "Yerin Baek"
+      ],
+      "genres": [
+        "k-indie",
+        "alternative r&b",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:bedroom-experimental",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "검정치마",
+        "선우정아",
+        "Clairo",
+        "Frank Ocean",
+        "우효"
+      ]
+    },
+    {
+      "name": "wave to earth",
+      "aliases": [
+        "웨이브투어스"
+      ],
+      "genres": [
+        "k-indie",
+        "dream pop",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:warm-analog",
+        "vibe:shimmering-chorus",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "새소년",
+        "Men I Trust",
+        "검정치마",
+        "Mac DeMarco"
+      ]
+    },
+    {
+      "name": "카더가든",
+      "aliases": [
+        "Car, the garden"
+      ],
+      "genres": [
+        "k-indie",
+        "k-ballad",
+        "alternative r&b"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:rainy-night"
+      ],
+      "related": [
+        "잔나비",
+        "적재",
+        "정승환",
+        "백예린"
+      ]
+    },
+    {
+      "name": "적재",
+      "aliases": [
+        "Jukjae"
+      ],
+      "genres": [
+        "k-indie",
+        "singer-songwriter",
+        "acoustic"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:warm-analog",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "카더가든",
+        "폴킴",
+        "권진아",
+        "김동률"
+      ]
+    },
+    {
+      "name": "루시드폴",
+      "aliases": [
+        "Lucid Fall"
+      ],
+      "genres": [
+        "k-folk",
+        "singer-songwriter",
+        "bossa nova"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:crisp-winter",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "장필순",
+        "브로콜리너마저",
+        "김사월",
+        "유재하"
+      ]
+    },
+    {
+      "name": "김동률",
+      "aliases": [
+        "Kim Dong Ryul"
+      ],
+      "genres": [
+        "k-ballad",
+        "ballad",
+        "chamber pop"
+      ],
+      "vibes": [
+        "vibe:cinematic-chamber",
+        "vibe:heartbreak",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "이적",
+        "성시경",
+        "유재하",
+        "이소라"
+      ]
+    },
+    {
+      "name": "유재하",
+      "aliases": [
+        "Yoo Jae Ha"
+      ],
+      "genres": [
+        "k-ballad",
+        "singer-songwriter",
+        "soft rock"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:nostalgic-youth",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "김광석",
+        "김동률",
+        "김현철"
+      ]
+    },
+    {
+      "name": "이소라",
+      "aliases": [
+        "Lee Sora"
+      ],
+      "genres": [
+        "k-ballad",
+        "jazz pop",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:heartbreak",
+        "vibe:sparse-minimal"
+      ],
+      "related": [
+        "김동률",
+        "선우정아",
+        "성시경"
+      ]
+    },
+    {
+      "name": "성시경",
+      "aliases": [
+        "Sung Si Kyung"
+      ],
+      "genres": [
+        "k-ballad",
+        "ballad"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:crisp-winter",
+        "vibe:golden-hour"
+      ],
+      "related": [
+        "김동률",
+        "이소라",
+        "폴킴",
+        "정승환"
+      ]
+    },
+    {
+      "name": "아이유",
+      "aliases": [
+        "IU"
+      ],
+      "genres": [
+        "k-pop",
+        "k-ballad",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:nostalgic-youth",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "악뮤",
+        "백예린",
+        "권진아",
+        "선우정아"
+      ]
+    },
+    {
+      "name": "악뮤",
+      "aliases": [
+        "AKMU",
+        "AKDONG MUSICIAN"
+      ],
+      "genres": [
+        "k-pop",
+        "indie pop",
+        "folk pop"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:acoustic-intimate",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "아이유",
+        "볼빨간사춘기",
+        "10CM"
+      ]
+    },
+    {
+      "name": "장기하와 얼굴들",
+      "aliases": [
+        "Kiha & The Faces"
+      ],
+      "genres": [
+        "k-indie",
+        "k-rock",
+        "garage rock"
+      ],
+      "vibes": [
+        "vibe:slacker-haze",
+        "vibe:groovy-bassline"
+      ],
+      "related": [
+        "산울림",
+        "브로콜리너마저",
+        "술탄 오브 더 디스코"
+      ]
+    },
+    {
+      "name": "국카스텐",
+      "aliases": [
+        "Guckkasten"
+      ],
+      "genres": [
+        "k-rock",
+        "psychedelic rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "넬",
+        "실리카겔"
+      ]
+    },
+    {
+      "name": "넬",
+      "aliases": [
+        "NELL"
+      ],
+      "genres": [
+        "k-rock",
+        "alternative rock",
+        "britpop"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:heartbreak",
+        "vibe:shimmering-chorus"
+      ],
+      "related": [
+        "국카스텐",
+        "짙은",
+        "Radiohead"
+      ]
+    },
+    {
+      "name": "언니네 이발관",
+      "genres": [
+        "k-indie",
+        "indie rock",
+        "jangle pop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "델리스파이스",
+        "브로콜리너마저",
+        "The Smiths"
+      ]
+    },
+    {
+      "name": "델리스파이스",
+      "aliases": [
+        "Deli Spice"
+      ],
+      "genres": [
+        "k-indie",
+        "k-rock",
+        "britpop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "언니네 이발관",
+        "넬"
+      ]
+    },
+    {
+      "name": "브로콜리너마저",
+      "aliases": [
+        "Broccoli, you too?"
+      ],
+      "genres": [
+        "k-indie",
+        "indie pop",
+        "k-folk"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:acoustic-intimate"
+      ],
+      "related": [
+        "언니네 이발관",
+        "가을방학",
+        "루시드폴",
+        "9와 숫자들"
+      ]
+    },
+    {
+      "name": "가을방학",
+      "genres": [
+        "k-indie",
+        "k-folk",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "브로콜리너마저",
+        "루시드폴",
+        "짙은"
+      ]
+    },
+    {
+      "name": "9와 숫자들",
+      "aliases": [
+        "9 and the Numbers"
+      ],
+      "genres": [
+        "k-indie",
+        "indie pop",
+        "jangle pop"
+      ],
+      "vibes": [
+        "vibe:jangly-guitar",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "브로콜리너마저",
+        "언니네 이발관"
+      ]
+    },
+    {
+      "name": "짙은",
+      "aliases": [
+        "Zitten"
+      ],
+      "genres": [
+        "k-indie",
+        "k-folk",
+        "indie folk"
+      ],
+      "vibes": [
+        "vibe:crisp-winter",
+        "vibe:acoustic-intimate"
+      ],
+      "related": [
+        "가을방학",
+        "넬",
+        "루시드폴"
+      ]
+    },
+    {
+      "name": "쏜애플",
+      "aliases": [
+        "THORNAPPLE"
+      ],
+      "genres": [
+        "k-indie",
+        "k-rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:wall-of-noise",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "국카스텐",
+        "넬",
+        "한로로"
+      ]
+    },
+    {
+      "name": "술탄 오브 더 디스코",
+      "aliases": [
+        "Sultan of the Disco"
+      ],
+      "genres": [
+        "k-indie",
+        "funk",
+        "disco"
+      ],
+      "vibes": [
+        "vibe:groovy-bassline",
+        "vibe:midsummer-heat"
+      ],
+      "related": [
+        "장기하와 얼굴들",
+        "까데호"
+      ]
+    },
+    {
+      "name": "까데호",
+      "aliases": [
+        "CADEJO"
+      ],
+      "genres": [
+        "k-indie",
+        "funk",
+        "neo-psychedelia"
+      ],
+      "vibes": [
+        "vibe:groovy-bassline",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "실리카겔",
+        "술탄 오브 더 디스코",
+        "새소년"
+      ]
+    },
+    {
+      "name": "10CM",
+      "aliases": [
+        "십센치"
+      ],
+      "genres": [
+        "k-indie",
+        "acoustic",
+        "indie pop"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:sunlit-breeze"
+      ],
+      "related": [
+        "악뮤",
+        "볼빨간사춘기",
+        "폴킴"
+      ]
+    },
+    {
+      "name": "선우정아",
+      "aliases": [
+        "Sunwoojunga"
+      ],
+      "genres": [
+        "k-indie",
+        "jazz pop",
+        "alternative r&b"
+      ],
+      "vibes": [
+        "vibe:sparse-minimal",
+        "vibe:lush-reverb-vocal"
+      ],
+      "related": [
+        "백예린",
+        "이소라",
+        "아이유",
+        "이랑"
+      ]
+    },
+    {
+      "name": "이랑",
+      "aliases": [
+        "Lang Lee"
+      ],
+      "genres": [
+        "k-folk",
+        "singer-songwriter",
+        "indie folk"
+      ],
+      "vibes": [
+        "vibe:raw-confessional",
+        "vibe:acoustic-intimate"
+      ],
+      "related": [
+        "김사월",
+        "선우정아",
+        "루시드폴"
+      ]
+    },
+    {
+      "name": "김사월",
+      "aliases": [
+        "Kim Sawol"
+      ],
+      "genres": [
+        "k-folk",
+        "indie folk",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:rainy-night",
+        "vibe:acoustic-intimate",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "이랑",
+        "루시드폴",
+        "장필순"
+      ]
+    },
+    {
+      "name": "한로로",
+      "aliases": [
+        "HANRORO"
+      ],
+      "genres": [
+        "k-indie",
+        "indie rock",
+        "alternative rock"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:raw-confessional",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "쏜애플",
+        "너드커넥션",
+        "혁오"
+      ]
+    },
+    {
+      "name": "너드커넥션",
+      "aliases": [
+        "Nerd Connection"
+      ],
+      "genres": [
+        "k-indie",
+        "k-rock",
+        "britpop"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "한로로",
+        "넬",
+        "잔나비"
+      ]
+    },
+    {
+      "name": "볼빨간사춘기",
+      "aliases": [
+        "BOL4"
+      ],
+      "genres": [
+        "k-pop",
+        "indie pop",
+        "acoustic"
+      ],
+      "vibes": [
+        "vibe:sunlit-breeze",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "악뮤",
+        "10CM",
+        "아이유"
+      ]
+    },
+    {
+      "name": "폴킴",
+      "aliases": [
+        "Paul Kim"
+      ],
+      "genres": [
+        "k-ballad",
+        "contemporary r&b"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:warm-analog"
+      ],
+      "related": [
+        "적재",
+        "성시경",
+        "정승환",
+        "10CM"
+      ]
+    },
+    {
+      "name": "정승환",
+      "aliases": [
+        "Jung Seung Hwan"
+      ],
+      "genres": [
+        "k-ballad",
+        "ballad"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "성시경",
+        "폴킴",
+        "카더가든",
+        "권진아"
+      ]
+    },
+    {
+      "name": "권진아",
+      "aliases": [
+        "Kwon Jin Ah"
+      ],
+      "genres": [
+        "k-ballad",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:heartbreak",
+        "vibe:acoustic-intimate"
+      ],
+      "related": [
+        "정승환",
+        "아이유",
+        "적재"
+      ]
+    },
+    {
+      "name": "이적",
+      "aliases": [
+        "Lee Juck"
+      ],
+      "genres": [
+        "k-ballad",
+        "k-rock",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "김동률",
+        "김현철"
+      ]
+    },
+    {
+      "name": "김광석",
+      "aliases": [
+        "Kim Kwang Seok"
+      ],
+      "genres": [
+        "k-folk",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:nostalgic-youth",
+        "vibe:heartbreak"
+      ],
+      "related": [
+        "유재하",
+        "잔나비",
+        "들국화"
+      ]
+    },
+    {
+      "name": "김현철",
+      "aliases": [
+        "Kim Hyun Chul"
+      ],
+      "genres": [
+        "city pop",
+        "k-ballad",
+        "jazz pop"
+      ],
+      "vibes": [
+        "vibe:city-night",
+        "vibe:golden-hour",
+        "vibe:80s-nocturnal"
+      ],
+      "related": [
+        "유재하",
+        "이적",
+        "장필순"
+      ]
+    },
+    {
+      "name": "장필순",
+      "aliases": [
+        "Jang Pil Soon"
+      ],
+      "genres": [
+        "k-folk",
+        "singer-songwriter"
+      ],
+      "vibes": [
+        "vibe:acoustic-intimate",
+        "vibe:crisp-winter"
+      ],
+      "related": [
+        "루시드폴",
+        "김사월",
+        "김현철"
+      ]
+    },
+    {
+      "name": "들국화",
+      "aliases": [
+        "Deulgukhwa"
+      ],
+      "genres": [
+        "k-rock",
+        "folk rock"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:anthemic-build"
+      ],
+      "related": [
+        "산울림",
+        "김광석"
+      ]
+    },
+    {
+      "name": "산울림",
+      "aliases": [
+        "Sanullim"
+      ],
+      "genres": [
+        "k-rock",
+        "psychedelic rock",
+        "garage rock"
+      ],
+      "vibes": [
+        "vibe:nostalgic-youth",
+        "vibe:warped-tape"
+      ],
+      "related": [
+        "들국화",
+        "잔나비",
+        "장기하와 얼굴들"
+      ]
+    },
+    {
+      "name": "우효",
+      "aliases": [
+        "OOHYO"
+      ],
+      "genres": [
+        "k-indie",
+        "dream pop",
+        "bedroom pop"
+      ],
+      "vibes": [
+        "vibe:lush-reverb-vocal",
+        "vibe:bedroom-experimental"
+      ],
+      "related": [
+        "백예린",
+        "선우정아",
+        "wave to earth"
+      ]
+    },
+    {
+      "name": "윤하",
+      "aliases": [
+        "YOUNHA"
+      ],
+      "genres": [
+        "k-pop",
+        "pop rock",
+        "k-ballad"
+      ],
+      "vibes": [
+        "vibe:anthemic-build",
+        "vibe:nostalgic-youth"
+      ],
+      "related": [
+        "아이유",
+        "볼빨간사춘기"
+      ]
+    }
+  ]
+}

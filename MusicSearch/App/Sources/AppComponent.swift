@@ -18,6 +18,7 @@ import WeatherRecommendationDomain
 import TrackSearchDomain
 import ChartDomain
 import MusicDiggingDomain
+import MusicDiggingData
 import ArchiveDomain
 import ArchiveData
 import SwiftData
@@ -54,7 +55,8 @@ final class AppComponent: RootDependency {
 	private lazy var weatherCurationRepositoryInstance: WeatherCurationRepository = {
 		WeatherCurationRepositoryImpl(
 			networkManager: self.networkManager,
-			configuration: self.weatherAPIConfiguration
+			configuration: self.weatherAPIConfiguration,
+			musicAppPreferenceRepository: self.musicAppPreferenceRepositoryInstance
 		)
 	}()
 
@@ -79,6 +81,10 @@ final class AppComponent: RootDependency {
 				fatalError("Could not initialize ModelContainer even in memory: \(error)")
 			}
 		}
+	}()
+
+	private lazy var musicAppPreferenceRepositoryInstance: MusicAppPreferenceRepository = {
+		MusicAppPreferenceRepositoryImpl(keyValueStorage: UserDefaultsStorageService.shared)
 	}()
 
 	private lazy var archiveRepositoryInstance: ArchiveRepository = {
@@ -122,6 +128,9 @@ final class AppComponent: RootDependency {
 	}
 	var chartRepository: ChartRepository {
 		self.chartRepositoryInstance
+	}
+	var musicAppPreferenceRepository: MusicAppPreferenceRepository {
+		self.musicAppPreferenceRepositoryInstance
 	}
 	var musicAppService: MusicAppService {
 		self.musicAppServiceInstance
@@ -184,8 +193,10 @@ final class AppComponent: RootDependency {
 
 	var fetchSimilarTracksUseCase: any FetchSimilarTracksUseCase {
 		FetchSimilarTracksUseCaseImpl(
-			trackRepository: self.trackRepository,
-			enrichTracksUseCase: self.enrichTracksUseCaseInstance
+			similarTracksRepository: SimilarTracksRepositoryImpl(
+				networkManager: self.networkManager,
+				musicAppPreferenceRepository: self.musicAppPreferenceRepositoryInstance
+			)
 		)
 	}
 

@@ -6,8 +6,11 @@ import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.curation.CurateMusicForWeatherUseCase
 import com.musicsearch.back.domain.curation.CurationCache
 import com.musicsearch.back.domain.curation.GridCoordinate
+import com.musicsearch.back.domain.curation.TrackEnrichment
 import com.musicsearch.back.domain.curation.WeatherCuration
+import com.musicsearch.back.domain.track.MusicApp
 import com.musicsearch.back.domain.track.Track
+import com.musicsearch.back.domain.track.TrackLink
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import com.musicsearch.back.domain.track.TrackRecommender
 import com.musicsearch.back.domain.weather.Weather
@@ -35,7 +38,7 @@ class WeatherCurationApiTests {
         id = "id-1", title = "Song", artist = "Artist", mbid = "mbid-1",
         imageUrl = "https://i/640.jpg", thumbnailUrl = "https://i/64.jpg",
         albumTitle = "Album", albumType = "single", releaseDate = "2021-05",
-        spotifyUrl = "https://open.spotify.com/track/abc",
+        link = TrackLink(MusicApp.SPOTIFY, "https://open.spotify.com/track/abc", TrackLink.Kind.TRACK),
     )
     private val bareTrack = Track(id = "id-2", title = "Bare", artist = "Artist", mbid = null, imageUrl = null)
 
@@ -57,12 +60,17 @@ class WeatherCurationApiTests {
                 return listOf(fullTrack, bareTrack)
             }
         },
-        metadataEnricher = object : TrackMetadataEnricher {
-            override fun enrich(tracks: List<Track>): List<Track> = tracks
-        },
+        enrichment = TrackEnrichment(
+            listOf(
+                object : TrackMetadataEnricher {
+                    override val app = MusicApp.SPOTIFY
+                    override fun enrich(tracks: List<Track>): List<Track> = tracks
+                },
+            ),
+        ),
         cache = object : CurationCache {
-            override fun get(coordinate: GridCoordinate): WeatherCuration? = null
-            override fun put(coordinate: GridCoordinate, curation: WeatherCuration, ttl: Duration) = Unit
+            override fun get(coordinate: GridCoordinate, app: MusicApp): WeatherCuration? = null
+            override fun put(coordinate: GridCoordinate, app: MusicApp, curation: WeatherCuration, ttl: Duration) = Unit
         },
     )
 
@@ -85,10 +93,11 @@ class WeatherCurationApiTests {
                         {"id": "id-1", "mbid": "mbid-1", "title": "Song", "artist": "Artist",
                          "imageUrl": "https://i/640.jpg", "thumbnailUrl": "https://i/64.jpg",
                          "albumTitle": "Album", "albumType": "single", "releaseDate": "2021-05",
-                         "spotifyUrl": "https://open.spotify.com/track/abc"},
+                         "link": {"url": "https://open.spotify.com/track/abc", "kind": "track"}},
                         {"id": "id-2", "mbid": null, "title": "Bare", "artist": "Artist",
                          "imageUrl": null, "thumbnailUrl": null, "albumTitle": null, "albumType": null,
-                         "releaseDate": null, "spotifyUrl": null}
+                         "releaseDate": null,
+                         "link": {"url": "https://open.spotify.com/search/Bare%20Artist", "kind": "search"}}
                       ]
                     }
                     """.trimIndent(),
@@ -97,6 +106,32 @@ class WeatherCurationApiTests {
             )
 
         assertEquals(listOf(37.57 to 126.98), weatherCalls) // 외부 호출에는 격자 좌표를 쓴다 (WTR-006)
+    }
+
+    @Test
+    fun `apple-music이면 검색 링크만 붙는다`() {
+        mockMvc.perform(get("/api/v1/curation/weather").param("lat", "37.5665").param("lon", "126.978").param("app", "apple-music"))
+            .andExpect(status().isOk)
+            .andExpect(
+                content().json(
+                    """
+                    {"tracks": [
+                      {"title": "Song",
+                       "link": {"url": "https://music.apple.com/search?term=Song%20Artist", "kind": "search"}},
+                      {"title": "Bare",
+                       "link": {"url": "https://music.apple.com/search?term=Bare%20Artist", "kind": "search"}}
+                    ]}
+                    """.trimIndent(),
+                ),
+            )
+    }
+
+    @Test
+    fun `모르는 app이면 400 INVALID_REQUEST`() {
+        expectError(
+            get("/api/v1/curation/weather").param("lat", "37.5665").param("lon", "126.978").param("app", "melon"),
+            400, "INVALID_REQUEST", "요청 형식이 올바르지 않습니다.",
+        )
     }
 
     @Test
@@ -139,11 +174,11 @@ class WeatherCurationApiTests {
 
     @Test
     fun `곡 조회 실패는 502 TRACKS_UNAVAILABLE`() {
-        tracksFailure = SourceUnavailableException(SourceKind.TRACKS, "lastfm", "정제 후 0곡")
+        tracksFailure = SourceUnavailableException(SourceKind.TRACKS, "catalog-weather", "날씨 무드에 맞는 곡 없음")
 
         val body = expectError(validRequest(), 502, "TRACKS_UNAVAILABLE", "추천 곡을 불러오지 못했습니다.")
 
-        assertFalse(body.contains("lastfm") || body.contains("정제"), "내부 사정이 노출됨: $body")
+        assertFalse(body.contains("catalog-weather") || body.contains("무드"), "내부 사정이 노출됨: $body")
     }
 
     @Test

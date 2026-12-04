@@ -6,7 +6,7 @@
 //
 
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 import FeatureWeatherRecommendation
 import FeatureWeatherRecommendationInterface
 import FeatureChart

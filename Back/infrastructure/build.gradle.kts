@@ -14,6 +14,8 @@ dependencies {
     implementation("org.springframework:spring-web")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    // 카탈로그 저장소 (REC-001). Spring Boot BOM이 관리하지 않아 버전을 적는다
+    implementation("org.xerial:sqlite-jdbc:3.46.1.3")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")

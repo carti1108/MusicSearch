@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 위치 저장소 및 날씨 추천 (`LocationRepositoryImpl`, `FetchMusicForWeatherUseCaseImpl`) | `Features/WeatherRecommendation/Shared/Data` | 2026-10-18 |
+| `폐기` | 위치 저장소 및 날씨 추천 (`LocationRepositoryImpl`, `FetchMusicForWeatherUseCaseImpl`) | `Features/WeatherRecommendation/Shared/Data` | 2026-12-03 |
 
 ---
 
@@ -49,6 +49,7 @@
 - `open-question OQ-WTR-002 관련 (이탈률 방지를 위해 기본 도시 추천 도입 검토 중)`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-18 위치 실패 시 BFF를 호출하지 않고 에러를 전달하도록 UseCase 이름을 FetchMusicForWeatherUseCaseImpl로 정정 (규칙 변경 없음)`
 </details>

@@ -144,7 +144,7 @@ graph TD
 | **Networking** | URLSession 기반 커스텀 NetworkLayer |
 | **Testing/Demo** | Swift Testing, TCA TestStore, Mock 주입 Demo 앱 |
 | **Open API** | Spotify API, OpenWeatherMap, Last.fm |
-| **External Libraries** | MicroRIBs, NetworkLayer, ComposableArchitecture, Kingfisher |
+| **External Libraries** | carti-RIBs-Concurrency, NetworkLayer, ComposableArchitecture, Kingfisher |
 
 ---
 

@@ -6,7 +6,7 @@
 //
 
 import UIKit
-import MicroRIBs
+import CartiRIBsConcurrency
 
 @MainActor
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
