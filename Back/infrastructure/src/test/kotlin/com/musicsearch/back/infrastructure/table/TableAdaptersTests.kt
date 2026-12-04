@@ -1,6 +1,8 @@
 package com.musicsearch.back.infrastructure.table
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import com.musicsearch.back.domain.recommendation.GenreGraph
+import com.musicsearch.back.domain.recommendation.GenreNode
 import com.musicsearch.back.domain.weather.Weather
 import com.musicsearch.back.domain.weather.WeatherCondition
 import org.junit.jupiter.api.io.TempDir
@@ -44,6 +46,51 @@ class TableAdaptersTests {
     fun `대분류 목록에 없는 대분류로 매핑하면 로드에 실패한다`() {
         val broken = GenreTaxonomyTable(categories = listOf("indie"), genreToCategory = mapOf("rock" to "rock"))
         assertFailsWith<IllegalStateException> { FileGenreTaxonomy(broken) }
+    }
+
+    @Test
+    fun `relations가 없는 기존 표도 그래프로 읽힌다`() {
+        val graph = GenreTaxonomyTable(categories = listOf("rock"), genreToCategory = mapOf("Hard Rock" to "rock")).toGenreGraph()
+
+        assertEquals(GenreNode("hard-rock", "hard rock", "rock"), graph.find("hard-rock"))
+    }
+
+    @Test
+    fun `표를 장르 그래프로 바꾸면 id로 합치고 계보와 인접을 잇는다`() {
+        val graph = taxonomyTable.toGenreGraph()
+
+        assertEquals(listOf("house", "post-rock", "rock", "shoegaze"), graph.nodes.map { it.id }) // Post Rock과 post-rock은 한 노드
+        val shoegaze = graph.find("shoegaze")!!
+        assertEquals("indie", shoegaze.categoryId)
+        assertEquals(setOf("rock"), shoegaze.parentIds)
+        assertEquals(setOf("post-rock"), shoegaze.relatedIds)
+        assertEquals(GenreGraph.DIRECT, graph.graphScore("post-rock", "shoegaze"))
+    }
+
+    @Test
+    fun `relations에 사전에 없는 parentIds가 있으면 로드에 실패한다`() {
+        val broken = GenreTaxonomyTable(
+            categories = listOf("indie"),
+            genreToCategory = mapOf("shoegaze" to "indie"),
+            relations = mapOf("shoegaze" to GenreTaxonomyTable.Relation(parentIds = listOf("ghost genre"))),
+        )
+        val e = assertFailsWith<IllegalStateException> { broken.toGenreGraph() }
+        assertTrue(e.message!!.contains("shoegaze → ghost-genre"))
+    }
+
+    @Test
+    fun `relations의 키가 사전에 없거나 같은 id가 다른 대분류면 로드에 실패한다`() {
+        assertFailsWith<IllegalStateException> {
+            GenreTaxonomyTable(
+                categories = listOf("indie"),
+                genreToCategory = mapOf("shoegaze" to "indie"),
+                relations = mapOf("ghost" to GenreTaxonomyTable.Relation(parentIds = listOf("shoegaze"))),
+            ).toGenreGraph()
+        }
+        assertFailsWith<IllegalStateException> {
+            GenreTaxonomyTable(categories = listOf("indie", "rock"), genreToCategory = mapOf("Post Rock" to "rock", "post-rock" to "indie"))
+                .toGenreGraph()
+        }
     }
 
     // --- 무드 표 ---

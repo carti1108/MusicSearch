@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 2D 장르 맵(`GET /api/v1/genres/map`), 세부장르 크레이트(`GET /api/v1/genres/{id}/crate`), 세부장르 제안(`POST /api/v1/genres/suggest`), 시드 디깅 | `Back` (`:domain` 장르 그래프·좌표 엔진, `:infrastructure` 카탈로그·사전 어댑터) | 2026-12-03 |
+| `확정 (개정)` | 2D 장르 맵(`GET /api/v1/genres/map`), 세부장르 크레이트(`GET /api/v1/genres/{id}/crate`), 세부장르 제안(`POST /api/v1/genres/suggest`), 시드 디깅 | `Back` (`:domain` 장르 그래프·좌표 엔진, `:infrastructure` 카탈로그·사전 어댑터) | 2026-12-04 |
 
 ---
 
@@ -16,7 +16,7 @@
 | 규격 ID | 규칙 항목 | 세부 로직 | 목적 |
 | :--- | :--- | :--- | :--- |
 | **[REC-001-A]** | **순수 다계층 장르 그래프 (무드 제거)** | `genre-taxonomy.json`은 대분류(`categoryId`)·계보/뿌리(`parentIds`)·명시적 인접/융합(`relatedIds`)을 갖는 유향·무향 그래프로 정의한다. 감정 무드(`genre-mood.json`, `weather-mood.json`) 벡터는 사용하지 않는다 | 주관적 감정 분류를 배제하고 음악적 계통과 장르 계보의 해상도를 극대화 |
-| **[REC-001-B]** | **세부장르 간 유사도 & 2D 좌표 산출** | 두 세부장르 간 유사도는 **장르 그래프 거리(계층·파생·융합)** 와 **`seed-artists.json` 아티스트 공출현(Co-occurrence) · `related` 연결망**의 가중 합으로 계산한다. 서버 기동 시 차원 축소(MDS/PCA)로 각 세부장르의 정규화 2D 좌표 `(x, y)`와 상위 인접 세부장르(`neighborIds`)를 산출해 메모리에 캐싱한다 | 수동 좌표 입력 없이 EverySound식 2D 공간 배치를 자동·결정적으로 생성 |
+| **[REC-001-B]** | **세부장르 간 유사도 & 2D 좌표 산출** | 두 세부장르 간 유사도는 **장르 그래프 거리(계층·파생·융합)** 와 **`seed-artists.json` 아티스트 공출현(Co-occurrence) · `related` 연결망**의 가중 합으로 계산한다: 유사도 = **0.40** × 그래프 점수(계보·인접 직접 연결 **1.0**, 같은 부모 공유 **0.6**, 대분류만 같음 **0.3**, 그 밖 0) + **0.40** × 공출현(두 장르를 쓰는 가수 집합의 Jaccard) + **0.20** × 연결망(두 장르 가수 중 상대 장르의 다른 가수와 `related`로 이어진 비율). 지도에 오르는 세부장르는 가수 사전에서 가수가 **1명 이상** 쓰는 장르이고, id는 소문자·공백을 하이픈으로 바꾼 이름이다. 서버 기동 시 거리 = 1 − 유사도로 부호를 고정한 Classical MDS를 돌려 각 세부장르의 2D 좌표 `(x, y)`(−1~1 정규화)와 유사도 상위 **6개** 인접 세부장르(`neighborIds`, 0점 제외)를 산출해 메모리에 캐싱한다 | 수동 좌표 입력 없이 EverySound식 2D 공간 배치를 자동·결정적으로 생성 |
 | **[REC-001-C]** | **날씨 · 무드 규칙 폐기** | 날씨 추천(`GET /api/v1/curation/weather`)과 무드 규칙 표는 **2026-12-03 폐기** ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | 상황별 딸깍 추천 제거 |
 | **[REC-001-D]** | **크레이트 선택과 다양성** | 특정 세부장르 크레이트(`GET /api/v1/genres/{genreId}/crate`) 조회 시, 해당 세부장르에 속한 카탈로그 곡·앨범을 인기도 감쇄($\lambda=0.35$, 12주 Apple 차트 + 차트 밖 iTunes 순서 0.6~0.1)로 점수화해 **한 아티스트 최대 2곡**, 최대 **20건** 응답. 0건이면 `TRACKS_UNAVAILABLE` | 특정 씬의 대표작과 깊이 있는 숨은 작품을 균형 있게 청음 |
 | **[REC-001-E]** | **세부장르 자동 제안 (`suggest`)** | `POST /api/v1/genres/suggest`는 ① 카탈로그 일치 곡/앨범의 장르 → ② 장르 직접 지정 표(`track-genres.json`) → ③ 가수 사전(`seed-artists.json`)의 `genres` → ④ iTunes Search 실시간 장르 조회(재시도 없음) 순서로 세부장르 ID 목록을 제안한다 | 아카이브 기록 시 초기 분류 마찰을 줄이되 최종 확정권은 사용자에게 부여 |
@@ -70,12 +70,15 @@
 - 엔진: `Back/domain/.../recommendation/` (`TrackVectorizer`, `CatalogSnapshot`, `NoveltyDecayScoring`, `TrackSelector`, `CatalogWeatherRecommender`, `CatalogSimilarTrackRecommender`)
 - 카탈로그: `Back/domain/.../catalog/` (`RefreshCatalogUseCase`, `TrackTitleRules`, `CatalogSnapshotReloader`, `GenreOverrides`), 가수 사전 `Back/domain/.../recommendation/ArtistProfileRegistry.kt`
 - 어댑터: `Back/infrastructure/.../catalog/SqliteTrackCatalog.kt`, `table/`, `apple/` / 조립: `Back/app/.../config/RecommendationConfiguration.kt`, `CatalogRefreshScheduler.kt`
-- 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json`, `genre-mood.json`, `weather-mood.json`, `seed-artists.json`, `track-genres.json`
+- 2D 장르 맵: `Back/domain/.../recommendation/` (`GenreGraph`, `GenreMapCalculator`, `ClassicalMds`, `GenreMap`), `Back/infrastructure/.../table/FileGenreTaxonomy.kt` (`relations` → 그래프), `Back/api/.../genre/GenreMapController.kt`
+- 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json` (`relations` 포함), `genre-mood.json`, `weather-mood.json`, `seed-artists.json`, `track-genres.json`
 
 ### 주요 값 및 원문 표현식
+- `장르 맵 0.40 그래프 / 0.40 공출현 / 0.20 연결망, 그래프 1.0·0.6·0.3, neighborIds 6개, 좌표 −1~1`
 - `λ 0.35, 후보 100곡(가수당 5곡까지), 아티스트당 2곡, 결과 20곡, iTunes 가수당 30곡·호출 간격 3초, 세부장르 1.0 / 대분류 0.5 / vibe 1.0, 디깅 0.55 장르·결 / 0.25 무드 / 0.20 연결망, 연결망 1.0·0.4·0.5, 차트 밖 인기도 0.6~0.1, 인기도 12주·주당 ×0.85, 차트 국가 us·gb·jp·kr`
 
 ### 검증 방법
+- 장르 맵: domain `GenreGraphTests`, `GenreMapCalculatorTests`(근접·결정성) / api `GenreMapApiTests` / app `RecommendationWiringTests`(실제 사전 근접·계보 오류 기동 실패)
 - domain: `SparseVectorTests`, `TrackVectorizerTests`, `TrackSelectorTests`, `CatalogWeatherRecommenderTests`, `CatalogSimilarTrackRecommenderTests`, `RefreshCatalogUseCaseTests`, `ArtistProfileRegistryTests`, `TrackTitleRulesTests`
 - infrastructure: `ITunesArtistTrackSourceTests`, `SqliteTrackCatalogTests`, `TableAdaptersTests`, `FileGenreOverridesTests` / app: `RecommendationWiringTests`, `DefaultRecommenderWiringTests`, 가수 사전 검증 테스트
 - 실측: iTunes 1차 적재 후 기록 (이전 Discogs 실측 2026-10-26: 6.9만 곡, 캐시 미스 0.8~1.8초)
@@ -96,6 +99,7 @@ flowchart LR
 ```
 
 ### 변경 이력
+- `2026-12-04 REC-001-B 수치 확정: 그래프 0.40(1.0/0.6/0.3)·공출현 0.40(Jaccard)·연결망 0.20, 활성 세부장르 기준, Classical MDS·−1~1 정규화, neighborIds 상위 6개 (#22)`
 - `2026-12-03 개정: 날씨·무드 규칙(weather-mood, genre-mood) 전면 제거, 순수 다계층 장르 그래프 + 아티스트 공출현 기반 2D 좌표 산출·세부장르 크레이트·자동 제안 엔진으로 전환 (ADR-0014)`
 - `2026-10-27 후보 100곡을 모을 때 가수당 5곡까지(가수당 30곡 수집 뒤 디깅이 10~14곡에 그침), 가수 사전 스토어에서 kr 제외(iTunes 곡 검색 0건)`
 - `2026-10-27 Discogs 덤프·MusicBrainz 폐기 → iTunes 스토어별 수집(가수당 30곡) + 가수 사전(genres·vibes·related). 가수 장르를 곡 기본 장르로 허용(직접 정하므로), vibe 태그, 디깅에 연결망 점수(0.55/0.25/0.20), 시드 해석에 가수 사전·iTunes 실시간 조회, 차트 밖 인기도는 iTunes 순서, 기온 4구간·음수 가중치·0 클램프 (ADR-0012)`

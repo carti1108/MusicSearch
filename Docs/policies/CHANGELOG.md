@@ -4,6 +4,9 @@
 
 ---
 
+## 2026-12-04
+- **`REC-001-B` 수치 확정: 장르 맵 유사도 0.40 그래프(1.0/0.6/0.3) · 0.40 공출현(Jaccard) · 0.20 연결망, 활성 세부장르(가수 1명 이상), Classical MDS −1~1 좌표, `neighborIds` 상위 6개** ([REC-001](./REC/REC-001-recommendation-engine.md), [MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md))
+
 ## 2026-12-03
 - **`CHT-001`~`CHT-012` (12건) · `WTR-001`~`WTR-011` (11건) 폐기**: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 및 날씨·무드 기반 추천 전면 제거 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)). `OQ-CHT-001`~`003`, `OQ-WTR-001`·`002`·`005` 종료 처리.
 - **`REC-001` 개정: 날씨·무드 규칙 제거, 순수 다계층 장르 그래프 + 아티스트 공출현 기반 2D 좌표·크레이트·세부장르 제안 엔진으로 전환** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md))
