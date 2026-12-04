@@ -7,6 +7,7 @@ import com.musicsearch.back.domain.recommendation.ArtistProfileRegistry
 import com.musicsearch.back.domain.recommendation.GenreMap
 import com.musicsearch.back.domain.recommendation.GetGenreMapUseCase
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
+import com.musicsearch.back.domain.recommendation.SuggestTrackGenresUseCase
 import org.junit.jupiter.api.io.TempDir
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.builder.SpringApplicationBuilder
@@ -36,6 +37,7 @@ class RecommendationWiringTests(
         context.getBean(RefreshCatalogUseCase::class.java)
         context.getBean(FindSimilarTracksUseCase::class.java)
         context.getBean(ArtistProfileRegistry::class.java)
+        context.getBean(SuggestTrackGenresUseCase::class.java)
     }
 
     @Test
