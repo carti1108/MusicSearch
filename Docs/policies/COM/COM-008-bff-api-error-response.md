@@ -19,7 +19,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 
 | `code` | HTTP | 언제 | 기본 `message` |
 | :--- | :---: | :--- | :--- |
-| `INVALID_REQUEST` | 400 | 디깅 `title`·`artist` 누락, 공백, 200자 초과. `app`이 목록에 없는 값. 크레이트 `genreId`가 공백이거나 100자 초과 | 요청 형식이 올바르지 않습니다. |
+| `INVALID_REQUEST` | 400 | 디깅 `title`·`artist` 누락, 공백, 200자 초과. `app`이 목록에 없는 값. 크레이트 `genreId`가 공백이거나 100자 초과. 장르 제안 `title`·`artist` 누락·공백·200자 초과, 요청 본문 JSON 형식 오류 | 요청 형식이 올바르지 않습니다. |
 | ~~`INVALID_COORDINATE`~~ | 400 | **폐기 (2026-12-04, 날씨 API 제거)**. 위경도 범위 밖, NaN·무한대 ([WTR-006](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)) | 위치 정보가 올바르지 않습니다. |
 | `NOT_FOUND` | 404 | 없는 경로, 지원하지 않는 HTTP 메서드 | 요청한 기능을 찾을 수 없습니다. |
 | `GENRE_NOT_FOUND` | 404 | 크레이트 `genreId`가 장르 사전에 없음 ([REC-001-D](../REC/REC-001-recommendation-engine.md)) | 요청한 장르를 찾을 수 없습니다. |
@@ -73,6 +73,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - `요청 추적용 ID(requestId) 같은 필드는 현재 범위에서 제외`
 
 ### 변경 이력
+- `2026-12-04 INVALID_REQUEST에 장르 제안 title·artist 누락·공백·200자 초과와 본문 JSON 형식 오류 추가 (#26)`
 - `2026-12-04 크레이트 API: GENRE_NOT_FOUND(404) 추가, INVALID_REQUEST에 genreId 공백·100자 초과, TRACKS_UNAVAILABLE에 크레이트 0곡 추가 (#25)`
 - `2026-12-04 날씨 API 제거로 INVALID_COORDINATE·WEATHER_UNAVAILABLE 폐기, INVALID_REQUEST에서 lat·lon 제외, TRACKS_UNAVAILABLE에 장르 맵 0건 추가 (#23, ADR-0014)`
 - `2026-10-17 BFF API(Phase 5) 정책 보강으로 신설`
