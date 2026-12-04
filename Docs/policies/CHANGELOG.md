@@ -5,6 +5,8 @@
 ---
 
 ## 2026-12-04
+- **`ARC-010`·`COM-008`·`MAP-001` 구현 근거 코드 갱신: Shared 음악 카탈로그 포트와 iTunes 구현, 백엔드 클라이언트, 맵 로딩·폴백 (규칙 변경 없음)** (#40)
+- **`ARC-010` 개정: 스토어 국가가 400이거나 0건이면 US로 1회 재검색 (kr 스토어는 항상 0건)** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), #40)
 - **`MAP-001` 구현 근거 코드 갱신: `Shared/Core` 3단계 위계 판정. 인접 판정 방향(한 방향)·아카이브 0건 처리 해석을 비고에 명시 (규칙 변경 없음)** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), #39)
 - **`ARC-019` 구현 근거 코드 갱신: `Shared/Core` `ArchiveItem` 모델·필터·저장소 포트 (규칙 변경 없음)** ([ARC-019](./ARC/ARC-019-album-track-archive-and-anchor.md), #38)
 - **`SRC-005`·`SRC-007` 폐기: 외부 검색을 iTunes Search 단일 출처로 전환하고 Last.fm 제거** ([SRC-005](./SRC/SRC-005-search-source-fallback.md), [SRC-007](./SRC/SRC-007-lastfm-pagination-dummy-filter.md), [ADR-0018](../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md))

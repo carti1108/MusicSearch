@@ -17,7 +17,7 @@
 | **보관함 로컬 검색** | SwiftData 저장 항목 | **300ms** | 곡명, 아티스트, 장르명 부분 일치 검색 |
 | **외부 곡 검색** | iTunes Search `entity=song` | **500ms** | 1회 최대 **20건 제한** |
 | **외부 앨범 검색** | iTunes Search `entity=album` | **500ms** | 1회 최대 **20건 제한**. 앨범을 고르면 `lookup?id={collectionId}&entity=song`으로 수록곡 조회 |
-| **스토어 국가** | iTunes `country` 파라미터 | - | 기기 지역 설정을 따르고, iTunes가 지원하지 않는 지역이면 `US` |
+| **스토어 국가** | iTunes `country` 파라미터 | - | 기기 지역 스토어로 먼저 검색한다. 응답이 HTTP 400(미지원 지역)이거나 결과가 0건이면 `US`로 **한 번만** 다시 검색한다. 기기 지역이 이미 `US`면 다시 검색하지 않는다 (한국 `kr` 스토어는 항상 0건) |
 
 ---
 
@@ -43,9 +43,10 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveSearch/Sources/TCA/ArchiveSearchFeature.swift:59-70; MusicSearch/Features/Archive/ArchiveTrackSearch/Sources/TCA/ArchiveTrackSearchFeature.swift:69-80`
+- 외부 검색(신규 스택): 포트 `Shared/Features/Search/Shared/Domain/Sources/Interfaces/Services/MusicCatalog.swift`, iTunes 구현 `Shared/Features/Search/Shared/Data/Sources/ITunesMusicCatalog.swift` (20건, 스토어 국가·US 재검색). 디바운스는 피처(#41)
 
 ### 주요 값 및 원문 표현식
-- `로컬 검색 디바운스 300ms, 외부 곡·앨범 검색 디바운스 500ms (각 1회 20건), iTunes country = 기기 지역 (미지원 시 US)`
+- `로컬 검색 디바운스 300ms, 외부 곡·앨범 검색 디바운스 500ms (각 1회 20건), iTunes country = 기기 지역, 400 또는 0건이면 US로 1회 재검색`
 
 ### 검증 방법
 - `없음`
@@ -54,6 +55,8 @@
 - `open-question OQ-ARC-005 관련 (최근 검색어 추가 누락 버그)`
 
 ### 변경 이력
+- `2026-12-04 구현 근거 코드 추가: Shared MusicCatalog 포트와 iTunes 구현 (#40)`
+- `2026-12-04 스토어 국가 규칙 개정: 400 또는 0건이면 US로 1회 재검색 (kr 스토어가 200·0건을 돌려줘 미지원 판정이 안 됨, #40)`
 - `2026-12-04 외부 검색 출처를 Spotify에서 iTunes Search로 변경, 앨범 검색과 스토어 국가 규칙 추가 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

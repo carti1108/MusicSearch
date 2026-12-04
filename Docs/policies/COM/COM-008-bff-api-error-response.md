@@ -58,6 +58,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 
 ### 구현 근거 코드
 - BFF: `api/src/main/kotlin/com/musicsearch/back/api/error/ApiExceptionHandler.kt` (`@RestControllerAdvice`, 코드 표 `ApiError`), `domain/src/main/kotlin/com/musicsearch/back/domain/common/SourceUnavailableException.kt` (종류 `kind`), `domain/src/main/kotlin/com/musicsearch/back/domain/common/SourceKind.kt`
+- 클라이언트: `Shared/Core/Domain/Sources/Errors/BackendError.swift`, `Shared/Core/Infrastructure/Sources/Backend/BackendClient.swift` (본문 `code`로 분기, #40)
 
 ### 주요 값 및 원문 표현식
 - `본문 {code, message}, 400 INVALID_REQUEST, 404 NOT_FOUND, 404 GENRE_NOT_FOUND, 502 TRACKS_UNAVAILABLE, 500 INTERNAL_ERROR`
@@ -73,6 +74,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - `요청 추적용 ID(requestId) 같은 필드는 현재 범위에서 제외`
 
 ### 변경 이력
+- `2026-12-04 클라이언트 구현 근거 코드 추가: Shared BackendAPIClient (#40)`
 - `2026-12-04 INVALID_REQUEST에 장르 제안 title·artist 누락·공백·200자 초과와 본문 JSON 형식 오류 추가 (#26)`
 - `2026-12-04 크레이트 API: GENRE_NOT_FOUND(404) 추가, INVALID_REQUEST에 genreId 공백·100자 초과, TRACKS_UNAVAILABLE에 크레이트 0곡 추가 (#25)`
 - `2026-12-04 날씨 API 제거로 INVALID_COORDINATE·WEATHER_UNAVAILABLE 폐기, INVALID_REQUEST에서 lat·lon 제외, TRACKS_UNAVAILABLE에 장르 맵 0건 추가 (#23, ADR-0014)`
