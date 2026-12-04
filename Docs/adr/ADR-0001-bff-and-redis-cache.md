@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-10-16 | `MusicSearch-Back`, `MusicSearch` (iOS) | [WTR-005](../policies/WTR/WTR-005-track-fetch-and-metadata-enrichment.md), [WTR-006](../policies/WTR/WTR-006-cache-policy-and-no-auto-refresh.md), [COM-005](../policies/COM/COM-005-external-api-credential-hiding.md) |
+| `대체됨 (→ ADR-0017, 캐시 부분)` | 2026-10-16 | `MusicSearch-Back`, `MusicSearch` (iOS) | [WTR-005](../policies/WTR/WTR-005-track-fetch-and-metadata-enrichment.md), [WTR-006](../policies/WTR/WTR-006-cache-policy-and-no-auto-refresh.md), [COM-005](../policies/COM/COM-005-external-api-credential-hiding.md) |
 
 ---
 
