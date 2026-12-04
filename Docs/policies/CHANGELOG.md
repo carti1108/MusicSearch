@@ -5,6 +5,12 @@
 ---
 
 ## 2026-12-04
+- **`SRC-005`·`SRC-007` 폐기: 외부 검색을 iTunes Search 단일 출처로 전환하고 Last.fm 제거** ([SRC-005](./SRC/SRC-005-search-source-fallback.md), [SRC-007](./SRC/SRC-007-lastfm-pagination-dummy-filter.md), [ADR-0018](../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md))
+- **`ARC-010` 개정: 외부 검색 출처를 iTunes로, 앨범 검색(20건, lookup으로 수록곡)과 스토어 국가(기기 지역, 미지원 시 US) 추가** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), ADR-0018)
+- **`COM-005` 개정: Last.fm·OpenWeatherMap 키 항목 삭제, 적용 경로를 현재 BFF 기준으로 정정, 잔존 자격증명을 Spotify로 한정** ([COM-005](./COM/COM-005-external-api-credential-hiding.md), ADR-0018)
+- **`COM-009` 개정: 차트 전용 규칙(B·C) 삭제, 툴팁 위치를 검색·크레이트로, 미리듣기 URL 출처(COM-009-H) 추가, 없는 구현 근거 코드 정정** ([COM-009](./COM/COM-009-global-audio-preview.md), ADR-0018)
+- **`SRC-006` 개정: 보강 폴백에서 Last.fm 제거. `SRC-003`·`SRC-008`·`SRC-011`의 폐기 정책 링크·비고 정리** ([SRC 가이드](./SRC/README.md), ADR-0018)
+- **미해결 안건 정리: `OQ-SRC-002`·`OQ-SRC-003` 해결로 삭제, `OQ-COM-001` 내용 갱신** ([open-questions](./open-questions.md))
 - **`REC-001-E` 개정: 장르 제안의 카탈로그 곡→앨범 매칭, 사전 세부장르 0개면 다음 단계, iTunes 실패 시 빈 목록 200, 응답 필드** ([REC-001](./REC/REC-001-recommendation-engine.md), #26)
 - **`COM-008` 개정: `INVALID_REQUEST`에 장르 제안 입력 오류와 본문 JSON 형식 오류 추가** ([COM-008](./COM/COM-008-bff-api-error-response.md), #26)
 - **`REC-001-D` 개정: 크레이트 곡 소속 규칙과 대표 앨범 최대 10건(크레이트 순서, 앨범 없는 곡 제외)** ([REC-001](./REC/REC-001-recommendation-engine.md), #25)

@@ -41,13 +41,13 @@ flowchart TD
 | **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **19건** | 곡·앨범 연결 아카이빙, 기준점(Anchor), 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
 | **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **2건** | EverySound식 2D 공간 타이포그래피 장르 맵(3단계 위계), 세부장르 크레이트 30초 청음·편입 | [**MAP 가이드 ➔**](./MAP/README.md) |
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
-| **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **12건** | 0.5초 디바운스, 검색 폴백, 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
+| **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 10건 / 폐기 2건** | 0.5초 디바운스, iTunes 단일 출처(ADR-0018), 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 기반 연쇄 탐색 (`MAP` 크레이트 통합 대상) | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **2건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
 | **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **총계** | | | **활성 47건 / 폐기 23건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
+| **총계** | | | **활성 45건 / 폐기 25건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -68,9 +68,9 @@ flowchart TD
 - [**SRC-002**](./SRC/SRC-002-search-input-debounce.md): 검색어 디바운스(0.5초) 및 중복 방지
 - [**SRC-003**](./SRC/SRC-003-search-pagination-limit.md): 1회 검색 페이징 크기 (20건 제한)
 - [**SRC-004**](./SRC/SRC-004-infinite-scroll-trigger.md): 무한 스크롤 트리거(하단 2배 높이) 및 오프셋 계산
-- [**SRC-005**](./SRC/SRC-005-search-source-fallback.md): 검색 소스 폴백 (Spotify → Last.fm)
+- [**SRC-005**](./SRC/SRC-005-search-source-fallback.md): ~~검색 소스 폴백 (Spotify → Last.fm)~~ *(폐기, ADR-0018)*
 - [**SRC-006**](./SRC/SRC-006-metadata-enrichment-concurrency.md): 트랙 메타데이터 보강 동시성 제한 (최대 8개 병렬)
-- [**SRC-007**](./SRC/SRC-007-lastfm-pagination-dummy-filter.md): Last.fm 페이징 변환 및 더미 이미지 필터
+- [**SRC-007**](./SRC/SRC-007-lastfm-pagination-dummy-filter.md): ~~Last.fm 페이징 변환 및 더미 이미지 필터~~ *(폐기, ADR-0018)*
 - [**SRC-008**](./SRC/SRC-008-ui-track-deduplication.md): UI DiffableDataSource 중복 트랙 필터링
 - [**SRC-009**](./SRC/SRC-009-search-ui-texts-and-errors.md): 검색 화면 사용자 안내 및 에러 문구 규정
 - [**SRC-010**](./SRC/SRC-010-silent-failure-on-loadmore.md): 무한 스크롤 추가 로드(loadMore) 실패 시 무음 처리
