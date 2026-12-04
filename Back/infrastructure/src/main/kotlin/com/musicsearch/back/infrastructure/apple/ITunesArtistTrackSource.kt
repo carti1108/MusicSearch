@@ -97,6 +97,8 @@ class ITunesArtistTrackSource(
                 sourceGenres = setOfNotNull(it.primaryGenreName?.takeIf(String::isNotBlank)) + profileGenres,
                 chart = null,
                 artistRank = ArtistRank(index + 1, picked.size),
+                albumId = it.collectionId?.toString(),
+                albumTitle = it.collectionName?.takeIf(String::isNotBlank),
             )
         }
     }

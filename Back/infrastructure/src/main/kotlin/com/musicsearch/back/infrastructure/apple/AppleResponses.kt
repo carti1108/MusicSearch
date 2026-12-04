@@ -30,5 +30,7 @@ data class ITunesSearchResponse(val results: List<Result> = emptyList()) {
         val artistName: String? = null,
         val releaseDate: String? = null,
         val primaryGenreName: String? = null,
+        val collectionId: Long? = null,
+        val collectionName: String? = null,
     )
 }

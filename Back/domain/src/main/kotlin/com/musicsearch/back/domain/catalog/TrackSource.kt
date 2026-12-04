@@ -14,6 +14,8 @@ data class ArtistRank(val rank: Int, val of: Int)
  * @property sourceGenres 수집원의 장르 이름 (Apple 장르 등)
  * @property chart 차트에서 온 곡이면 순위, 아니면 null
  * @property artistRank 가수별 검색에서 온 곡이면 그 가수 곡 중 순서, 아니면 null
+ * @property albumId 수집원의 앨범 id. 모르면 null
+ * @property albumTitle 수집원의 앨범 제목. 모르면 null
  */
 data class SourcedTrack(
     val title: String,
@@ -23,6 +25,8 @@ data class SourcedTrack(
     val sourceGenres: Set<String>,
     val chart: ChartEntry?,
     val artistRank: ArtistRank? = null,
+    val albumId: String? = null,
+    val albumTitle: String? = null,
 )
 
 /** 카탈로그 곡 수집원 (Apple 차트 RSS, iTunes Search 등) */

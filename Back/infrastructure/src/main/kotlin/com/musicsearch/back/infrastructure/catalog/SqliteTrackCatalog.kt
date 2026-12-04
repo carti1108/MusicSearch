@@ -10,6 +10,7 @@ import java.nio.file.Path
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.ResultSet
+import java.sql.Statement
 import java.time.Instant
 import java.time.LocalDate
 
@@ -30,6 +31,7 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
                 // WAL: 수집이 쓰는 동안에도 읽기가 막히지 않게 한다 (파일에 저장되는 설정이라 한 번이면 된다)
                 statement.execute("PRAGMA journal_mode=WAL")
                 SCHEMA.forEach(statement::executeUpdate)
+                addMissingColumns(connection, statement)
             }
         }
     }
@@ -39,11 +41,11 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
     override fun upsert(tracks: List<CatalogTrack>) = inTransaction { connection ->
         connection.prepareStatement(
             """
-            INSERT INTO tracks (id, title, artist, isrc, mbid, release_date, genres_json, popularity)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO tracks (id, title, artist, isrc, mbid, release_date, genres_json, popularity, album_id, album_title)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET title = excluded.title, artist = excluded.artist, isrc = excluded.isrc,
               mbid = excluded.mbid, release_date = excluded.release_date, genres_json = excluded.genres_json,
-              popularity = excluded.popularity
+              popularity = excluded.popularity, album_id = excluded.album_id, album_title = excluded.album_title
             """.trimIndent(),
         ).use { statement ->
             tracks.forEach { track ->
@@ -55,6 +57,8 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
                 statement.setString(6, track.releaseDate)
                 statement.setString(7, genresJson(track.genres))
                 statement.setDouble(8, track.popularity)
+                statement.setString(9, track.albumId)
+                statement.setString(10, track.albumTitle)
                 statement.addBatch()
             }
             statement.executeBatch()
@@ -96,7 +100,20 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
         releaseDate = getString("release_date"),
         genres = genres(getString("genres_json")),
         popularity = getDouble("popularity"),
+        albumId = getString("album_id"),
+        albumTitle = getString("album_title"),
     )
+
+    /** 이전 버전 DB에 없는 컬럼만 추가한다. 있는 행은 새 컬럼이 NULL로 남는다 */
+    private fun addMissingColumns(connection: Connection, statement: Statement) {
+        val existing = connection.createStatement().use { info ->
+            info.executeQuery("PRAGMA table_info(tracks)").use { rows ->
+                generateSequence { if (rows.next()) rows.getString("name") else null }.toSet()
+            }
+        }
+        ADDED_COLUMNS.filterKeys { it !in existing }
+            .forEach { (name, type) -> statement.executeUpdate("ALTER TABLE tracks ADD COLUMN $name $type") }
+    }
 
     // 정렬해 두면 같은 장르 집합은 늘 같은 문자열이라 '[]' 비교와 diff가 안정적이다
     private fun genresJson(genres: Set<String>): String = mapper.writeValueAsString(genres.sorted())
@@ -136,11 +153,15 @@ class SqliteTrackCatalog(dbPath: Path) : TrackCatalog {
 
     private companion object {
         const val LAST_REFRESHED = "last_refreshed_at"
+
+        /** 처음 스키마 이후 추가한 컬럼. 구버전 DB를 열 때 빠진 것만 ALTER TABLE로 더한다 (#24) */
+        val ADDED_COLUMNS = linkedMapOf("album_id" to "TEXT", "album_title" to "TEXT")
         val SCHEMA = listOf(
             """
             CREATE TABLE IF NOT EXISTS tracks (
               id TEXT PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL, isrc TEXT, mbid TEXT,
-              release_date TEXT, genres_json TEXT NOT NULL, popularity REAL NOT NULL
+              release_date TEXT, genres_json TEXT NOT NULL, popularity REAL NOT NULL,
+              album_id TEXT, album_title TEXT
             )
             """.trimIndent(),
             """
