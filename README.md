@@ -1,6 +1,6 @@
 # MusicSearch
 
-음악 검색, 차트, 아카이브 기능이 포함된 iOS 애플리케이션.
+음악 검색, 아카이브 기능이 포함된 iOS 애플리케이션.
 
 ---
 
@@ -16,9 +16,9 @@
 
 ## 📱 실행 화면
 
-| Search | Chart | Archive |
-| :---: | :---: | :---: |
-| <img src="https://github.com/user-attachments/assets/cfa6799f-3209-4733-aa4c-da700d0bc285" width="150" alt="Search" /> | <img src="https://github.com/user-attachments/assets/9814a02d-cee2-49ec-8473-b74641ac992e" width="150" alt="Chart" /> | <img src="https://github.com/user-attachments/assets/c8f5657b-1c88-4276-be2e-b637e8211668" width="150" alt="Archive" /> |
+| Search | Archive |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/cfa6799f-3209-4733-aa4c-da700d0bc285" width="150" alt="Search" /> | <img src="https://github.com/user-attachments/assets/c8f5657b-1c88-4276-be2e-b637e8211668" width="150" alt="Archive" /> |
 
 ---
 
@@ -29,7 +29,6 @@
 | **음악 검색** | Spotify API 연동 트랙 검색. 무한 스크롤, 디바운스 적용 |
 | **보관함 (Archive)** | 트랙 폴더화 저장 (SwiftData). 저장 트랙 Spotify 플레이리스트 내보내기 지원 |
 | **음악 디깅** | 선택 트랙과 유사한 곡을 Child RIB으로 연속 탐색 |
-| **차트** | 트랙 및 아티스트 차트 제공 |
 
 ---
 
@@ -56,7 +55,6 @@ MusicSearch.xcworkspace
     │   ├── ArchiveFolderDetail               # 폴더 상세
     │   ├── ArchiveSearch                     # 보관함 내 검색
     │   └── ArchiveTrackSearch                # 트랙 검색 (보관함 전용)
-    ├── Chart (RIBs)
     ├── MusicDigging (RIBs)
     ├── Settings (RIBs + TCA)
     └── TrackSearch (RIBs)
@@ -94,7 +92,6 @@ graph LR
 ```mermaid
 graph TD
     Root["Root RIB"] --> TrackSearch["TrackSearch"]
-    Root --> Chart["Chart"]
     Root --> Archive["Archive (TCA)"]
     Root --> Settings["Settings (TCA)"]
     TrackSearch --> MusicDigging["MusicDigging"]

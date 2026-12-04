@@ -13,8 +13,6 @@ public enum LastFMAPI {
 	case searchTracks(keyword: String, limit: Int, page: Int)
 	case fetchTopTracks(tag: String)
 	case getTrackInfo(track: Track)
-	case getChartTopTracks
-	case getChartTopArtists
 }
 
 extension LastFMAPI: Requestable {
@@ -47,7 +45,7 @@ extension LastFMAPI: Requestable {
 		switch self {
 		case .getTrackInfo:
 			return .memory
-		case .searchTracks, .fetchTopTracks, .getChartTopTracks, .getChartTopArtists:
+		case .searchTracks, .fetchTopTracks:
 			return .disk
 		}
 	}
@@ -73,12 +71,6 @@ extension LastFMAPI: Requestable {
 			params["method"] = "track.getInfo"
 			params["track"] = track.title
 			params["artist"] = track.artist
-
-		case .getChartTopTracks:
-			params["method"] = "chart.gettoptracks"
-
-		case .getChartTopArtists:
-			params["method"] = "chart.gettopartists"
 		}
 
 		return .requestParameters(parameters: params, encoding: URLQueryEncoder())

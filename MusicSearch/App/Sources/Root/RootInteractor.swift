@@ -7,8 +7,6 @@
 
 import UIKit
 import CartiRIBsConcurrency
-import FeatureChart
-import FeatureChartInterface
 import FeatureMusicDigging
 import FeatureMusicDiggingInterface
 import FeatureTrackSearch
@@ -40,4 +38,3 @@ final class RootInteractor: PresentableInteractor<RootPresentable>, RootInteract
 }
 
 extension RootInteractor: TrackSearchListener {}
-extension RootInteractor: ChartListener {}

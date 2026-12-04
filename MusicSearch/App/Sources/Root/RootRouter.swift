@@ -7,8 +7,6 @@
 
 import UIKit
 import CartiRIBsConcurrency
-import FeatureChart
-import FeatureChartInterface
 import FeatureMusicDigging
 import FeatureMusicDiggingInterface
 import FeatureTrackSearch
@@ -19,7 +17,7 @@ import FeatureSettings
 import FeatureSettingsInterface
 
 @MainActor
-protocol RootInteractable: Interactable, TrackSearchListener, ChartListener, SettingsListener, ArchiveListener {
+protocol RootInteractable: Interactable, TrackSearchListener, SettingsListener, ArchiveListener {
 	var router: RootRouting? { get set }
 	var listener: RootListener? { get set }
 }
@@ -32,12 +30,10 @@ protocol RootViewControllable: ViewControllable {
 @MainActor
 final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, RootRouting {
 	private let trackSearchBuilder: TrackSearchBuildable
-	private let chartBuilder: ChartBuildable
 	private let settingsBuilder: SettingsBuildable
 	private let archiveBuilder: ArchiveBuildable
 
 	private var trackSearchRouter: TrackSearchRouting?
-	private var chartRouter: ChartRouting?
 	private var settingsRouter: SettingsRouting?
 	private var archiveRouter: ArchiveRouting?
 
@@ -45,12 +41,10 @@ final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, Ro
 		interactor: RootInteractable,
 		viewController: RootViewControllable,
 		trackSearchBuilder: TrackSearchBuildable,
-		chartBuilder: ChartBuildable,
 		archiveBuilder: ArchiveBuildable,
 		settingsBuilder: SettingsBuildable
 	) {
 		self.trackSearchBuilder = trackSearchBuilder
-		self.chartBuilder = chartBuilder
 		self.archiveBuilder = archiveBuilder
 		self.settingsBuilder = settingsBuilder
 		super.init(interactor: interactor, viewController: viewController)
@@ -70,17 +64,6 @@ final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, Ro
 		trackSearchNavigationController.tabBarItem = UITabBarItem(
 			title: "Search",
 			image: UIImage(systemName: "magnifyingglass"),
-			selectedImage: nil
-		)
-
-		let chartRouter = self.chartBuilder.build(withListener: self.interactor)
-		self.attachChild(chartRouter)
-		self.chartRouter = chartRouter
-
-		let chartNavigationController = UINavigationController(rootViewController: chartRouter.viewControllable.uiViewController)
-		chartNavigationController.tabBarItem = UITabBarItem(
-			title: "Chart",
-			image: UIImage(systemName: "chart.bar.fill"),
 			selectedImage: nil
 		)
 
@@ -109,7 +92,6 @@ final class RootRouter: LaunchRouter<RootInteractable, RootViewControllable>, Ro
 		self.viewController.setTabs([
 			trackSearchNavigationController,
 			archiveNavigationController,
-			chartNavigationController,
 			settingsNavigationController
 		])
 	}
