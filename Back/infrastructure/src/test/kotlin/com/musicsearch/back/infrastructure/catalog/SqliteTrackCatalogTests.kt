@@ -4,6 +4,7 @@ import com.musicsearch.back.domain.catalog.ChartRank
 import com.musicsearch.back.domain.recommendation.CatalogTrack
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
+import java.sql.DriverManager
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.Test
@@ -31,6 +32,45 @@ class SqliteTrackCatalogTests {
         catalog.upsert(listOf(full, sparse))
 
         assertEquals(setOf(full, sparse), catalog.loadAll().toSet())
+    }
+
+    @Test
+    fun `앨범 id와 제목을 저장하고 읽는다`() {
+        val withAlbum = track("a").copy(albumId = "617154241", albumTitle = "Random Access Memories")
+
+        catalog.upsert(listOf(withAlbum))
+
+        assertEquals(listOf(withAlbum), catalog.loadAll())
+    }
+
+    @Test
+    fun `앨범 컬럼이 없는 구버전 DB를 열면 곡을 잃지 않고 컬럼을 추가한다`() {
+        val path = dir.resolve("legacy.db")
+        DriverManager.getConnection("jdbc:sqlite:$path").use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeUpdate(
+                    """
+                    CREATE TABLE tracks (
+                      id TEXT PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL, isrc TEXT, mbid TEXT,
+                      release_date TEXT, genres_json TEXT NOT NULL, popularity REAL NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                statement.executeUpdate(
+                    "INSERT INTO tracks VALUES ('isrc:A', '밤편지', '아이유', 'A', NULL, '2017-03-24', '[\"k-pop\"]', 0.4)",
+                )
+            }
+        }
+
+        val legacy = SqliteTrackCatalog(path)
+        SqliteTrackCatalog(path) // 두 번째로 열어도 컬럼을 다시 추가하려다 실패하지 않는다
+
+        assertEquals(
+            listOf(CatalogTrack("isrc:A", "밤편지", "아이유", "A", null, "2017-03-24", setOf("k-pop"), 0.4)),
+            legacy.loadAll(),
+        )
+        legacy.upsert(listOf(legacy.loadAll().single().copy(albumId = "1", albumTitle = "Palette")))
+        assertEquals("1" to "Palette", legacy.loadAll().single().let { it.albumId to it.albumTitle })
     }
 
     @Test

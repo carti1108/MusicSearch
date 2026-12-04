@@ -103,6 +103,22 @@ class RefreshCatalogUseCaseTests {
     }
 
     @Test
+    fun `앨범은 새 곡이면 받은 값을 쓰고 이미 있는 곡이면 비어 있을 때만 채운다`() {
+        catalog.tracks["key:kept|artist"] = catalogTrack("key:kept|artist", "Kept").copy(albumId = "1", albumTitle = "First")
+        catalog.tracks["key:empty|artist"] = catalogTrack("key:empty|artist", "Empty")
+        fun withAlbum(title: String, id: String, album: String) = sourced(title).copy(albumId = id, albumTitle = album)
+
+        useCase(
+            FakeSource("a", listOf(withAlbum("Kept", "2", "Second"), withAlbum("Empty", "3", "Third"), withAlbum("New", "4", "Fourth"))),
+        ).execute()
+
+        val albums = catalog.tracks.values.associate { it.title to (it.albumId to it.albumTitle) }
+        assertEquals("1" to "First", albums["Kept"])
+        assertEquals("3" to "Third", albums["Empty"])
+        assertEquals("4" to "Fourth", albums["New"])
+    }
+
+    @Test
     fun `곡명이나 아티스트가 빈 곡은 넣지 않는다`() {
         useCase(FakeSource("a", listOf(sourced(" "), sourced("Song", artist = "")))).execute()
 

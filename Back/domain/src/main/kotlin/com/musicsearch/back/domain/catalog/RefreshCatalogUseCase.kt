@@ -114,10 +114,21 @@ class RefreshCatalogUseCase(
         releaseDate = item.releaseDate,
         genres = emptySet(),
         popularity = 0.0,
+        albumId = item.albumId,
+        albumTitle = item.albumTitle,
     )
 
-    private fun CatalogTrack.fillFrom(item: SourcedTrack) =
-        copy(isrc = isrc ?: item.isrc, releaseDate = releaseDate ?: item.releaseDate, title = cleaner(title, item.title.trim()))
+    /** 이미 있는 값은 유지하고 빈 값만 채운다. 앨범은 id와 제목을 한 쌍으로 다룬다 (REC-001 같은 곡 판정) */
+    private fun CatalogTrack.fillFrom(item: SourcedTrack): CatalogTrack {
+        val keepAlbum = albumId != null
+        return copy(
+            isrc = isrc ?: item.isrc,
+            releaseDate = releaseDate ?: item.releaseDate,
+            title = cleaner(title, item.title.trim()),
+            albumId = if (keepAlbum) albumId else item.albumId,
+            albumTitle = if (keepAlbum) albumTitle else item.albumTitle,
+        )
+    }
 
     /** 괄호·` - ` 꼬리가 없는 제목 → 더 짧은 제목. 같으면 지금 제목을 유지한다 (REC-001 같은 곡 판정) */
     private fun cleaner(current: String, candidate: String): String {

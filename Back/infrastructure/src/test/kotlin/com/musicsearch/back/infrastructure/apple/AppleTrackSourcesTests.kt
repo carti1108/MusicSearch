@@ -141,6 +141,26 @@ class AppleTrackSourcesTests {
     }
 
     @Test
+    fun `iTunes의 collectionId와 collectionName을 앨범 id와 제목으로 담는다`() {
+        val body = """
+            {"resultCount": 2, "results": [
+              {"kind": "song", "artistName": "Daft Punk", "trackName": "Get Lucky", "primaryGenreName": "Dance",
+               "collectionId": 617154241, "collectionName": "Random Access Memories"},
+              {"kind": "song", "artistName": "Daft Punk", "trackName": "One More Time", "primaryGenreName": "Dance"}
+            ]}
+        """.trimIndent()
+        server.expect(requestTo(startsWith("https://itunes.example.com/search")))
+            .andRespond(withSuccess(body, MediaType.parseMediaType("text/javascript")))
+
+        val tracks = itunesSource(listOf(daftPunk)).fetch()
+
+        assertEquals(
+            listOf("617154241" to "Random Access Memories", null to null),
+            tracks.map { it.albumId to it.albumTitle },
+        )
+    }
+
+    @Test
     fun `별칭으로 적힌 곡도 받고 같은 곡의 다른 판은 처음 자리에 깔끔한 제목으로 합친 뒤 앞에서 perArtist곡만 쓴다`() {
         val body = """
             {"results": [
