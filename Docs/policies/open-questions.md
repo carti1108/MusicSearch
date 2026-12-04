@@ -13,19 +13,19 @@
 
 ---
 
-## 2. Chart (`CHT`)
-- **[OQ-CHT-001] 새로고침 시 타 세그먼트 캐시 유지 ([CHT-003](./CHT/CHT-003-refresh-cache-invalidation-scope.md))**: 당겨서 새로고침 시 현재 활성 탭(예: Top Tracks)의 캐시만 비워지고 다른 탭(Top Artists)은 과거 데이터가 유지됨. 전체 차트 동기화를 위해 모든 탭 캐시를 함께 무효화할지 결정 필요.
-- **[OQ-CHT-002] 차트 아이템 3개 미만 시 화면 공백 ([CHT-004](./CHT/CHT-004-podium-partitioning-and-threshold.md))**: `allItems.count >= 3` 가드로 인해 API 응답이 1~2개 곡만 올 경우 에러가 아님에도 화면 전체가 공백으로 유지됨. 1~2개 곡에 대한 Fallback UI 필요.
-- **[OQ-CHT-003] 프로덕션 코드의 순위 변동 난수 생성 ([CHT-005](./CHT/CHT-005-mock-trend-in-production.md))**: `Int.random(in: -5...5)`를 사용하여 가짜 순위 변동을 생성 중임. Last.fm API에 트렌드 데이터가 없으므로 고정값("-")으로 표기하거나 트렌드 뷰를 숨기는 것으로 정리 필요.
+## 2. Chart (`CHT`) — 도메인 폐기 (2026-12-03, ADR-0014)
+- ✅ **[OQ-CHT-001] 새로고침 시 타 세그먼트 캐시 유지 — 종료됨 (2026-12-03, `CHT` 도메인 폐기)** ([CHT-003](./CHT/CHT-003-refresh-cache-invalidation-scope.md))
+- ✅ **[OQ-CHT-002] 차트 아이템 3개 미만 시 화면 공백 — 종료됨 (2026-12-03, `CHT` 도메인 폐기)** ([CHT-004](./CHT/CHT-004-podium-partitioning-and-threshold.md))
+- ✅ **[OQ-CHT-003] 프로덕션 코드의 순위 변동 난수 생성 — 종료됨 (2026-12-03, `CHT` 도메인 폐기)** ([CHT-005](./CHT/CHT-005-mock-trend-in-production.md))
 
 ---
 
-## 3. WeatherRecommendation (`WTR`)
-- **[OQ-WTR-001] 위치 권한 미결정 시 무한 폴링 위험 ([WTR-001](./WTR/WTR-001-location-permission-handling.md))**: `locationPermission == .notDetermined`일 때 500ms 간격으로 while 루프를 도는데, 권한 팝업을 띄워둔 채 사용자가 응답하지 않으면 무한 대기할 수 있음. 타임아웃 제한 필요.
-- **[OQ-WTR-002] 위치 권한 거부 시 기본 도시 Fallback 부재 ([WTR-002](./WTR/WTR-002-location-failure-no-fallback.md))**: 위치 권한 거부나 GPS 실패 시 기본 도시(예: 서울 시청 좌표)로 대체 추천을 제공하지 않고 즉시 화면 전체가 에러로 차단됨. Fallback 정책 도입 검토.
+## 3. WeatherRecommendation (`WTR`) — 도메인 폐기 (2026-12-03, ADR-0014)
+- ✅ **[OQ-WTR-001] 위치 권한 미결정 시 무한 폴링 위험 — 종료됨 (2026-12-03, `WTR` 도메인 폐기)** ([WTR-001](./WTR/WTR-001-location-permission-handling.md))
+- ✅ **[OQ-WTR-002] 위치 권한 거부 시 기본 도시 Fallback 부재 — 종료됨 (2026-12-03, `WTR` 도메인 폐기)** ([WTR-002](./WTR/WTR-002-location-failure-no-fallback.md))
 - ✅ **[OQ-WTR-003] 날씨 장르 랜덤 매핑 및 기온/계절 미반영 — 해소됨 (2026-10-25) ([WTR-004](./WTR/WTR-004-weather-to-mood-tag-random-mapping.md))**: 기온 구간·시간대를 포함한 무드 규칙 표로 개정 ([REC-001](./REC/REC-001-recommendation-engine.md)). (기존 내용: 동일한 맑은 날씨라도 새로고침할 때마다 전혀 다른 분위기의 태그가 무작위 선택되며, 영하 15도 겨울에도 "summer" 태그가 선택될 수 있음. 기온 연계 및 큐레이션 일관성 검토.)
 - ✅ **[OQ-WTR-004] Last.fm 50곡 전량에 대해 Spotify 8개 병렬 호출 부하 — 해소됨 (2026-10-16) ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md))**: BFF 도입으로 정제 곡 수를 20곡으로 줄이고 보강을 서버가 수행하도록 개정. ([ADR-0001](../adr/ADR-0001-bff-and-redis-cache.md))
-- **[OQ-WTR-005] 에러 시 대체 플레이리스트 부재 ([WTR-007](./WTR/WTR-007-error-handling-no-fallback-curation.md))**: 일시적 날씨 API 장애 시 빈 화면만 노출되어 첫 화면 이탈률이 높아짐. Top Chart 등 대체 큐레이션 제공 검토.
+- ✅ **[OQ-WTR-005] 에러 시 대체 플레이리스트 부재 — 종료됨 (2026-12-03, `WTR` 도메인 폐기)** ([WTR-007](./WTR/WTR-007-error-handling-no-fallback-curation.md))
 
 ---
 

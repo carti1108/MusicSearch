@@ -1,4 +1,7 @@
-# 🌦️ WTR (WeatherRecommendation - 날씨 추천) 정책 가이드
+# 🌦️ WTR (WeatherRecommendation - 날씨 추천) 정책 가이드 (폐기)
+
+> [!WARNING]
+> **도메인 전체 폐기 (2026-12-03)**: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗으로 `WTR-001`~`WTR-011` 전수 폐기되었습니다. 단, 곡 식별자 정규화(`WTR-010`)와 고른 앱 기준 링크·이미지 보강(`WTR-011`)의 공통 규칙은 [REC-001](../REC/REC-001-recommendation-engine.md)·[MAP-002](../MAP/MAP-002-subgenre-crate-listening-and-archiving.md)로 계승됩니다. ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md))
 
 MusicSearch의 실시간 위치 기반 날씨 조회, OpenWeatherMap 8종 날씨 분류, 무드 태그 매핑, **BFF 단일 엔드포인트 기반 자체 추천 엔진 큐레이션(최대 20곡, Spotify 보강)과 서버 Redis 캐시**, 감성 배경 이펙트 정책입니다.
 

@@ -1,36 +1,40 @@
-# [ARC-015] 13종 기본 추천 장르 및 곡 메타데이터 범위
+# [ARC-015] 다계층 세부장르 체계 및 곡·앨범 메타데이터 범위
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 장르 도메인 및 메타데이터 (`PredefinedGenre`, `AddArchiveFeature`) | `Features/Archive/Shared/Domain` | 2026-10-15 |
+| `확정 (개정)` | 장르 도메인 및 메타데이터 (`GenreTaxonomy`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Back` | 2026-12-03 |
 
 ---
 
 ## 1. 정책 개요
-앱 초기 설치 시 기본 제공되는 **13종 프리셋 장르 목록**과 사용자 정의 커스텀 장르의 확장 규칙, 그리고 Spotify 앨범 타입의 한글 매핑 규격을 정의합니다.
+아카이브(곡·앨범)의 분류 기준으로 **백엔드 다계층 장르 사전(`genre-taxonomy.json`)의 세부장르 ID 체계**를 단일 기준으로 사용하며, 서버 자동 제안 후 사용자가 직접 교정·확정하는 규칙과 앨범 유형 한글 매핑을 정의합니다.
 
 ---
 
 ## 2. 상세 규칙 및 기준
 | 구분 | 목록 및 매핑 규칙 |
 | :--- | :--- |
-| **13종 기본 추천 장르** | `Pop`, `Rock`, `Jazz`, `Classical`, `Hip-Hop`, `R&B`, `Electronic`, `Indie`, `K-Pop`, `J-Pop`, `City Pop`, `Acoustic`, `Ambient` |
-| **커스텀 장르 확장** | 사용자가 수기 입력한 장르는 자동 저장되어 이후 자동완성 및 필터 칩 목록에 합산 제공 |
+| **기준 장르 체계** | 백엔드 `genre-taxonomy.json`의 다계층 세부장르 ID (대분류 → 중분류 → 세부장르). 기존 13종 평면 프리셋(`Pop`, `Rock`, `Jazz`, ...)은 폐기하고, 기존 저장 데이터는 동명 대분류·세부장르 ID로 자동 매핑해 하위 호환 유지 |
+| **자동 제안 및 사용자 확정** | 곡·앨범 아카이브 시 서버(`POST /api/v1/genres/suggest`)가 카탈로그·아티스트 사전·iTunes 장르 순으로 세부장르를 제안하며, 사용자는 제안 항목을 제거하거나 사전 자동완성으로 직접 추가·교정해 확정 |
+| **커스텀 태그 분리** | 정형 장르 사전 밖의 개인 분류·인상은 장르 필드가 아닌 커스텀 태그([ARC-017](./ARC-017-custom-tagging-system.md))로 분리 기록 |
 | **앨범 유형 (`albumType`) 매핑** | `album` → **정규**, `single` → **싱글**, `compilation`/`ep` → **EP**, 기타 → **기타** |
 
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
-- 트랙 추가 화면에서 장르 입력 시 13종 기본 장르가 추천 칩으로 노출됩니다.
-- 이미 입력된 커스텀 장르가 있다면 기본 장르 뒤에 이어서 추천 칩으로 나타납니다.
+- 아카이브 기록 화면 진입 시 서버 제안 세부장르가 칩으로 미리 채워집니다.
+- 사용자가 세부장르를 확정·저장하면 2D 취향 지도([MAP-001](../MAP/MAP-001-2d-spatial-genre-map.md))의 해당 세부장르 밀도에 즉시 반영됩니다.
 
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항**: 없음
+- **예외 사항**: 서버 제안 조회 실패 또는 오프라인 시에도 로컬에 캐시된 장르 사전 자동완성으로 사용자가 직접 세부장르를 지정해 저장할 수 있습니다.
 - **연관 정책 / 안건**:
 - [ARC-001: 필수 입력값 유효성 검증](./ARC-001-new-track-input-validation.md)
 - [ARC-009: 다중 장르 필터링](./ARC-009-multi-genre-filter-and-condition.md)
+- [ARC-019: 앨범-트랙 연결 아카이빙 및 기준점(Anchor)](./ARC-019-album-track-archive-and-anchor.md)
+- [MAP-001: 2D 공간 타이포그래피 장르 맵](../MAP/MAP-001-2d-spatial-genre-map.md)
+- [ADR-0014: 아카이브 중심·순수 장르 그래프 및 2D 공간 맵](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)
 
 ---
 
@@ -38,17 +42,19 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/Archive/Shared/Domain/Sources/PredefinedGenre.swift:10-44; MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:123-134`
+- `Back/app/src/main/resources/recommendation/genre-taxonomy.json`
+- (구현 전환 예정) `Shared/Core`, `Features/Archive` (`ADR-0016` 스택 전환 반영)
 
 ### 주요 값 및 원문 표현식
-- `13종 기본 장르: Pop, Rock, Jazz, Classical, Hip-Hop, R&B, Electronic, Indie, K-Pop, J-Pop, City Pop, Acoustic, Ambient`
+- `세부장르 ID 단일 기준, 서버 제안(POST /api/v1/genres/suggest) → 사용자 교정·확정, 기존 13종 평면 장르는 하위 호환 매핑`
 
 ### 검증 방법
-- `없음`
+- `Phase 1·2 전환 시 백엔드 장르 제안 테스트 및 아카이브 마이그레이션 테스트 추가`
 
 ### 비고
-- `없음`
+- `전환 전 기존 iOS 코드는 PredefinedGenre 13종으로 동작`
 
 ### 변경 이력
+- `2026-12-03 개정: 13종 평면 장르 폐기 → 백엔드 다계층 세부장르 체계 통일 및 서버 자동 제안·사용자 확정 규칙 도입 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

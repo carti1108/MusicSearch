@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 차트 화면 (`ChartInteractor`, `PodiumCell`, `RankListCell`) | `Features/Chart/Feature` | 2026-10-15 |
+| `폐기` | 차트 화면 (`ChartInteractor`, `PodiumCell`, `RankListCell`) | `Features/Chart/Feature` | 2026-12-03 |
 
 ---
 
@@ -49,5 +49,6 @@ Last.fm의 순위 변동 이력 부재를 보완하기 위해 임시로 적용�
 - `open-question OQ-CHT-003 관련 (프로덕션 배포 전 Mock 난수 제거 및 고정값 정리 필요)`
 
 ### 변경 이력
+- `2026-12-03 폐기: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 제거 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

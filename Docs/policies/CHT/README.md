@@ -1,4 +1,7 @@
-# 📊 CHT (Chart - 음원 차트) 정책 가이드
+# 📊 CHT (Chart - 음원 차트) 정책 가이드 (폐기)
+
+> [!WARNING]
+> **도메인 전체 폐기 (2026-12-03)**: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 기능이 제거되어 `CHT-001`~`CHT-012` 전수 폐기되었습니다. ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md))
 
 MusicSearch의 글로벌 인기 음원 및 아티스트 차트, 시상대(Podium) 레이아웃, 패럴랙스 스크롤 애니메이션, 인메모리 캐싱 및 Spotify 딥링크 정책입니다.
 

@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-03
+- **`CHT-001`~`CHT-012` (12건) · `WTR-001`~`WTR-011` (11건) 폐기**: 아카이브 중심·능동 취향 심화 컨셉 피벗으로 대중 차트 및 날씨·무드 기반 추천 전면 제거 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)). `OQ-CHT-001`~`003`, `OQ-WTR-001`·`002`·`005` 종료 처리.
+- **`REC-001` 개정: 날씨·무드 규칙 제거, 순수 다계층 장르 그래프 + 아티스트 공출현 기반 2D 좌표·크레이트·세부장르 제안 엔진으로 전환** ([REC-001](./REC/REC-001-recommendation-engine.md), [ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md))
+- **`ARC-015` 개정: 13종 평면 장르 폐기 → 백엔드 다계층 세부장르 ID 체계 통일 및 서버 자동 제안·사용자 확정** ([ARC-015](./ARC/ARC-015-predefined-genres-metadata-scope.md))
+- **`ARC-019` 신설: 앨범-트랙 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 직접 심기** ([ARC-019](./ARC/ARC-019-album-track-archive-and-anchor.md), [ADR-0015](../adr/ADR-0015-album-track-archive-and-zero-cost-playback.md))
+- **`MAP-001`·`MAP-002` 신설: EverySound식 2D 공간 타이포그래피 장르 맵(3단계 위계) 및 세부장르 크레이트 30초 청음·편입** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), [MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), [ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md), [ADR-0015](../adr/ADR-0015-album-track-archive-and-zero-cost-playback.md))
+- **`ADR-0016` 기록: `carti-RIBs-Swift` 기반 크로스플랫폼 공유 스택 전환(iOS SwiftUI·UIKit 적재적소 혼용, Web/Android 확장 구조) 및 `Back/` 슬림화** ([ADR-0016](../adr/ADR-0016-carti-ribs-swift-multiplatform-stack-and-slim-backend.md))
+
 ## 2026-10-27
 - **`WTR-011` 수정: Spotify 가수명 비교 폐기, 0건일 때 제목 꼬리 떼고 1회 재검색** ([WTR-011](./WTR/WTR-011-spotify-metadata-enrichment.md)) — 한글·일본어 가수명과 Spotify 영문명이 달라 맞는 곡을 버리던 문제(이미지 누락 39곡 중 28곡).
 - **`WTR-005` 수정: iOS가 `link`로 전환해 응답에서 `spotifyUrl` 삭제, 디깅 iOS 전환 완료(#7)** ([WTR-005](./WTR/WTR-005-track-fetch-and-metadata-enrichment.md)) — `SET-002`·`DIG-001`·`CHT-010` iOS 근거 코드 갱신, `OQ-COM-001`에서 디깅 제외.

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF `WeatherCurationController`, `CurateMusicForWeatherUseCase`, iOS `WeatherCurationRepositoryImpl` | `MusicSearch-Back`, `Features/WeatherRecommendation/Shared/Data` | 2026-10-27 |
+| `폐기` | BFF `WeatherCurationController`, `CurateMusicForWeatherUseCase`, iOS `WeatherCurationRepositoryImpl` | `MusicSearch-Back`, `Features/WeatherRecommendation/Shared/Data` | 2026-12-03 |
 
 ---
 
@@ -102,6 +102,7 @@
 - `요청 파라미터 검증 규칙(위경도 범위)은 WTR-006 참조`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (클라이언트 직접 호출 50곡 → BFF 단일 엔드포인트 20곡)`
 - `2026-10-16 날씨 요약 응답 필드를 WTR-003 정의로 명확화, COM-006 연관 추가`

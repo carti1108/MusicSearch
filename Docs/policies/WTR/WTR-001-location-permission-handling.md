@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 날씨 추천 화면 (`WeatherRecommendation`) | `Features/WeatherRecommendation` | 2026-10-15 |
+| `폐기` | 날씨 추천 화면 (`WeatherRecommendation`) | `Features/WeatherRecommendation` | 2026-12-03 |
 
 ---
 
@@ -53,5 +53,6 @@
 - `open-question OQ-WTR-001 관련 (권한 팝업 미응답 시 무한 루프 위험 검토 필요)`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF 보강 (포트 `TrackMetadataEnricher`, 어댑터 `SpotifyMetadataEnricher`, 링크 `TrackLinks`) | `MusicSearch-Back` (`:domain`, `:infrastructure`) | 2026-10-27 |
+| `폐기` | BFF 보강 (포트 `TrackMetadataEnricher`, 어댑터 `SpotifyMetadataEnricher`, 링크 `TrackLinks`) | `MusicSearch-Back` (`:domain`, `:infrastructure`) | 2026-12-03 |
 
 ---
 
@@ -91,6 +91,7 @@
 - `병렬은 JDK 21 가상 스레드 + 세마포어(8)로, 전체 상한은 invokeAll 타임아웃으로 구현. 검색어는 URI 템플릿 변수로 넘겨 &, + 같은 문자도 인코딩됨`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-17 BFF 외부 API 연동(Phase 3-4) 정책 보강으로 신설`
 - `2026-10-17 BFF 구현 반영 (포트·어댑터 근거 코드와 검증 테스트 기입)`
 - `2026-10-17 보강 0곡 결과는 캐시 TTL 5분(WTR-006) 연결`

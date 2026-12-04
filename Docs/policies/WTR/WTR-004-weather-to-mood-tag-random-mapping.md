@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 날씨 → 무드 매퍼 (BFF `WeatherMoodMapper` 규칙 표 구현체) | `Back` (`:domain` 포트, `:infrastructure` 표 어댑터) | 2026-10-27 |
+| `폐기` | 날씨 → 무드 매퍼 (BFF `WeatherMoodMapper` 규칙 표 구현체) | `Back` (`:domain` 포트, `:infrastructure` 표 어댑터) | 2026-12-03 |
 
 ---
 
@@ -55,6 +55,7 @@
 - `이전 태그 풀(규칙 표 초안의 출발점): 맑음 pop·dance·summer·happy·driving / 비·이슬비 jazz·blues·lofi·piano·sad / 흐림 indie·chill·acoustic·r-n-b / 눈 acoustic·classical·warm·winter / 천둥 rock·metal·dark ambient·storm / 안개 dream pop·shoegaze·ambient·electronic / unknown pop`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 비고 갱신 (BFF 서버 수행 및 캐시 연동 명시)`
 - `2026-10-17 천둥·안개 행 추가, "기타 / 알수없음"을 unknown으로 명확화, 적용 범위에 BFF 추가`

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | BFF `CurateMusicForWeatherUseCase`, `FindSimilarTracksUseCase`, 캐시 포트 `CurationCache`·`SimilarTracksCache`, Redis 어댑터 `RedisCurationCache`·`RedisSimilarTracksCache`, iOS `WeatherRecommendationInteractor` | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-10-25 |
+| `폐기` | BFF `CurateMusicForWeatherUseCase`, `FindSimilarTracksUseCase`, 캐시 포트 `CurationCache`·`SimilarTracksCache`, Redis 어댑터 `RedisCurationCache`·`RedisSimilarTracksCache`, iOS `WeatherRecommendationInteractor` | `MusicSearch-Back` (`:domain`, `:infrastructure`), `Features/WeatherRecommendation/Feature` | 2026-12-03 |
 
 ---
 
@@ -83,6 +83,7 @@ BFF가 **위경도를 소수점 2자리 격자로 묶어 추천 결과를 Redis�
 - `보강 0곡 판단은 "보강 결과가 원본과 달라진 곡이 없음"으로 한다 (도메인이 특정 소스의 필드에 의존하지 않도록)`
 
 ### 변경 이력
+- `2026-12-03 폐기: 상황별·무드 기반 추천 제거 및 아카이브 중심 컨셉 피벗 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-16 BFF 도입으로 개정 (서버 Redis 30분 TTL 및 GPS 격자화 추가, 클라이언트 네트워크 캐시 폐기)`
 - `2026-10-16 격자 좌표를 외부 API 호출에도 사용하도록 명시`
