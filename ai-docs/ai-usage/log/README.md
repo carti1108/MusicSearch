@@ -1,0 +1,9 @@
+# AI 활용 로그
+
+형식과 원칙은 [../README.md](../README.md)를 따른다. 항목은 시간순으로 추가하며 기존 항목은 수정하지 않는다.
+
+## 항목 목록
+
+| 번호 | 날짜 | 항목 |
+|---|---|---|
+| 001 | 2026-12-04 | [Shared/ 공용 패키지 Walking Skeleton (#37)](001-shared-walking-skeleton.md) |

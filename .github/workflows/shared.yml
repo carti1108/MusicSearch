@@ -1,0 +1,38 @@
+# Shared/ 공용 패키지의 빌드·테스트(ADR-0016). macOS와 Linux에서 같은 명령을 돌린다.
+# Shared/와 이 워크플로가 바뀔 때만 돈다. iOS 앱(Tuist)과 Back/은 여기서 다루지 않는다.
+name: Shared
+
+on:
+  push:
+    branches: [main]
+    paths: ['Shared/**', '.github/workflows/shared.yml']
+  pull_request:
+    paths: ['Shared/**', '.github/workflows/shared.yml']
+
+concurrency:
+  group: shared-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Shared
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build
+      - run: swift test
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.2
+    defaults:
+      run:
+        working-directory: Shared
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build
+      - run: swift test
