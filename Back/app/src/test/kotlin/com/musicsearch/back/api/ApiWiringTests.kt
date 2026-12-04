@@ -20,7 +20,7 @@ import kotlin.test.Test
 
 /**
  * 전체 Spring 컨텍스트에서 컨트롤러와 에러 핸들러가 실제로 연결되는지 확인한다 (ADR-0002).
- * UseCase만 가짜로 바꾸어 외부 API나 Redis를 건드리지 않는다.
+ * UseCase만 가짜로 바꾸어 외부 API를 건드리지 않는다.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
