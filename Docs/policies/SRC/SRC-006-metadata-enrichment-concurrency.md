@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 메타데이터 보강 UseCase (`EnrichTracksUseCaseImpl`) | `Features/TrackSearch/Shared/Domain` | 2026-10-15 |
+| `확정` | 메타데이터 보강 UseCase (`EnrichTracksUseCaseImpl`) | `Features/TrackSearch/Shared/Domain` | 2026-12-04 |
 
 ---
 
@@ -16,7 +16,7 @@
 | :--- | :---: | :--- |
 | **최대 동시 요청 수** | **최대 8개 병렬** (`maxConcurrentInfoRequests = 8`) | Swift Concurrency `TaskGroup` 제어 |
 | **보강 건너뛰기 조건** | 이미 고화질 썸네일 URL이 존재하는 트랙 | 불필요한 네트워크 호출 차단 |
-| **보강 폴백 경로** | Spotify 단건 검색 실패 시 Last.fm 상세 정보로 폴백 | 둘 다 실패 시 원본 정보 유지 |
+| **보강 폴백 경로** | Spotify 단건 검색 실패 시 원본 정보 유지 | Last.fm 폴백은 ADR-0018로 제거 |
 
 ---
 
@@ -49,5 +49,6 @@
 - `없음`
 
 ### 변경 이력
+- `2026-12-04 보강 폴백에서 Last.fm 상세 조회 제거, Spotify 실패 시 원본 유지 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

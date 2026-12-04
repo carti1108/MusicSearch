@@ -2,12 +2,12 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF 설정 및 외부 API 어댑터 (`application.yml`, `ExternalApiProperties`) | `MusicSearch-Back` (`:app`, `:infrastructure`) | 2026-10-17 |
+| `확정` | BFF 설정 및 외부 API 어댑터 (`application.yml`, `ExternalApiProperties`) | `MusicSearch-Back` (`:app`, `:infrastructure`) | 2026-12-04 |
 
 ---
 
 ## 1. 정책 개요
-Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버의 환경변수로만 보관**하여, 앱 바이너리 분석이나 소스 유출로 인한 자격증명 노출을 차단하는 보안 정책입니다.
+Spotify Client Secret을 **BFF 서버의 환경변수로만 보관**하여, 앱 바이너리 분석이나 소스 유출로 인한 자격증명 노출을 차단하는 보안 정책입니다.
 
 ---
 
@@ -15,8 +15,6 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 | 대상 자격증명 | 보관 위치 | 금지 사항 |
 | :--- | :--- | :--- |
 | **Spotify Client ID / Secret** | 서버 환경변수 | iOS 번들, 응답 본문, 로그, Git 저장소 포함 금지 |
-| **OpenWeatherMap API Key** | 서버 환경변수 | 위와 동일 |
-| **Last.fm API Key** | 서버 환경변수 | 위와 동일 |
 
 | 운영 규칙 | 규격 |
 | :--- | :--- |
@@ -28,17 +26,16 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
-- 사용자와 iOS 앱은 외부 API 키를 알 필요가 없으며, **위경도만 BFF에 전달**합니다.
+- 사용자와 iOS 앱은 외부 API 키 없이 BFF(장르 맵·크레이트·장르 제안·디깅)를 호출합니다. iTunes Search는 키가 필요 없어 클라이언트가 직접 호출합니다([ADR-0018](../../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md)).
 - 키가 노출되더라도 서버 환경변수만 교체하면 되고 앱 재배포가 필요하지 않습니다.
 
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항 (미이관 경로)**: 트랙 검색(SRC)·차트(CHT)·디깅(DIG) 등 BFF로 이관되지 않은 경로는 iOS가 Last.fm과 Spotify를 직접 호출하므로, 이관 전까지 `LASTFM_API_KEY`와 `SPOTIFY_CLIENT_*` 자격증명이 클라이언트에 잔존합니다. 날씨 추천에서만 쓰이던 `OPENWEATHERMAP_API_KEY`는 iOS 연동이 끝나 앱 Info.plist 주입에서 제거되었습니다. 본 정책은 **날씨 추천(BFF 큐레이션) 경로**부터 적용됩니다.
+- **예외 사항 (미이관 경로)**: 고른 음악 앱 링크 보강과 Spotify 플레이리스트 내보내기는 iOS가 Spotify를 직접 호출하므로, BFF로 이관하기 전까지 `SPOTIFY_CLIENT_*` 자격증명이 클라이언트에 남습니다. Last.fm 키는 [ADR-0018](../../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md)에 따라 앱에서 제거합니다.
 - **연관 정책 / 안건**:
 - [COM-004: Spotify 토큰 자동 갱신 및 웹 Fallback](./COM-004-spotify-token-refresh-and-fallback.md)
-- [WTR-005: BFF 단일 엔드포인트 수신](../WTR/WTR-005-track-fetch-and-metadata-enrichment.md)
-- [ADR-0001: BFF 서버 및 Redis 캐시 계층 채택](../../adr/ADR-0001-bff-and-redis-cache.md)
+- [ADR-0001: BFF 서버 및 Redis 캐시 계층 채택](../../adr/ADR-0001-bff-and-redis-cache.md) (캐시 부분은 [ADR-0017](../../adr/ADR-0017-in-memory-response-cache.md)로 대체)
 - [OQ-COM-001: 클라이언트 잔존 자격증명](../open-questions.md)
 
 ---
@@ -62,6 +59,7 @@ Spotify Client Secret, OpenWeatherMap API Key, Last.fm API Key를 **BFF 서버�
 - `COM-004의 날씨 추천 경로 토큰 발급 책임은 클라이언트에서 서버로 이동`
 
 ### 변경 이력
+- `2026-12-04 Last.fm·OpenWeatherMap 키 항목 삭제, 적용 경로를 현재 BFF(장르 맵·크레이트·장르 제안·디깅) 기준으로 정정, 잔존 자격증명을 Spotify로 한정 (ADR-0018)`
 - `2026-10-16 BFF 도입에 따른 신설`
 - `2026-10-17 구현 근거 코드 기입 (ADR-0002 구조 반영)`
 - `2026-10-18 미이관 경로의 범위를 정정 (Spotify뿐 아니라 Last.fm 키도 검색·차트·디깅이 쓰므로 앱에 잔존)`

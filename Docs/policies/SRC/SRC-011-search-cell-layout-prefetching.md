@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 검색 결과 셀 (`TrackListCell`, `TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-24 |
+| `확정` | 검색 결과 셀 (`TrackListCell`, `TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-12-04 |
 
 ---
 
@@ -32,7 +32,6 @@
 - **예외 사항**: 이미지 URL이 없는 경우 앱 기본 음표 플레이스홀더 노출
 - **연관 정책 / 안건**:
 - [COM-001: 원격 이미지 로딩 재시도](../COM/COM-001-remote-image-loading-retry.md)
-- [SRC-007: Last.fm 더미 이미지 필터](./SRC-007-lastfm-pagination-dummy-filter.md)
 
 ---
 
@@ -52,6 +51,7 @@
 - `없음`
 
 ### 변경 이력
+- `2026-12-04 폐기된 SRC-007 연관 링크 삭제 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-24 디자인 시스템 이전: DSTrackRow regular 기준으로 변경 (아트 60→56pt, r12→8, 최소 높이 80→88pt, 셀 상하 마진 6→4pt, 행 안쪽 여백 12pt 추가)`
 </details>

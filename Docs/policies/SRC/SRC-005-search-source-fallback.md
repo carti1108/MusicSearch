@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 검색 UseCase (`SearchTracksUseCaseImpl`) | `Features/TrackSearch/Shared/Domain` | 2026-10-15 |
+| `폐기` | 트랙 검색 UseCase (`SearchTracksUseCaseImpl`) | `Features/TrackSearch/Shared/Domain` | 2026-12-04 |
 
 ---
 
@@ -49,5 +49,6 @@
 - `open-question OQ-SRC-002 관련 (Spotify 정상 응답 0건일 때도 Last.fm 폴백할지 여부 협의 중)`
 
 ### 변경 이력
+- `2026-12-04 폐기: 외부 검색을 iTunes Search 단일 출처로 전환하고 Last.fm 제거 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 검색 결과 뷰 컨트롤러 (`TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-10-15 |
+| `확정` | 트랙 검색 결과 뷰 컨트롤러 (`TrackSearchViewController`) | `Features/TrackSearch/Feature` | 2026-12-04 |
 
 ---
 
@@ -27,7 +27,7 @@
 ## 4. 예외 및 연관 정책
 - **예외 사항**: 없음
 - **연관 정책 / 안건**:
-- [OQ-SRC-003: UUID 발급으로 인한 중복 트랙 노출 버그](../open-questions.md#oq-src-003-diffabledatasource-중복-트랙-표시-버그-src-008)
+- OQ-SRC-003: UUID 발급으로 인한 중복 트랙 노출 버그 (해결, ADR-0018)
 - [SRC-004: 무한 스크롤 트리거](./SRC-004-infinite-scroll-trigger.md)
 
 ---
@@ -45,8 +45,9 @@
 - `없음`
 
 ### 비고
-- `open-question OQ-SRC-003 관련 (Last.fm 트랙에 UUID 발급 시 중복 필터가 우회되는 버그 수정 예정)`
+- `OQ-SRC-003 해결: Last.fm 제거(ADR-0018)로 mbid 없는 곡에 임의 UUID를 발급하던 원인이 없어짐`
 
 ### 변경 이력
+- `2026-12-04 비고의 OQ-SRC-003을 해결로 정정 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

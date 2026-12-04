@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | Last.fm 데이터 저장소 (`TrackRepositoryImpl`, `LastFMAPI`) | `Features/TrackSearch/Shared/Data` | 2026-10-15 |
+| `폐기` | Last.fm 데이터 저장소 (`TrackRepositoryImpl`, `LastFMAPI`) | `Features/TrackSearch/Shared/Data` | 2026-12-04 |
 
 ---
 
@@ -49,5 +49,6 @@ Last.fm API의 1 기반 페이지 규격 변환 공식과, **기본 플레이스
 - `없음`
 
 ### 변경 이력
+- `2026-12-04 폐기: 외부 검색을 iTunes Search 단일 출처로 전환하고 Last.fm 제거 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

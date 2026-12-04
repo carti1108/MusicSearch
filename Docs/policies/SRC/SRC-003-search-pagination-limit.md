@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 검색 API 연동 (`SearchTracksUseCase`) | `Features/TrackSearch/Shared/Domain` | 2026-10-15 |
+| `확정` | 트랙 검색 API 연동 (`SearchTracksUseCase`) | `Features/TrackSearch/Shared/Domain` | 2026-12-04 |
 
 ---
 
@@ -29,7 +29,6 @@
 - **예외 사항**: 없음
 - **연관 정책 / 안건**:
 - [SRC-004: 무한 스크롤 트리거](./SRC-004-infinite-scroll-trigger.md)
-- [SRC-007: Last.fm 페이징 변환](./SRC-007-lastfm-pagination-dummy-filter.md)
 
 ---
 
@@ -49,5 +48,6 @@
 - `없음`
 
 ### 변경 이력
+- `2026-12-04 폐기된 SRC-007 연관 링크 삭제 (ADR-0018)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>
