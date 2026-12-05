@@ -1,0 +1,13 @@
+import SharedArchiveDomain
+
+public enum ArchiveViewAction: Equatable, Sendable {
+    /// 화면이 보일 때마다 보낸다. 목록을 다시 불러온다.
+    case appeared
+    case addTapped
+    case searchTapped
+    case foldersTapped
+    case itemTapped(id: ArchiveItemID)
+    /// 확인 없이 바로 지운다(ARC-005).
+    case deleteTapped(id: ArchiveItemID)
+    case filterChanged(ArchiveListFilter)
+}

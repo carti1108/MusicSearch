@@ -1,0 +1,56 @@
+import SharedArchiveDomain
+import SharedArchiveTesting
+import SharedDomain
+import Testing
+
+private func item(_ id: String, kind: ArchiveKind = .track, genreIDs: [String], intro: Bool = false) -> ArchiveItem {
+    ArchiveItem(
+        id: ArchiveItemID(id), kind: kind, title: id, artist: "a", genreIDs: genreIDs, rating: 3,
+        listenDate: Timestamp(secondsSince1970: 0), progression: TrackProgression(isIntroGood: intro)
+    )
+}
+
+struct ArchiveListFilterTests {
+    let items = [
+        item("pop-rock", genreIDs: ["pop", "rock"], intro: true),
+        item("pop", genreIDs: ["pop"]),
+        item("rock-album", kind: .album, genreIDs: ["rock"], intro: true),
+    ]
+
+    @Test func 기본필터일때_적용하면_모든항목이남는지() {
+        // when / then
+        #expect(ArchiveListFilter().apply(to: items).map(\.id.rawValue) == ["pop-rock", "pop", "rock-album"])
+        #expect(ArchiveListFilter().isActive == false)
+    }
+
+    @Test func 장르를둘골랐을때_적용하면_두장르를모두가진항목만남는지() {
+        // given
+        let filter = ArchiveListFilter().togglingGenre("pop").togglingGenre("rock")
+
+        // when
+        let result = filter.apply(to: items)
+
+        // then
+        #expect(result.map(\.id.rawValue) == ["pop-rock"])
+    }
+
+    @Test func 고른장르를다시누르면_선택에서빠지는지() {
+        // given / when
+        let filter = ArchiveListFilter().togglingGenre("pop").togglingGenre("pop")
+
+        // then
+        #expect(filter.genreIDs.isEmpty)
+    }
+
+    @Test func 도입부평가와종류필터를켰을때_적용하면_둘다만족하는항목만남는지() {
+        // given
+        let filter = ArchiveListFilter(kind: .track, requiresIntroGood: true)
+
+        // when
+        let result = filter.apply(to: items)
+
+        // then
+        #expect(result.map(\.id.rawValue) == ["pop-rock"])
+        #expect(filter.isActive)
+    }
+}
