@@ -15,13 +15,42 @@ struct Feature {
     var hasDomainTests = false
     var domainTestDependencies: [Target.Dependency] = []
     var hasData = true
+    /// 화면(RIB) 타깃 묶음. 값은 `Features/<피처>/` 아래 폴더 이름이고 타깃 이름은 `SharedFeature<화면>`이다.
+    var screens: [String: String] = [:]
 
     var path: String { "Features/\(name)/Shared" }
     var domain: String { "Shared\(name)Domain" }
     var data: String { "Shared\(name)Data" }
     var testing: String { "Shared\(name)Testing" }
 
-    var libraryNames: [String] { [domain, testing] + (hasData ? [data] : []) }
+    var libraryNames: [String] {
+        [domain, testing] + (hasData ? [data] : [])
+            + screens.keys.sorted().flatMap { ["SharedFeature\($0)Interface", "SharedFeature\($0)", "SharedFeature\($0)Testing"] }
+    }
+
+    /// 화면 하나의 Interface·구현·Testing·Tests. 구현은 자기 Interface와 Domain만 안다.
+    private func screenTargets(_ screen: String, folder: String) -> [Target] {
+        let base = "Features/\(name)/\(folder)"
+        let feature = "SharedFeature\(screen)"
+        let shared: [Target.Dependency] = [ribs, "SharedDomain", .target(name: domain)]
+        return [
+            .target(name: "\(feature)Interface", dependencies: shared, path: "\(base)/Interface/Sources"),
+            .target(name: feature, dependencies: shared + [.target(name: "\(feature)Interface")], path: "\(base)/Sources"),
+            .target(
+                name: "\(feature)Testing",
+                dependencies: shared + [.target(name: "\(feature)Interface"), "SharedTesting"],
+                path: "\(base)/Testing/Sources"
+            ),
+            .testTarget(
+                name: "\(feature)Tests",
+                dependencies: shared + [
+                    .target(name: feature), .target(name: "\(feature)Interface"), .target(name: "\(feature)Testing"),
+                    .target(name: testing), "SharedTesting",
+                ],
+                path: "\(base)/Tests"
+            ),
+        ]
+    }
 
     var targets: [Target] {
         var targets: [Target] = [
@@ -55,7 +84,7 @@ struct Feature {
                 path: "\(path)/Data/Tests"
             ))
         }
-        return targets
+        return targets + screens.keys.sorted().flatMap { screenTargets($0, folder: screens[$0]!) }
     }
 }
 
@@ -68,7 +97,7 @@ let features = [
         domainTestDependencies: ["SharedArchiveTesting"]
     ),
     Feature(name: "Crate"),
-    Feature(name: "Search"),
+    Feature(name: "Search", hasDomainTests: true, screens: ["Search": "Feature"]),
 ]
 
 let coreTargets: [Target] = [
@@ -76,8 +105,8 @@ let coreTargets: [Target] = [
     .testTarget(name: "SharedDomainTests", dependencies: ["SharedDomain"], path: "Core/Domain/Tests"),
     .target(name: "SharedInfrastructure", dependencies: ["SharedDomain"], path: "Core/Infrastructure/Sources"),
     .testTarget(name: "SharedInfrastructureTests", dependencies: ["SharedInfrastructure"], path: "Core/Infrastructure/Tests"),
-    // 여러 피처 테스트가 쓰는 대역(전송 스텁).
-    .target(name: "SharedTesting", dependencies: ["SharedInfrastructure"], path: "Core/Testing/Sources"),
+    // 여러 피처 테스트가 쓰는 대역(전송 스텁, 수동 시계, 부모 Router).
+    .target(name: "SharedTesting", dependencies: [ribs, "SharedDomain", "SharedInfrastructure"], path: "Core/Testing/Sources"),
 ]
 
 let appTargets: [Target] = [
@@ -94,7 +123,7 @@ let package = Package(
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: libraryNames.map { .library(name: $0, targets: [$0]) },
     dependencies: [
-        .package(url: "https://github.com/carti1108/carti-RIBs-Swift.git", from: "0.3.1"),
+        .package(url: "https://github.com/carti1108/carti-RIBs-Swift.git", from: "0.4.0"),
     ],
     targets: coreTargets + features.flatMap(\.targets) + appTargets,
     swiftLanguageModes: [.v6]

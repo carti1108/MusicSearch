@@ -1,32 +1,29 @@
 import SharedInfrastructure
 import Testing
 
-@Suite("HTTPRequest")
 struct HTTPRequestTests {
-    @Test("헤더를 바꾸면 새 요청을 돌려주고 원본은 그대로 둔다")
-    func settingHeaderReturnsNewRequest() {
-        // Given
+    @Test func 헤더없는요청이있을때_헤더를바꾸면_새요청을돌려주고원본은그대로인지() {
+        // given
         let original = HTTPRequest(method: .get, path: "/api/v1/genres/map")
 
-        // When
+        // when
         let updated = original.setting(header: "Accept", to: "application/json")
 
-        // Then
+        // then
         #expect(updated.headers == ["Accept": "application/json"])
         #expect(updated.method == .get)
         #expect(updated.path == "/api/v1/genres/map")
         #expect(original.headers.isEmpty)
     }
 
-    @Test("같은 이름의 헤더는 덮어쓴다")
-    func settingExistingHeaderOverwrites() {
-        // Given
+    @Test func 같은이름의헤더가있을때_헤더를바꾸면_덮어쓰는지() {
+        // given
         let original = HTTPRequest(method: .post, path: "/x", headers: ["Content-Type": "text/plain"], body: "{}")
 
-        // When
+        // when
         let updated = original.setting(header: "Content-Type", to: "application/json")
 
-        // Then
+        // then
         #expect(updated.headers == ["Content-Type": "application/json"])
         #expect(updated.body == "{}")
     }

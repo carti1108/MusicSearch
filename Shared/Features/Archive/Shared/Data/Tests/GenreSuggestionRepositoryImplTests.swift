@@ -5,19 +5,17 @@ import SharedTesting
 import Testing
 
 @MainActor
-@Suite("GenreSuggestionRepositoryImpl")
 struct GenreSuggestionRepositoryImplTests {
-    @Test("장르 제안은 JSON 본문으로 POST하고 결과를 디코딩한다")
-    func suggestsGenres() async throws {
-        // Given
+    @Test func 서버가제안을돌려줄때_장르제안을요청하면_JSON본문으로POST하고결과를디코딩하는지() async throws {
+        // given
         let transport = StubTransport([response(200, """
         {"suggestedGenres":[{"id":"shoegaze","displayName":"Shoegaze","categoryId":"rock"}]}
         """)])
 
-        // When
+        // when
         let suggestions = try await GenreSuggestionRepositoryImpl(transport: transport).suggestGenres(title: "Alison \"live\"", artist: "Slowdive")
 
-        // Then
+        // then
         let request = try #require(transport.requests.first)
         #expect(request.method == .post)
         #expect(request.path == "/api/v1/genres/suggest")

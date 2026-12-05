@@ -2,7 +2,6 @@ import SharedArchiveDomain
 import SharedArchiveTesting
 import Testing
 
-@Suite("FetchFolderContentsUseCase")
 struct FetchFolderContentsUseCaseTests {
     /// 한국 시간(UTC+9)
     private func useCase(_ items: [ArchiveItem]) -> FetchFolderContentsUseCaseImpl {
@@ -12,67 +11,70 @@ struct FetchFolderContentsUseCaseTests {
         )
     }
 
-    @Test("월 경계: UTC 3월 31일 20시는 한국 시간 4월이다")
-    func monthBoundaryUsesCalendarOffset() async throws {
-        // Given
+    @Test func UTC3월31일20시에들은항목이있을때_청취연도폴더를열면_한국시간4월폴더에들어가는지() async throws {
+        // given
         let items = [makeItem(id: "1", listenDate: utc(2026, 3, 31, hour: 20))]
 
-        // When
+        // when
         let contents = try await useCase(items).execute(folder: .listenYear(2026))
 
-        // Then
+        // then
         #expect(contents.folders?.map(\.title) == ["04월"])
         #expect(contents.folders?.map(\.type) == [.listenMonth(year: 2026, month: 4)])
     }
 
-    @Test("월 폴더 안은 주차로 나뉜다")
-    func weekFolders() async throws {
-        // Given (한국 시간 2026-08-01 토 = 1주차, 08-02 일 = 2주차)
+    @Test func 한달에여러주의항목이있을때_월폴더를열면_주차폴더로나뉘는지() async throws {
+        // given (한국 시간 2026-08-01 토 = 1주차, 08-02 일 = 2주차)
         let items = [
             makeItem(id: "1", listenDate: utc(2026, 8, 1, hour: 1)),
             makeItem(id: "2", listenDate: utc(2026, 8, 2, hour: 1)),
             makeItem(id: "3", listenDate: utc(2026, 8, 3, hour: 1)),
         ]
 
-        // When
+        // when
         let contents = try await useCase(items).execute(folder: .listenMonth(year: 2026, month: 8))
 
-        // Then
+        // then
         #expect(contents.folders?.map(\.title) == ["1주차", "2주차"])
         #expect(contents.folders?.map(\.subtitle) == ["1 곡", "2 곡"])
     }
 
-    @Test("주차 폴더는 그 주의 항목을 돌려준다")
-    func weekContents() async throws {
-        // Given
+    @Test func 여러주의항목이있을때_주차폴더를열면_그주의항목만돌려주는지() async throws {
+        // given
         let items = [
             makeItem(id: "1", listenDate: utc(2026, 8, 2, hour: 1)),
             makeItem(id: "2", listenDate: utc(2026, 8, 1, hour: 1)),
         ]
 
-        // When
+        // when
         let contents = try await useCase(items).execute(folder: .listenWeek(year: 2026, month: 8, week: 2))
 
-        // Then
+        // then
         #expect(contents.items?.map(\.id.rawValue) == ["1"])
     }
 
-    @Test("발매일이 없는 항목은 발매 월 폴더에서 빠진다")
-    func releaseMonthSkipsMissingDates() async throws {
+    @Test func 발매일이없는항목이있을때_발매연도폴더를열면_월폴더에서빠지는지() async throws {
+        // given
         let items = [
             makeItem(id: "1", releaseDate: utc(2024, 5, 10)),
             makeItem(id: "2"),
         ]
+
+        // when
         let contents = try await useCase(items).execute(folder: .releaseYear(2024))
+
+        // then
         #expect(contents.folders?.map(\.title) == ["05월"])
     }
 
-    @Test("장르·별점 폴더는 바로 항목 목록이다")
-    func genreAndRatingContents() async throws {
+    @Test func 장르와별점이다른항목이있을때_장르나별점폴더를열면_바로항목목록을돌려주는지() async throws {
+        // given
         let items = [
             makeItem(id: "1", genreIDs: ["shoegaze"], rating: 4.5),
             makeItem(id: "2", genreIDs: ["dream-pop"], rating: 4),
         ]
+
+        // when / then
         #expect(try await useCase(items).execute(folder: .genre(id: "shoegaze")).items?.map(\.id.rawValue) == ["1"])
         #expect(try await useCase(items).execute(folder: .rating(4)).items?.map(\.id.rawValue) == ["1", "2"])
     }

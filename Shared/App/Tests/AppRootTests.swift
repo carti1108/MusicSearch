@@ -19,60 +19,55 @@ final class FakeHost: ViewHost {
 }
 
 @MainActor
-@Suite("AppRoot")
 struct AppRootTests {
-    @Test("start하면 루트 뷰가 호스트에 보이고 루트 RIB이 활성화된다")
-    func startShowsRootViewAndActivates() {
-        // Given
+    @Test func 앱을만들었을때_start하면_루트뷰가보이고활성화되는지() {
+        // given
         let factory = FakeAppViewFactory()
         let host = FakeHost()
         let app = AppRoot(viewFactory: factory)
 
-        // When
+        // when
         app.start(host: host)
 
-        // Then
+        // then
         #expect(host.shown === factory.root)
         #expect(app.isRunning)
     }
 
-    @Test("stop하면 루트 뷰가 내려가고 루트 RIB이 비활성화된다")
-    func stopHidesRootViewAndDeactivates() {
-        // Given
+    @Test func 시작한상태일때_stop하면_루트뷰가내려가고비활성화되는지() {
+        // given
         let host = FakeHost()
         let app = AppRoot(viewFactory: FakeAppViewFactory())
         app.start(host: host)
 
-        // When
+        // when
         app.stop()
 
-        // Then
+        // then
         #expect(host.shown == nil)
         #expect(!app.isRunning)
     }
 
-    @Test("시작 전에 stop해도 아무 일도 일어나지 않는다")
-    func stopBeforeStartIsNoOp() {
-        // Given
+    @Test func 시작하지않았을때_stop하면_아무일도일어나지않는지() {
+        // given
         let app = AppRoot(viewFactory: FakeAppViewFactory())
 
-        // When
+        // when
         app.stop()
 
-        // Then
+        // then
         #expect(!app.isRunning)
     }
 
-    @Test("자식이 없는 루트에서 뒤로가기는 처리하지 않는다")
-    func backPressAtRootIsNotHandled() {
-        // Given
+    @Test func 자식이없는루트일때_뒤로가기를누르면_처리하지않는지() {
+        // given
         let app = AppRoot(viewFactory: FakeAppViewFactory())
         app.start(host: FakeHost())
 
-        // When
+        // when
         let handled = app.handleBackPress()
 
-        // Then
+        // then
         #expect(!handled)
     }
 }
