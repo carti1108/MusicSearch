@@ -89,7 +89,11 @@ struct Feature {
 }
 
 let features = [
-    Feature(name: "Archive", hasDomainTests: true),
+    Feature(
+        name: "Archive",
+        hasDomainTests: true,
+        screens: ["Archive": "ArchiveMain", "ArchiveFolder": "ArchiveFolder", "ArchiveFolderDetail": "ArchiveFolderDetail"]
+    ),
     Feature(
         name: "GenreMap",
         domainDependencies: ["SharedArchiveDomain"],

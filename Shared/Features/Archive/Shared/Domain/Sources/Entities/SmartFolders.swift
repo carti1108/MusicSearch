@@ -4,4 +4,11 @@ public struct SmartFolders: Equatable, Sendable {
     public let listenYear: [FolderItem]
     public let genre: [FolderItem]
     public let rating: [FolderItem]
+
+    public init(releaseYear: [FolderItem], listenYear: [FolderItem], genre: [FolderItem], rating: [FolderItem]) {
+        self.releaseYear = releaseYear
+        self.listenYear = listenYear
+        self.genre = genre
+        self.rating = rating
+    }
 }

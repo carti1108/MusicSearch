@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 폴더 화면 (`ArchiveFolderFeature`, `ArchiveFolderView`) | `Features/Archive/ArchiveFolder` | 2026-10-15 |
+| `확정` | 폴더 화면 (`ArchiveFolderFeature`, `ArchiveFolderView`) | `Features/Archive/ArchiveFolder` | 2026-12-05 |
 
 ---
 
@@ -41,16 +41,18 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/ArchiveFolderFeature.swift:60-106; MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/Views/ArchiveFolderView.swift:21-45`
+- 신규 스택: `Shared/Features/Archive/ArchiveFolder/Sources/ArchiveFolderInteractor.swift`, `Shared/Features/Archive/Shared/Domain/Sources/UseCases/FetchSmartFoldersUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `4개 탭: 발매연도('{year}년 발매'), 청취연도('{year}년 청취'), 장르별('{genre}'), 별점별('★★★★★')`
 
 ### 검증 방법
-- `없음`
+- `Shared/Features/Archive/ArchiveFolder/Tests/ArchiveFolderInteractorTests`: 탭별 스마트 폴더, 폴더 선택·닫기. `Shared/Features/Archive/Shared/Domain/Tests/FetchSmartFoldersUseCaseTests`
 
 ### 비고
 - `open-question OQ-ARC-003 관련 (미사용 커스텀 폴더 코드 정리 또는 기능 추가 여부 검토)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>
