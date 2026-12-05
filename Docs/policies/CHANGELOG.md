@@ -4,6 +4,9 @@
 
 ---
 
+## 2026-12-05
+- **`ARC-010` 구현 근거 코드·검증 방법 갱신: Shared 검색 화면 Interactor(디바운스 500ms, 0건·실패 안내 문구)와 검색 유스케이스 (규칙 변경 없음)** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), #41)
+
 ## 2026-12-04
 - **`ARC-010`·`COM-008`·`MAP-001` 구현 근거 코드 갱신: Shared 음악 카탈로그 포트와 iTunes 구현, 백엔드 클라이언트, 맵 로딩·폴백 (규칙 변경 없음)** (#40)
 - **`ARC-010` 개정: 스토어 국가가 400이거나 0건이면 US로 1회 재검색 (kr 스토어는 항상 0건)** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), #40)

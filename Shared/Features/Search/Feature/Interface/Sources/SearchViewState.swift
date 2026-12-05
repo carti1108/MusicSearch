@@ -1,0 +1,25 @@
+import SharedSearchDomain
+
+public struct SearchViewState: Equatable, Sendable {
+    /// 사용자가 입력한 그대로의 검색어.
+    public var query: String
+    public var isLoading: Bool
+    public var tracks: [CatalogTrack]
+    public var albums: [CatalogAlbum]
+    /// 결과가 없거나 검색이 실패했을 때의 안내 문구(ARC-010).
+    public var notice: String?
+
+    public init(
+        query: String = "",
+        isLoading: Bool = false,
+        tracks: [CatalogTrack] = [],
+        albums: [CatalogAlbum] = [],
+        notice: String? = nil
+    ) {
+        self.query = query
+        self.isLoading = isLoading
+        self.tracks = tracks
+        self.albums = albums
+        self.notice = notice
+    }
+}

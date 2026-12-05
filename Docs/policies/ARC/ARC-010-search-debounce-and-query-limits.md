@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 검색 (`ArchiveSearchFeature`, `ArchiveTrackSearchFeature`) | `Features/Archive/ArchiveSearch` | 2026-12-04 |
+| `확정` | 보관함 검색 (`ArchiveSearchFeature`, `ArchiveTrackSearchFeature`) | `Features/Archive/ArchiveSearch` | 2026-12-05 |
 
 ---
 
@@ -43,18 +43,20 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveSearch/Sources/TCA/ArchiveSearchFeature.swift:59-70; MusicSearch/Features/Archive/ArchiveTrackSearch/Sources/TCA/ArchiveTrackSearchFeature.swift:69-80`
-- 외부 검색(신규 스택): 포트 `Shared/Features/Search/Shared/Domain/Sources/Interfaces/Services/MusicCatalog.swift`, iTunes 구현 `Shared/Features/Search/Shared/Data/Sources/ITunesMusicCatalog.swift` (20건, 스토어 국가·US 재검색). 디바운스는 피처(#41)
+- 외부 검색(신규 스택): 포트 `Shared/Features/Search/Shared/Domain/Sources/Interfaces/Services/MusicCatalog.swift`, iTunes 구현 `Shared/Features/Search/Shared/Data/Sources/ITunesMusicCatalog.swift` (20건, 스토어 국가·US 재검색)
+- 외부 검색 화면 로직(신규 스택): `Shared/Features/Search/Feature/Sources/SearchInteractor.swift` (디바운스 500ms, 0건·실패 안내 문구), `Shared/Features/Search/Shared/Domain/Sources/UseCases/SearchCatalogUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `로컬 검색 디바운스 300ms, 외부 곡·앨범 검색 디바운스 500ms (각 1회 20건), iTunes country = 기기 지역, 400 또는 0건이면 US로 1회 재검색`
 
 ### 검증 방법
-- `없음`
+- `Shared/Features/Search/Feature/Tests/SearchInteractorTests`(499ms까지 미호출·500ms에 호출, 연속 입력 1회 호출, 0건·실패 안내 문구), `Shared/Features/Search/Shared/Domain/Tests/SearchCatalogUseCaseTests`
 
 ### 비고
 - `open-question OQ-ARC-005 관련 (최근 검색어 추가 누락 버그)`
 
 ### 변경 이력
+- `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 검색 화면 Interactor와 유스케이스 (#41)`
 - `2026-12-04 구현 근거 코드 추가: Shared MusicCatalog 포트와 iTunes 구현 (#40)`
 - `2026-12-04 스토어 국가 규칙 개정: 400 또는 0건이면 US로 1회 재검색 (kr 스토어가 200·0건을 돌려줘 미지원 판정이 안 됨, #40)`
 - `2026-12-04 외부 검색 출처를 Spotify에서 iTunes Search로 변경, 앨범 검색과 스토어 국가 규칙 추가 (ADR-0018)`
