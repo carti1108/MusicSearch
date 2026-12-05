@@ -2,7 +2,6 @@ import SharedArchiveDomain
 import SharedArchiveTesting
 import Testing
 
-@Suite("ArchiveFilter")
 struct ArchiveFilterTests {
     let items = [
         makeItem(id: "album", kind: .album),
@@ -11,13 +10,14 @@ struct ArchiveFilterTests {
         makeItem(id: "anchorTrack", kind: .track, isAnchor: true),
     ]
 
-    @Test("필터별 결과", arguments: [
+    @Test(arguments: [
         (ArchiveFilter.all, ["album", "anchorAlbum", "track", "anchorTrack"]),
         (ArchiveFilter.album, ["album", "anchorAlbum"]),
         (ArchiveFilter.track, ["track", "anchorTrack"]),
         (ArchiveFilter.anchor, ["anchorAlbum", "anchorTrack"]),
     ])
-    func filter(filter: ArchiveFilter, expected: [String]) {
+    func 종류와기준점이섞인항목에필터를적용하면_맞는항목만남는지(filter: ArchiveFilter, expected: [String]) {
+        // when / then
         #expect(items.filtered(by: filter).map(\.id.rawValue) == expected)
     }
 }

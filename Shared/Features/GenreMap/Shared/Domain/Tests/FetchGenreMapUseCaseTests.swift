@@ -8,69 +8,77 @@ private func node(_ id: String) -> GenreMapNode {
 }
 
 @MainActor
-@Suite("FetchGenreMapUseCase")
 struct FetchGenreMapUseCaseTests {
-    @Test("서버에서 받으면 캐시에 저장하고 출처는 server다")
-    func loadsFromServerAndCaches() async throws {
-        // Given
+    @Test func 서버가맵을돌려줄때_불러오면_캐시에저장하고출처가server인지() async throws {
+        // given
         let repository = FakeGenreMapRepository(genreMap: .success([node("a")]))
         let cache = InMemoryGenreMapCache()
         let useCase = FetchGenreMapUseCaseImpl(repository: repository, cache: cache, bundledNodes: [node("bundled")])
 
-        // When
+        // when
         let loaded = try await useCase.execute()
 
-        // Then
+        // then
         #expect(loaded == LoadedGenreMap(nodes: [node("a")], source: .server))
         #expect(await cache.cachedNodes() == [node("a")])
     }
 
-    @Test("연결 실패·5xx면 마지막 캐시를 쓴다", arguments: [
+    @Test(arguments: [
         BackendError.unreachable,
         BackendError.tracksUnavailable(message: "m"),
         BackendError.internalError(message: "m"),
     ])
-    func fallsBackToCache(error: BackendError) async throws {
+    func 연결실패나5xx이고캐시가있을때_불러오면_마지막캐시를쓰는지(error: BackendError) async throws {
+        // given
         let useCase = FetchGenreMapUseCaseImpl(
             repository: FakeGenreMapRepository(genreMap: .failure(error)),
             cache: InMemoryGenreMapCache(nodes: [node("cached")]),
             bundledNodes: [node("bundled")]
         )
+
+        // when / then
         #expect(try await useCase.execute() == LoadedGenreMap(nodes: [node("cached")], source: .cache))
     }
 
-    @Test("캐시도 없으면 내장 데이터를 쓴다")
-    func fallsBackToBundled() async throws {
+    @Test func 서버가실패하고캐시도없을때_불러오면_내장데이터를쓰는지() async throws {
+        // given
         let useCase = FetchGenreMapUseCaseImpl(
             repository: FakeGenreMapRepository(genreMap: .failure(.unreachable)),
             cache: InMemoryGenreMapCache(),
             bundledNodes: [node("bundled")]
         )
+
+        // when / then
         #expect(try await useCase.execute() == LoadedGenreMap(nodes: [node("bundled")], source: .bundled))
     }
 
-    @Test("캐시도 내장 데이터도 없으면 원래 오류를 던진다")
-    func throwsWhenNothingToFallBackTo() async {
+    @Test func 캐시도내장데이터도없을때_불러오면_원래오류를던지는지() async {
+        // given
         let useCase = FetchGenreMapUseCaseImpl(
             repository: FakeGenreMapRepository(genreMap: .failure(.unreachable)),
             cache: InMemoryGenreMapCache(),
             bundledNodes: []
         )
+
+        // when / then
         await #expect(throws: BackendError.unreachable) { try await useCase.execute() }
     }
 
-    @Test("취소·4xx·깨진 응답은 폴백하지 않는다", arguments: [
+    @Test(arguments: [
         BackendError.cancelled,
         BackendError.invalidRequest(message: "m"),
         BackendError.notFound(message: "m"),
         BackendError.malformedResponse,
     ])
-    func doesNotFallBack(error: BackendError) async {
+    func 취소나4xx나깨진응답일때_불러오면_폴백하지않고오류를던지는지(error: BackendError) async {
+        // given
         let useCase = FetchGenreMapUseCaseImpl(
             repository: FakeGenreMapRepository(genreMap: .failure(error)),
             cache: InMemoryGenreMapCache(nodes: [node("cached")]),
             bundledNodes: [node("bundled")]
         )
+
+        // when / then
         await #expect(throws: error) { try await useCase.execute() }
     }
 }

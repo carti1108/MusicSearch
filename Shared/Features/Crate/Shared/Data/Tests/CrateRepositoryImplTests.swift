@@ -5,11 +5,9 @@ import SharedTesting
 import Testing
 
 @MainActor
-@Suite("CrateRepositoryImpl")
 struct CrateRepositoryImplTests {
-    @Test("크레이트를 디코딩한다. null 필드는 nil이 된다")
-    func decodesCrate() async throws {
-        // Given
+    @Test func 서버가크레이트를돌려줄때_크레이트를요청하면_디코딩하고null필드는nil인지() async throws {
+        // given
         let transport = StubTransport([response(200, """
         {"genre":{"id":"dream-pop","displayName":"Dream Pop"},
         "albums":[{"id":"al1","title":"Souvlaki","artist":"Slowdive","imageUrl":null}],
@@ -22,10 +20,10 @@ struct CrateRepositoryImplTests {
         ]}
         """)])
 
-        // When
+        // when
         let crate = try await CrateRepositoryImpl(transport: transport).crate(genreID: "dream-pop", app: .appleMusic)
 
-        // Then
+        // then
         #expect(transport.requests.map(\.path) == ["/api/v1/genres/dream-pop/crate?app=apple-music"])
         #expect(crate.genre == CrateGenre(id: "dream-pop", displayName: "Dream Pop"))
         #expect(crate.albums == [CrateAlbum(id: "al1", title: "Souvlaki", artist: "Slowdive", imageURL: nil)])
@@ -38,10 +36,14 @@ struct CrateRepositoryImplTests {
         #expect(crate.tracks[1].link == nil)
     }
 
-    @Test("장르 ID는 경로에 퍼센트 인코딩해 넣는다")
-    func encodesGenreIDInPath() async throws {
+    @Test func 장르ID에예약문자가있을때_크레이트를요청하면_경로에퍼센트인코딩해넣는지() async throws {
+        // given
         let transport = StubTransport([response(200, #"{"genre":{"id":"r&b","displayName":"R&B"},"albums":[],"tracks":[]}"#)])
+
+        // when
         _ = try await CrateRepositoryImpl(transport: transport).crate(genreID: "r&b", app: .spotify)
+
+        // then
         #expect(transport.requests.map(\.path) == ["/api/v1/genres/r%26b/crate?app=spotify"])
     }
 }
