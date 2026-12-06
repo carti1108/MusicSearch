@@ -1,116 +1,151 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// 플랫폼 공용 패키지(ADR-0016). 폴더와 타깃은 기존 iOS 앱(`MusicSearch/`)의 구조를 따른다.
-//   Core/Domain, Core/Infrastructure, Core/Testing
-//   Features/<피처>/Shared/{Domain, Data, Testing}
-// Domain 타깃은 Foundation에 의존하지 않는다. Data 구현을 아는 곳은 조립 모듈 SharedAppRoot 하나다.
+// 플랫폼 공용 패키지(ADR-0016). 모듈 구조는 apple-dev:microfeature-clean-architecture를 따른다(ADR-0019).
+//   App/                                   조립(Composition Root)
+//   Features/<화면>/{Interface,Sources,Testing,Tests}   Presentation. 화면 하나 = µFeature 하나
+//   Core/{Domain,Data,Infrastructure,Testing}/<영역>     클린 아키텍처 계층, 그 안에서 업무 영역·기술 단위
+// 레거시 iOS 앱 모듈과 이름이 겹치지 않도록 모든 타깃에 `Shared` 접두어를 붙인다.
+// Foundation은 Infrastructure 계층에서만 import한다.
 
 let ribs: Target.Dependency = .product(name: "RIBs", package: "carti-RIBs-Swift")
 
-/// 피처의 계층 타깃. 계층 폴더가 없는 피처는 그 타깃을 만들지 않는다.
-struct Feature {
+let commonDomain: Target.Dependency = "SharedCommonDomain"
+let networkInfrastructure: Target.Dependency = "SharedNetworkInfrastructure"
+let backendInfrastructure: Target.Dependency = "SharedBackendInfrastructure"
+let networkTesting: Target.Dependency = "SharedNetworkTesting"
+let timeTesting: Target.Dependency = "SharedTimeTesting"
+let presentationTesting: Target.Dependency = "SharedPresentationTesting"
+
+/// 업무 영역 하나의 Core 타깃(Domain·Data·Infrastructure·Testing). `hasData`가 거짓이면 Data·Infrastructure를 만들지 않는다.
+struct Area {
     let name: String
     var domainDependencies: [Target.Dependency] = []
     var hasDomainTests = false
     var domainTestDependencies: [Target.Dependency] = []
     var hasData = true
-    /// 화면(RIB) 타깃 묶음. 값은 `Features/<피처>/` 아래 폴더 이름이고 타깃 이름은 `SharedFeature<화면>`이다.
-    var screens: [String: String] = [:]
 
-    var path: String { "Features/\(name)/Shared" }
     var domain: String { "Shared\(name)Domain" }
     var data: String { "Shared\(name)Data" }
+    var infrastructure: String { "Shared\(name)Infrastructure" }
     var testing: String { "Shared\(name)Testing" }
 
-    var libraryNames: [String] {
-        [domain, testing] + (hasData ? [data] : [])
-            + screens.keys.sorted().flatMap { ["SharedFeature\($0)Interface", "SharedFeature\($0)", "SharedFeature\($0)Testing"] }
-    }
+    var libraryNames: [String] { [domain, testing] + (hasData ? [data, infrastructure] : []) }
 
-    /// 화면 하나의 Interface·구현·Testing·Tests. 구현은 자기 Interface와 Domain만 안다.
-    private func screenTargets(_ screen: String, folder: String) -> [Target] {
-        let base = "Features/\(name)/\(folder)"
-        let feature = "SharedFeature\(screen)"
-        let shared: [Target.Dependency] = [ribs, "SharedDomain", .target(name: domain)]
+    var targets: [Target] {
+        var targets: [Target] = [
+            .target(name: domain, dependencies: [commonDomain] + domainDependencies, path: "Core/Domain/\(name)/Sources"),
+            .target(name: testing, dependencies: [commonDomain, .target(name: domain)], path: "Core/Testing/\(name)/Sources"),
+        ]
+        if hasDomainTests {
+            targets.append(.testTarget(
+                name: "\(domain)Tests",
+                dependencies: [commonDomain, .target(name: domain), .target(name: testing)] + domainTestDependencies,
+                path: "Core/Domain/\(name)/Tests"
+            ))
+        }
+        if hasData {
+            // Data는 Infrastructure를 모른다. DataSource 프로토콜을 Data가 선언하고 Infrastructure가 구현한다.
+            targets.append(.target(name: data, dependencies: [commonDomain, .target(name: domain)], path: "Core/Data/\(name)/Sources"))
+            targets.append(.testTarget(
+                name: "\(data)Tests",
+                dependencies: [commonDomain, .target(name: domain), .target(name: data)],
+                path: "Core/Data/\(name)/Tests"
+            ))
+            targets.append(.target(
+                name: infrastructure,
+                dependencies: [
+                    commonDomain, networkInfrastructure, backendInfrastructure, .target(name: domain), .target(name: data),
+                ],
+                path: "Core/Infrastructure/\(name)/Sources"
+            ))
+            targets.append(.testTarget(
+                name: "\(infrastructure)Tests",
+                dependencies: [
+                    commonDomain, networkInfrastructure, backendInfrastructure, networkTesting,
+                    .target(name: data), .target(name: infrastructure),
+                ],
+                path: "Core/Infrastructure/\(name)/Tests"
+            ))
+        }
+        return targets
+    }
+}
+
+/// 화면 µFeature 하나의 Interface·구현·Testing·Tests. 폴더는 `Features/<화면>/`, 타깃 이름은 `SharedFeature<화면>`이다.
+struct Screen {
+    let name: String
+    let area: Area
+
+    private var feature: String { "SharedFeature\(name)" }
+    private var interface: String { "\(feature)Interface" }
+    private var base: String { "Features/\(name)" }
+
+    var libraryNames: [String] { [interface, feature, "\(feature)Testing"] }
+
+    var targets: [Target] {
+        let shared: [Target.Dependency] = [ribs, commonDomain, .target(name: area.domain)]
         return [
-            .target(name: "\(feature)Interface", dependencies: shared, path: "\(base)/Interface/Sources"),
-            .target(name: feature, dependencies: shared + [.target(name: "\(feature)Interface")], path: "\(base)/Sources"),
-            .target(
-                name: "\(feature)Testing",
-                dependencies: shared + [.target(name: "\(feature)Interface"), "SharedTesting"],
-                path: "\(base)/Testing/Sources"
-            ),
+            .target(name: interface, dependencies: shared, path: "\(base)/Interface/Sources"),
+            .target(name: feature, dependencies: shared + [.target(name: interface)], path: "\(base)/Sources"),
+            .target(name: "\(feature)Testing", dependencies: shared + [.target(name: interface)], path: "\(base)/Testing/Sources"),
             .testTarget(
                 name: "\(feature)Tests",
                 dependencies: shared + [
-                    .target(name: feature), .target(name: "\(feature)Interface"), .target(name: "\(feature)Testing"),
-                    .target(name: testing), "SharedTesting",
+                    .target(name: feature), .target(name: interface), .target(name: "\(feature)Testing"),
+                    .target(name: area.testing), presentationTesting, timeTesting,
                 ],
                 path: "\(base)/Tests"
             ),
         ]
     }
-
-    var targets: [Target] {
-        var targets: [Target] = [
-            .target(
-                name: domain,
-                dependencies: ["SharedDomain"] + domainDependencies,
-                path: "\(path)/Domain/Sources"
-            ),
-            .target(
-                name: testing,
-                dependencies: ["SharedDomain", .target(name: domain)],
-                path: "\(path)/Testing/Sources"
-            ),
-        ]
-        if hasDomainTests {
-            targets.append(.testTarget(
-                name: "\(domain)Tests",
-                dependencies: ["SharedDomain", .target(name: domain), .target(name: testing)] + domainTestDependencies,
-                path: "\(path)/Domain/Tests"
-            ))
-        }
-        if hasData {
-            targets.append(.target(
-                name: data,
-                dependencies: ["SharedDomain", "SharedInfrastructure", .target(name: domain)],
-                path: "\(path)/Data/Sources"
-            ))
-            targets.append(.testTarget(
-                name: "\(data)Tests",
-                dependencies: ["SharedDomain", "SharedInfrastructure", "SharedTesting", .target(name: domain), .target(name: data)],
-                path: "\(path)/Data/Tests"
-            ))
-        }
-        return targets + screens.keys.sorted().flatMap { screenTargets($0, folder: screens[$0]!) }
-    }
 }
 
-let features = [
-    Feature(
-        name: "Archive",
-        hasDomainTests: true,
-        screens: ["Archive": "ArchiveMain", "ArchiveFolder": "ArchiveFolder", "ArchiveFolderDetail": "ArchiveFolderDetail"]
-    ),
-    Feature(
-        name: "GenreMap",
-        domainDependencies: ["SharedArchiveDomain"],
-        hasDomainTests: true,
-        domainTestDependencies: ["SharedArchiveTesting"]
-    ),
-    Feature(name: "Crate"),
-    Feature(name: "Search", hasDomainTests: true, screens: ["Search": "Feature"]),
+let archive = Area(name: "Archive", hasDomainTests: true)
+let genreMap = Area(
+    name: "GenreMap",
+    domainDependencies: ["SharedArchiveDomain"],
+    hasDomainTests: true,
+    domainTestDependencies: ["SharedArchiveTesting"]
+)
+let crate = Area(name: "Crate")
+let search = Area(name: "Search", hasDomainTests: true)
+let areas = [archive, genreMap, crate, search]
+
+let screens = [
+    Screen(name: "Archive", area: archive),
+    Screen(name: "ArchiveFolder", area: archive),
+    Screen(name: "ArchiveFolderDetail", area: archive),
+    Screen(name: "Search", area: search),
 ]
 
 let coreTargets: [Target] = [
-    .target(name: "SharedDomain", path: "Core/Domain/Sources"),
-    .testTarget(name: "SharedDomainTests", dependencies: ["SharedDomain"], path: "Core/Domain/Tests"),
-    .target(name: "SharedInfrastructure", dependencies: ["SharedDomain"], path: "Core/Infrastructure/Sources"),
-    .testTarget(name: "SharedInfrastructureTests", dependencies: ["SharedInfrastructure"], path: "Core/Infrastructure/Tests"),
-    // 여러 피처 테스트가 쓰는 대역(전송 스텁, 수동 시계, 부모 Router).
-    .target(name: "SharedTesting", dependencies: [ribs, "SharedDomain", "SharedInfrastructure"], path: "Core/Testing/Sources"),
+    .target(name: "SharedCommonDomain", path: "Core/Domain/Common/Sources"),
+    .testTarget(name: "SharedCommonDomainTests", dependencies: [commonDomain], path: "Core/Domain/Common/Tests"),
+    .target(name: "SharedNetworkInfrastructure", path: "Core/Infrastructure/Network/Sources"),
+    .testTarget(
+        name: "SharedNetworkInfrastructureTests",
+        dependencies: [networkInfrastructure],
+        path: "Core/Infrastructure/Network/Tests"
+    ),
+    .target(
+        name: "SharedBackendInfrastructure",
+        dependencies: [commonDomain, networkInfrastructure],
+        path: "Core/Infrastructure/Backend/Sources"
+    ),
+    .testTarget(
+        name: "SharedBackendInfrastructureTests",
+        dependencies: [commonDomain, networkInfrastructure, backendInfrastructure, networkTesting],
+        path: "Core/Infrastructure/Backend/Tests"
+    ),
+    .target(name: "SharedTimeInfrastructure", dependencies: [commonDomain], path: "Core/Infrastructure/Time/Sources"),
+    .target(name: "SharedNetworkTesting", dependencies: [networkInfrastructure], path: "Core/Testing/Network/Sources"),
+    .target(name: "SharedTimeTesting", dependencies: [commonDomain], path: "Core/Testing/Time/Sources"),
+]
+
+let presentationTargets: [Target] = [
+    // 화면 테스트가 같이 쓰는 RIB 도우미(부모 Router).
+    .target(name: "SharedPresentationTesting", dependencies: [ribs], path: "Features/Common/Testing/Sources"),
 ]
 
 let appTargets: [Target] = [
@@ -119,7 +154,10 @@ let appTargets: [Target] = [
 ]
 
 /// Tuist가 모듈별로 받을 수 있도록 테스트가 아닌 타깃마다 제품을 둔다.
-let libraryNames = ["SharedDomain", "SharedInfrastructure", "SharedTesting", "SharedAppRoot"] + features.flatMap(\.libraryNames)
+let libraryNames = [
+    "SharedCommonDomain", "SharedNetworkInfrastructure", "SharedBackendInfrastructure", "SharedTimeInfrastructure",
+    "SharedNetworkTesting", "SharedTimeTesting", "SharedPresentationTesting", "SharedAppRoot",
+] + areas.flatMap(\.libraryNames) + screens.flatMap(\.libraryNames)
 
 let package = Package(
     name: "Shared",
@@ -129,6 +167,6 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/carti1108/carti-RIBs-Swift.git", from: "0.4.0"),
     ],
-    targets: coreTargets + features.flatMap(\.targets) + appTargets,
+    targets: coreTargets + areas.flatMap(\.targets) + screens.flatMap(\.targets) + presentationTargets + appTargets,
     swiftLanguageModes: [.v6]
 )
