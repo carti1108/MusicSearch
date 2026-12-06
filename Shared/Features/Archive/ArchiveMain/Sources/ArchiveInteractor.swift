@@ -1,0 +1,94 @@
+import RIBs
+import SharedArchiveDomain
+import SharedFeatureArchiveInterface
+
+final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
+    /// 기록이 없을 때 최빈 장르 문구(ARC-008).
+    static let noTopGenre = "없음"
+
+    private let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
+    private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+    private weak var listener: (any ArchiveListener)?
+    private var overview = ArchiveOverview(items: [])
+    private var filter = ArchiveListFilter()
+    /// 마지막으로 그린 상태. 처음 불러온 결과는 기본값과 같아도 그린다.
+    private var viewState: ArchiveViewState?
+
+    init(
+        presenter: any ArchiveViewContract,
+        fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase,
+        deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
+        listener: any ArchiveListener
+    ) {
+        self.fetchArchiveOverviewUseCase = fetchArchiveOverviewUseCase
+        self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
+        self.listener = listener
+        super.init(presenter: presenter)
+    }
+
+    override func didBecomeActive() {
+        presenter.onAction = { [weak self] in self?.handle($0) }
+    }
+
+    override func willResignActive() {
+        presenter.onAction = nil
+    }
+
+    private func handle(_ action: ArchiveViewAction) {
+        switch action {
+        case .appeared:
+            reload()
+        case .addTapped:
+            listener?.didTapAdd()
+        case .searchTapped:
+            listener?.didTapSearch()
+        case .foldersTapped:
+            listener?.didTapFolders()
+        case .itemTapped(let id):
+            guard let item = overview.items.first(where: { $0.id == id }) else { return }
+            listener?.didSelectItem(item)
+        case .deleteTapped(let id):
+            delete(id)
+        case .filterChanged(let filter):
+            self.filter = filter
+            render()
+        }
+    }
+
+    private func reload() {
+        _ = try? task { [weak self] in
+            guard let self else { return }
+            // 실패하면 보이던 목록을 그대로 둔다. 다음에 화면이 보일 때 다시 불러온다.
+            guard let overview = try? await fetchArchiveOverviewUseCase.execute() else { return }
+            self.overview = overview
+            render()
+        }
+    }
+
+    /// 낙관적으로 먼저 빼고, 저장소 삭제가 실패하면 다시 불러와 되돌린다(ARC-005).
+    private func delete(_ id: ArchiveItemID) {
+        overview = overview.removing(id: id)
+        render()
+        _ = try? task { [weak self] in
+            guard let self else { return }
+            do {
+                try await deleteArchiveItemUseCase.execute(id: id)
+            } catch {
+                reload()
+            }
+        }
+    }
+
+    private func render() {
+        let next = ArchiveViewState(
+            items: filter.apply(to: overview.items),
+            totalCount: overview.totalCount,
+            topGenreName: overview.topGenreID ?? Self.noTopGenre,
+            genreIDs: overview.genreIDs,
+            filter: filter
+        )
+        guard next != viewState else { return }
+        viewState = next
+        presenter.render(next)
+    }
+}

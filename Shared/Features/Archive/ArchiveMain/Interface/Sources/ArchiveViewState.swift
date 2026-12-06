@@ -1,0 +1,27 @@
+import SharedArchiveDomain
+
+public struct ArchiveViewState: Equatable, Sendable {
+    /// 필터를 적용한 목록, 청취일 최신순(ARC-008).
+    public var items: [ArchiveItem]
+    /// 필터와 무관한 전체 건수.
+    public var totalCount: Int
+    /// 최빈 장르. 없으면 "없음"(ARC-008).
+    public var topGenreName: String
+    /// 필터 칩으로 보일 장르 ID, 이름순.
+    public var genreIDs: [String]
+    public var filter: ArchiveListFilter
+
+    public init(
+        items: [ArchiveItem] = [],
+        totalCount: Int = 0,
+        topGenreName: String = "없음",
+        genreIDs: [String] = [],
+        filter: ArchiveListFilter = ArchiveListFilter()
+    ) {
+        self.items = items
+        self.totalCount = totalCount
+        self.topGenreName = topGenreName
+        self.genreIDs = genreIDs
+        self.filter = filter
+    }
+}

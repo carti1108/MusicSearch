@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 메인 뷰 (`ArchiveView`, `ArchiveFeature`) | `Features/Archive/ArchiveMain` | 2026-10-15 |
+| `확정` | 보관함 메인 뷰 (`ArchiveView`, `ArchiveFeature`) | `Features/Archive/ArchiveMain` | 2026-12-05 |
 
 ---
 
@@ -41,16 +41,18 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:112-118; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/ArchiveFeature.swift:122-133`
+- 신규 스택: `Shared/Features/Archive/ArchiveMain/Sources/ArchiveInteractor.swift` (낙관적 삭제, 실패 시 다시 불러와 복구), `Shared/Features/Archive/Shared/Domain/Sources/UseCases/DeleteArchiveItemUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `삭제 확인 팝업 없음 (즉시 삭제), 풀 스와이프 불가 (allowsFullSwipe: false)`
 
 ### 검증 방법
-- `없음`
+- `Shared/Features/Archive/ArchiveMain/Tests/ArchiveInteractorTests`: 저장 전에 목록·대시보드에서 빠짐, 삭제 실패 시 다시 불러와 항목 복구
 
 ### 비고
 - `open-question OQ-ARC-002 관련 (사용자 실수 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>

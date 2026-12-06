@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-10-15 |
+| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-12-05 |
 
 ---
 
@@ -40,16 +40,18 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveFilterSheetView.swift:21-33`
+- 신규 스택: `Shared/Features/Archive/Shared/Domain/Sources/Entities/ArchiveListFilter.swift` (종류·장르 AND·곡 전개 평가), `Shared/Features/Archive/ArchiveMain/Sources/ArchiveInteractor.swift` (필터 적용은 Interactor가 한다) (#41)
 
 ### 주요 값 및 원문 표현식
 - `장르 필터: selectedGenreFilters.allSatisfy { track.genres.contains($0) }, 필터 시트 높이 300 고정`
 
 ### 검증 방법
-- `없음`
+- `Shared/Features/Archive/Shared/Domain/Tests/ArchiveListFilterTests`(장르 교집합, 다시 누르면 해제, 종류와 평가 동시 적용), `Shared/Features/Archive/ArchiveMain/Tests/ArchiveInteractorTests`(필터 변경과 재로딩 후 유지)
 
 ### 비고
 - `open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토 중)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>
