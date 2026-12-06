@@ -9,13 +9,13 @@ public final class ArchiveFolderBuilder: Builder<any ArchiveFolderDependency>, A
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any ArchiveFolderListener) -> any ViewableRouting {
+    public func build(listener: any ArchiveFolderListener) -> any ArchiveFolderRouting {
         let view = viewFactory.makeArchiveFolderView()
         let interactor = ArchiveFolderInteractor(
             presenter: view,
             fetchSmartFoldersUseCase: dependency.fetchSmartFoldersUseCase,
             listener: listener
         )
-        return ViewableRouter<ArchiveFolderInteractor, any ArchiveFolderViewContract>(interactor: interactor, viewController: view)
+        return ArchiveFolderRouter(interactor: interactor, viewController: view)
     }
 }

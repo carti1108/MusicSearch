@@ -46,13 +46,14 @@
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapUseCaseImpl.swift`: 서버 → 마지막 캐시 → 내장 데이터 순 로딩. API 호출은 `Shared/Core/Data/GenreMap/Sources/GenreMapRepositoryImpl.swift`(DTO 변환)와 `Shared/Core/Infrastructure/GenreMap/Sources/GenreMapRemoteDataSourceImpl.swift`(요청) (#40)
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapSnapshotUseCaseImpl.swift`: 맵과 아카이브 항목을 불러와 판정(`GenreMapSnapshot`) (#41)
 - `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 보기 범위 전환, 0건 안내, 세부장르 탭 시 하단 시트, 화면이 보일 때마다 다시 판정. 시트 내용은 `GenreMapSheet+Snapshot.swift`, 크레이트는 `GenreMapRouter`가 `crate` 슬롯에 붙인다 (#41)
+- `Shared/App/Sources/Root/RootRouter.swift`: "아카이브에서 보기"는 아카이브 탭으로 바꾸고 쌓인 화면을 내린 뒤 그 세부장르로 거른다(`ArchiveRouting.applyGenreFilter`) (#41)
 - (구현 예정) `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면, #44)
 
 ### 주요 값 및 원문 표현식
 - `3단계 위계(내 영역 >= 1건 / 인접 미개척 == 0건 & neighborIds|parentIds 연결 / 원거리), 필터: 전체 맵 | 내 주변만`
 
 ### 검증 방법
-- `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Core/Domain/GenreMap/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수·기준점 집계, 0건, 필터) · Shared/Features/GenreMap/Tests GenreMapInteractorTests(범위 전환, 0건 안내, 내 영역·인접·원거리 시트, 아카이브 필터·크레이트 진입, 저장 뒤 시트 전환, 로딩 실패·다시 시도)`
+- `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Core/Domain/GenreMap/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수·기준점 집계, 0건, 필터) · Shared/Features/GenreMap/Tests GenreMapInteractorTests(범위 전환, 0건 안내, 내 영역·인접·원거리 시트, 아카이브 필터·크레이트 진입, 저장 뒤 시트 전환, refresh 재판정, 로딩 실패·다시 시도) · Shared/App/Tests RootRoutingTests(아카이브에서 보기 → 탭 전환과 필터)`
 
 ### 비고
 - `시각 스타일링 세부사항은 Phase 4에서 디자인 시스템 토큰에 맞춰 폴리싱`
@@ -62,6 +63,7 @@
 - `지도 로딩 실패 문구는 정책에 없어 '지도를 불러오지 못했습니다.' + 다시 시도로 두었다 (OQ-MAP-001)`
 
 ### 변경 이력
+- `2026-12-06 Shared Root 조립 근거 코드·검증 방법 추가 (규칙 변경 없음, #41)`
 - `2026-12-06 Shared 장르 맵 화면 Interactor 구현 근거 코드·검증 방법 추가, 시트 해석과 로딩 실패 문구를 비고에 기록 (규칙 변경 없음, #41)`
 - `2026-12-04 Shared 맵 로딩·폴백 구현 근거 코드 추가. 폴백은 연결 실패·5xx에서만 하고 4xx·취소·깨진 응답은 그대로 오류 (#40)`
 - `2026-12-04 Shared 위계 판정 구현, 인접 판정 방향·0건 처리 해석을 비고에 명시 (#39)`

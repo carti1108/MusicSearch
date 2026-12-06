@@ -19,7 +19,7 @@ final class ArchiveInteractorTests {
     private let views = FakeArchiveViewFactory()
     private let listener = FakeArchiveListener()
     private let parent = TestParentRouter()
-    private var router: (any ViewableRouting)?
+    private var router: (any ArchiveRouting)?
 
     private var view: FakeArchiveView { views.views[0] }
 
@@ -37,6 +37,36 @@ final class ArchiveInteractorTests {
     private func appear() async {
         view.onAction?(.appeared)
         await runCurrent()
+    }
+
+    @Test func 화면을그린뒤기록이추가됐을때_refresh하면_새항목까지다시그리는지() async throws {
+        // given
+        attach()
+        await appear()
+        let added = makeItem(id: "added", genreIDs: ["jazz"], listenDate: utc(2026, 5, 1))
+        try await repository.add(added)
+
+        // when
+        router?.refresh()
+        await runCurrent()
+
+        // then
+        #expect(view.state?.items.first == added)
+        #expect(view.state?.totalCount == 4)
+    }
+
+    @Test func 화면을그린뒤_장르필터를적용하면_그장르만으로거른목록과필터를그리는지() async {
+        // given
+        attach()
+        await appear()
+
+        // when
+        router?.applyGenreFilter("dream-pop")
+        await runCurrent()
+
+        // then
+        #expect(view.state?.items == [new])
+        #expect(view.state?.filter == ArchiveListFilter(genreIDs: ["dream-pop"]))
     }
 
     @Test func 항목이있을때_화면이나타나면_최신순목록과대시보드를그리는지() async {

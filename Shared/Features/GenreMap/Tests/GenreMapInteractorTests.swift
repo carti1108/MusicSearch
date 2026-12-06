@@ -47,6 +47,7 @@ final class GenreMapInteractorTests {
     private let views = FakeGenreMapViewFactory()
     private let listener = FakeGenreMapListener()
     private let parent = TestParentRouter()
+    private var router: (any GenreMapRouting)?
 
     private var view: FakeGenreMapView { views.views[0] }
     private var state: GenreMapViewState { view.state! }
@@ -58,7 +59,9 @@ final class GenreMapInteractorTests {
             classifyGenreMapUseCase: ClassifyGenreMapUseCaseImpl()
         )
         let dependency = FakeGenreMapDependency(fetchGenreMapSnapshotUseCase: useCase, genreCrateBuilder: crateBuilder)
-        parent.attach(GenreMapBuilder(dependency: dependency, viewFactory: views).build(listener: listener))
+        let router = GenreMapBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
+        parent.attach(router)
+        self.router = router
         await send(.appeared)
     }
 
@@ -265,6 +268,22 @@ final class GenreMapInteractorTests {
         }
         #expect(sheet.genreID == "dream-pop")
         #expect(sheet.itemCount == 1)
+    }
+
+    @Test func 기록이저장됐을때_refresh하면_그세부장르를내영역으로다시판정하는지() async throws {
+        // given
+        await open()
+        try await archive.add(ArchiveItem(
+            id: ArchiveItemID("a3"), kind: .track, title: "Polaroid", artist: "Lush", genreIDs: ["jazz"],
+            rating: 3, listenDate: utc(2026, 2, 1)
+        ))
+
+        // when
+        router?.refresh()
+        await runCurrent()
+
+        // then
+        #expect(state.genres.first { $0.node.id == "jazz" }?.tier == .mine(itemCount: 1, anchorCount: 0))
     }
 
     @Test func 지도를불러오지못했을때_화면이나타나면_오류문구를그리는지() async {

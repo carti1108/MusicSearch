@@ -1,3 +1,126 @@
 import RIBs
+import SharedArchiveDomain
+import SharedFeatureArchiveEditorInterface
+import SharedFeatureArchiveFolderDetailInterface
+import SharedFeatureArchiveFolderInterface
+import SharedFeatureArchiveInterface
+import SharedFeatureGenreMapInterface
 
-final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView> {}
+/// 루트가 붙이는 자식 화면의 Builder.
+@MainActor
+struct RootBuilders {
+    let archive: any ArchiveBuildable
+    let genreMap: any GenreMapBuildable
+    let folders: any ArchiveFolderBuildable
+    let folderDetail: any ArchiveFolderDetailBuildable
+    let editor: any ArchiveEditorBuildable
+}
+
+/// 두 탭, 아카이브 탭 위에 쌓는 폴더 화면들, 기록 화면 모달을 붙이고 뗀다.
+final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
+    private let builders: RootBuilders
+    private var archive: (any ArchiveRouting)?
+    private var genreMap: (any GenreMapRouting)?
+    private var folders: (any ArchiveFolderRouting)?
+    /// 아래에서 위 순서.
+    private var folderDetails: [any ArchiveFolderDetailRouting] = []
+    private var editor: (any ViewableRouting)?
+
+    init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
+        self.builders = builders
+        super.init(interactor: interactor, viewController: viewController)
+        interactor.router = self
+    }
+
+    /// 기록 화면 → 쌓인 화면 맨 위 순서로 닫는다.
+    override func handleBackPress() -> Bool {
+        if editor != nil {
+            routeAwayFromEditor()
+            return true
+        }
+        if !folderDetails.isEmpty {
+            routeAwayFromTopFolderDetail()
+            return true
+        }
+        if folders != nil {
+            routeAwayFromFolders()
+            return true
+        }
+        return false
+    }
+
+    func attachTabs() {
+        guard archive == nil, genreMap == nil else { return }
+        let archive = builders.archive.build(listener: interactor)
+        attach(archive, in: .tab(.archive))
+        self.archive = archive
+        let genreMap = builders.genreMap.build(listener: interactor)
+        attach(genreMap, in: .tab(.genreMap))
+        self.genreMap = genreMap
+    }
+
+    func routeToFolders() {
+        guard folders == nil else { return }
+        let child = builders.folders.build(listener: interactor)
+        attach(child, in: .stack)
+        folders = child
+    }
+
+    /// 폴더 위에 쌓인 상세까지 모두 뗀다.
+    func routeAwayFromFolders() {
+        while !folderDetails.isEmpty { routeAwayFromTopFolderDetail() }
+        guard let child = folders else { return }
+        detach(child)
+        folders = nil
+    }
+
+    func routeToFolderDetail(_ folder: FolderItem) {
+        let child = builders.folderDetail.build(listener: interactor, folder: folder)
+        attach(child, in: .stack)
+        folderDetails.append(child)
+    }
+
+    func routeAwayFromTopFolderDetail() {
+        guard let child = folderDetails.popLast() else { return }
+        detach(child)
+    }
+
+    /// 이미 열려 있으면 새로 열지 않는다.
+    func routeToEditor(_ start: ArchiveEditorStart) {
+        guard editor == nil else { return }
+        let child = builders.editor.build(listener: interactor, start: start)
+        attach(child, in: .modal)
+        editor = child
+    }
+
+    func routeAwayFromEditor() {
+        guard let child = editor else { return }
+        detach(child)
+        editor = nil
+    }
+
+    /// 아카이브 탭으로 바꾸고, 쌓인 화면을 내린 뒤 그 장르로 거른다(MAP-001).
+    func showArchive(filteredBy genreID: String) {
+        routeAwayFromFolders()
+        viewController.select(.archive)
+        archive?.applyGenreFilter(genreID)
+    }
+
+    /// 기록을 보이는 화면을 모두 다시 불러온다. 장르 맵은 저장한 세부장르를 내 영역으로 바꾼다(MAP-002).
+    func refreshAfterSave() {
+        archive?.refresh()
+        folders?.refresh()
+        folderDetails.forEach { $0.refresh() }
+        genreMap?.refresh()
+    }
+
+    private func attach(_ child: any ViewableRouting, in slot: RootSlot) {
+        attachChild(child)
+        viewController.show(child.viewControllable, in: slot)
+    }
+
+    private func detach(_ child: any ViewableRouting) {
+        detachChild(child)
+        viewController.hide(child.viewControllable)
+    }
+}

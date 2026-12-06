@@ -47,14 +47,15 @@
 - `Shared/Features/GenreCrate/Sources/GenreCrateInteractor.swift`: 앨범·곡 목록, 0건 안내 문구, "아카이브하기" 요청을 리스너로 전달 (#41)
 - `Shared/Features/ArchiveEditor/Sources/ArchiveItemDraft+Start.swift`: `ArchiveEditorStart.prefilled`로 세부장르와 작품 정보를 미리 채운 새 기록 (#41)
 - `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 화면이 보일 때마다 다시 판정해 저장한 세부장르를 내 영역으로 바꾼다 (#41)
-- (구현 예정) `Core/Audio`(30초 청음), 크레이트 → 기록 화면 연결은 Root 조립(#41-c2)
+- `Shared/App/Sources/Root/RootInteractor.swift`·`ArchiveEditorPrefill+Crate.swift`: 크레이트의 곡·앨범을 `ArchiveEditorStart.prefilled`로 바꿔 기록 화면을 열고, `RootRouter.refreshAfterSave`가 저장 뒤 장르 맵을 다시 판정한다 (#41)
+- (구현 예정) `Core/Audio`(30초 청음)
 
 ### 주요 값 및 원문 표현식
 - `최대 20건, 아티스트당 2건, λ 0.35, 30초 1탭/롱프레스 청음, 0건 시 TRACKS_UNAVAILABLE`
 
 ### 검증 방법
 - `Phase 1(크레이트 다양성·0건 실패 테스트) · Phase 3(청음 배타성 및 편입 후 맵 전환 테스트)`
-- `Shared: FetchGenreCrateUseCaseTests(고른 앱 전달, 0건 오류), GenreCrateInteractorTests(목록, 0건 문구, 실패·다시 시도, 아카이브하기), ArchiveEditorInteractorTests(크레이트에서 미리 채운 새 기록), GenreMapInteractorTests(저장 뒤 내 영역 시트 전환)`
+- `Shared: FetchGenreCrateUseCaseTests(고른 앱 전달, 0건 오류), GenreCrateInteractorTests(목록, 0건 문구, 실패·다시 시도, 아카이브하기), ArchiveEditorInteractorTests(크레이트에서 미리 채운 새 기록), GenreMapInteractorTests(저장 뒤 내 영역 시트 전환), RootRoutingTests(크레이트 곡·앨범 → 미리 채운 기록 화면, 새 기록 저장 → 장르 맵 내 영역 전환)`
 
 ### 비고
 - `WTR-010(식별자 정규화)·WTR-011(고른 앱 기준 링크/이미지 보강) 공통 규칙 계승`
@@ -62,6 +63,7 @@
 - `0건(TRACKS_UNAVAILABLE)은 다시 시도 없이 안내만 한다. 그 밖의 실패 문구는 정책에 없어 '크레이트를 불러오지 못했습니다.' + 다시 시도로 두었다 (OQ-MAP-001)`
 
 ### 변경 이력
+- `2026-12-06 Shared Root 조립 근거 코드·검증 방법 추가 (규칙 변경 없음, #41)`
 - `2026-12-06 Shared 크레이트 화면·조회 유스케이스·기록 시트 미리 채우기 구현 근거 코드와 검증 방법 추가, 대상 모듈 경로를 Features/GenreCrate로 정정 (규칙 변경 없음, #41)`
 - `2026-12-03 신설: 세부장르 크레이트 청음(30초 + 외부 앱) 및 아카이브 편입 규칙 수립 (ADR-0014, ADR-0015)`
 </details>

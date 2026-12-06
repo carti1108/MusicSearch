@@ -165,9 +165,20 @@ let presentationTargets: [Target] = [
     .target(name: "SharedPresentationTesting", dependencies: [ribs], path: "Features/Common/Testing/Sources"),
 ]
 
+/// 조립 모듈은 모든 화면의 Interface·구현과 영역별 Data·Infrastructure를 안다.
+let appDependencies: [Target.Dependency] = [ribs, commonDomain, networkInfrastructure, backendInfrastructure, "SharedTimeInfrastructure"]
+    + areas.flatMap { area in (area.hasData ? [area.domain, area.data, area.infrastructure] : [area.domain]).map { .byName(name: $0) } }
+    + screens.flatMap { ["SharedFeature\($0.name)Interface", "SharedFeature\($0.name)"].map { .byName(name: $0) } }
+
 let appTargets: [Target] = [
-    .target(name: "SharedAppRoot", dependencies: [ribs], path: "App/Sources"),
-    .testTarget(name: "SharedAppRootTests", dependencies: [ribs, "SharedAppRoot"], path: "App/Tests"),
+    .target(name: "SharedAppRoot", dependencies: appDependencies, path: "App/Sources"),
+    .testTarget(
+        name: "SharedAppRootTests",
+        dependencies: appDependencies + ["SharedAppRoot", networkTesting, timeTesting]
+            + areas.map { .byName(name: $0.testing) }
+            + screens.map { .byName(name: "SharedFeature\($0.name)Testing") },
+        path: "App/Tests"
+    ),
 ]
 
 /// Tuist가 모듈별로 받을 수 있도록 테스트가 아닌 타깃마다 제품을 둔다.

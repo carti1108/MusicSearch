@@ -1,0 +1,57 @@
+import SharedArchiveDomain
+import SharedCommonDomain
+import SharedGenreMapDomain
+import SharedNetworkInfrastructure
+import SharedTimeInfrastructure
+
+/// 플랫폼이 구현해 넘기는 포트 묶음. 나머지 구현은 `AppRoot`가 이 포트로 만든다.
+@MainActor
+public struct AppEnvironment {
+    public let archiveRepository: any ArchiveRepository
+    /// 백엔드(BFF) 주소를 붙이는 전송.
+    public let backendTransport: any HTTPTransport
+    /// `https://itunes.apple.com`을 붙이는 전송.
+    public let iTunesTransport: any HTTPTransport
+    /// iTunes 검색 `country` 값(ARC-010).
+    public let deviceRegion: String
+    public let genreMapCache: any GenreMapCache
+    /// 서버와 캐시가 모두 없을 때 쓰는 앱 내장 장르 맵(MAP-001).
+    public let bundledGenreMapNodes: [GenreMapNode]
+    public let musicAppPreference: any MusicAppPreference
+    public let archiveCalendar: any ArchiveCalendar
+    public let archiveItemIDGenerator: any ArchiveItemIDGenerator
+    public let exportPlaylistUseCase: any ExportPlaylistUseCase
+    public let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
+    public let authorizeMusicUseCase: any AuthorizeMusicUseCase
+    public let sleeper: any Sleeper
+
+    public init(
+        archiveRepository: any ArchiveRepository,
+        backendTransport: any HTTPTransport,
+        iTunesTransport: any HTTPTransport,
+        deviceRegion: String,
+        genreMapCache: any GenreMapCache,
+        bundledGenreMapNodes: [GenreMapNode],
+        musicAppPreference: any MusicAppPreference,
+        archiveCalendar: any ArchiveCalendar,
+        archiveItemIDGenerator: any ArchiveItemIDGenerator,
+        exportPlaylistUseCase: any ExportPlaylistUseCase,
+        checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase,
+        authorizeMusicUseCase: any AuthorizeMusicUseCase,
+        sleeper: any Sleeper = TaskSleeper()
+    ) {
+        self.archiveRepository = archiveRepository
+        self.backendTransport = backendTransport
+        self.iTunesTransport = iTunesTransport
+        self.deviceRegion = deviceRegion
+        self.genreMapCache = genreMapCache
+        self.bundledGenreMapNodes = bundledGenreMapNodes
+        self.musicAppPreference = musicAppPreference
+        self.archiveCalendar = archiveCalendar
+        self.archiveItemIDGenerator = archiveItemIDGenerator
+        self.exportPlaylistUseCase = exportPlaylistUseCase
+        self.checkMusicAuthorizationUseCase = checkMusicAuthorizationUseCase
+        self.authorizeMusicUseCase = authorizeMusicUseCase
+        self.sleeper = sleeper
+    }
+}

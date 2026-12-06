@@ -1,14 +1,30 @@
 import RIBs
+import SharedFeatureArchive
+import SharedFeatureArchiveEditor
+import SharedFeatureArchiveFolder
+import SharedFeatureArchiveFolderDetail
+import SharedFeatureGenreMap
 
-// 조립 모듈(ADR-0016). 피처 Impl을 아는 곳은 여기 하나다. 피처는 #41에서 붙인다.
+// 조립 모듈(ADR-0016, ADR-0019). 피처 Impl을 아는 곳은 여기 하나다.
 
 /// 플랫폼 진입점. `start`/`stop`으로 RIB 트리를 시작하고 끝낸다.
 @MainActor
 public final class AppRoot<Factory: AppViewFactory> {
     private let router: RootRouter<Factory.RootView>
 
-    public init(viewFactory: Factory) {
-        router = RootRouter(interactor: RootInteractor(), viewController: viewFactory.makeRootView())
+    public init(viewFactory: Factory, environment: AppEnvironment) {
+        let component = RootComponent(environment: environment, viewFactory: viewFactory)
+        router = RootRouter(
+            interactor: RootInteractor(),
+            viewController: viewFactory.makeRootView(),
+            builders: RootBuilders(
+                archive: ArchiveBuilder(dependency: component, viewFactory: viewFactory),
+                genreMap: GenreMapBuilder(dependency: component, viewFactory: viewFactory),
+                folders: ArchiveFolderBuilder(dependency: component, viewFactory: viewFactory),
+                folderDetail: ArchiveFolderDetailBuilder(dependency: component, viewFactory: viewFactory),
+                editor: ArchiveEditorBuilder(dependency: component, viewFactory: viewFactory)
+            )
+        )
     }
 
     /// 루트 RIB이 활성 상태인지.

@@ -34,6 +34,15 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
         presenter.onAction = nil
     }
 
+    func refresh() { reload() }
+
+    /// 다른 조건을 지우고 그 장르 하나로 거른다.
+    func applyGenreFilter(_ genreID: String) {
+        filter = ArchiveListFilter(genreIDs: [genreID])
+        render()
+        reload()
+    }
+
     private func handle(_ action: ArchiveViewAction) {
         switch action {
         case .appeared:

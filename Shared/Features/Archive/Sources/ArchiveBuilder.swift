@@ -9,7 +9,7 @@ public final class ArchiveBuilder: Builder<any ArchiveDependency>, ArchiveBuilda
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any ArchiveListener) -> any ViewableRouting {
+    public func build(listener: any ArchiveListener) -> any ArchiveRouting {
         let view = viewFactory.makeArchiveView()
         let interactor = ArchiveInteractor(
             presenter: view,
@@ -17,6 +17,6 @@ public final class ArchiveBuilder: Builder<any ArchiveDependency>, ArchiveBuilda
             deleteArchiveItemUseCase: dependency.deleteArchiveItemUseCase,
             listener: listener
         )
-        return ViewableRouter<ArchiveInteractor, any ArchiveViewContract>(interactor: interactor, viewController: view)
+        return ArchiveRouter(interactor: interactor, viewController: view)
     }
 }

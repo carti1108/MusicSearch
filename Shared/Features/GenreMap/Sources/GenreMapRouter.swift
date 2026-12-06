@@ -4,13 +4,13 @@ import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 
 @MainActor
-protocol GenreMapRouting: AnyObject {
+protocol GenreMapCrateRouting: AnyObject {
     func routeToCrate(genre: CrateGenre)
     func routeAwayFromCrate()
 }
 
 /// 세부장르 크레이트 화면을 `crate` 슬롯에 붙이고 뗀다.
-final class GenreMapRouter: ViewableRouter<GenreMapInteractor, any GenreMapViewContract>, GenreMapRouting {
+final class GenreMapRouter: ViewableRouter<GenreMapInteractor, any GenreMapViewContract>, GenreMapCrateRouting, GenreMapRouting {
     private let genreCrateBuilder: any GenreCrateBuildable
     private var crate: (any ViewableRouting)?
 
@@ -19,6 +19,8 @@ final class GenreMapRouter: ViewableRouter<GenreMapInteractor, any GenreMapViewC
         super.init(interactor: interactor, viewController: viewController)
         interactor.router = self
     }
+
+    func refresh() { interactor.refresh() }
 
     func routeToCrate(genre: CrateGenre) {
         guard crate == nil else { return }
