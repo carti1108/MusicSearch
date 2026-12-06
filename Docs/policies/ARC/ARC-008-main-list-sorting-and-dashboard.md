@@ -39,13 +39,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:15-19; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveDashboardCardsView.swift:23-28`
-- 신규 스택: `Shared/Features/Archive/Shared/Domain/Sources/Entities/ArchiveOverview.swift` (청취일 최신순, 총 건수, 최빈 장르), `Shared/Features/Archive/ArchiveMain/Sources/ArchiveInteractor.swift` (기록 0건이면 `없음`) (#41)
+- 신규 스택: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveOverview.swift` (청취일 최신순, 총 건수, 최빈 장르), `Shared/Features/Archive/Sources/ArchiveInteractor.swift` (기록 0건이면 `없음`) (#41)
 
 ### 주요 값 및 원문 표현식
 - `정렬 기준: listenDate reverse 고정`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveMain/Tests/ArchiveInteractorTests`: 최신순 목록과 대시보드, 0건이면 `없음`, 삭제 후 최빈 장르 재계산. `Shared/Features/Archive/Shared/Domain/Tests/FetchArchiveOverviewUseCaseTests`
+- `Shared/Features/Archive/Tests/ArchiveInteractorTests`: 최신순 목록과 대시보드, 0건이면 `없음`, 삭제 후 최빈 장르 재계산. `Shared/Core/Domain/Archive/Tests/FetchArchiveOverviewUseCaseTests`
 
 ### 비고
 - `최빈 장르 건수가 같으면 장르 ID 이름순으로 앞선 장르를 쓴다(정책에 규칙이 없어 Shared 구현에서 정한 해석, #41)`

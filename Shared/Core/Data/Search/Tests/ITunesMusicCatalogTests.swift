@@ -1,0 +1,176 @@
+import SharedCommonDomain
+@testable import SharedSearchData
+import SharedSearchDomain
+import Testing
+
+/// 정해 둔 결과를 순서대로 돌려주고 받은 요청을 기록한다.
+@MainActor
+private final class StubITunesRemoteDataSource: ITunesRemoteDataSource {
+    struct Request: Equatable {
+        let kind: String
+        let value: String
+        let entity: ITunesEntity
+        let limit: Int
+        let country: String
+    }
+
+    private(set) var requests: [Request] = []
+    private var results: [Result<ITunesBody, ITunesRemoteError>]
+
+    init(_ results: [Result<ITunesBody, ITunesRemoteError>]) {
+        self.results = results
+    }
+
+    func search(term: String, entity: ITunesEntity, limit: Int, country: String) async throws(ITunesRemoteError) -> ITunesBody {
+        try next(Request(kind: "search", value: term, entity: entity, limit: limit, country: country))
+    }
+
+    func lookup(id: String, entity: ITunesEntity, limit: Int, country: String) async throws(ITunesRemoteError) -> ITunesBody {
+        try next(Request(kind: "lookup", value: id, entity: entity, limit: limit, country: country))
+    }
+
+    private func next(_ request: Request) throws(ITunesRemoteError) -> ITunesBody {
+        requests.append(request)
+        guard !results.isEmpty else { throw .unreachable }
+        return try results.removeFirst().get()
+    }
+}
+
+private func song(_ id: Int64, _ title: String) -> ITunesResult {
+    ITunesResult(
+        wrapperType: "track", kind: "song", trackId: id, collectionId: 55, trackName: title, collectionName: "Souvlaki",
+        artistName: "Slowdive", artworkUrl100: "https://a/100.jpg", previewUrl: "https://p/1.m4a",
+        releaseDate: "1993-06-01T07:00:00Z", primaryGenreName: "Alternative", trackCount: nil
+    )
+}
+
+private func album(_ id: Int64) -> ITunesResult {
+    ITunesResult(
+        wrapperType: "collection", kind: nil, trackId: nil, collectionId: id, trackName: nil, collectionName: "Souvlaki",
+        artistName: "Slowdive", artworkUrl100: nil, previewUrl: nil, releaseDate: "1993-06-01T07:00:00Z",
+        primaryGenreName: "Alternative", trackCount: 10
+    )
+}
+
+private let musicVideo = ITunesResult(
+    wrapperType: "track", kind: "music-video", trackId: 102, collectionId: nil, trackName: "Video", collectionName: nil,
+    artistName: "Slowdive", artworkUrl100: nil, previewUrl: nil, releaseDate: nil, primaryGenreName: nil, trackCount: nil
+)
+
+private let empty = ITunesBody(results: [])
+
+@MainActor
+struct ITunesMusicCatalogTests {
+    @Test func 기기지역이JP일때_곡을검색하면_그지역으로20건을요청하고곡만돌려주는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [song(101, "Alison"), musicVideo]))])
+
+        // when
+        let tracks = try await ITunesMusicCatalog(remote: remote, deviceRegion: "JP").searchTracks(matching: "slow dive")
+
+        // then
+        #expect(remote.requests == [.init(kind: "search", value: "slow dive", entity: .song, limit: 20, country: "jp")])
+        #expect(tracks == [CatalogTrack(
+            id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive",
+            albumID: CatalogID(provider: "itunes", value: "55"), albumTitle: "Souvlaki",
+            artworkURL: "https://a/100.jpg", previewURL: "https://p/1.m4a",
+            releaseDate: CivilDate(year: 1993, month: 6, day: 1), genreName: "Alternative"
+        )])
+    }
+
+    @Test func 앨범검색결과가있을때_앨범을검색하면_앨범으로돌려주는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [album(55)]))])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "us").searchAlbums(matching: "souvlaki")
+
+        // then
+        #expect(remote.requests == [.init(kind: "search", value: "souvlaki", entity: .album, limit: 20, country: "us")])
+        #expect(albums == [CatalogAlbum(
+            id: CatalogID(provider: "itunes", value: "55"), title: "Souvlaki", artist: "Slowdive",
+            artworkURL: nil, releaseDate: CivilDate(year: 1993, month: 6, day: 1),
+            genreName: "Alternative", trackCount: 10
+        )])
+    }
+
+    @Test func lookup결과에앨범과곡이섞여있을때_수록곡을조회하면_200건을요청하고곡만돌려주는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [album(55), song(101, "Alison")]))])
+        let target = CatalogAlbum(id: CatalogID(provider: "itunes", value: "55"), title: "Souvlaki", artist: "Slowdive")
+
+        // when
+        let tracks = try await ITunesMusicCatalog(remote: remote, deviceRegion: "us").tracks(in: target)
+
+        // then
+        #expect(remote.requests == [.init(kind: "lookup", value: "55", entity: .song, limit: 200, country: "us")])
+        #expect(tracks.map(\.title) == ["Alison"])
+    }
+
+    @Test func 기기지역스토어가0건일때_곡을검색하면_US로한번만다시검색하는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(empty), .success(ITunesBody(results: [song(101, "Alison")]))])
+
+        // when
+        let tracks = try await ITunesMusicCatalog(remote: remote, deviceRegion: "kr").searchTracks(matching: "x")
+
+        // then
+        #expect(remote.requests.map(\.country) == ["kr", "us"])
+        #expect(tracks.count == 1)
+    }
+
+    @Test func 기기지역이미지원일때_곡을검색하면_US로다시검색하는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.failure(.unsupportedRegion), .success(ITunesBody(results: [song(101, "Alison")]))])
+
+        // when
+        let tracks = try await ITunesMusicCatalog(remote: remote, deviceRegion: "kp").searchTracks(matching: "x")
+
+        // then
+        #expect(remote.requests.map(\.country) == ["kp", "us"])
+        #expect(tracks.count == 1)
+    }
+
+    @Test func 기기지역이US이고0건일때_곡을검색하면_다시검색하지않는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(empty)])
+
+        // when
+        let tracks = try await ITunesMusicCatalog(remote: remote, deviceRegion: "US").searchTracks(matching: "x")
+
+        // then
+        #expect(remote.requests.count == 1)
+        #expect(tracks.isEmpty)
+    }
+
+    @Test func US재검색도0건일때_앨범을검색하면_빈결과인지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(empty), .success(empty)])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "kr").searchAlbums(matching: "x")
+
+        // then
+        #expect(remote.requests.count == 2)
+        #expect(albums.isEmpty)
+    }
+
+    @Test(arguments: [
+        (ITunesRemoteError.unreachable, "us", MusicCatalogError.unavailable),
+        (.cancelled, "us", .cancelled),
+        (.badStatus, "jp", .unavailable),
+        (.unsupportedRegion, "us", .unavailable),
+        (.malformedResponse, "us", .malformedResponse),
+    ])
+    func 원격이실패했을때_곡을검색하면_다른출처로넘어가지않고검색오류로바꾸는지(
+        failure: ITunesRemoteError, region: String, expected: MusicCatalogError
+    ) async {
+        // given
+        let remote = StubITunesRemoteDataSource([.failure(failure)])
+
+        // when / then
+        await #expect(throws: expected) {
+            try await ITunesMusicCatalog(remote: remote, deviceRegion: region).searchTracks(matching: "x")
+        }
+    }
+}

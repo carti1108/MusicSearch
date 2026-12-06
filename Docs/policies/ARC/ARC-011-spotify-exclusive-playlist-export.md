@@ -43,13 +43,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:107-142; MusicSearch/Core/Infrastructure/Spotify/SpotifyPlaylistExportService.swift:12-46`
-- 신규 스택: `Shared/Features/Archive/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (미연동이면 `Spotify 연동 필요` 알럿, 로그인 후 내보내기), 포트 `Shared/Features/Archive/Shared/Domain/Sources/UseCases/CheckMusicAuthorizationUseCase.swift`·`AuthorizeMusicUseCase.swift`. 구현은 #43 (#41)
+- 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (미연동이면 `Spotify 연동 필요` 알럿, 로그인 후 내보내기), 포트 `Shared/Core/Domain/Archive/Sources/UseCases/CheckMusicAuthorizationUseCase.swift`·`AuthorizeMusicUseCase.swift`. 구현은 #43 (#41)
 
 ### 주요 값 및 원문 표현식
 - `대상 서비스: Spotify Web API 단독`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 미연동 시 알럿만 띄우고 내보내지 않음, 취소, 로그인 성공·실패
+- `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 미연동 시 알럿만 띄우고 내보내지 않음, 취소, 로그인 성공·실패
 
 ### 비고
 - `open-question OQ-ARC-006 관련 (향후 Apple Music MusicKit 추가 지원 여부 확인 중)`

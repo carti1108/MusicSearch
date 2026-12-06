@@ -12,3 +12,4 @@
 | 004 | 2026-12-04 | [외부 API 클라이언트: 백엔드, 음악 카탈로그, 맵 폴백 (#40)](004-api-clients.md) |
 | 005 | 2026-12-05 | [Search 피처 RIB 로직 (#41-a)](005-search-feature.md) |
 | 006 | 2026-12-05 | [아카이브 둘러보기 RIB 로직 (#41-b1)](006-archive-browse-feature.md) |
+| 007 | 2026-12-06 | [Shared 모듈 구조를 µFeature × 클린 아키텍처로 전환 (ADR-0019)](007-shared-microfeature-structure.md) |

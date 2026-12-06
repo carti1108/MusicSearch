@@ -41,13 +41,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/ArchiveFolderFeature.swift:60-106; MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/Views/ArchiveFolderView.swift:21-45`
-- 신규 스택: `Shared/Features/Archive/ArchiveFolder/Sources/ArchiveFolderInteractor.swift`, `Shared/Features/Archive/Shared/Domain/Sources/UseCases/FetchSmartFoldersUseCaseImpl.swift` (#41)
+- 신규 스택: `Shared/Features/ArchiveFolder/Sources/ArchiveFolderInteractor.swift`, `Shared/Core/Domain/Archive/Sources/UseCases/FetchSmartFoldersUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `4개 탭: 발매연도('{year}년 발매'), 청취연도('{year}년 청취'), 장르별('{genre}'), 별점별('★★★★★')`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveFolder/Tests/ArchiveFolderInteractorTests`: 탭별 스마트 폴더, 폴더 선택·닫기. `Shared/Features/Archive/Shared/Domain/Tests/FetchSmartFoldersUseCaseTests`
+- `Shared/Features/ArchiveFolder/Tests/ArchiveFolderInteractorTests`: 탭별 스마트 폴더, 폴더 선택·닫기. `Shared/Core/Domain/Archive/Tests/FetchSmartFoldersUseCaseTests`
 
 ### 비고
 - `open-question OQ-ARC-003 관련 (미사용 커스텀 폴더 코드 정리 또는 기능 추가 여부 검토)`

@@ -42,13 +42,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:220-230; MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/Views/ArchiveFolderView.swift:52-54`
-- 신규 스택: `Shared/Features/Archive/ArchiveFolderDetail/Interface/Sources/ArchiveFolderDetailAlert.swift` (Spotify 연동 필요, 내보내기 완료 문구) (#41)
+- 신규 스택: `Shared/Features/ArchiveFolderDetail/Interface/Sources/ArchiveFolderDetailAlert.swift` (Spotify 연동 필요, 내보내기 완료 문구) (#41)
 
 ### 주요 값 및 원문 표현식
 - `입력오류: '최소 1개의 장르를 입력해주세요.', 메모초과: '메모는 500자를 초과할 수 없습니다.', 이미지초과: '이미지 크기는 5MB를 초과할 수 없습니다.'`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 완료 알럿 문구 `성공: 1곡, 실패: 1곡`
+- `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 완료 알럿 문구 `성공: 1곡, 실패: 1곡`
 
 ### 비고
 - `없음`

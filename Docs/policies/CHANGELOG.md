@@ -4,6 +4,9 @@
 
 ---
 
+## 2026-12-06
+- **Shared 모듈 구조 전환([ADR-0019](../adr/ADR-0019-shared-microfeature-clean-architecture-layout.md))에 따라 구현 근거 코드 경로 갱신: `ARC-005`~`014`·`019`, `MAP-001`, `COM-008`. `COM-008` 검증 방법에 `BackendClientTests` 추가 (규칙 변경 없음)**
+
 ## 2026-12-05
 - **`ARC-005`·`006`·`007`·`008`·`009`·`011`·`012`·`013`·`014`·`019` 구현 근거 코드·검증 방법 갱신: Shared 아카이브 메인·스마트 폴더·폴더 상세 Interactor. `ARC-008` 비고에 최빈 장르 동률 해석 추가 (규칙 변경 없음)** (#41)
 - **`ARC-010` 구현 근거 코드·검증 방법 갱신: Shared 검색 화면 Interactor(디바운스 500ms, 0건·실패 안내 문구)와 검색 유스케이스 (규칙 변경 없음)** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), #41)

@@ -39,13 +39,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/Views/ArchiveFolderDetailView.swift:55-74; MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:124-157`
-- 신규 스택: `Shared/Features/Archive/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (진행 상태, 완료 알럿, 닫거나 화면을 떠나면 취소), `Shared/Features/Archive/ArchiveFolderDetail/Interface/Sources/ArchiveExportState.swift` (#41)
+- 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (진행 상태, 완료 알럿, 닫거나 화면을 떠나면 취소), `Shared/Features/ArchiveFolderDetail/Interface/Sources/ArchiveExportState.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `취소 식별자 CancelID.export`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 진행 상태, 성공·실패 건수 완료 알럿, 확인 시 대기 상태, 닫으면 스트림 종료
+- `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 진행 상태, 성공·실패 건수 완료 알럿, 확인 시 대기 상태, 닫으면 스트림 종료
 
 ### 비고
 - `open-question OQ-ARC-005 관련 (치명적 실패 시 성공 0건 표시 버그 수정 필요)`
