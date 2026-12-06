@@ -42,15 +42,15 @@
 
 ### 구현 근거 코드
 - `Back`: `GET /api/v1/genres/map` (`api/.../genre/GenreMapController.kt`, 좌표·`neighborIds` 산출은 [REC-001-B](../REC/REC-001-recommendation-engine.md))
-- `Shared/Features/GenreMap/Shared/Domain/Sources/UseCases/ClassifyGenreMapUseCaseImpl.swift`: 3단계 위계 판정(`ClassifyGenreMapUseCase.execute`). 판정 결과(`GenreMapTiers`)와 보기 범위(`MapScope`) 등 모델은 `Shared/Features/GenreMap/Shared/Domain/Sources/Entities/` (#39)
-- `Shared/Features/GenreMap/Shared/Domain/Sources/UseCases/FetchGenreMapUseCaseImpl.swift`: 서버 → 마지막 캐시 → 내장 데이터 순 로딩. API 호출은 `Shared/Features/GenreMap/Shared/Data/Sources/GenreMapRepositoryImpl.swift` (#40)
+- `Shared/Core/Domain/GenreMap/Sources/UseCases/ClassifyGenreMapUseCaseImpl.swift`: 3단계 위계 판정(`ClassifyGenreMapUseCase.execute`). 판정 결과(`GenreMapTiers`)와 보기 범위(`MapScope`) 등 모델은 `Shared/Core/Domain/GenreMap/Sources/Entities/` (#39)
+- `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapUseCaseImpl.swift`: 서버 → 마지막 캐시 → 내장 데이터 순 로딩. API 호출은 `Shared/Core/Data/GenreMap/Sources/GenreMapRepositoryImpl.swift`(DTO 변환)와 `Shared/Core/Infrastructure/GenreMap/Sources/GenreMapRemoteDataSourceImpl.swift`(요청) (#40)
 - (구현 예정) `Shared/Features/TasteMap`(#41), `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면, #44)
 
 ### 주요 값 및 원문 표현식
 - `3단계 위계(내 영역 >= 1건 / 인접 미개척 == 0건 & neighborIds|parentIds 연결 / 원거리), 필터: 전체 맵 | 내 주변만`
 
 ### 검증 방법
-- `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Features/GenreMap/Shared/Domain/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수·기준점 집계, 0건, 필터)`
+- `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Core/Domain/GenreMap/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수·기준점 집계, 0건, 필터)`
 
 ### 비고
 - `시각 스타일링 세부사항은 Phase 4에서 디자인 시스템 토큰에 맞춰 폴리싱`

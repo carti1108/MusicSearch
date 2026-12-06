@@ -58,7 +58,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 
 ### 구현 근거 코드
 - BFF: `api/src/main/kotlin/com/musicsearch/back/api/error/ApiExceptionHandler.kt` (`@RestControllerAdvice`, 코드 표 `ApiError`), `domain/src/main/kotlin/com/musicsearch/back/domain/common/SourceUnavailableException.kt` (종류 `kind`), `domain/src/main/kotlin/com/musicsearch/back/domain/common/SourceKind.kt`
-- 클라이언트: `Shared/Core/Domain/Sources/Errors/BackendError.swift`, `Shared/Core/Infrastructure/Sources/Backend/BackendClient.swift` (본문 `code`로 분기, #40)
+- 클라이언트: `Shared/Core/Domain/Common/Sources/Errors/BackendError.swift`, `Shared/Core/Infrastructure/Backend/Sources/BackendClient.swift` (본문 `code`로 분기, #40)
 
 ### 주요 값 및 원문 표현식
 - `본문 {code, message}, 400 INVALID_REQUEST, 404 NOT_FOUND, 404 GENRE_NOT_FOUND, 502 TRACKS_UNAVAILABLE, 500 INTERNAL_ERROR`
@@ -67,6 +67,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - `api SimilarTracksApiTests·GenreMapApiTests: 코드별 상태 코드와 본문`
 - `app ApiWiringTests: 전체 컨텍스트에서 없는 경로와 누락 파라미터가 COM-008 본문으로 응답`
 - `실제 서버 호출로 400(누락, 숫자 아님, 범위 밖, NaN), 404(없는 경로, POST) 확인`
+- `Shared BackendClientTests: 오류 본문 code별 BackendError 분기, code를 못 읽을 때 5xx는 internalError`
 
 ### 비고
 - `외부 장애의 구분은 도메인 에러의 종류(kind)로 판단한다 (TRACKS -> TRACKS_UNAVAILABLE). 어댑터 이름(catalog 등)이 아니라 도메인 개념이라 추천 소스가 바뀌어도 API 계층은 바뀌지 않는다 (ADR-0002)`

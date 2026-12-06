@@ -41,6 +41,7 @@ MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 핵심 아키텍�
 | **ADR-0016** | `carti-RIBs-Swift` 기반 크로스플랫폼 공유 스택 전환(SwiftUI·UIKit 혼용) 및 `Back/` 슬림화 | `승인` | 2026-12-03 | `Shared`, `iOS`, `Web`, `Android`, `Back` | [ARC-018](../policies/ARC/ARC-018-archive-client-server-sync.md), [COM-005](../policies/COM/COM-005-external-api-credential-hiding.md), [REC-001](../policies/REC/REC-001-recommendation-engine.md) | [상세보기](./ADR-0016-carti-ribs-swift-multiplatform-stack-and-slim-backend.md) |
 | **ADR-0017** | 응답 캐시를 Redis에서 서버 인메모리(Caffeine)로 전환 | `승인` | 2026-12-04 | `Back` | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [MAP-002](../policies/MAP/MAP-002-subgenre-crate-listening-and-archiving.md) | [상세보기](./ADR-0017-in-memory-response-cache.md) |
 | **ADR-0018** | 클라이언트 곡·앨범 검색을 iTunes Search API로 전환하고 Last.fm 제거 | `승인` | 2026-12-04 | `MusicSearch` (iOS), `Shared/Data` | [ARC-010](../policies/ARC/ARC-010-search-debounce-and-query-limits.md), [COM-005](../policies/COM/COM-005-external-api-credential-hiding.md), [COM-009](../policies/COM/COM-009-global-audio-preview.md) | [상세보기](./ADR-0018-client-itunes-search-and-remove-lastfm.md) |
+| **ADR-0019** | Shared 모듈 구조를 µFeature × 클린 아키텍처 계층으로 전환 | `승인` | 2026-12-06 | `Shared` | [COM-008](../policies/COM/COM-008-bff-api-error-response.md) | [상세보기](./ADR-0019-shared-microfeature-clean-architecture-layout.md) |
 
 ---
 

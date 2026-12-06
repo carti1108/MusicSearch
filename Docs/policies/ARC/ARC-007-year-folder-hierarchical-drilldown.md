@@ -39,13 +39,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/Shared/Domain/Sources/ArchiveRepository+FolderContents.swift:10-108 (ArchiveRepository 기본 구현); MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:78-92`
-- 신규 스택: `Shared/Features/Archive/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (하위 폴더 선택을 리스너로 알림), `Shared/Features/Archive/Shared/Domain/Sources/UseCases/FetchFolderContentsUseCaseImpl.swift` (#41)
+- 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (하위 폴더 선택을 리스너로 알림), `Shared/Core/Domain/Archive/Sources/UseCases/FetchFolderContentsUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `최대 깊이 3단계 (연도 -> 월 -> 주차 -> 트랙 목록), 주차: weekOfMonth`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 연도 폴더는 월 폴더, 장르 폴더는 항목 목록. `Shared/Features/Archive/Shared/Domain/Tests/FetchFolderContentsUseCaseTests`
+- `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 연도 폴더는 월 폴더, 장르 폴더는 항목 목록. `Shared/Core/Domain/Archive/Tests/FetchFolderContentsUseCaseTests`
 
 ### 비고
 - `없음`

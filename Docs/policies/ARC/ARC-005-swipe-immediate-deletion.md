@@ -41,13 +41,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:112-118; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/ArchiveFeature.swift:122-133`
-- 신규 스택: `Shared/Features/Archive/ArchiveMain/Sources/ArchiveInteractor.swift` (낙관적 삭제, 실패 시 다시 불러와 복구), `Shared/Features/Archive/Shared/Domain/Sources/UseCases/DeleteArchiveItemUseCaseImpl.swift` (#41)
+- 신규 스택: `Shared/Features/Archive/Sources/ArchiveInteractor.swift` (낙관적 삭제, 실패 시 다시 불러와 복구), `Shared/Core/Domain/Archive/Sources/UseCases/DeleteArchiveItemUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `삭제 확인 팝업 없음 (즉시 삭제), 풀 스와이프 불가 (allowsFullSwipe: false)`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveMain/Tests/ArchiveInteractorTests`: 저장 전에 목록·대시보드에서 빠짐, 삭제 실패 시 다시 불러와 항목 복구
+- `Shared/Features/Archive/Tests/ArchiveInteractorTests`: 저장 전에 목록·대시보드에서 빠짐, 삭제 실패 시 다시 불러와 항목 복구
 
 ### 비고
 - `open-question OQ-ARC-002 관련 (사용자 실수 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토)`

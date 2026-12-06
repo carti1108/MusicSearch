@@ -39,13 +39,13 @@ Spotify에 신규 플레이리스트를 생성할 때의 **자동 네이밍 포�
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:122-124; MusicSearch/Features/Archive/Shared/Domain/Sources/ExportPlaylistUseCaseImpl.swift:45-71`
-- 신규 스택: `Shared/Features/Archive/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (이름 `MusicSearch Archive - {폴더명}`), 포트 `Shared/Features/Archive/Shared/Domain/Sources/UseCases/ExportPlaylistUseCase.swift`. 청크 전송은 플랫폼 구현(#43) (#41)
+- 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (이름 `MusicSearch Archive - {폴더명}`), 포트 `Shared/Core/Domain/Archive/Sources/UseCases/ExportPlaylistUseCase.swift`. 청크 전송은 플랫폼 구현(#43) (#41)
 
 ### 주요 값 및 원문 표현식
 - `플레이리스트 이름 포맷 'MusicSearch Archive - \(title)', 청크 크기 100곡 단위`
 
 ### 검증 방법
-- `Shared/Features/Archive/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 폴더 이름으로 플레이리스트 요청
+- `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 폴더 이름으로 플레이리스트 요청
 
 ### 비고
 - `없음`

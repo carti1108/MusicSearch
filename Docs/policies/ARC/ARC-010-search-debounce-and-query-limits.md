@@ -43,14 +43,14 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveSearch/Sources/TCA/ArchiveSearchFeature.swift:59-70; MusicSearch/Features/Archive/ArchiveTrackSearch/Sources/TCA/ArchiveTrackSearchFeature.swift:69-80`
-- 외부 검색(신규 스택): 포트 `Shared/Features/Search/Shared/Domain/Sources/Interfaces/Services/MusicCatalog.swift`, iTunes 구현 `Shared/Features/Search/Shared/Data/Sources/ITunesMusicCatalog.swift` (20건, 스토어 국가·US 재검색)
-- 외부 검색 화면 로직(신규 스택): `Shared/Features/Search/Feature/Sources/SearchInteractor.swift` (디바운스 500ms, 0건·실패 안내 문구), `Shared/Features/Search/Shared/Domain/Sources/UseCases/SearchCatalogUseCaseImpl.swift` (#41)
+- 외부 검색(신규 스택): 포트 `Shared/Core/Domain/Search/Sources/Interfaces/Services/MusicCatalog.swift`, iTunes 구현 `Shared/Core/Data/Search/Sources/ITunesMusicCatalog.swift` (20건, 스토어 국가·US 재검색), 요청 `Shared/Core/Infrastructure/Search/Sources/ITunesRemoteDataSourceImpl.swift`
+- 외부 검색 화면 로직(신규 스택): `Shared/Features/Search/Sources/SearchInteractor.swift` (디바운스 500ms, 0건·실패 안내 문구), `Shared/Core/Domain/Search/Sources/UseCases/SearchCatalogUseCaseImpl.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `로컬 검색 디바운스 300ms, 외부 곡·앨범 검색 디바운스 500ms (각 1회 20건), iTunes country = 기기 지역, 400 또는 0건이면 US로 1회 재검색`
 
 ### 검증 방법
-- `Shared/Features/Search/Feature/Tests/SearchInteractorTests`(499ms까지 미호출·500ms에 호출, 연속 입력 1회 호출, 0건·실패 안내 문구), `Shared/Features/Search/Shared/Domain/Tests/SearchCatalogUseCaseTests`
+- `Shared/Features/Search/Tests/SearchInteractorTests`(499ms까지 미호출·500ms에 호출, 연속 입력 1회 호출, 0건·실패 안내 문구), `Shared/Core/Domain/Search/Tests/SearchCatalogUseCaseTests`
 
 ### 비고
 - `open-question OQ-ARC-005 관련 (최근 검색어 추가 누락 버그)`
