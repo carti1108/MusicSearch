@@ -22,7 +22,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
 
     init(
         presenter: any ArchiveEditorViewContract,
-        editing: ArchiveItem?,
+        start: ArchiveEditorStart,
         dependency: any ArchiveEditorDependency,
         listener: any ArchiveEditorListener
     ) {
@@ -31,11 +31,11 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         fetchAlbumTracksUseCase = dependency.fetchAlbumTracksUseCase
         fetchGenreMapUseCase = dependency.fetchGenreMapUseCase
         self.listener = listener
-        let calendar = dependency.archiveCalendar
-        let draft = editing.map { ArchiveItemDraft(editing: $0, calendar: calendar) } ?? .new(listenDate: calendar.now())
+        let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
+        let isEditing = draft.editingID != nil
         viewState = ArchiveEditorViewState(
-            screenTitle: editing == nil ? Self.newTitle : Self.editTitle,
-            isSearchAvailable: editing == nil,
+            screenTitle: isEditing ? Self.editTitle : Self.newTitle,
+            isSearchAvailable: !isEditing,
             draft: draft,
             genres: draft.genreIDs.map { ArchiveEditorGenre(id: $0, displayName: $0) },
             isSaveEnabled: draft.canSave

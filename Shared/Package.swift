@@ -112,7 +112,7 @@ let genreMap = Area(
     hasDomainTests: true,
     domainTestDependencies: ["SharedArchiveTesting"]
 )
-let crate = Area(name: "Crate")
+let crate = Area(name: "Crate", hasDomainTests: true)
 let search = Area(name: "Search", hasDomainTests: true)
 let areas = [archive, genreMap, crate, search]
 
@@ -127,6 +127,13 @@ let screens = [
         testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting", "SharedFeatureSearchTesting"]
     ),
     Screen(name: "Search", area: search),
+    Screen(name: "GenreCrate", area: crate),
+    Screen(
+        name: "GenreMap",
+        area: genreMap,
+        dependencies: ["SharedArchiveDomain", "SharedCrateDomain", "SharedFeatureGenreCrateInterface"],
+        testDependencies: ["SharedArchiveTesting", "SharedFeatureGenreCrateTesting"]
+    ),
 ]
 
 let coreTargets: [Target] = [

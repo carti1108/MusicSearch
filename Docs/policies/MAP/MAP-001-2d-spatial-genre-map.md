@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 취향 지도 화면 (`TasteMap`), 장르 맵 API (`GET /api/v1/genres/map`) | `Shared/Features/TasteMap`, `iOS/TasteMap`, `Back` | 2026-12-04 |
+| `확정` | 취향 지도 화면 (`TasteMap`), 장르 맵 API (`GET /api/v1/genres/map`) | `Shared/Features/GenreMap`, `iOS/TasteMap`, `Back` | 2026-12-06 |
 
 ---
 
@@ -44,20 +44,25 @@
 - `Back`: `GET /api/v1/genres/map` (`api/.../genre/GenreMapController.kt`, 좌표·`neighborIds` 산출은 [REC-001-B](../REC/REC-001-recommendation-engine.md))
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/ClassifyGenreMapUseCaseImpl.swift`: 3단계 위계 판정(`ClassifyGenreMapUseCase.execute`). 판정 결과(`GenreMapTiers`)와 보기 범위(`MapScope`) 등 모델은 `Shared/Core/Domain/GenreMap/Sources/Entities/` (#39)
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapUseCaseImpl.swift`: 서버 → 마지막 캐시 → 내장 데이터 순 로딩. API 호출은 `Shared/Core/Data/GenreMap/Sources/GenreMapRepositoryImpl.swift`(DTO 변환)와 `Shared/Core/Infrastructure/GenreMap/Sources/GenreMapRemoteDataSourceImpl.swift`(요청) (#40)
-- (구현 예정) `Shared/Features/TasteMap`(#41), `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면, #44)
+- `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapSnapshotUseCaseImpl.swift`: 맵과 아카이브 항목을 불러와 판정(`GenreMapSnapshot`) (#41)
+- `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 보기 범위 전환, 0건 안내, 세부장르 탭 시 하단 시트, 화면이 보일 때마다 다시 판정. 시트 내용은 `GenreMapSheet+Snapshot.swift`, 크레이트는 `GenreMapRouter`가 `crate` 슬롯에 붙인다 (#41)
+- (구현 예정) `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면, #44)
 
 ### 주요 값 및 원문 표현식
 - `3단계 위계(내 영역 >= 1건 / 인접 미개척 == 0건 & neighborIds|parentIds 연결 / 원거리), 필터: 전체 맵 | 내 주변만`
 
 ### 검증 방법
-- `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Core/Domain/GenreMap/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수·기준점 집계, 0건, 필터)`
+- `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Core/Domain/GenreMap/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수·기준점 집계, 0건, 필터) · Shared/Features/GenreMap/Tests GenreMapInteractorTests(범위 전환, 0건 안내, 내 영역·인접·원거리 시트, 아카이브 필터·크레이트 진입, 저장 뒤 시트 전환, 로딩 실패·다시 시도)`
 
 ### 비고
 - `시각 스타일링 세부사항은 Phase 4에서 디자인 시스템 토큰에 맞춰 폴리싱`
 - `인접 판정은 내 영역 세부장르의 neighborIds·parentIds에 든 장르만 본다(한 방향). neighborIds는 유사도 상위 목록이라 대칭이 아니다`
 - `아카이브 0건이면 모든 세부장르를 인접 미개척(연결된 내 장르 없음)으로 판정하므로 '내 주변만'에서도 전부 보인다. 지도에 없는 장르 ID를 가진 항목은 판정에서 무시한다`
+- `Shared 시트 해석: 대표 기준점은 그 장르의 기준점 항목 전부(청취일 최신순), 최근 메모는 메모가 있는 가장 최근 항목의 메모. 공유 계보는 이 장르의 parentIds 중 내 영역 세부장르도 가진 계보, 연결된 내 세부장르는 판정의 connectedMineIDs. 원거리 장르도 같은 미개척 시트(인접 근거 없음)를 쓴다`
+- `지도 로딩 실패 문구는 정책에 없어 '지도를 불러오지 못했습니다.' + 다시 시도로 두었다 (OQ-MAP-001)`
 
 ### 변경 이력
+- `2026-12-06 Shared 장르 맵 화면 Interactor 구현 근거 코드·검증 방법 추가, 시트 해석과 로딩 실패 문구를 비고에 기록 (규칙 변경 없음, #41)`
 - `2026-12-04 Shared 맵 로딩·폴백 구현 근거 코드 추가. 폴백은 연결 실패·5xx에서만 하고 4xx·취소·깨진 응답은 그대로 오류 (#40)`
 - `2026-12-04 Shared 위계 판정 구현, 인접 판정 방향·0건 처리 해석을 비고에 명시 (#39)`
 - `2026-12-04 Back GET /api/v1/genres/map 구현 (#22)`

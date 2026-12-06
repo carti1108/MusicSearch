@@ -10,9 +10,9 @@ public final class ArchiveEditorBuilder: Builder<any ArchiveEditorDependency>, A
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any ArchiveEditorListener, editing: ArchiveItem?) -> any ViewableRouting {
+    public func build(listener: any ArchiveEditorListener, start: ArchiveEditorStart) -> any ViewableRouting {
         let view = viewFactory.makeArchiveEditorView()
-        let interactor = ArchiveEditorInteractor(presenter: view, editing: editing, dependency: dependency, listener: listener)
+        let interactor = ArchiveEditorInteractor(presenter: view, start: start, dependency: dependency, listener: listener)
         return ArchiveEditorRouter(interactor: interactor, viewController: view, searchBuilder: dependency.searchBuilder)
     }
 }

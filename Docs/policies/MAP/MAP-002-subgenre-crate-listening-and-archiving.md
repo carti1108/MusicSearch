@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 장르 허브·크레이트 시트, 크레이트 API (`GET /api/v1/genres/{genreId}/crate`) | `Shared/Features/TasteMap`, `Core/Audio`, `Back` | 2026-12-03 |
+| `확정` | 장르 허브·크레이트 시트, 크레이트 API (`GET /api/v1/genres/{genreId}/crate`) | `Shared/Features/GenreCrate`, `Core/Audio`, `Back` | 2026-12-06 |
 
 ---
 
@@ -43,17 +43,25 @@
 
 ### 구현 근거 코드
 - 백엔드: `Back/domain/.../curation/GetGenreCrateUseCase.kt`, `GenreCrate.kt`, `Back/api/.../genre/GenreCrateController.kt`, `Back/infrastructure/.../cache/RedisGenreCrateCache.kt` (#25)
-- (구현 예정) `Shared/Features/TasteMap`, `Core/Audio`
+- `Shared/Core/Domain/Crate/Sources/UseCases/FetchGenreCrateUseCaseImpl.swift`: 고른 음악 앱(`MusicAppPreference`, SET-002)으로 크레이트 조회 (#41)
+- `Shared/Features/GenreCrate/Sources/GenreCrateInteractor.swift`: 앨범·곡 목록, 0건 안내 문구, "아카이브하기" 요청을 리스너로 전달 (#41)
+- `Shared/Features/ArchiveEditor/Sources/ArchiveItemDraft+Start.swift`: `ArchiveEditorStart.prefilled`로 세부장르와 작품 정보를 미리 채운 새 기록 (#41)
+- `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 화면이 보일 때마다 다시 판정해 저장한 세부장르를 내 영역으로 바꾼다 (#41)
+- (구현 예정) `Core/Audio`(30초 청음), 크레이트 → 기록 화면 연결은 Root 조립(#41-c2)
 
 ### 주요 값 및 원문 표현식
 - `최대 20건, 아티스트당 2건, λ 0.35, 30초 1탭/롱프레스 청음, 0건 시 TRACKS_UNAVAILABLE`
 
 ### 검증 방법
 - `Phase 1(크레이트 다양성·0건 실패 테스트) · Phase 3(청음 배타성 및 편입 후 맵 전환 테스트)`
+- `Shared: FetchGenreCrateUseCaseTests(고른 앱 전달, 0건 오류), GenreCrateInteractorTests(목록, 0건 문구, 실패·다시 시도, 아카이브하기), ArchiveEditorInteractorTests(크레이트에서 미리 채운 새 기록), GenreMapInteractorTests(저장 뒤 내 영역 시트 전환)`
 
 ### 비고
 - `WTR-010(식별자 정규화)·WTR-011(고른 앱 기준 링크/이미지 보강) 공통 규칙 계승`
+- `Shared 해석: 기록 시트에 세부장르와 함께 고른 작품의 종류·제목·아티스트·앨범명·커버 URL도 미리 채운다. 정책 본문은 세부장르만 적고 있다`
+- `0건(TRACKS_UNAVAILABLE)은 다시 시도 없이 안내만 한다. 그 밖의 실패 문구는 정책에 없어 '크레이트를 불러오지 못했습니다.' + 다시 시도로 두었다 (OQ-MAP-001)`
 
 ### 변경 이력
+- `2026-12-06 Shared 크레이트 화면·조회 유스케이스·기록 시트 미리 채우기 구현 근거 코드와 검증 방법 추가, 대상 모듈 경로를 Features/GenreCrate로 정정 (규칙 변경 없음, #41)`
 - `2026-12-03 신설: 세부장르 크레이트 청음(30초 + 외부 앱) 및 아카이브 편입 규칙 수립 (ADR-0014, ADR-0015)`
 </details>
