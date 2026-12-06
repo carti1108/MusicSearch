@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-06
+- **`ARC-001`·`002`·`004`·`015`·`019` 구현 근거 코드·검증 방법 갱신: Shared 기록 화면(ArchiveEditor), `ArchiveItemDraft`, 저장·장르 제안·앨범 수록곡 유스케이스. 비고에 Shared 미적용 항목(커버 5MB)과 정책에 없는 동작(저장 실패 문구, 제안 실패 시 무알럿) 기록 (규칙 변경 없음)** (#41)
 - **Shared 모듈 구조 전환([ADR-0019](../adr/ADR-0019-shared-microfeature-clean-architecture-layout.md))에 따라 구현 근거 코드 경로 갱신: `ARC-005`~`014`·`019`, `MAP-001`, `COM-008`. `COM-008` 검증 방법에 `BackendClientTests` 추가 (규칙 변경 없음)**
 
 ## 2026-12-05

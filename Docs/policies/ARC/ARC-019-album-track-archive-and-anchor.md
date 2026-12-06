@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 아카이브 도메인·저장소·기록 화면 (`ArchiveItem`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Features/TrackSearch` | 2026-12-05 |
+| `확정` | 아카이브 도메인·저장소·기록 화면 (`ArchiveItem`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Features/TrackSearch` | 2026-12-06 |
 
 ---
 
@@ -45,6 +45,7 @@
 - 도메인(`Shared/Core/Domain/Archive/Sources/`): `Entities/ArchiveItem.swift` (`ArchiveItem`, `tracks(linkedTo:)`, `anchors(inGenre:)`), `Entities/ArchiveFilter.swift`, `UseCases/FetchSmartFoldersUseCaseImpl.swift`, `UseCases/FetchFolderContentsUseCaseImpl.swift`, `Interfaces/Repositories/ArchiveRepository.swift` (#38)
 - (구현 예정) iOS 저장소·마이그레이션 `Features/Archive` (#43)
 - 목록 필터 화면 로직: `Shared/Features/Archive/Sources/ArchiveInteractor.swift`, `Shared/Core/Domain/Archive/Sources/Entities/ArchiveListFilter.swift` (전체·앨범·곡·기준점) (#41)
+- 기록 화면: `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (앨범 수록곡을 하이라이트 후보로, 기준점 토글), `Shared/Core/Domain/Search/Sources/UseCases/FetchAlbumTracksUseCase.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `kind: track | album, isAnchor 기본값 false, 세부장르당 복수 기준점 허용, Cold Start 직접 심기 기본`
@@ -53,6 +54,8 @@
 - `Shared/Core/Domain/Archive/Tests`: `ArchiveItemTests`(앨범-곡 연결, 기준점 복수, 기존 필드 수용), `ArchiveFilterTests`, `InMemoryArchiveRepositoryTests`. 기존 `ArchivedTrack` 무손실 변환 테스트는 #43
 - `Shared/Features/Archive/Tests/ArchiveInteractorTests`: 종류 필터 적용
 
+- `Shared ArchiveEditorInteractorTests`: 앨범 선택 시 수록곡 후보, 하이라이트 넣기·빼기
+
 ### 비고
 - `기존 ArchivedTrack 단독 모델에서 확장`
 
@@ -60,4 +63,5 @@
 - `2026-12-03 신설: 곡·앨범 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 규칙 수립 (ADR-0015)`
 - `2026-12-04 구현 근거 코드 갱신: Shared/Core ArchiveItem 모델·필터·저장소 포트 (#38)`
 - `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
+- `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 기록 화면 앨범 하이라이트 (#41)`
 </details>

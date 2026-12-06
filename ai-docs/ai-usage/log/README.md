@@ -13,3 +13,4 @@
 | 005 | 2026-12-05 | [Search 피처 RIB 로직 (#41-a)](005-search-feature.md) |
 | 006 | 2026-12-05 | [아카이브 둘러보기 RIB 로직 (#41-b1)](006-archive-browse-feature.md) |
 | 007 | 2026-12-06 | [Shared 모듈 구조를 µFeature × 클린 아키텍처로 전환 (ADR-0019)](007-shared-microfeature-structure.md) |
+| 008 | 2026-12-06 | [아카이브 기록 화면 RIB 로직 (#41-b2)](008-archive-editor.md) |
