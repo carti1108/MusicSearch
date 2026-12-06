@@ -25,6 +25,8 @@ final class ArchiveFolderInteractor: PresentableInteractor<any ArchiveFolderView
         presenter.onAction = nil
     }
 
+    func refresh() { load() }
+
     private func handle(_ action: ArchiveFolderViewAction) {
         switch action {
         case .appeared:

@@ -9,7 +9,7 @@ public final class GenreMapBuilder: Builder<any GenreMapDependency>, GenreMapBui
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any GenreMapListener) -> any ViewableRouting {
+    public func build(listener: any GenreMapListener) -> any GenreMapRouting {
         let view = viewFactory.makeGenreMapView()
         let interactor = GenreMapInteractor(
             presenter: view,

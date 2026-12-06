@@ -6,7 +6,7 @@ import SharedGenreMapDomain
 
 /// 2D 장르 맵의 보기 범위, 세부장르 시트, 크레이트 진입(MAP-001, MAP-002).
 final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>, GenreCrateListener {
-    weak var router: (any GenreMapRouting)?
+    weak var router: (any GenreMapCrateRouting)?
     private let fetchGenreMapSnapshotUseCase: any FetchGenreMapSnapshotUseCase
     private weak var listener: (any GenreMapListener)?
     private var viewState = GenreMapViewState()
@@ -30,6 +30,8 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
     override func willResignActive() {
         presenter.onAction = nil
     }
+
+    func refresh() { load() }
 
     // MARK: - GenreCrateListener
 

@@ -23,6 +23,7 @@ final class ArchiveFolderDetailInteractorTests {
     private let views = FakeArchiveFolderDetailViewFactory()
     private let listener = FakeArchiveFolderDetailListener()
     private let parent = TestParentRouter()
+    private var router: (any ArchiveFolderDetailRouting)?
 
     private var view: FakeArchiveFolderDetailView { views.views[0] }
 
@@ -42,6 +43,7 @@ final class ArchiveFolderDetailInteractorTests {
         )
         let router = ArchiveFolderDetailBuilder(dependency: dependency, viewFactory: views).build(listener: listener, folder: folder)
         parent.attach(router)
+        self.router = router
         view.onAction?(.appeared)
         await runCurrent()
     }
@@ -50,6 +52,20 @@ final class ArchiveFolderDetailInteractorTests {
         await open(genreFolder)
         view.onAction?(.exportTapped)
         await runCurrent()
+    }
+
+    @Test func 화면을그린뒤기록이추가됐을때_refresh하면_항목목록을다시그리는지() async throws {
+        // given
+        await open(genreFolder)
+        let added = makeItem(id: "added", genreIDs: ["shoegaze"], listenDate: utc(2026, 4, 3))
+        try await repository.add(added)
+
+        // when
+        router?.refresh()
+        await runCurrent()
+
+        // then
+        #expect(view.state?.items?.contains(added) == true)
     }
 
     @Test func 장르폴더일때_화면이나타나면_폴더이름과항목목록을그리는지() async {

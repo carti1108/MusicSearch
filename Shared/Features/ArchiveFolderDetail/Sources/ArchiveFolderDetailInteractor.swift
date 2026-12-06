@@ -41,6 +41,8 @@ final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFold
         cancelExport()
     }
 
+    func refresh() { load() }
+
     private func handle(_ action: ArchiveFolderDetailViewAction) {
         switch action {
         case .appeared:
