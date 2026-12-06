@@ -76,6 +76,10 @@ struct Area {
 struct Screen {
     let name: String
     let area: Area
+    /// 다른 영역의 Domain과 자식 화면 Interface.
+    var dependencies: [Target.Dependency] = []
+    /// 테스트가 더 쓰는 대역(다른 영역·자식 화면의 Testing).
+    var testDependencies: [Target.Dependency] = []
 
     private var feature: String { "SharedFeature\(name)" }
     private var interface: String { "\(feature)Interface" }
@@ -84,7 +88,7 @@ struct Screen {
     var libraryNames: [String] { [interface, feature, "\(feature)Testing"] }
 
     var targets: [Target] {
-        let shared: [Target.Dependency] = [ribs, commonDomain, .target(name: area.domain)]
+        let shared: [Target.Dependency] = [ribs, commonDomain, .target(name: area.domain)] + dependencies
         return [
             .target(name: interface, dependencies: shared, path: "\(base)/Interface/Sources"),
             .target(name: feature, dependencies: shared + [.target(name: interface)], path: "\(base)/Sources"),
@@ -94,7 +98,7 @@ struct Screen {
                 dependencies: shared + [
                     .target(name: feature), .target(name: interface), .target(name: "\(feature)Testing"),
                     .target(name: area.testing), presentationTesting, timeTesting,
-                ],
+                ] + testDependencies,
                 path: "\(base)/Tests"
             ),
         ]
@@ -116,6 +120,12 @@ let screens = [
     Screen(name: "Archive", area: archive),
     Screen(name: "ArchiveFolder", area: archive),
     Screen(name: "ArchiveFolderDetail", area: archive),
+    Screen(
+        name: "ArchiveEditor",
+        area: archive,
+        dependencies: ["SharedSearchDomain", "SharedGenreMapDomain", "SharedFeatureSearchInterface"],
+        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting", "SharedFeatureSearchTesting"]
+    ),
     Screen(name: "Search", area: search),
 ]
 

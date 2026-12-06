@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 추가/수정 화면 (`AddArchive`, 백엔드 API 연동 대상) | `Features/Archive/AddArchive` | 2026-10-15 |
+| `확정` | 트랙 추가/수정 화면 (`AddArchive`, 백엔드 API 연동 대상) | `Features/Archive/AddArchive` | 2026-12-06 |
 
 ---
 
@@ -58,16 +58,20 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:50-51; MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:219-231`
+- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`canSave`: 제목·아티스트 공백 제외 1자 이상, `validate()`: 장르 → 메모 순), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`, 문구 `Shared/Features/ArchiveEditor/Interface/Sources/ArchiveEditorAlert.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `곡 제목 비어있지 않음(`title.isEmpty == false`), 아티스트 비어있지 않음(`artist.isEmpty == false`), 장르 최소 1개 이상(`genres.isEmpty == false`), 메모 500자 이하(`memo.count <= 500`), 커버 이미지 용량 5MB 이하(`imageData.count <= 5 * 1024 * 1024`)`
 
 ### 검증 방법
-- `없음`
+- `Shared ArchiveItemDraftTests`: 공백 제목·아티스트, 장르 미선택과 메모 초과가 겹칠 때 장르 우선, 메모 500·501자 경계
+- `Shared ArchiveEditorInteractorTests`: 장르·메모 알럿과 저장 안 함, 저장 버튼 활성
 
 ### 비고
-- `없음`
+- `Shared는 커버 이미지 5MB 검사를 하지 않는다. 새 모델은 iTunes 이미지 주소(artworkURL)를 쓰고, 직접 올리는 이미지는 iOS 작업에서 검사한다`
+- `저장 실패 알럿('저장 실패' / '저장 중 문제가 발생했습니다.')은 ARC-014에 없어 기존 iOS 문구를 따랐다`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 기록 화면(ArchiveEditor)과 ArchiveItemDraft (#41)`
 </details>

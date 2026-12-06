@@ -1,0 +1,381 @@
+import RIBs
+import SharedArchiveDomain
+import SharedArchiveTesting
+import SharedCommonDomain
+import SharedFeatureArchiveEditor
+import SharedFeatureArchiveEditorInterface
+import SharedFeatureArchiveEditorTesting
+import SharedFeatureSearchTesting
+import SharedGenreMapDomain
+import SharedGenreMapTesting
+import SharedPresentationTesting
+import SharedSearchDomain
+import SharedSearchTesting
+import SharedTimeTesting
+import Testing
+
+private let now = Timestamp(secondsSince1970: 1_000)
+private let calendar = FixedOffsetArchiveCalendar(offsetSeconds: 0, now: now)
+
+private func node(_ id: String, _ name: String) -> GenreMapNode {
+    GenreMapNode(id: id, displayName: name, categoryId: "rock", x: 0, y: 0, parentIds: [], neighborIds: [])
+}
+
+private let genreNodes = [node("shoegaze", "Shoegaze"), node("dream-pop", "Dream Pop"), node("post-rock", "Post-Rock")]
+
+private let alisonTrack = CatalogTrack(
+    id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive",
+    albumTitle: "Souvlaki", artworkURL: "https://a/100.jpg", releaseDate: CivilDate(year: 1993, month: 6, day: 1)
+)
+private let souvlaki = CatalogAlbum(
+    id: CatalogID(provider: "itunes", value: "55"), title: "Souvlaki", artist: "Slowdive",
+    artworkURL: "https://a/55.jpg", releaseDate: CivilDate(year: 1993, month: 6, day: 1)
+)
+private let shoegazeSuggestion = GenreSuggestion(id: "shoegaze", displayName: "Shoegaze", categoryId: "rock")
+
+private let savedItem = ArchiveItem(
+    id: ArchiveItemID("a1"), kind: .track, title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"],
+    rating: 4, listenDate: Timestamp(secondsSince1970: 0), platformIDs: ["itunes": "101"]
+)
+
+/// 기록 화면(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019).
+@MainActor
+final class ArchiveEditorInteractorTests {
+    private let repository = InMemoryArchiveRepository(items: [savedItem])
+    private let suggestions = FakeGenreSuggestionRepository(suggest: .success([shoegazeSuggestion]))
+    private let catalog = FakeMusicCatalog(albumTracks: .success([
+        CatalogTrack(id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive"),
+        CatalogTrack(id: CatalogID(provider: "itunes", value: "102"), title: "Machine Gun", artist: "Slowdive"),
+    ]))
+    private let searchBuilder = FakeSearchBuilder()
+    private let views = FakeArchiveEditorViewFactory()
+    private let listener = FakeArchiveEditorListener()
+    private let parent = TestParentRouter()
+    private var router: (any ViewableRouting)?
+
+    private var view: FakeArchiveEditorView { views.views[0] }
+    private var state: ArchiveEditorViewState { view.state! }
+
+    private func open(editing: ArchiveItem? = nil) async {
+        let dependency = FakeArchiveEditorDependency(
+            saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
+                repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+            ),
+            suggestGenresUseCase: SuggestGenresUseCaseImpl(repository: suggestions),
+            fetchAlbumTracksUseCase: FetchAlbumTracksUseCaseImpl(catalog: catalog),
+            fetchGenreMapUseCase: FetchGenreMapUseCaseImpl(
+                repository: FakeGenreMapRepository(genreMap: .success(genreNodes)), cache: InMemoryGenreMapCache(), bundledNodes: []
+            ),
+            archiveCalendar: calendar,
+            searchBuilder: searchBuilder
+        )
+        let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, editing: editing)
+        parent.attach(router)
+        self.router = router
+        view.onAction?(.appeared)
+        await runCurrent()
+    }
+
+    private func send(_ action: ArchiveEditorViewAction) async {
+        view.onAction?(action)
+        await runCurrent()
+    }
+
+    private func fillValidTrack() async {
+        await send(.titleChanged("Alison"))
+        await send(.artistChanged("Slowdive"))
+        await send(.genreAdded(id: "shoegaze"))
+    }
+
+    @Test func 새기록일때_화면이나타나면_새기록제목과기본값과검색버튼을그리는지() async {
+        // given / when
+        await open()
+
+        // then
+        #expect(state.screenTitle == "새 기록 추가")
+        #expect(state.isSearchAvailable)
+        #expect(state.draft == ArchiveItemDraft.new(listenDate: now))
+        #expect(state.isSaveEnabled == false)
+    }
+
+    @Test func 수정할항목이있을때_화면이나타나면_저장된값과장르이름을그리고검색버튼을숨기는지() async {
+        // given / when
+        await open(editing: savedItem)
+
+        // then
+        #expect(state.screenTitle == "기록 수정")
+        #expect(state.isSearchAvailable == false)
+        #expect(state.draft == ArchiveItemDraft(editing: savedItem, calendar: calendar))
+        #expect(state.genres == [ArchiveEditorGenre(id: "shoegaze", displayName: "Shoegaze")])
+        #expect(state.isSaveEnabled)
+    }
+
+    @Test func 쇼게이즈를고른뒤_장르검색어를입력하면_이름에포함되고고르지않은장르만후보인지() async {
+        // given
+        await open()
+        await send(.genreAdded(id: "shoegaze"))
+
+        // when
+        await send(.genreQueryChanged("o"))
+
+        // then
+        #expect(state.genreCandidates.map(\.id) == ["dream-pop", "post-rock"])
+    }
+
+    @Test func 검색어를입력한뒤_후보를고르면_장르칩에넣고검색어와후보를비우는지() async {
+        // given
+        await open()
+        await send(.genreQueryChanged("dream"))
+
+        // when
+        await send(.genreAdded(id: "dream-pop"))
+
+        // then
+        #expect(state.genres == [ArchiveEditorGenre(id: "dream-pop", displayName: "Dream Pop")])
+        #expect(state.draft.genreIDs == ["dream-pop"])
+        #expect(state.genreQuery == "")
+        #expect(state.genreCandidates == [])
+    }
+
+    @Test func 장르칩이있을때_칩을빼면_장르에서지우는지() async {
+        // given
+        await open(editing: savedItem)
+
+        // when
+        await send(.genreRemoved(id: "shoegaze"))
+
+        // then
+        #expect(state.genres == [])
+        #expect(state.draft.genreIDs == [])
+    }
+
+    @Test func 새기록일때_제목과아티스트를입력하면_저장버튼이켜지는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.titleChanged("Alison"))
+        await send(.artistChanged("Slowdive"))
+
+        // then
+        #expect(state.isSaveEnabled)
+    }
+
+    @Test func 새기록일때_평점을바꾸면_0점5단위로맞춰그리는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.ratingChanged(4.3))
+
+        // then
+        #expect(state.draft.rating == 4.5)
+    }
+
+    @Test func 새기록일때_검색을누르면_검색화면을search슬롯에붙이는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.searchTapped)
+
+        // then
+        #expect(searchBuilder.listeners.count == 1)
+        #expect(view.shown.map(\.slot) == [.search])
+        #expect(router?.children.count == 1)
+    }
+
+    @Test func 수정모드일때_검색을누르면_검색화면을붙이지않는지() async {
+        // given
+        await open(editing: savedItem)
+
+        // when
+        await send(.searchTapped)
+
+        // then
+        #expect(searchBuilder.listeners.isEmpty)
+        #expect(view.shown.isEmpty)
+    }
+
+    @Test func 검색화면이열려있을때_사용자가제스처로닫으면_검색화면을떼는지() async {
+        // given
+        await open()
+        await send(.searchTapped)
+
+        // when
+        await send(.searchDismissedByUser)
+
+        // then
+        #expect(router?.children.isEmpty == true)
+        #expect(view.shown.isEmpty)
+    }
+
+    @Test func 검색화면이열려있을때_곡을고르면_검색을닫고곡정보와제안장르로채우는지() async {
+        // given
+        await open()
+        await send(.searchTapped)
+
+        // when
+        searchBuilder.listeners[0].didSelectTrack(alisonTrack)
+        await runCurrent()
+
+        // then
+        #expect(router?.children.isEmpty == true)
+        #expect(state.draft.kind == .track)
+        #expect(state.draft.title == "Alison")
+        #expect(state.draft.artist == "Slowdive")
+        #expect(state.draft.albumTitle == "Souvlaki")
+        #expect(state.draft.artworkURL == "https://a/100.jpg")
+        #expect(state.draft.releaseDate == CivilDate(year: 1993, month: 6, day: 1))
+        #expect(state.draft.platformIDs == ["itunes": "101"])
+        #expect(state.genres == [ArchiveEditorGenre(id: "shoegaze", displayName: "Shoegaze")])
+        #expect(state.isSaveEnabled)
+    }
+
+    @Test func 장르제안이실패할때_곡을고르면_장르칩을비워두고알럿을띄우지않는지() async {
+        // given
+        suggestions.suggestResult = .failure(.unreachable)
+        await open()
+        await send(.searchTapped)
+
+        // when
+        searchBuilder.listeners[0].didSelectTrack(alisonTrack)
+        await runCurrent()
+
+        // then
+        #expect(state.genres == [])
+        #expect(state.alert == nil)
+        #expect(state.draft.title == "Alison")
+    }
+
+    @Test func 검색화면이열려있을때_앨범을고르면_앨범으로채우고수록곡을하이라이트후보로보이는지() async {
+        // given
+        await open()
+        await send(.searchTapped)
+
+        // when
+        searchBuilder.listeners[0].didSelectAlbum(souvlaki)
+        await runCurrent()
+
+        // then
+        #expect(state.draft.kind == .album)
+        #expect(state.draft.title == "Souvlaki")
+        #expect(state.draft.platformIDs == ["itunes": "55"])
+        #expect(state.albumTrackTitles == ["Alison", "Machine Gun"])
+        #expect(state.genres.map(\.id) == ["shoegaze"])
+    }
+
+    @Test func 앨범을고른뒤_수록곡을누르면_하이라이트에넣는지() async {
+        // given
+        await open()
+        await send(.searchTapped)
+        searchBuilder.listeners[0].didSelectAlbum(souvlaki)
+        await runCurrent()
+
+        // when
+        await send(.highlightToggled(title: "Machine Gun"))
+
+        // then
+        #expect(state.draft.highlightTrackTitles == ["Machine Gun"])
+    }
+
+    @Test func 하이라이트곡이있을때_그곡을다시누르면_하이라이트에서빼는지() async {
+        // given
+        await open()
+        await send(.searchTapped)
+        searchBuilder.listeners[0].didSelectAlbum(souvlaki)
+        await runCurrent()
+        await send(.highlightToggled(title: "Machine Gun"))
+
+        // when
+        await send(.highlightToggled(title: "Machine Gun"))
+
+        // then
+        #expect(state.draft.highlightTrackTitles == [])
+    }
+
+    @Test func 장르없이_저장하면_입력오류알럿을띄우고저장하지않는지() async throws {
+        // given
+        await open()
+        await send(.titleChanged("Alison"))
+        await send(.artistChanged("Slowdive"))
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        #expect(state.alert == .genreRequired)
+        #expect(listener.savedItems.isEmpty)
+        #expect(try await repository.fetchItems() == [savedItem])
+    }
+
+    @Test func 메모가500자를넘을때_저장하면_메모알럿을띄우는지() async {
+        // given
+        await open()
+        await fillValidTrack()
+        await send(.memoChanged(String(repeating: "가", count: 501)))
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        #expect(state.alert == .memoTooLong)
+        #expect(listener.savedItems.isEmpty)
+    }
+
+    @Test func 입력이올바를때_저장하면_저장하고리스너에알리는지() async throws {
+        // given
+        await open()
+        await fillValidTrack()
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        let saved = try #require(listener.savedItems.first)
+        #expect(saved.id == ArchiveItemID("id-1"))
+        #expect(saved.title == "Alison")
+        #expect(saved.genreIDs == ["shoegaze"])
+        #expect(try await repository.fetchItems().map(\.id) == [ArchiveItemID("a1"), ArchiveItemID("id-1")])
+    }
+
+    @Test func 수정할항목이저장소에없을때_저장하면_저장실패알럿을띄우고저장중을푸는지() async {
+        // given
+        let missing = ArchiveItem(
+            id: ArchiveItemID("gone"), kind: .track, title: "A", artist: "B", genreIDs: ["shoegaze"],
+            rating: 3, listenDate: Timestamp(secondsSince1970: 0)
+        )
+        await open(editing: missing)
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        #expect(state.alert == .saveFailed)
+        #expect(state.isSaving == false)
+        #expect(listener.savedItems.isEmpty)
+    }
+
+    @Test func 알럿이떠있을때_확인을누르면_알럿을지우는지() async {
+        // given
+        await open()
+        await send(.saveTapped)
+
+        // when
+        await send(.alertConfirmed)
+
+        // then
+        #expect(state.alert == nil)
+    }
+
+    @Test func 화면이열려있을때_닫기를누르면_리스너에닫힘을알리는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.closeTapped)
+
+        // then
+        #expect(listener.closeCount == 1)
+    }
+}

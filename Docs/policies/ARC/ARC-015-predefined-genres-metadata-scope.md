@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 장르 도메인 및 메타데이터 (`GenreTaxonomy`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Back` | 2026-12-03 |
+| `확정 (개정)` | 장르 도메인 및 메타데이터 (`GenreTaxonomy`, `ArchiveEditor`) | `Shared/Core`, `Features/Archive`, `Back` | 2026-12-06 |
 
 ---
 
@@ -43,7 +43,7 @@
 
 ### 구현 근거 코드
 - `Back/app/src/main/resources/recommendation/genre-taxonomy.json`
-- (구현 전환 예정) `Shared/Core`, `Features/Archive` (`ADR-0016` 스택 전환 반영)
+- Shared: `Shared/Core/Domain/Archive/Sources/UseCases/SuggestGenresUseCase.swift`, `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (곡·앨범을 고르면 제안 장르를 칩에 더함, 장르 맵 이름으로 추가 후보 검색) (#41)
 
 ### 주요 값 및 원문 표현식
 - `세부장르 ID 단일 기준, 서버 제안(POST /api/v1/genres/suggest) → 사용자 교정·확정, 기존 13종 평면 장르는 하위 호환 매핑`
@@ -51,10 +51,15 @@
 ### 검증 방법
 - `Phase 1·2 전환 시 백엔드 장르 제안 테스트 및 아카이브 마이그레이션 테스트 추가`
 
+- `Shared ArchiveEditorInteractorTests`: 곡·앨범 선택 시 제안 칩, 제안 실패 시 칩 비움, 후보 검색·추가·제거
+
 ### 비고
 - `전환 전 기존 iOS 코드는 PredefinedGenre 13종으로 동작`
+
+- `Shared는 제안이 실패해도 알럿을 띄우지 않고 칩을 비워 둔다. 정책에 정한 동작이 없다`
 
 ### 변경 이력
 - `2026-12-03 개정: 13종 평면 장르 폐기 → 백엔드 다계층 세부장르 체계 통일 및 서버 자동 제안·사용자 확정 규칙 도입 (ADR-0014)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 장르 제안 유스케이스와 기록 화면 장르 칩 (#41)`
 </details>

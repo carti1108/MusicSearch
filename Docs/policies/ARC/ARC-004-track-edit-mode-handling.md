@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 수정 화면 (`AddArchiveFeature`, `AddArchiveView`) | `Features/Archive/AddArchive` | 2026-10-15 |
+| `확정` | 트랙 수정 화면 (`AddArchiveFeature`, `AddArchiveView`) | `Features/Archive/AddArchive` | 2026-12-06 |
 
 ---
 
@@ -41,16 +41,19 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:55-80, 252-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:131-156`
+- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`init(editing:calendar:)`: ID·플랫폼 ID·태그 유지), `Shared/Core/Domain/Archive/Sources/UseCases/SaveArchiveItemUseCaseImpl.swift` (수정은 update), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (제목 '기록 수정', 검색 숨김) (#41)
 
 ### 주요 값 및 원문 표현식
 - `editTrackId(UUID) 불변 유지, !isEditMode 조건부 버튼 노출`
 
 ### 검증 방법
-- `없음`
+- `Shared ArchiveItemDraftTests`·`SaveArchiveItemUseCaseTests`: 수정 시 ID 유지와 덮어쓰기, 없는 항목 오류
+- `Shared ArchiveEditorInteractorTests`: 수정 모드 제목·검색 숨김, 저장 실패 알럿
 
 ### 비고
-- `없음`
+- `본문의 'Spotify 자동입력' 검색은 iTunes 검색으로 바뀌었다 (ADR-0018). 본문은 아직 고치지 않았다`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 기록 화면 수정 모드 (#41)`
 </details>

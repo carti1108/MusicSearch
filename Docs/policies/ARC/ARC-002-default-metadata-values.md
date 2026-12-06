@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-10-15 |
+| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-12-06 |
 
 ---
 
@@ -41,16 +41,19 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:34-43; MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:101-106`
+- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`new(listenDate:)`, `setRating(_:)` 0~5·0.5 단위), 현재 시각은 `ArchiveCalendar.now()` (#41)
 
 ### 주요 값 및 원문 표현식
 - `기본 평점 3.0점 (범위 0.0~5.0, 0.5단위), 기본 앨범유형 '정규', 기본 청취일 현재일시(Date()), 평가 3요소 모두 false`
 
 ### 검증 방법
-- `없음`
+- `Shared ArchiveItemDraftTests`: 새 기록 기본값, 평점 0.5 단위 반올림과 범위 제한
+- `Shared ArchiveEditorInteractorTests`: 새 기록 첫 화면 값
 
 ### 비고
-- `없음`
+- `평가 3요소는 코드에서 인트로·중반·끝(TrackProgression)이다. 본문의 '곡 전개 / 보컬 / 멜로디'와 이름이 다르다 (미정리)`
 
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
+- `2026-12-06 구현 근거 코드·검증 방법 추가: Shared ArchiveItemDraft (#41)`
 </details>
