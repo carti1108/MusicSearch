@@ -44,3 +44,8 @@
 
 ## 6. Common (`COM`)
 - **[OQ-COM-001] 클라이언트 잔존 자격증명 ([COM-005](./COM/COM-005-external-api-credential-hiding.md))**: Last.fm 키는 [ADR-0018](../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md)에 따라 앱에서 제거하고, 외부 곡·앨범 검색은 키가 필요 없는 iTunes Search로 바뀜. 고른 음악 앱 링크 보강과 Spotify 플레이리스트 내보내기 경로에 `SPOTIFY_CLIENT_*`가 남아 있음. 이 경로의 BFF 이관 범위와 시점 결정 필요.
+
+---
+
+## 7. GenreMap (`MAP`)
+- **[OQ-MAP-001] 장르 맵·크레이트 로딩 실패 문구 ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), [MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md))**: 정책은 크레이트 0건 문구만 정한다. Shared는 지도 로딩 실패에 '지도를 불러오지 못했습니다.', 크레이트의 그 밖의 실패에 '크레이트를 불러오지 못했습니다.'와 다시 시도를 임시로 쓴다. 문구와 다시 시도 노출 여부 확정 필요.

@@ -56,7 +56,7 @@ final class ArchiveEditorInteractorTests {
     private var view: FakeArchiveEditorView { views.views[0] }
     private var state: ArchiveEditorViewState { view.state! }
 
-    private func open(editing: ArchiveItem? = nil) async {
+    private func open(_ start: ArchiveEditorStart = .new) async {
         let dependency = FakeArchiveEditorDependency(
             saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
                 repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
@@ -69,7 +69,7 @@ final class ArchiveEditorInteractorTests {
             archiveCalendar: calendar,
             searchBuilder: searchBuilder
         )
-        let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, editing: editing)
+        let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, start: start)
         parent.attach(router)
         self.router = router
         view.onAction?(.appeared)
@@ -100,12 +100,36 @@ final class ArchiveEditorInteractorTests {
 
     @Test func 수정할항목이있을때_화면이나타나면_저장된값과장르이름을그리고검색버튼을숨기는지() async {
         // given / when
-        await open(editing: savedItem)
+        await open(.edit(savedItem))
 
         // then
         #expect(state.screenTitle == "기록 수정")
         #expect(state.isSearchAvailable == false)
         #expect(state.draft == ArchiveItemDraft(editing: savedItem, calendar: calendar))
+        #expect(state.genres == [ArchiveEditorGenre(id: "shoegaze", displayName: "Shoegaze")])
+        #expect(state.isSaveEnabled)
+    }
+
+    @Test func 크레이트에서고른앨범일때_화면이나타나면_세부장르와작품정보를미리채운새기록을그리는지() async {
+        // given
+        let prefill = ArchiveEditorPrefill(
+            kind: .album, title: "Souvlaki", artist: "Slowdive", albumTitle: "Souvlaki",
+            artworkURL: "https://a/55.jpg", genreID: "shoegaze"
+        )
+
+        // when
+        await open(.prefilled(prefill))
+
+        // then
+        #expect(state.screenTitle == "새 기록 추가")
+        #expect(state.isSearchAvailable)
+        #expect(state.draft.editingID == nil)
+        #expect(state.draft.kind == .album)
+        #expect(state.draft.title == "Souvlaki")
+        #expect(state.draft.artist == "Slowdive")
+        #expect(state.draft.albumTitle == "Souvlaki")
+        #expect(state.draft.artworkURL == "https://a/55.jpg")
+        #expect(state.draft.listenDate == now)
         #expect(state.genres == [ArchiveEditorGenre(id: "shoegaze", displayName: "Shoegaze")])
         #expect(state.isSaveEnabled)
     }
@@ -139,7 +163,7 @@ final class ArchiveEditorInteractorTests {
 
     @Test func 장르칩이있을때_칩을빼면_장르에서지우는지() async {
         // given
-        await open(editing: savedItem)
+        await open(.edit(savedItem))
 
         // when
         await send(.genreRemoved(id: "shoegaze"))
@@ -187,7 +211,7 @@ final class ArchiveEditorInteractorTests {
 
     @Test func 수정모드일때_검색을누르면_검색화면을붙이지않는지() async {
         // given
-        await open(editing: savedItem)
+        await open(.edit(savedItem))
 
         // when
         await send(.searchTapped)
@@ -345,7 +369,7 @@ final class ArchiveEditorInteractorTests {
             id: ArchiveItemID("gone"), kind: .track, title: "A", artist: "B", genreIDs: ["shoegaze"],
             rating: 3, listenDate: Timestamp(secondsSince1970: 0)
         )
-        await open(editing: missing)
+        await open(.edit(missing))
 
         // when
         await send(.saveTapped)
