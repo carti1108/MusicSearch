@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 설정 화면, 날씨·디깅 추천 요청 (`app` 파라미터) | `Features/Settings`, `MusicSearch-Back` (`:domain`, `:api`) | 2026-10-27 |
+| `확정` | 설정 화면, 날씨·디깅 추천 요청 (`app` 파라미터) | `Features/Settings`, `MusicSearch-Back` (`:domain`, `:api`) | 2026-12-07 |
 
 ---
 
@@ -45,6 +45,7 @@
 - BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/track/MusicApp.kt` (앱 목록, 기본값, 요청 값 해석), `api/.../curation/WeatherCurationController.kt`, `SimilarTracksController.kt` (`app` 파라미터)
 - iOS 설정 화면: `MusicSearch/Features/Settings/Sources/SettingsFeature.swift`, `SettingsView.swift` (선택지·저장)
 - iOS 저장·요청: `MusicSearch/Core/Domain/Entities/MusicApp.swift` (서버 값), `MusicSearch/Core/Infrastructure/Common/MusicAppPreferenceRepositoryImpl.swift` (UserDefaults, 모르는 값은 Spotify), `WeatherCurationRepositoryImpl.swift`·`SimilarTracksRepositoryImpl.swift` (요청마다 `app`)
+- iOS 셸(#43): `MusicSearch/Platform/Sources/Music/MusicAdapters.swift` `MusicAppPreferenceImpl` (기존 `MusicAppPreferenceRepository` 값을 Shared `MusicApp`으로 변환)
 
 ### 주요 값 및 원문 표현식
 - `app = spotify | apple-music, 기본 spotify`
@@ -52,11 +53,13 @@
 ### 검증 방법
 - `api WeatherCurationApiTests, SimilarTracksApiTests: app 생략 시 spotify, 모르는 값은 400 INVALID_REQUEST`
 - `iOS SettingsFeatureTests, MusicAppPreferenceRepositoryImplTests, WeatherCurationRequestTests, SimilarTracksDataTests: 저장·기본값·요청 app 값`
+- `MusicSearch/Platform/Tests/Music/MusicAdapterTests` `MusicAppPreferenceImplTests`: Spotify·Apple Music 변환
 
 ### 비고
 - `국내 음악 앱(멜론 등)은 첫 버전에서 제외`
 
 ### 변경 이력
+- `2026-12-07 iOS 셸 음악 앱 선택 어댑터 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`
 - `2026-10-27 신설 (앱의 목표를 "사용자가 고른 음악 앱으로 연결"로 정하며, ADR-0013)`
 - `2026-10-27 iOS 설정 화면·저장소·요청 구현 반영 (규칙 변경 없음)`
 </details>
