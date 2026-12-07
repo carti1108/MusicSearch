@@ -1,0 +1,171 @@
+# 1차 화면 명세 (Taste Atlas)
+
+> 상태: 확정 (2026-12-07, #42) · 와이어프레임: [wireframes/taste-atlas-v3.html](wireframes/taste-atlas-v3.html)
+
+화면마다 보이는 상태, 사용자 동작, 그 동작이 닿는 `Shared` 코드를 적는다. 상태는 `…ViewState`, 동작은 `…ViewAction`(`Shared/Features/<화면>/Interface/Sources/`)이다. 플랫폼 뷰(iOS·Android)는 이 표를 보고 그린다. 규칙과 문구의 근거는 `Docs/policies/`이며 정책 번호를 함께 적는다.
+
+## 탭과 화면 이동
+
+탭은 **아카이브 · 지도** 2개다(결정 1). 곡·앨범 검색과 설정은 탭이 아니다.
+
+```mermaid
+flowchart LR
+    subgraph 아카이브탭
+        A["① 아카이브 홈"] -->|▦| F["①-2 스마트 폴더"] --> D["①-3 폴더 상세"]
+        A -->|"⚙"| S["설정 (SET-001·002)"]
+    end
+    subgraph 지도탭
+        M["③ 2D 지도"] -->|"내 영역 탭"| MS["④ 내 영역 시트"]
+        M -->|"미개척 탭"| US["⑤ 미개척 시트"] -->|크레이트 열기| C["⑥ 크레이트 시트"]
+    end
+    A -->|"＋"| E["②-1 기록 시트 (모달)"]
+    E -->|"곡·앨범 검색"| Q["② 검색 (기록 시트 안)"]
+    D -->|항목| E
+    A -->|항목| E
+    MS -->|아카이브에서 보기| A
+    C -->|"＋ 아카이브"| E
+```
+
+| 루트 자리(`RootSlot`) | 화면 |
+|---|---|
+| `.tab(.archive)` | ① 아카이브 홈 |
+| `.tab(.genreMap)` | ③ 2D 지도 (④·⑤·⑥은 지도 화면 안의 시트) |
+| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세 |
+| `.modal` | ②-1 기록 시트 (② 검색은 기록 시트의 자식) |
+
+## ① 아카이브 홈 — `Archive`
+
+| 상태 | 표시 |
+|---|---|
+| `totalCount`, `topGenreName` | 대시보드 (ARC-008) |
+| `genreIDs` | 칩 줄. **세부장르만**, 자유 태그는 섞지 않음 (결정 5, ARC-009) |
+| `filter` | 선택된 칩·정렬, 필터 시트 값 (ARC-009) |
+| `items` | 기록 목록. 0건이면 "첫 기록 추가하기" 안내 |
+
+| 동작 | `ArchiveViewAction` | 결과 |
+|---|---|---|
+| 화면 진입 | `.appeared` | 목록·대시보드 로드 |
+| ＋ | `.addTapped` | ②-1 새 기록 시트 |
+| ⌕ | `.searchTapped` | 보관함 내 검색 (ARC-010) — **미구현** |
+| ▦ | `.foldersTapped` | ①-2 스마트 폴더 |
+| ⚙ | 없음 | 설정 — **미구현** |
+| 항목 탭 | `.itemTapped(id:)` | ②-1 수정 시트 (ARC-004) |
+| 앨범 카드의 세부장르 칩 | 없음 | ③ 지도의 해당 좌표로 이동 (ARC-019) — **미구현** |
+| 스와이프 삭제 | `.deleteTapped(id:)` | 삭제 (ARC-005) |
+| 칩·필터 시트 | `.filterChanged(_:)` | 목록 다시 거름. 곡 전개 토글은 인트로 / 중반까지 / 끝까지 좋음 (결정 6) |
+
+## ①-2 스마트 폴더 — `ArchiveFolder`
+
+| 상태 | 표시 |
+|---|---|
+| `folders` (`SmartFolders`) | 장르별 · 청취 연도별 · 내 태그 탭의 폴더 타일. 장르별은 **세부장르 기준, 표시 이름** (결정 7, ARC-006) |
+
+| 동작 | `ArchiveFolderViewAction` | 결과 |
+|---|---|---|
+| 화면 진입 | `.appeared` | 폴더 로드 |
+| 폴더 탭 | `.folderTapped(_:)` | ①-3 폴더 상세 |
+| 닫기 | `.closeTapped` | 홈으로 |
+
+## ①-3 폴더 상세 — `ArchiveFolderDetail`
+
+| 상태 | 표시 |
+|---|---|
+| `title` | 폴더 이름 |
+| `folders` / `items` | 연도 폴더면 하위 월 폴더, 아니면 항목 목록 (ARC-007) |
+| `export` | 대기 / 진행(`n/m`) / 완료 (ARC-012~014) |
+| `alert` | 연동 필요, 완료("성공: n곡, 실패: m곡") |
+
+| 동작 | `ArchiveFolderDetailViewAction` | 결과 |
+|---|---|---|
+| 화면 진입 | `.appeared` | 내용 로드 |
+| 하위 폴더 탭 | `.folderTapped(_:)` | 하위 폴더 상세 |
+| 항목 탭 | `.itemTapped(id:)` | ②-1 수정 시트 |
+| 내보내기 | `.exportTapped` | 계정 확인 후 플레이리스트 생성 |
+| 알럿 확인 / 취소 | `.alertConfirmed` / `.alertCancelled` | 로그인 후 내보내기, 또는 닫기 |
+| 닫기 | `.closeTapped` | 내보내기 중이면 취소 후 닫기 |
+
+## ② 곡·앨범 검색 — `Search` (기록 시트의 자식)
+
+탭이 아니다. ②-1 기록 시트의 "곡·앨범 검색" 버튼으로 연다 (결정 1).
+
+| 상태 | 표시 |
+|---|---|
+| `query`, `isLoading` | 검색창, 로딩 (SRH 정책) |
+| `tracks`, `albums` | 곡·앨범 결과 |
+| `notice` | 결과 없음·오류 안내 |
+
+| 동작 | `SearchViewAction` | 결과 |
+|---|---|---|
+| 입력 | `.queryChanged(_:)` | 디바운스 후 검색 |
+| 곡·앨범 선택 | `.trackTapped(id:)` / `.albumTapped(id:)` | 검색을 닫고 ②-1에 값 채움, 장르 제안 호출 |
+| ▶ 미리듣기, 롱프레스 | 없음 | 30초 미리듣기 — **미구현** (플랫폼 뷰 몫인지 결정 필요) |
+
+## ②-1 기록 시트 — `ArchiveEditor` (모달)
+
+| 상태 | 표시 |
+|---|---|
+| `screenTitle` | 새 기록 / 기록 수정 |
+| `isSearchAvailable` | "곡·앨범 검색" 버튼. 수정이면 숨김 (ARC-004) |
+| `draft` | 제목·아티스트·평점·곡 전개·기준점·날짜·메모 (ARC-002·003) |
+| `genres` | 선택된 세부장르 칩. 서버 제안은 **미리 선택** (결정 3, ARC-015) |
+| `genreQuery`, `genreCandidates` | 세부장르 직접 추가 |
+| `albumTrackTitles` | 앨범일 때 하이라이트 곡 고르기 |
+| `isSaveEnabled`, `isSaving`, `alert` | 저장 버튼, 진행, 오류 |
+
+| 동작 | `ArchiveEditorViewAction` | 결과 |
+|---|---|---|
+| 진입 | `.appeared` | 수정이면 값 로드, 크레이트에서 왔으면 미리 채움 |
+| 곡·앨범 검색 | `.searchTapped` / `.searchDismissedByUser` | ② 검색 열기·닫기 |
+| 필드 편집 | `.titleChanged` 외 `…Changed` | 초안 갱신 |
+| 곡 전개 | `.progressionChanged(_:)` | 인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음 (결정 6, ARC-002) |
+| 세부장르 | `.genreQueryChanged` / `.genreAdded` / `.genreRemoved` | 칩 추가·삭제 |
+| 하이라이트 | `.highlightToggled(title:)` | 앨범 수록곡 선택 |
+| 저장 | `.saveTapped` | 저장 후 시트 닫고 홈·폴더·지도 `refresh()` |
+| 닫기 | `.closeTapped` | 시트 닫기 |
+
+## ③ 2D 지도 — `GenreMap`
+
+| 상태 | 표시 |
+|---|---|
+| `scope` | 가까운 / 먼 토글 |
+| `genres` (`ClassifiedGenre`) | 내 영역·인접·미개척 3단계 (MAP-001). 내 영역 글자는 **기록 1건 / 2~4건 / 5건 이상** 세 단계, 기준점이 있으면 굵게 (결정 2) |
+| `guide` | 빈 지도 안내 (⑦) |
+| `isLoading`, `errorMessage` | 로딩, 서버 실패 시 내장 번들로 그리고 안내 |
+| `sheet` | `.mine` ④ / `.unexplored` ⑤ |
+
+| 동작 | `GenreMapViewAction` | 결과 |
+|---|---|---|
+| 진입 / 재시도 | `.appeared` / `.retryTapped` | 맵 로드 |
+| 범위 토글 | `.scopeChanged(_:)` | 가까운·먼 장르 |
+| 장르 탭 | `.genreTapped(id:)` | 내 영역이면 ④, 아니면 ⑤ |
+| 시트 닫기 | `.sheetDismissed` | 시트 닫기 |
+| ④ 아카이브에서 보기 | `.archiveFilterTapped` | 아카이브 탭으로 가서 그 장르로 거름 |
+| ⑤ 크레이트 열기 | `.crateTapped` / `.crateDismissedByUser` | ⑥ 크레이트 **시트** (결정 4) |
+| ⑦ 첫 기록 추가하기 | 없음 | ②-1 새 기록 시트 — **미구현** |
+
+## ⑥ 크레이트 — `GenreCrate` (지도 위 시트)
+
+| 상태 | 표시 |
+|---|---|
+| `genreName` | 시트 제목 |
+| `isLoading` | 로딩 |
+| `albums`, `tracks` | 대표 앨범·곡 (MAP-002) |
+| `message`, `isRetryAvailable` | 0건 "해당 장르의 청음 가능한 곡이 아직 없습니다.", 실패 시 재시도 |
+
+| 동작 | `GenreCrateViewAction` | 결과 |
+|---|---|---|
+| 진입 / 재시도 | `.appeared` / `.retryTapped` | 크레이트 로드 |
+| ＋ 아카이브 | `.archiveTrackTapped(id:)` / `.archiveAlbumTapped(id:)` | 장르·작품 정보를 미리 채운 ②-1 |
+| 닫기 | `.closeTapped` | 시트 닫기, 재생 정지 |
+| ▶ 재생 | 없음 | 한 번에 한 곡 — 플랫폼 뷰 몫 |
+
+## 후속 작업 (코드와 와이어프레임의 차이)
+
+| 항목 | 현재 코드 | 필요한 변경 | 관련 |
+|---|---|---|---|
+| 장르 폴더 이름 | 세부장르 ID(`$0.key`)를 제목으로 씀 | 표시 이름으로 | 결정 7, ARC-006 |
+| 설정 진입 | 루트에 자리 없음 | 아카이브 ⚙ → 설정 화면 | 결정 1, SET-001·002 |
+| 보관함 내 검색 | `.searchTapped` 처리 없음 | 검색 화면 또는 홈 안 검색 | ARC-010 |
+| 카드 칩 → 지도 | 아카이브 → 지도 좌표 이동 경로 없음 | 리스너·루트·지도 포커스 연결 | ARC-019 |
+| 빈 지도 버튼 | 지도 → 기록 시트 경로 없음 | 리스너·루트 연결 | ⑦ |
+| 미리듣기 | `SearchViewAction`에 재생 동작 없음 | 플랫폼 뷰 몫인지 결정 | ② |

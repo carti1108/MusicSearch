@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-12-06 |
+| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-12-07 |
 
 ---
 
@@ -17,7 +17,7 @@
 | **평점** (`rating`) | **3.0점** | 0.0 ~ 5.0 (0.5 단위 스텝) | 신규 등록 시 중간 기본값으로 자동 세팅 |
 | **앨범 유형** (`albumType`) | **정규** | 정규 / 싱글 / EP / 기타 | 프리셋 분류 기본값 |
 | **청취일자** (`listenDate`) | **현재 일시** | `Date()` | 작성 시점의 로컬 시스템 일시 |
-| **평가 3요소** | **모두 OFF (false)** | true / false 토글 | 곡 전개 / 보컬 / 멜로디 개별 평가 플래그 |
+| **평가 3요소** | **모두 OFF (false)** | true / false 토글 | 곡 전개 평가: 인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음 개별 플래그 |
 
 ---
 
@@ -51,9 +51,10 @@
 - `Shared ArchiveEditorInteractorTests`: 새 기록 첫 화면 값
 
 ### 비고
-- `평가 3요소는 코드에서 인트로·중반·끝(TrackProgression)이다. 본문의 '곡 전개 / 보컬 / 멜로디'와 이름이 다르다 (미정리)`
+- `평가 3요소는 코드의 TrackProgression(isIntroGood, isGoodUntilMiddle, isGoodUntilEnd)이다`
 
 ### 변경 이력
+- `2026-12-07 평가 3요소 이름을 곡 전개 평가(인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음)로 정정, 피벗 후에도 유지 (#42)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-06 구현 근거 코드·검증 방법 추가: Shared ArchiveItemDraft (#41)`
 </details>
