@@ -17,3 +17,4 @@
 | 009 | 2026-12-06 | [장르 맵·크레이트 화면 RIB 로직 (#41-c1)](009-genre-map-crate.md) |
 | 010 | 2026-12-06 | [Root 조립 (#41-c2)](010-app-root-assembly.md) |
 | 011 | 2026-12-07 | [1차 화면 설계 (#42)](011-screen-design.md) |
+| 012 | 2026-12-07 | [iOS 플랫폼 포트와 SwiftData 이전 (#43-a)](012-ios-platform-ports.md) |

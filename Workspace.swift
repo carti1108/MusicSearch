@@ -5,6 +5,7 @@ let workspace = Workspace(
     projects: [
         "MusicSearch/App",
         "MusicSearch/Core",
+        "MusicSearch/Platform",
         "MusicSearch/Features/**"
     ]
 )

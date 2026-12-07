@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 데이터 저장소 (`ArchiveRepositoryImpl`, `AddArchiveFeature`) | `Features/Archive/Shared/Data` | 2026-10-15 |
+| `확정` | 보관함 데이터 저장소 (`ArchiveRepositoryImpl`, `AddArchiveFeature`) | `Features/Archive/Shared/Data` | 2026-12-07 |
 
 ---
 
@@ -38,16 +38,18 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:233-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:125-129`
+- iOS 셸(#43): `MusicSearch/Platform/Sources/Archive/ArchiveRepositoryImpl.swift` (UUID ID, 같은 곡이라도 새 ID면 따로 저장, 같은 ID를 다시 추가하면 `duplicateID`, UUID가 아닌 ID는 `ArchiveStoreError.invalidID`). 개수 제한 없음
 
 ### 주요 값 및 원문 표현식
 - `중복 저장 무제한 허용, 총 용량 무제한`
 
 ### 검증 방법
-- `없음`
+- `MusicSearch/Platform/Tests/Archive/ArchiveRepositoryImplTests`: 중복 ID, UUID가 아닌 ID, 수정·삭제의 없는 ID
 
 ### 비고
 - `open-question OQ-ARC-001 관련 (중복 저장 시 사용자 알림 제공 여부 기획 확인 중)`
 
 ### 변경 이력
+- `2026-12-07 iOS 셸 SwiftData 저장소 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>

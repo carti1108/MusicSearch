@@ -50,6 +50,8 @@ let package = Package(
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.0.0"),
         .package(url: "https://github.com/carti1108/carti-RIBs-Concurrency", branch: "main"),
         .package(url: "https://github.com/carti1108/NetworkLayer.git", branch: "main"),
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture.git", from: "1.10.0")
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture.git", from: "1.10.0"),
+        // 플랫폼 공용 패키지(ADR-0016). iOS 셸이 AppRoot와 포트를 쓴다(#43).
+        .package(path: "../Shared")
     ]
 )
