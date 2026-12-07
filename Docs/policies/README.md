@@ -124,6 +124,7 @@ flowchart TD
 - [**ARC-017**](./ARC/ARC-017-custom-tagging-system.md): 자유 커스텀 태그 시스템 및 스마트 폴더 연계 정책 (무제한 해시태그, 가로 태그 바, FolderType.custom)
 - [**ARC-018**](./ARC/ARC-018-archive-client-server-sync.md): 보관함 클라이언트-서버 동기화 (Local-First, LWW 충돌 해결, Soft Delete)
 - [**ARC-019**](./ARC/ARC-019-album-track-archive-and-anchor.md): 앨범-트랙 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 직접 심기
+- [**ARC-020**](./ARC/ARC-020-editor-dismiss-confirmation.md): 기록 시트 닫기 확인 (바뀐 내용이 있으면 저장·버리기·계속 편집 확인 창)
 
 ### 📌 취향 지도 (`MAP`)
 - [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)

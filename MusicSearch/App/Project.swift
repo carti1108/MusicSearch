@@ -62,6 +62,12 @@ let project = Project(
                 .project(target: "MSDomain", path: .relativeToRoot("MusicSearch/Core")),
                 .project(target: "MSUtil", path: .relativeToRoot("MusicSearch/Core")),
                 
+                // 새 진입점(#43): Shared AppRoot를 iOS 화면·포트로 시작한다
+                .project(target: "IOSScreens", path: .relativeToRoot("MusicSearch/Screens")),
+                .project(target: "IOSPlatform", path: .relativeToRoot("MusicSearch/Platform")),
+                .external(name: "SharedAppRoot"),
+                .external(name: "RIBsUIKit"),
+
                 .external(name: "NetworkLayer"),
                 .external(name: "CartiRIBsConcurrency"),
                 .external(name: "Kingfisher")

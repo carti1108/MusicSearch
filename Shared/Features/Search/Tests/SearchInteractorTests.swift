@@ -151,6 +151,22 @@ final class SearchInteractorTests {
         #expect(listener.selectedAlbums == [album])
     }
 
+    @Test func 직접입력을누르면_리스너에빈기록을요청하는지() {
+        // given / when
+        view.onAction?(.manualEntryTapped)
+
+        // then
+        #expect(listener.manualEntryCount == 1)
+    }
+
+    @Test func 뒤로가기를누르면_리스너에닫힘을알리는지() {
+        // given / when
+        view.onAction?(.closeTapped)
+
+        // then
+        #expect(listener.closeCount == 1)
+    }
+
     @Test func 검색어를입력했을때_화면이떨어지면_검색하지않고입력도받지않는지() async {
         // given
         await type("slowdive")

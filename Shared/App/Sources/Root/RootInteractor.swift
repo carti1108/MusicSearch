@@ -6,6 +6,8 @@ import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureSearchInterface
+import SharedSearchDomain
 
 @MainActor
 protocol RootRouting: AnyObject {
@@ -14,15 +16,17 @@ protocol RootRouting: AnyObject {
     func routeAwayFromFolders()
     func routeToFolderDetail(_ folder: FolderItem)
     func routeAwayFromTopFolderDetail()
+    func routeToSearch()
+    func routeAwayFromSearch()
     func routeToEditor(_ start: ArchiveEditorStart)
     func routeAwayFromEditor()
     func showArchive(filteredBy genreID: String)
     func refreshAfterSave()
 }
 
-/// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, MAP-001, MAP-002).
+/// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002).
 final class RootInteractor: Interactor,
-    ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener
+    ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener
 {
     weak var router: (any RootRouting)?
 
@@ -32,7 +36,8 @@ final class RootInteractor: Interactor,
 
     // MARK: - 아카이브 메인
 
-    func didTapAdd() { router?.routeToEditor(.new) }
+    /// 먼저 곡·앨범을 찾고, 고르면 기록 시트를 연다.
+    func didTapAdd() { router?.routeToSearch() }
 
     /// 보관함 내 검색(ARC-010 300ms)은 화면이 아직 없다.
     func didTapSearch() {}
@@ -51,7 +56,19 @@ final class RootInteractor: Interactor,
 
     func didCloseFolderDetail() { router?.routeAwayFromTopFolderDetail() }
 
+    // MARK: - 곡·앨범 검색
+
+    func didSelectTrack(_ track: CatalogTrack) { router?.routeToEditor(.searchedTrack(track)) }
+
+    func didSelectAlbum(_ album: CatalogAlbum) { router?.routeToEditor(.searchedAlbum(album)) }
+
+    func didRequestManualEntry() { router?.routeToEditor(.new) }
+
+    func didCloseSearch() { router?.routeAwayFromSearch() }
+
     // MARK: - 기록 화면
+
+    /// 저장하면 기록 시트만 내린다. 검색에서 열었으면 검색 화면에 남아 이어서 기록할 수 있다.
 
     func didSaveArchiveItem(_ item: ArchiveItem) {
         router?.routeAwayFromEditor()

@@ -3,8 +3,6 @@ import SharedArchiveDomain
 public struct ArchiveEditorViewState: Equatable, Sendable {
     /// "새 기록 추가" 또는 "기록 수정"(ARC-004).
     public var screenTitle: String
-    /// 수정 모드에서는 검색 버튼을 숨긴다(ARC-004).
-    public var isSearchAvailable: Bool
     public var draft: ArchiveItemDraft
     public var genres: [ArchiveEditorGenre]
     public var genreQuery: String
@@ -15,10 +13,12 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
     public var isSaveEnabled: Bool
     public var isSaving: Bool
     public var alert: ArchiveEditorAlert?
+    /// 처음 연 상태와 입력이 다르다. 뷰는 이 값과 `isSaving`으로 시트 쓸어내리기를 막는다(ARC-020).
+    public var hasUnsavedChanges: Bool
+    public var dismissConfirmation: ArchiveEditorDismissConfirmation?
 
     public init(
         screenTitle: String,
-        isSearchAvailable: Bool,
         draft: ArchiveItemDraft,
         genres: [ArchiveEditorGenre] = [],
         genreQuery: String = "",
@@ -26,10 +26,11 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         albumTrackTitles: [String] = [],
         isSaveEnabled: Bool = false,
         isSaving: Bool = false,
-        alert: ArchiveEditorAlert? = nil
+        alert: ArchiveEditorAlert? = nil,
+        hasUnsavedChanges: Bool = false,
+        dismissConfirmation: ArchiveEditorDismissConfirmation? = nil
     ) {
         self.screenTitle = screenTitle
-        self.isSearchAvailable = isSearchAvailable
         self.draft = draft
         self.genres = genres
         self.genreQuery = genreQuery
@@ -38,5 +39,7 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         self.isSaveEnabled = isSaveEnabled
         self.isSaving = isSaving
         self.alert = alert
+        self.hasUnsavedChanges = hasUnsavedChanges
+        self.dismissConfirmation = dismissConfirmation
     }
 }

@@ -1,4 +1,5 @@
 import SharedArchiveDomain
+import SharedSearchDomain
 
 /// 기록 화면을 여는 방식.
 public enum ArchiveEditorStart: Equatable, Sendable {
@@ -8,6 +9,10 @@ public enum ArchiveEditorStart: Equatable, Sendable {
     case edit(ArchiveItem)
     /// 크레이트에서 고른 작품으로 채운 새 기록(MAP-002).
     case prefilled(ArchiveEditorPrefill)
+    /// 검색에서 고른 곡. 열면서 세부장르를 제안받는다.
+    case searchedTrack(CatalogTrack)
+    /// 검색에서 고른 앨범. 열면서 세부장르를 제안받고 수록곡을 하이라이트 후보로 불러온다(ARC-019).
+    case searchedAlbum(CatalogAlbum)
 }
 
 /// 새 기록에 미리 채울 값. 세부장르 하나와 고른 작품의 정보다.

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 내보내기 화면 (`ArchiveFolderDetailView`, `ArchiveFolderDetailFeature`) | `Features/Archive/ArchiveFolderDetail` | 2026-12-05 |
+| `확정` | 내보내기 화면 (`ArchiveFolderDetailView`, `ArchiveFolderDetailFeature`) | `Features/Archive/ArchiveFolderDetail` | 2026-12-07 |
 
 ---
 
@@ -40,17 +40,20 @@
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/Views/ArchiveFolderDetailView.swift:55-74; MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:124-157`
 - 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (진행 상태, 완료 알럿, 닫거나 화면을 떠나면 취소), `Shared/Features/ArchiveFolderDetail/Interface/Sources/ArchiveExportState.swift` (#41)
+- iOS 화면(#43): `MusicSearch/Screens/Sources/ArchiveFolderDetail/ArchiveFolderDetailScreenView.swift` (진행 오버레이 `내보내는 중 c/t`, 취소 버튼, 완료 알럿)
 
 ### 주요 값 및 원문 표현식
 - `취소 식별자 CancelID.export`
 
 ### 검증 방법
 - `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 진행 상태, 성공·실패 건수 완료 알럿, 확인 시 대기 상태, 닫으면 스트림 종료
+- `MusicSearch/Screens/Tests/Screens/ScreenDisplayTests`: 진행 문구(현재·전체 건수), 대기 중이면 문구 없음
 
 ### 비고
 - `open-question OQ-ARC-005 관련 (치명적 실패 시 성공 0건 표시 버그 수정 필요)`
 
 ### 변경 이력
+- `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>

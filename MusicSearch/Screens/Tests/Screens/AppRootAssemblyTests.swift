@@ -1,0 +1,51 @@
+import IOSScreens
+import RIBsUIKit
+import SharedAppRoot
+import SharedArchiveTesting
+import SharedCommonDomain
+import SharedCrateTesting
+import SharedGenreMapTesting
+import SharedNetworkTesting
+import SharedTimeTesting
+import Testing
+import UIKit
+
+/// Shared `AppRoot`을 iOS 화면 팩토리로 시작한다(#43). 포트는 Shared 대역이다.
+@MainActor
+final class AppRootAssemblyTests {
+    private let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+
+    private func makeEnvironment() -> AppEnvironment {
+        let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
+        return AppEnvironment(
+            archiveRepository: InMemoryArchiveRepository(items: []),
+            backendTransport: StubTransport([]),
+            iTunesTransport: StubTransport([]),
+            deviceRegion: "KR",
+            genreMapCache: InMemoryGenreMapCache(),
+            bundledGenreMapNodes: [],
+            musicAppPreference: StubMusicAppPreference(),
+            archiveCalendar: FixedOffsetArchiveCalendar(offsetSeconds: 0, now: Timestamp(secondsSince1970: 1_000)),
+            archiveItemIDGenerator: SequentialArchiveItemIDGenerator(),
+            exportPlaylistUseCase: FakeExportPlaylistUseCase(),
+            checkMusicAuthorizationUseCase: check,
+            authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
+            sleeper: ManualSleeper()
+        )
+    }
+
+    @Test func 앱을시작하면_창에아카이브와지도탭을붙이고아카이브를보이는지() throws {
+        // given
+        let root = AppRoot(viewFactory: IOSViewFactory(), environment: makeEnvironment())
+
+        // when
+        root.start(host: WindowViewHost(window: window))
+
+        // then
+        let shell = try #require(window.rootViewController as? RootViewController)
+        #expect(shell.viewControllers?.count == 2)
+        #expect(shell.selectedIndex == 0)
+        #expect(shell.archiveNavigation.viewControllers.count == 1)
+        root.stop()
+    }
+}

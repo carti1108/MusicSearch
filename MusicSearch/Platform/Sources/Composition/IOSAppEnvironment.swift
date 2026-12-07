@@ -1,0 +1,38 @@
+import Foundation
+import MSDomain
+import SharedAppRoot
+import SwiftData
+
+/// iOS 포트로 Shared 앱 환경(`AppEnvironment`)을 채운다. 앱 진입점이 한 번 부른다(#43).
+/// Spotify·음악 앱 선택은 기존 앱 서비스를 받아 어댑터로 감싼다.
+@MainActor
+public enum IOSAppEnvironment {
+    public static let iTunesBaseURL = URL(string: "https://itunes.apple.com")!
+
+    public static func make(
+        modelContainer: ModelContainer,
+        backendBaseURL: URL,
+        playlistExportService: any PlaylistExportService,
+        authService: any MusicAuthService,
+        musicAppPreferenceRepository: any MusicAppPreferenceRepository,
+        session: URLSession = .shared,
+        locale: Locale = .current
+    ) -> AppEnvironment {
+        let check = CheckMusicAuthorizationUseCaseImpl(authService: authService)
+        return AppEnvironment(
+            archiveRepository: ArchiveRepositoryImpl(modelContainer: modelContainer),
+            backendTransport: HTTPTransportImpl(baseURL: backendBaseURL, session: session),
+            iTunesTransport: HTTPTransportImpl(baseURL: iTunesBaseURL, session: session),
+            deviceRegion: DeviceRegion.code(of: locale),
+            genreMapCache: GenreMapCacheImpl(),
+            // 내장 장르 맵은 #44에서 붙인다. 그 전에는 서버나 마지막 캐시가 없으면 지도를 그리지 못한다.
+            bundledGenreMapNodes: [],
+            musicAppPreference: MusicAppPreferenceImpl(repository: musicAppPreferenceRepository),
+            archiveCalendar: ArchiveCalendarImpl(),
+            archiveItemIDGenerator: ArchiveItemIDGeneratorImpl(),
+            exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),
+            checkMusicAuthorizationUseCase: check,
+            authorizeMusicUseCase: SpotifyAuthorizeMusicUseCaseImpl(authService: authService)
+        )
+    }
+}

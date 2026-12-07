@@ -88,9 +88,6 @@ final class RootComponent: EmptyComponent,
         super.init()
     }
 
-    /// 기록 화면이 띄우는 자식 검색 화면.
-    var searchBuilder: any SearchBuildable { SearchBuilder(dependency: self, viewFactory: viewFactory) }
-
     /// 장르 맵이 띄우는 자식 크레이트 화면.
     var genreCrateBuilder: any GenreCrateBuildable { GenreCrateBuilder(dependency: self, viewFactory: viewFactory) }
 }

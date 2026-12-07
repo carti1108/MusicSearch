@@ -1,0 +1,107 @@
+import ProjectDescription
+import ProjectDescriptionHelpers
+
+// Shared 화면 계약의 iOS 구현(#43). UIKit 셸(탭·내비게이션·모달) 위에 SwiftUI 화면을 올린다.
+// Shared와 같이 Swift 6 언어 모드로 빌드한다.
+let screensSettings: Settings = .settings(
+    base: ProjectEnvironment.projectSettings.base.merging(["SWIFT_VERSION": "6.0"]) { _, new in new },
+    configurations: ProjectEnvironment.projectSettings.configurations
+)
+
+let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "GenreCrate"]
+
+/// 화면 하나만 띄우는 Example 앱(µFeature Example). Shared는 멀티플랫폼 패키지라 Example을 iOS 쪽에 둔다(ADR-0019).
+/// 실제 Data·Infrastructure 대신 Shared Testing 대역을 꽂는다.
+func exampleTarget(screen: String, dependencies: [TargetDependency]) -> Target {
+    .target(
+        name: "SharedFeature\(screen)Example",
+        destinations: [.iPhone],
+        product: .app,
+        bundleId: "\(ProjectEnvironment.bundlePrefix).SharedFeature\(screen)Example",
+        deploymentTargets: ProjectEnvironment.deploymentTarget,
+        infoPlist: .extendingDefault(with: [
+            "UILaunchScreen": [:],
+            "UIApplicationSceneManifest": [
+                "UIApplicationSupportsMultipleScenes": false,
+                "UISceneConfigurations": [
+                    "UIWindowSceneSessionRoleApplication": [
+                        [
+                            "UISceneConfigurationName": "Default Configuration",
+                            "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).SceneDelegate",
+                        ],
+                    ],
+                ],
+            ],
+        ]),
+        sources: ["Examples/\(screen)/Sources/**", "Examples/Common/**"],
+        dependencies: [
+            .target(name: "IOSScreens"),
+            .external(name: "RIBs"),
+            .external(name: "RIBsUIKit"),
+            .external(name: "SharedPresentationTesting"),
+            .external(name: "SharedFeature\(screen)"),
+            .external(name: "SharedFeature\(screen)Interface"),
+            .external(name: "SharedFeature\(screen)Testing"),
+        ] + dependencies,
+        settings: screensSettings
+    )
+}
+
+let project = Project(
+    name: "Screens",
+    settings: screensSettings,
+    targets: [
+        .target(
+            name: "IOSScreens",
+            destinations: [.iPhone],
+            product: .staticFramework,
+            bundleId: "\(ProjectEnvironment.bundlePrefix).IOSScreens",
+            deploymentTargets: ProjectEnvironment.deploymentTarget,
+            infoPlist: .default,
+            sources: ["Sources/**"],
+            dependencies: [
+                .external(name: "RIBs"),
+                .external(name: "RIBsUIKit"),
+                .external(name: "SharedAppRoot"),
+                .external(name: "SharedCommonDomain"),
+                .external(name: "SharedArchiveDomain"),
+                .external(name: "SharedSearchDomain"),
+                .project(target: "MSDesignSystem", path: "../Core"),
+            ] + sharedScreens.map { .external(name: "SharedFeature\($0)Interface") },
+            settings: screensSettings
+        ),
+        .target(
+            name: "IOSScreensTests",
+            destinations: [.iPhone],
+            product: .unitTests,
+            bundleId: "\(ProjectEnvironment.bundlePrefix).IOSScreensTests",
+            deploymentTargets: ProjectEnvironment.deploymentTarget,
+            infoPlist: .default,
+            sources: ["Tests/**"],
+            dependencies: [
+                .target(name: "IOSScreens"),
+                .external(name: "SharedArchiveTesting"),
+                .external(name: "SharedNetworkTesting"),
+                .external(name: "SharedGenreMapTesting"),
+                .external(name: "SharedCrateTesting"),
+                .external(name: "SharedTimeTesting"),
+            ],
+            settings: screensSettings
+        ),
+        exampleTarget(screen: "ArchiveEditor", dependencies: [
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+            .external(name: "SharedCommonDomain"),
+            .external(name: "SharedGenreMapDomain"),
+            .external(name: "SharedGenreMapTesting"),
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchTesting"),
+        ]),
+        exampleTarget(screen: "Search", dependencies: [
+            .external(name: "SharedCommonDomain"),
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchTesting"),
+            .external(name: "SharedTimeInfrastructure"),
+        ]),
+    ]
+)

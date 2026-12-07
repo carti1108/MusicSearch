@@ -52,6 +52,8 @@ let package = Package(
         .package(url: "https://github.com/carti1108/NetworkLayer.git", branch: "main"),
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture.git", from: "1.10.0"),
         // 플랫폼 공용 패키지(ADR-0016). iOS 셸이 AppRoot와 포트를 쓴다(#43).
-        .package(path: "../Shared")
+        .package(path: "../Shared"),
+        // iOS 셸이 RIBsUIKit(WindowViewHost)을 직접 쓴다. 버전은 Shared와 맞춘다.
+        .package(url: "https://github.com/carti1108/carti-RIBs-Swift.git", from: "0.4.0")
     ]
 )

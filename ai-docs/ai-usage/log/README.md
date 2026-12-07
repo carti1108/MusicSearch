@@ -18,3 +18,5 @@
 | 010 | 2026-12-06 | [Root 조립 (#41-c2)](010-app-root-assembly.md) |
 | 011 | 2026-12-07 | [1차 화면 설계 (#42)](011-screen-design.md) |
 | 012 | 2026-12-07 | [iOS 플랫폼 포트와 SwiftData 이전 (#43-a)](012-ios-platform-ports.md) |
+| 013 | 2026-12-07 | [iOS 셸과 SwiftUI 화면, 진입점 교체 (#43-b)](013-ios-shell-screens.md) |
+| 014 | 2026-12-07 | [기록 시트 HIG 정리와 닫기 확인 (#43-b 후속)](014-editor-sheet-hig.md) |

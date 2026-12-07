@@ -9,6 +9,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureSearchInterface
 import SharedGenreMapDomain
 import SharedNetworkInfrastructure
 import SharedNetworkTesting
@@ -16,6 +17,13 @@ import SharedTimeTesting
 import Testing
 
 private let alison = makeItem(id: "alison", genreIDs: ["shoegaze"], listenDate: utc(2026, 4, 1))
+
+private let songJSON = """
+{"resultCount":1,"results":[
+ {"wrapperType":"track","kind":"song","trackId":101,"collectionId":55,"trackName":"Alison","artistName":"Slowdive",
+  "collectionName":"Souvlaki","artworkUrl100":"https://a/100.jpg","releaseDate":"1993-06-01T07:00:00Z"}
+]}
+"""
 
 private let crateJSON = """
 {"genre":{"id":"dream-pop","displayName":"Dream Pop"},
@@ -29,11 +37,16 @@ final class RootRoutingTests {
     private let factory = FakeAppViewFactory()
     private var repository = InMemoryArchiveRepository()
     private var app: AppRoot<FakeAppViewFactory>?
+    private let sleeper = ManualSleeper()
 
     private var root: FakeRootView { factory.root }
 
-    private func start(items: [ArchiveItem] = [alison], backend: [Result<HTTPResponse, HTTPTransportError>] = []) async {
-        let (environment, repository) = makeEnvironment(items: items, backend: backend)
+    private func start(
+        items: [ArchiveItem] = [alison],
+        backend: [Result<HTTPResponse, HTTPTransportError>] = [],
+        iTunes: [Result<HTTPResponse, HTTPTransportError>] = []
+    ) async {
+        let (environment, repository) = makeEnvironment(items: items, backend: backend, iTunes: iTunes, sleeper: sleeper)
         self.repository = repository
         let app = AppRoot(viewFactory: factory, environment: environment)
         app.start(host: FakeHost())
@@ -56,6 +69,11 @@ final class RootRoutingTests {
         await runCurrent()
     }
 
+    private func search(_ action: SearchViewAction) async {
+        factory.searches.views.last?.onAction?(action)
+        await runCurrent()
+    }
+
     private func editor(_ action: ArchiveEditorViewAction) async {
         factory.editors.views.last?.onAction?(action)
         await runCurrent()
@@ -73,17 +91,81 @@ final class RootRoutingTests {
 
     private var editorState: ArchiveEditorViewState? { factory.editors.views.last?.state }
 
-    @Test func 아카이브메인에서_추가를누르면_새기록화면을모달로여는지() async {
+    @Test func 아카이브메인에서_추가를누르면_검색화면을아카이브탭위에쌓는지() async {
         // given
         await start()
 
         // when
         await archive(.addTapped)
+
+        // then
+        #expect(root.children(in: .stack).count == 1)
+        #expect(factory.searches.views.count == 1)
+        #expect(root.children(in: .modal).isEmpty)
+    }
+
+    @Test func 검색화면에서_직접입력을누르면_빈새기록화면을모달로여는지() async {
+        // given
+        await start()
+        await archive(.addTapped)
+
+        // when
+        await search(.manualEntryTapped)
         await editor(.appeared)
 
         // then
         #expect(root.children(in: .modal).count == 1)
         #expect(editorState?.screenTitle == "새 기록 추가")
+        #expect(editorState?.draft.title == "")
+    }
+
+    @Test func 검색화면에서_곡을고르면_그곡으로채운기록화면을모달로여는지() async {
+        // given
+        await start(iTunes: [response(200, songJSON), response(200, songJSON)])
+        await archive(.addTapped)
+        await search(.queryChanged("alison"))
+        await sleeper.advance(by: .milliseconds(500))
+        await runCurrent()
+        let trackID = factory.searches.views.last?.state?.tracks.first?.id
+
+        // when
+        if let trackID { await search(.trackTapped(id: trackID)) }
+        await editor(.appeared)
+
+        // then
+        #expect(root.children(in: .modal).count == 1)
+        #expect(editorState?.draft.title == "Alison")
+        #expect(editorState?.draft.artist == "Slowdive")
+    }
+
+    @Test func 검색에서연기록을저장하면_기록화면만내리고검색화면은남는지() async {
+        // given
+        await start()
+        await archive(.addTapped)
+        await search(.manualEntryTapped)
+        await editor(.appeared)
+        await editor(.titleChanged("Alison"))
+        await editor(.artistChanged("Slowdive"))
+        await editor(.genreAdded(id: "shoegaze"))
+
+        // when
+        await editor(.saveTapped)
+
+        // then
+        #expect(root.children(in: .modal).isEmpty)
+        #expect(root.children(in: .stack).count == 1)
+    }
+
+    @Test func 검색화면에서_뒤로가기를누르면_검색화면을빼는지() async {
+        // given
+        await start()
+        await archive(.addTapped)
+
+        // when
+        await search(.closeTapped)
+
+        // then
+        #expect(root.children(in: .stack).isEmpty)
     }
 
     @Test func 아카이브메인에서_항목을고르면_그항목수정화면을여는지() async {
@@ -99,13 +181,14 @@ final class RootRoutingTests {
         #expect(editorState?.draft.editingID == alison.id)
     }
 
-    @Test func 기록화면이열려있을때_추가를다시누르면_하나만여는지() async {
+    @Test func 기록화면이열려있을때_직접입력을다시누르면_하나만여는지() async {
         // given
         await start()
         await archive(.addTapped)
+        await search(.manualEntryTapped)
 
         // when
-        await archive(.addTapped)
+        await search(.manualEntryTapped)
 
         // then
         #expect(factory.editors.views.count == 1)
@@ -114,7 +197,7 @@ final class RootRoutingTests {
     @Test func 기록화면이열려있을때_닫기를누르면_모달을내리는지() async {
         // given
         await start()
-        await archive(.addTapped)
+        await archive(.itemTapped(id: alison.id))
 
         // when
         await editor(.closeTapped)
@@ -143,6 +226,7 @@ final class RootRoutingTests {
         await start(items: [])
         await genreMap(.appeared)
         await archive(.addTapped)
+        await search(.manualEntryTapped)
         await editor(.appeared)
         await editor(.titleChanged("Polaroid"))
         await editor(.artistChanged("Lush"))
@@ -275,7 +359,7 @@ final class RootRoutingTests {
         // given
         await start()
         await archive(.foldersTapped)
-        await archive(.addTapped)
+        await archive(.itemTapped(id: alison.id))
 
         // when
         let handled = app?.handleBackPress()
