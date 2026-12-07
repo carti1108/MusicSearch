@@ -10,6 +10,43 @@ let screensSettings: Settings = .settings(
 
 let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "GenreCrate"]
 
+/// 화면 하나만 띄우는 Example 앱(µFeature Example). Shared는 멀티플랫폼 패키지라 Example을 iOS 쪽에 둔다(ADR-0019).
+/// 실제 Data·Infrastructure 대신 Shared Testing 대역을 꽂는다.
+func exampleTarget(screen: String, dependencies: [TargetDependency]) -> Target {
+    .target(
+        name: "SharedFeature\(screen)Example",
+        destinations: [.iPhone],
+        product: .app,
+        bundleId: "\(ProjectEnvironment.bundlePrefix).SharedFeature\(screen)Example",
+        deploymentTargets: ProjectEnvironment.deploymentTarget,
+        infoPlist: .extendingDefault(with: [
+            "UILaunchScreen": [:],
+            "UIApplicationSceneManifest": [
+                "UIApplicationSupportsMultipleScenes": false,
+                "UISceneConfigurations": [
+                    "UIWindowSceneSessionRoleApplication": [
+                        [
+                            "UISceneConfigurationName": "Default Configuration",
+                            "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).SceneDelegate",
+                        ],
+                    ],
+                ],
+            ],
+        ]),
+        sources: ["Examples/\(screen)/Sources/**", "Examples/Common/**"],
+        dependencies: [
+            .target(name: "IOSScreens"),
+            .external(name: "RIBs"),
+            .external(name: "RIBsUIKit"),
+            .external(name: "SharedPresentationTesting"),
+            .external(name: "SharedFeature\(screen)"),
+            .external(name: "SharedFeature\(screen)Interface"),
+            .external(name: "SharedFeature\(screen)Testing"),
+        ] + dependencies,
+        settings: screensSettings
+    )
+}
+
 let project = Project(
     name: "Screens",
     settings: screensSettings,
@@ -51,5 +88,20 @@ let project = Project(
             ],
             settings: screensSettings
         ),
+        exampleTarget(screen: "ArchiveEditor", dependencies: [
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+            .external(name: "SharedCommonDomain"),
+            .external(name: "SharedGenreMapDomain"),
+            .external(name: "SharedGenreMapTesting"),
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchTesting"),
+        ]),
+        exampleTarget(screen: "Search", dependencies: [
+            .external(name: "SharedCommonDomain"),
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchTesting"),
+            .external(name: "SharedTimeInfrastructure"),
+        ]),
     ]
 )
