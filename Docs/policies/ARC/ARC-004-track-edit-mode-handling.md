@@ -16,7 +16,7 @@
 | :--- | :--- | :--- |
 | **트랙 고유 식별자 (`id`)** | 신규 `UUID()` 발급 | **기존 `editTrackId` 불변 유지** |
 | **플랫폼 식별자 (`platformIDs`)** | 신규 매핑값 저장 | **기존 연결된 ID 유지** (외부 연동 보존) |
-| **외부 음원 검색 버튼** | 상단 노출 (Spotify 자동입력) | **숨김 처리 (Hidden)** |
+| **외부 음원 검색 버튼** | 기록 시트에 없음. 검색은 홈 ＋ → 곡·앨범 검색에서 하고, 고른 작품으로 채운 시트를 연다 | 기록 시트에 없음 (신규와 같음) |
 | **저장 동작** | SwiftData `insert` | SwiftData 대상 레코드 **필드별 덮어쓰기 (`update`)** |
 
 ---
@@ -41,7 +41,8 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:55-80, 252-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:131-156`
-- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`init(editing:calendar:)`: ID·플랫폼 ID·태그 유지), `Shared/Core/Domain/Archive/Sources/UseCases/SaveArchiveItemUseCaseImpl.swift` (수정은 update), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (제목 '기록 수정', 검색 숨김) (#41)
+- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`init(editing:calendar:)`: ID·플랫폼 ID·태그 유지), `Shared/Core/Domain/Archive/Sources/UseCases/SaveArchiveItemUseCaseImpl.swift` (수정은 update), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (제목 '기록 수정') (#41)
+- 검색 위치(#43): `Shared/App/Sources/Root/RootRouter.swift` (`routeToSearch`: ＋로 검색을 아카이브 탭 위에 쌓음), `Shared/App/Sources/Root/RootInteractor.swift` (검색에서 고르면 `.searchedTrack`·`.searchedAlbum`으로 기록 시트를 엶)
 - Shared 조립: `Shared/App/Sources/Root/RootInteractor.swift`·`RootRouter.swift` (메인·폴더 상세에서 항목을 고르면 `ArchiveEditorStart.edit`로 기록 화면을 모달로 연다) (#41)
 - iOS 화면(#43): `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift` (수정으로 열면 기존 값을 채운 같은 기록 화면, 저장 버튼으로 수정 저장)
 
@@ -50,13 +51,15 @@
 
 ### 검증 방법
 - `Shared ArchiveItemDraftTests`·`SaveArchiveItemUseCaseTests`: 수정 시 ID 유지와 덮어쓰기, 없는 항목 오류
-- `Shared ArchiveEditorInteractorTests`: 수정 모드 제목·검색 숨김, 저장 실패 알럿
+- `Shared ArchiveEditorInteractorTests`: 수정 모드 제목, 저장 실패 알럿
+- `Shared RootRoutingTests`: ＋를 누르면 검색이 쌓이고, 곡을 고르면 그 곡으로 채운 기록 시트가 열리는지
 - `Shared RootRoutingTests`: 메인·폴더 상세에서 항목을 고르면 그 항목 수정 화면, 저장하면 모달을 내리고 목록 갱신
 
 ### 비고
-- `본문의 'Spotify 자동입력' 검색은 iTunes 검색으로 바뀌었다 (ADR-0018). 본문은 아직 고치지 않았다`
+- `검색은 iTunes 검색이다 (ADR-0018). 기록 시트 안 검색 버튼은 HIG "시트는 한 번에 하나"에 따라 없앴다 (ARC-020과 같은 점검)`
 
 ### 변경 이력
+- `2026-12-07 외부 음원 검색 버튼 규칙 변경: 기록 시트에서 없애고 검색은 홈 ＋에서 먼저 한다 (#43, HIG 점검)`
 - `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 기록 화면 수정 모드 (#41)`

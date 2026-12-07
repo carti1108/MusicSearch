@@ -18,6 +18,14 @@ extension ArchiveItemDraft {
             draft.artworkURL = prefill.artworkURL
             draft.genreIDs = [prefill.genreID]
             return draft
+        case .searchedTrack(let track):
+            var draft = ArchiveItemDraft.new(listenDate: calendar.now())
+            draft.fill(from: track)
+            return draft
+        case .searchedAlbum(let album):
+            var draft = ArchiveItemDraft.new(listenDate: calendar.now())
+            draft.fill(from: album)
+            return draft
         }
     }
 }

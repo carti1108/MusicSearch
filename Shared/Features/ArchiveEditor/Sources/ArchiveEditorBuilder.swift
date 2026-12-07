@@ -13,6 +13,6 @@ public final class ArchiveEditorBuilder: Builder<any ArchiveEditorDependency>, A
     public func build(listener: any ArchiveEditorListener, start: ArchiveEditorStart) -> any ViewableRouting {
         let view = viewFactory.makeArchiveEditorView()
         let interactor = ArchiveEditorInteractor(presenter: view, start: start, dependency: dependency, listener: listener)
-        return ArchiveEditorRouter(interactor: interactor, viewController: view, searchBuilder: dependency.searchBuilder)
+        return ArchiveEditorRouter(interactor: interactor, viewController: view)
     }
 }

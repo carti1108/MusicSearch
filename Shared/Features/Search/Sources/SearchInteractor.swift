@@ -48,6 +48,10 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
         case .albumTapped(let id):
             guard let album = viewState.albums.first(where: { $0.id == id }) else { return }
             listener?.didSelectAlbum(album)
+        case .manualEntryTapped:
+            listener?.didRequestManualEntry()
+        case .closeTapped:
+            listener?.didCloseSearch()
         }
     }
 

@@ -34,13 +34,33 @@ public struct ArchiveEditorScreenView: View {
         } message: { alert in
             Text(alert.message)
         }
+        .confirmationDialog(
+            "",
+            isPresented: Binding(
+                get: { model.state?.dismissConfirmation != nil },
+                set: { if !$0 { model.send(.dismissConfirmationCancelled) } }
+            ),
+            titleVisibility: .hidden,
+            presenting: model.state?.dismissConfirmation
+        ) { confirmation in
+            dismissConfirmationButtons(confirmation)
+        } message: { _ in
+            Text(ArchiveEditorDismissConfirmation.message)
+        }
+    }
+
+    /// 닫기 확인 창(ARC-020). 저장은 저장 버튼이 켜졌을 때만 보인다.
+    @ViewBuilder
+    private func dismissConfirmationButtons(_ confirmation: ArchiveEditorDismissConfirmation) -> some View {
+        if confirmation.canSave {
+            Button(ArchiveEditorDismissConfirmation.saveTitle) { model.send(.saveTapped) }
+        }
+        Button(ArchiveEditorDismissConfirmation.discardTitle, role: .destructive) { model.send(.discardConfirmed) }
+        Button(ArchiveEditorDismissConfirmation.keepEditingTitle, role: .cancel) { model.send(.dismissConfirmationCancelled) }
     }
 
     private func form(_ state: ArchiveEditorViewState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.lg) {
-            if state.isSearchAvailable {
-                DSButton("곡·앨범 검색", kind: .secondary) { model.send(.searchTapped) }
-            }
             field("제목") {
                 TextField("제목", text: binding(state.draft.title) { .titleChanged($0) })
             }
@@ -81,6 +101,7 @@ public struct ArchiveEditorScreenView: View {
                     displayedComponents: .date
                 )
                 .labelsHidden()
+                .environment(\.locale, Locale(identifier: "ko_KR"))
             }
             field("메모 (\(state.draft.memo.count)/\(ArchiveItemDraft.memoLimit))") {
                 TextEditor(text: binding(state.draft.memo) { .memoChanged($0) })

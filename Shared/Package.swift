@@ -123,8 +123,8 @@ let screens = [
     Screen(
         name: "ArchiveEditor",
         area: archive,
-        dependencies: ["SharedSearchDomain", "SharedGenreMapDomain", "SharedFeatureSearchInterface"],
-        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting", "SharedFeatureSearchTesting"]
+        dependencies: ["SharedSearchDomain", "SharedGenreMapDomain"],
+        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting"]
     ),
     Screen(name: "Search", area: search),
     Screen(name: "GenreCrate", area: crate),

@@ -77,14 +77,16 @@ let bundledNodes = [node("shoegaze", "Shoegaze", neighbors: ["dream-pop"]), node
 @MainActor
 func makeEnvironment(
     items: [ArchiveItem] = [],
-    backend: [Result<HTTPResponse, HTTPTransportError>] = []
+    backend: [Result<HTTPResponse, HTTPTransportError>] = [],
+    iTunes: [Result<HTTPResponse, HTTPTransportError>] = [],
+    sleeper: ManualSleeper = ManualSleeper()
 ) -> (environment: AppEnvironment, repository: InMemoryArchiveRepository) {
     let repository = InMemoryArchiveRepository(items: items)
     let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
     let environment = AppEnvironment(
         archiveRepository: repository,
         backendTransport: StubTransport(backend),
-        iTunesTransport: StubTransport([]),
+        iTunesTransport: StubTransport(iTunes),
         deviceRegion: "KR",
         genreMapCache: InMemoryGenreMapCache(),
         bundledGenreMapNodes: bundledNodes,
@@ -94,7 +96,7 @@ func makeEnvironment(
         exportPlaylistUseCase: FakeExportPlaylistUseCase(),
         checkMusicAuthorizationUseCase: check,
         authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
-        sleeper: ManualSleeper()
+        sleeper: sleeper
     )
     return (environment, repository)
 }

@@ -5,6 +5,7 @@ import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureSearchInterface
 
 /// 루트가 붙이는 자식 화면의 Builder.
 @MainActor
@@ -14,9 +15,10 @@ struct RootBuilders {
     let folders: any ArchiveFolderBuildable
     let folderDetail: any ArchiveFolderDetailBuildable
     let editor: any ArchiveEditorBuildable
+    let search: any SearchBuildable
 }
 
-/// 두 탭, 아카이브 탭 위에 쌓는 폴더 화면들, 기록 화면 모달을 붙이고 뗀다.
+/// 두 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면 모달을 붙이고 뗀다.
 final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
     private let builders: RootBuilders
     private var archive: (any ArchiveRouting)?
@@ -25,6 +27,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     /// 아래에서 위 순서.
     private var folderDetails: [any ArchiveFolderDetailRouting] = []
     private var editor: (any ViewableRouting)?
+    private var search: (any ViewableRouting)?
 
     init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
         self.builders = builders
@@ -32,10 +35,14 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         interactor.router = self
     }
 
-    /// 기록 화면 → 쌓인 화면 맨 위 순서로 닫는다.
+    /// 기록 화면 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
     override func handleBackPress() -> Bool {
         if editor != nil {
             routeAwayFromEditor()
+            return true
+        }
+        if search != nil {
+            routeAwayFromSearch()
             return true
         }
         if !folderDetails.isEmpty {
@@ -85,6 +92,20 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         detach(child)
     }
 
+    /// 곡·앨범 검색을 아카이브 탭 위에 쌓는다. 이미 있으면 새로 쌓지 않는다.
+    func routeToSearch() {
+        guard search == nil else { return }
+        let child = builders.search.build(listener: interactor)
+        attach(child, in: .stack)
+        search = child
+    }
+
+    func routeAwayFromSearch() {
+        guard let child = search else { return }
+        detach(child)
+        search = nil
+    }
+
     /// 이미 열려 있으면 새로 열지 않는다.
     func routeToEditor(_ start: ArchiveEditorStart) {
         guard editor == nil else { return }
@@ -101,6 +122,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
 
     /// 아카이브 탭으로 바꾸고, 쌓인 화면을 내린 뒤 그 장르로 거른다(MAP-001).
     func showArchive(filteredBy genreID: String) {
+        routeAwayFromSearch()
         routeAwayFromFolders()
         viewController.select(.archive)
         archive?.applyGenreFilter(genreID)

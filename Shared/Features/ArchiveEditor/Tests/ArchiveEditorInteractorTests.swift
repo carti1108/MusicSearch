@@ -5,7 +5,6 @@ import SharedCommonDomain
 import SharedFeatureArchiveEditor
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveEditorTesting
-import SharedFeatureSearchTesting
 import SharedGenreMapDomain
 import SharedGenreMapTesting
 import SharedPresentationTesting
@@ -47,7 +46,6 @@ final class ArchiveEditorInteractorTests {
         CatalogTrack(id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive"),
         CatalogTrack(id: CatalogID(provider: "itunes", value: "102"), title: "Machine Gun", artist: "Slowdive"),
     ]))
-    private let searchBuilder = FakeSearchBuilder()
     private let views = FakeArchiveEditorViewFactory()
     private let listener = FakeArchiveEditorListener()
     private let parent = TestParentRouter()
@@ -66,8 +64,7 @@ final class ArchiveEditorInteractorTests {
             fetchGenreMapUseCase: FetchGenreMapUseCaseImpl(
                 repository: FakeGenreMapRepository(genreMap: .success(genreNodes)), cache: InMemoryGenreMapCache(), bundledNodes: []
             ),
-            archiveCalendar: calendar,
-            searchBuilder: searchBuilder
+            archiveCalendar: calendar
         )
         let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, start: start)
         parent.attach(router)
@@ -87,24 +84,22 @@ final class ArchiveEditorInteractorTests {
         await send(.genreAdded(id: "shoegaze"))
     }
 
-    @Test func 새기록일때_화면이나타나면_새기록제목과기본값과검색버튼을그리는지() async {
+    @Test func 새기록일때_화면이나타나면_새기록제목과기본값을그리는지() async {
         // given / when
         await open()
 
         // then
         #expect(state.screenTitle == "새 기록 추가")
-        #expect(state.isSearchAvailable)
         #expect(state.draft == ArchiveItemDraft.new(listenDate: now))
         #expect(state.isSaveEnabled == false)
     }
 
-    @Test func 수정할항목이있을때_화면이나타나면_저장된값과장르이름을그리고검색버튼을숨기는지() async {
+    @Test func 수정할항목이있을때_화면이나타나면_저장된값과장르이름을그리는지() async {
         // given / when
         await open(.edit(savedItem))
 
         // then
         #expect(state.screenTitle == "기록 수정")
-        #expect(state.isSearchAvailable == false)
         #expect(state.draft == ArchiveItemDraft(editing: savedItem, calendar: calendar))
         #expect(state.genres == [ArchiveEditorGenre(id: "shoegaze", displayName: "Shoegaze")])
         #expect(state.isSaveEnabled)
@@ -122,7 +117,6 @@ final class ArchiveEditorInteractorTests {
 
         // then
         #expect(state.screenTitle == "새 기록 추가")
-        #expect(state.isSearchAvailable)
         #expect(state.draft.editingID == nil)
         #expect(state.draft.kind == .album)
         #expect(state.draft.title == "Souvlaki")
@@ -196,55 +190,11 @@ final class ArchiveEditorInteractorTests {
         #expect(state.draft.rating == 4.5)
     }
 
-    @Test func 새기록일때_검색을누르면_검색화면을search슬롯에붙이는지() async {
-        // given
-        await open()
-
-        // when
-        await send(.searchTapped)
+    @Test func 검색에서고른곡으로열면_곡정보와제안장르로채우는지() async {
+        // given / when
+        await open(.searchedTrack(alisonTrack))
 
         // then
-        #expect(searchBuilder.listeners.count == 1)
-        #expect(view.shown.map(\.slot) == [.search])
-        #expect(router?.children.count == 1)
-    }
-
-    @Test func 수정모드일때_검색을누르면_검색화면을붙이지않는지() async {
-        // given
-        await open(.edit(savedItem))
-
-        // when
-        await send(.searchTapped)
-
-        // then
-        #expect(searchBuilder.listeners.isEmpty)
-        #expect(view.shown.isEmpty)
-    }
-
-    @Test func 검색화면이열려있을때_사용자가제스처로닫으면_검색화면을떼는지() async {
-        // given
-        await open()
-        await send(.searchTapped)
-
-        // when
-        await send(.searchDismissedByUser)
-
-        // then
-        #expect(router?.children.isEmpty == true)
-        #expect(view.shown.isEmpty)
-    }
-
-    @Test func 검색화면이열려있을때_곡을고르면_검색을닫고곡정보와제안장르로채우는지() async {
-        // given
-        await open()
-        await send(.searchTapped)
-
-        // when
-        searchBuilder.listeners[0].didSelectTrack(alisonTrack)
-        await runCurrent()
-
-        // then
-        #expect(router?.children.isEmpty == true)
         #expect(state.draft.kind == .track)
         #expect(state.draft.title == "Alison")
         #expect(state.draft.artist == "Slowdive")
@@ -256,15 +206,12 @@ final class ArchiveEditorInteractorTests {
         #expect(state.isSaveEnabled)
     }
 
-    @Test func 장르제안이실패할때_곡을고르면_장르칩을비워두고알럿을띄우지않는지() async {
+    @Test func 장르제안이실패할때_검색에서고른곡으로열면_장르칩을비워두고알럿을띄우지않는지() async {
         // given
         suggestions.suggestResult = .failure(.unreachable)
-        await open()
-        await send(.searchTapped)
 
         // when
-        searchBuilder.listeners[0].didSelectTrack(alisonTrack)
-        await runCurrent()
+        await open(.searchedTrack(alisonTrack))
 
         // then
         #expect(state.genres == [])
@@ -272,14 +219,9 @@ final class ArchiveEditorInteractorTests {
         #expect(state.draft.title == "Alison")
     }
 
-    @Test func 검색화면이열려있을때_앨범을고르면_앨범으로채우고수록곡을하이라이트후보로보이는지() async {
-        // given
-        await open()
-        await send(.searchTapped)
-
-        // when
-        searchBuilder.listeners[0].didSelectAlbum(souvlaki)
-        await runCurrent()
+    @Test func 검색에서고른앨범으로열면_앨범으로채우고수록곡을하이라이트후보로보이는지() async {
+        // given / when
+        await open(.searchedAlbum(souvlaki))
 
         // then
         #expect(state.draft.kind == .album)
@@ -291,10 +233,7 @@ final class ArchiveEditorInteractorTests {
 
     @Test func 앨범을고른뒤_수록곡을누르면_하이라이트에넣는지() async {
         // given
-        await open()
-        await send(.searchTapped)
-        searchBuilder.listeners[0].didSelectAlbum(souvlaki)
-        await runCurrent()
+        await open(.searchedAlbum(souvlaki))
 
         // when
         await send(.highlightToggled(title: "Machine Gun"))
@@ -305,10 +244,7 @@ final class ArchiveEditorInteractorTests {
 
     @Test func 하이라이트곡이있을때_그곡을다시누르면_하이라이트에서빼는지() async {
         // given
-        await open()
-        await send(.searchTapped)
-        searchBuilder.listeners[0].didSelectAlbum(souvlaki)
-        await runCurrent()
+        await open(.searchedAlbum(souvlaki))
         await send(.highlightToggled(title: "Machine Gun"))
 
         // when
@@ -401,5 +337,99 @@ final class ArchiveEditorInteractorTests {
 
         // then
         #expect(listener.closeCount == 1)
+    }
+
+    // MARK: - 닫기 확인(ARC-020)
+
+    @Test func 제목과아티스트를입력했을때_닫기를누르면_닫지않고저장을포함한확인창을띄우는지() async {
+        // given
+        await open()
+        await send(.titleChanged("Alison"))
+        await send(.artistChanged("Slowdive"))
+
+        // when
+        await send(.closeTapped)
+
+        // then
+        #expect(listener.closeCount == 0)
+        #expect(state.dismissConfirmation == ArchiveEditorDismissConfirmation(canSave: true))
+    }
+
+    @Test func 검색에서고른곡으로열어제안장르만채워졌을때_닫기를누르면_확인없이닫히는지() async {
+        // given
+        await open(.searchedTrack(alisonTrack))
+
+        // when
+        await send(.closeTapped)
+
+        // then
+        #expect(state.dismissConfirmation == nil)
+        #expect(listener.closeCount == 1)
+    }
+
+    @Test func 제목만입력했을때_닫기를누르면_저장없는확인창을띄우는지() async {
+        // given
+        await open()
+        await send(.titleChanged("Alison"))
+
+        // when
+        await send(.closeTapped)
+
+        // then
+        #expect(state.dismissConfirmation == ArchiveEditorDismissConfirmation(canSave: false))
+    }
+
+    @Test func 입력을처음값으로되돌렸을때_바뀐내용이없다고보는지() async {
+        // given
+        await open()
+        await send(.titleChanged("Alison"))
+
+        // when
+        await send(.titleChanged(""))
+
+        // then
+        #expect(state.hasUnsavedChanges == false)
+    }
+
+    @Test func 확인창이떠있을때_버리기를누르면_리스너에닫힘을알리는지() async {
+        // given
+        await open()
+        await send(.titleChanged("Alison"))
+        await send(.closeTapped)
+
+        // when
+        await send(.discardConfirmed)
+
+        // then
+        #expect(listener.closeCount == 1)
+    }
+
+    @Test func 확인창이떠있을때_계속편집을누르면_확인창만닫고입력은그대로인지() async {
+        // given
+        await open()
+        await send(.titleChanged("Alison"))
+        await send(.closeTapped)
+
+        // when
+        await send(.dismissConfirmationCancelled)
+
+        // then
+        #expect(state.dismissConfirmation == nil)
+        #expect(state.draft.title == "Alison")
+        #expect(listener.closeCount == 0)
+    }
+
+    @Test func 확인창이떠있을때_저장을누르면_확인창을닫고저장하는지() async throws {
+        // given
+        await open()
+        await fillValidTrack()
+        await send(.closeTapped)
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        #expect(state.dismissConfirmation == nil)
+        #expect(try #require(listener.savedItems.first).title == "Alison")
     }
 }

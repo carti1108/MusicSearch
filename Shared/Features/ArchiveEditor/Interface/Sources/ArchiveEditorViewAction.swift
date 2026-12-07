@@ -3,11 +3,12 @@ import SharedCommonDomain
 
 public enum ArchiveEditorViewAction: Equatable, Sendable {
     case appeared
+    /// ✕ 버튼이나 시트 쓸어내리기. 바뀐 내용이 있으면 닫지 않고 확인 창을 띄운다(ARC-020).
     case closeTapped
-    /// 곡·앨범 검색을 연다. 수정 모드에서는 무시한다(ARC-004).
-    case searchTapped
-    /// 사용자가 제스처로 검색 화면을 닫았다. 뷰는 화면을 이미 뺀 뒤에 보낸다.
-    case searchDismissedByUser
+    /// 확인 창의 `변경 내용 버리기`.
+    case discardConfirmed
+    /// 확인 창의 `계속 편집`.
+    case dismissConfirmationCancelled
     case titleChanged(String)
     case artistChanged(String)
     case memoChanged(String)

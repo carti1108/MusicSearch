@@ -3,13 +3,16 @@ import SharedFeatureSearchInterface
 import SharedSearchDomain
 import SwiftUI
 
-/// ② 곡·앨범 검색(기록 시트 안, 결정 1). 고르면 기록 시트에 값을 채운다.
+/// ② 곡·앨범 검색. 홈 ＋로 아카이브 탭 위에 쌓인다. 고르면 그 작품으로 채운 기록 시트가 뜨고,
+/// 직접 입력은 빈 기록 시트를 띄운다. 저장 뒤에는 이 화면에 남는다.
 public struct SearchScreenView: View {
     let model: ScreenModel<SearchViewState, SearchViewAction>
 
     public var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: "곡·앨범 검색")
+            ScreenHeader(title: "곡·앨범 검색", leading: .back { model.send(.closeTapped) }) {
+                DSButton("직접 입력", kind: .secondary) { model.send(.manualEntryTapped) }
+            }
             DSSearchField(text: Binding(
                 get: { model.state?.query ?? "" },
                 set: { model.send(.queryChanged($0)) }

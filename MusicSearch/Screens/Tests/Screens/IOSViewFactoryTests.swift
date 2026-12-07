@@ -29,22 +29,19 @@ final class IOSViewFactoryTests {
         #expect(screen.model.state?.totalCount == 3)
     }
 
-    @Test func 기록화면에검색이떠있을때_사용자가내려닫으면_검색닫힘동작을보내는지() throws {
+    @Test func 기록화면을만들때_사용자가시트를쓸어내리면_닫기동작을보내는지() throws {
         // given
         let view = factory.makeArchiveEditorView()
-        let screen = try #require(
-            view as? SlotHostedScreen<ArchiveEditorViewState, ArchiveEditorViewAction, ArchiveEditorSlot, ArchiveEditorScreenView>
-        )
+        let screen = try #require(view as? SheetHostedScreen<ArchiveEditorViewState, ArchiveEditorViewAction, ArchiveEditorScreenView>)
         var received: [ArchiveEditorViewAction] = []
         view.onAction = { received.append($0) }
-        let search = TestScreen()
-        view.show(search, in: .search)
+        let presentation = try #require(screen.uiviewController.presentationController)
 
         // when
-        screen.childDismissedByUser(search.uiviewController)
+        screen.presentationControllerDidDismiss(presentation)
 
         // then
-        #expect(received == [.searchDismissedByUser])
+        #expect(received == [.closeTapped])
     }
 
     @Test func 지도화면을만들때_크레이트시트를내려닫으면_크레이트닫힘동작을보내는지() throws {

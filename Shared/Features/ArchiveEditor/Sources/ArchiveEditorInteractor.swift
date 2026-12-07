@@ -1,22 +1,23 @@
 import RIBs
 import SharedArchiveDomain
 import SharedFeatureArchiveEditorInterface
-import SharedFeatureSearchInterface
 import SharedGenreMapDomain
 import SharedSearchDomain
 
 /// 기록 추가·수정(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019).
-final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorViewContract>, SearchListener {
+final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorViewContract> {
     static let newTitle = "새 기록 추가"
     static let editTitle = "기록 수정"
 
-    weak var router: (any ArchiveEditorRouting)?
+    private let start: ArchiveEditorStart
     private let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     private let suggestGenresUseCase: any SuggestGenresUseCase
     private let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
     private let fetchGenreMapUseCase: any FetchGenreMapUseCase
     private weak var listener: (any ArchiveEditorListener)?
     private var viewState: ArchiveEditorViewState
+    /// 시트를 처음 연 상태. 미리 채운 값과 열면서 받은 장르 제안도 여기 들어간다(ARC-020).
+    private var initialDraft: ArchiveItemDraft
     private var genreNames: [String: String] = [:]
     private var genreNodes: [GenreMapNode] = []
 
@@ -26,6 +27,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         dependency: any ArchiveEditorDependency,
         listener: any ArchiveEditorListener
     ) {
+        self.start = start
         saveArchiveItemUseCase = dependency.saveArchiveItemUseCase
         suggestGenresUseCase = dependency.suggestGenresUseCase
         fetchAlbumTracksUseCase = dependency.fetchAlbumTracksUseCase
@@ -33,9 +35,9 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         self.listener = listener
         let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
         let isEditing = draft.editingID != nil
+        initialDraft = draft
         viewState = ArchiveEditorViewState(
             screenTitle: isEditing ? Self.editTitle : Self.newTitle,
-            isSearchAvailable: !isEditing,
             draft: draft,
             genres: draft.genreIDs.map { ArchiveEditorGenre(id: $0, displayName: $0) },
             isSaveEnabled: draft.canSave
@@ -51,23 +53,6 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         presenter.onAction = nil
     }
 
-    // MARK: - SearchListener
-
-    func didSelectTrack(_ track: CatalogTrack) {
-        router?.routeAwayFromSearch()
-        editDraft { $0.fill(from: track) }
-        update { $0.albumTrackTitles = [] }
-        suggestGenres(title: track.title, artist: track.artist)
-    }
-
-    func didSelectAlbum(_ album: CatalogAlbum) {
-        router?.routeAwayFromSearch()
-        editDraft { $0.fill(from: album) }
-        update { $0.albumTrackTitles = [] }
-        suggestGenres(title: album.title, artist: album.artist)
-        loadTracks(of: album)
-    }
-
     // MARK: - 화면 동작
 
     private func handle(_ action: ArchiveEditorViewAction) {
@@ -75,9 +60,10 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .appeared:
             presenter.render(viewState)
             loadGenreMap()
-        case .closeTapped: listener?.didCloseArchiveEditor()
-        case .searchTapped: if viewState.isSearchAvailable { router?.routeToSearch() }
-        case .searchDismissedByUser: router?.routeAwayFromSearch()
+            loadFromSearch()
+        case .closeTapped: close()
+        case .discardConfirmed: listener?.didCloseArchiveEditor()
+        case .dismissConfirmationCancelled: update { $0.dismissConfirmation = nil }
         case .titleChanged(let text): editDraft { $0.title = text }
         case .artistChanged(let text): editDraft { $0.artist = text }
         case .memoChanged(let text): editDraft { $0.memo = text }
@@ -93,6 +79,18 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .saveTapped: save()
         case .alertConfirmed: update { $0.alert = nil }
         }
+    }
+
+    // MARK: - 닫기(ARC-020)
+
+    /// 저장 중에는 닫지 않는다. 바뀐 내용이 없으면 바로 닫고, 있으면 확인 창을 띄운다.
+    private func close() {
+        guard !viewState.isSaving else { return }
+        guard viewState.hasUnsavedChanges else {
+            listener?.didCloseArchiveEditor()
+            return
+        }
+        update { $0.dismissConfirmation = ArchiveEditorDismissConfirmation(canSave: $0.isSaveEnabled) }
     }
 
     // MARK: - 장르
@@ -130,12 +128,31 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         }
     }
 
+    /// 검색에서 고른 작품으로 열었으면 세부장르를 제안받고, 앨범이면 수록곡을 불러온다.
+    private func loadFromSearch() {
+        switch start {
+        case .searchedTrack(let track):
+            suggestGenres(title: track.title, artist: track.artist)
+        case .searchedAlbum(let album):
+            suggestGenres(title: album.title, artist: album.artist)
+            loadTracks(of: album)
+        case .new, .edit, .prefilled:
+            break
+        }
+    }
+
     /// 서버 제안을 칩에 더한다(ARC-015). 실패하면 사용자가 직접 고르게 둔다.
+    /// 사용자가 아직 고치지 않았으면 제안까지 처음 상태로 본다(ARC-020: 바로 닫아도 확인을 묻지 않는다).
     private func suggestGenres(title: String, artist: String) {
         _ = try? task { [weak self] in
             guard let self, let suggestions = try? await suggestGenresUseCase.execute(title: title, artist: artist) else { return }
             for suggestion in suggestions { genreNames[suggestion.id] = suggestion.displayName }
+            let isUntouched = !viewState.hasUnsavedChanges
             addGenres(suggestions.map(\.id))
+            if isUntouched {
+                initialDraft = viewState.draft
+                update { $0.hasUnsavedChanges = false }
+            }
         }
     }
 
@@ -161,6 +178,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     // MARK: - 저장
 
     private func save() {
+        update { $0.dismissConfirmation = nil }
         guard viewState.isSaveEnabled, !viewState.isSaving else { return }
         if let error = viewState.draft.validate() {
             update { $0.alert = Self.alert(for: error) }
@@ -195,6 +213,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         update { state in
             change(&state.draft)
             state.isSaveEnabled = state.draft.canSave
+            state.hasUnsavedChanges = state.draft != initialDraft
             state.genres = state.draft.genreIDs.map { [genreNames] id in
                 ArchiveEditorGenre(id: id, displayName: genreNames[id] ?? id)
             }

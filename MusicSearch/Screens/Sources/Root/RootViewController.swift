@@ -43,7 +43,8 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         case .stack:
             archiveNavigation.pushViewController(controller, animated: animated)
         case .modal:
-            controller.isModalInPresentation = true
+            // HIG Sheets: 손잡이로 시트임을 보이고 쓸어내려 닫게 둔다. 닫기를 막을지는 각 화면이 정한다(ARC-020).
+            controller.sheetPresentationController?.prefersGrabberVisible = true
             modalControllers.append(controller)
             modalPresenter.present(controller, from: topPresenter)
         }

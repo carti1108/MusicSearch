@@ -80,7 +80,7 @@ final class RootViewControllerTests {
         #expect(root.archiveNavigation.viewControllers == [archive.uiviewController])
     }
 
-    @Test func 탭이있을때_모달자리에보이면_탭컨트롤러위에띄우는지() {
+    @Test func 탭이있을때_모달자리에보이면_손잡이가있는시트로탭컨트롤러위에띄우는지() {
         // given
         let editor = TestScreen()
         root.show(TestScreen(), in: .tab(.archive))
@@ -91,7 +91,8 @@ final class RootViewControllerTests {
         // then
         #expect(presenter.presented.map(\.controller) == [editor.uiviewController])
         #expect(presenter.presented.first?.presenter === root)
-        #expect(editor.uiviewController.isModalInPresentation)
+        #expect(editor.uiviewController.sheetPresentationController?.prefersGrabberVisible == true)
+        #expect(editor.uiviewController.isModalInPresentation == false)
     }
 
     @Test func 모달이떠있을때_숨기면_그화면을닫는지() {

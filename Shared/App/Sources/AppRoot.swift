@@ -4,6 +4,7 @@ import SharedFeatureArchiveEditor
 import SharedFeatureArchiveFolder
 import SharedFeatureArchiveFolderDetail
 import SharedFeatureGenreMap
+import SharedFeatureSearch
 
 // 조립 모듈(ADR-0016, ADR-0019). 피처 Impl을 아는 곳은 여기 하나다.
 
@@ -22,7 +23,8 @@ public final class AppRoot<Factory: AppViewFactory> {
                 genreMap: GenreMapBuilder(dependency: component, viewFactory: viewFactory),
                 folders: ArchiveFolderBuilder(dependency: component, viewFactory: viewFactory),
                 folderDetail: ArchiveFolderDetailBuilder(dependency: component, viewFactory: viewFactory),
-                editor: ArchiveEditorBuilder(dependency: component, viewFactory: viewFactory)
+                editor: ArchiveEditorBuilder(dependency: component, viewFactory: viewFactory),
+                search: SearchBuilder(dependency: component, viewFactory: viewFactory)
             )
         )
     }

@@ -54,6 +54,7 @@ flowchart TD
 | **ARC-016** | 전역 원터치 보관 제스처 | 카드 더블탭(0.35s), 리스트 좌측 스와이프 즉시 보관, 3대 제스처 공존 | 🔖 팝업 및 순차 넛지 노출 | [상세보기](./ARC-016-no-collision-one-touch-bookmark.md) |
 | **ARC-017** | 자유 커스텀 태그 시스템 | 13종 제한 폐지, 무제한 `#` 해시태그, 가로 태그 바, 스마트 폴더 연계 | 태그별 필터 및 스포티파이 Export | [상세보기](./ARC-017-custom-tagging-system.md) |
 | **ARC-018** | 클라이언트-서버 동기화 | Local-First 즉시성, LWW 충돌 해결, Soft Delete(30일 톰스톤), 일괄 업로드 | 상태바 동기화 인디케이터 | [상세보기](./ARC-018-archive-client-server-sync.md) |
+| **ARC-020** | 기록 시트 닫기 확인 | 처음 연 상태에서 바뀐 내용이 있으면 ✕·쓸어내리기 때 확인 창, 없으면 바로 닫기 | '작성 중인 내용이 저장되지 않았어요.' 저장·변경 내용 버리기·계속 편집 | [상세보기](./ARC-020-editor-dismiss-confirmation.md) |
 
 ---
 

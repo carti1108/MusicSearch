@@ -4,6 +4,8 @@
 
 화면마다 보이는 상태, 사용자 동작, 그 동작이 닿는 `Shared` 코드를 적는다. 상태는 `…ViewState`, 동작은 `…ViewAction`(`Shared/Features/<화면>/Interface/Sources/`)이다. 플랫폼 뷰(iOS·Android)는 이 표를 보고 그린다. 규칙과 문구의 근거는 `Docs/policies/`이며 정책 번호를 함께 적는다.
 
+화면 하나만 mock 데이터로 띄워 보려면 iOS Example 앱을 쓴다: `SharedFeatureArchiveEditorExample`, `SharedFeatureSearchExample` 스킴(`MusicSearch/Screens/Examples/`). 네트워크 없이 Shared Testing 대역으로 돈다.
+
 ## 탭과 화면 이동
 
 탭은 **아카이브 · 지도** 2개다(결정 1). 곡·앨범 검색과 설정은 탭이 아니다.
@@ -18,8 +20,8 @@ flowchart LR
         M["③ 2D 지도"] -->|"내 영역 탭"| MS["④ 내 영역 시트"]
         M -->|"미개척 탭"| US["⑤ 미개척 시트"] -->|크레이트 열기| C["⑥ 크레이트 시트"]
     end
-    A -->|"＋"| E["②-1 기록 시트 (모달)"]
-    E -->|"곡·앨범 검색"| Q["② 검색 (기록 시트 안)"]
+    A -->|"＋"| Q["② 곡·앨범 검색 (쌓기)"]
+    Q -->|"곡·앨범 선택 / 직접 입력"| E["②-1 기록 시트 (모달)"]
     D -->|항목| E
     A -->|항목| E
     MS -->|아카이브에서 보기| A
@@ -30,8 +32,8 @@ flowchart LR
 |---|---|
 | `.tab(.archive)` | ① 아카이브 홈 |
 | `.tab(.genreMap)` | ③ 2D 지도 (④·⑤·⑥은 지도 화면 안의 시트) |
-| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세 |
-| `.modal` | ②-1 기록 시트 (② 검색은 기록 시트의 자식) |
+| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세, ② 곡·앨범 검색 |
+| `.modal` | ②-1 기록 시트 |
 
 ## ① 아카이브 홈 — `Archive`
 
@@ -45,7 +47,7 @@ flowchart LR
 | 동작 | `ArchiveViewAction` | 결과 |
 |---|---|---|
 | 화면 진입 | `.appeared` | 목록·대시보드 로드 |
-| ＋ | `.addTapped` | ②-1 새 기록 시트 |
+| ＋ | `.addTapped` | ② 곡·앨범 검색 (아카이브 탭 위에 쌓기) |
 | ⌕ | `.searchTapped` | 보관함 내 검색 (ARC-010) — **미구현** |
 | ▦ | `.foldersTapped` | ①-2 스마트 폴더 |
 | ⚙ | 없음 | 설정 — **미구현** |
@@ -84,15 +86,21 @@ flowchart LR
 | 알럿 확인 / 취소 | `.alertConfirmed` / `.alertCancelled` | 로그인 후 내보내기, 또는 닫기 |
 | 닫기 | `.closeTapped` | 내보내기 중이면 취소 후 닫기 |
 
-## ② 곡·앨범 검색 — `Search` (기록 시트의 자식)
+## ② 곡·앨범 검색 — `Search` (아카이브 탭 위에 쌓기)
 
-탭이 아니다. ②-1 기록 시트의 "곡·앨범 검색" 버튼으로 연다 (결정 1).
+탭이 아니다 (결정 1). 홈 ＋로 아카이브 탭 위에 쌓는다. 곡·앨범을 고르면 그 작품으로 채운 ②-1 기록 시트가, "직접 입력"을 누르면 빈 기록 시트가 뜬다. 기록 시트를 저장하거나 닫으면 이 화면으로 돌아와 이어서 기록할 수 있다. 시트 안에 검색을 두지 않는 이유는 HIG의 "시트는 한 번에 하나", "모달 안에 하위 계층을 만들지 않는다"이다 (2026-12-07 변경).
 
 | 상태 | 표시 |
 |---|---|
 | `query`, `isLoading` | 검색창, 로딩 (SRH 정책) |
 | `tracks`, `albums` | 곡·앨범 결과 |
 | `notice` | 결과 없음·오류 안내 |
+
+| 동작 | `SearchViewAction` | 결과 |
+|---|---|---|
+| 곡·앨범 고르기 | `.trackTapped(id:)` / `.albumTapped(id:)` | 그 작품으로 채운 ②-1 기록 시트. 세부장르 제안, 앨범이면 수록곡 |
+| 직접 입력 | `.manualEntryTapped` | 빈 ②-1 기록 시트 |
+| 뒤로 | `.closeTapped` | 홈으로 |
 
 | 동작 | `SearchViewAction` | 결과 |
 |---|---|---|
@@ -105,7 +113,6 @@ flowchart LR
 | 상태 | 표시 |
 |---|---|
 | `screenTitle` | 새 기록 / 기록 수정 |
-| `isSearchAvailable` | "곡·앨범 검색" 버튼. 수정이면 숨김 (ARC-004) |
 | `draft` | 제목·아티스트·평점·곡 전개·기준점·날짜·메모 (ARC-002·003) |
 | `genres` | 선택된 세부장르 칩. 서버 제안은 **미리 선택** (결정 3, ARC-015) |
 | `genreQuery`, `genreCandidates` | 세부장르 직접 추가 |
@@ -114,14 +121,14 @@ flowchart LR
 
 | 동작 | `ArchiveEditorViewAction` | 결과 |
 |---|---|---|
-| 진입 | `.appeared` | 수정이면 값 로드, 크레이트에서 왔으면 미리 채움 |
-| 곡·앨범 검색 | `.searchTapped` / `.searchDismissedByUser` | ② 검색 열기·닫기 |
+| 진입 | `.appeared` | 수정이면 값 로드, 검색·크레이트에서 왔으면 미리 채움 |
 | 필드 편집 | `.titleChanged` 외 `…Changed` | 초안 갱신 |
 | 곡 전개 | `.progressionChanged(_:)` | 인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음 (결정 6, ARC-002) |
 | 세부장르 | `.genreQueryChanged` / `.genreAdded` / `.genreRemoved` | 칩 추가·삭제 |
 | 하이라이트 | `.highlightToggled(title:)` | 앨범 수록곡 선택 |
-| 저장 | `.saveTapped` | 저장 후 시트 닫고 홈·폴더·지도 `refresh()` |
-| 닫기 | `.closeTapped` | 시트 닫기 |
+| 저장 | `.saveTapped` | 저장 후 시트 닫고 홈·폴더·지도 `refresh()`. 검색에서 열었으면 검색 화면에 남음 |
+| 닫기 (✕·쓸어내리기) | `.closeTapped` | 바뀐 내용이 없으면 시트 닫기, 있으면 확인 창 (ARC-020) |
+| 확인 창 | `.saveTapped` / `.discardConfirmed` / `.dismissConfirmationCancelled` | 저장 · 변경 내용 버리기 · 계속 편집 (ARC-020) |
 
 ## ③ 2D 지도 — `GenreMap`
 

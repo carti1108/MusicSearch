@@ -29,7 +29,10 @@ public final class IOSViewFactory: AppViewFactory {
     }
 
     public func makeArchiveEditorView() -> any ArchiveEditorViewContract {
-        SlotHostedScreen(childDismissedAction: { (_: ArchiveEditorSlot) in .searchDismissedByUser }) {
+        SheetHostedScreen(
+            dismissAttemptAction: .closeTapped,
+            blocksDismiss: { (state: ArchiveEditorViewState) in state.hasUnsavedChanges || state.isSaving }
+        ) {
             ArchiveEditorScreenView(model: $0)
         }
     }
