@@ -1,0 +1,610 @@
+<title>Taste Atlas 와이어프레임</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 보드(테마 따름) 위에 앱 화면 프레임을 흐름 순서대로 배치, 각 프레임 아래에 근거 정책·결정 필요 메모 */
+:root {
+  --board: #eef1f3; --board-ink: #1b2126; --board-muted: #5d6870; --board-line: #d3d9de; --note-bg: #ffffff; --ask: #9a5b00; --ask-bg: #fff4e0; --done: #1f7a4a; --done-bg: #e3f4ea;
+  /* 앱 화면은 다크 전용 (tokens.json semantic 값) */
+  --app-bg: #000000; --app-surface: #121212; --app-raised: #1C1C1E; --app-overlay: #2C2C2E;
+  --app-line: #2C2C2E; --app-line-strong: #3A3A3C; --app-text: #FFFFFF; --app-sub: #9C9CA1; --app-dim: #48484A;
+  --tint: #7DDEF5; --tint-weak: #7DDEF524; --card-fill: #FFFFFF12; --card-stroke: #FFFFFF24;
+  --f-ui: "IBM Plex Sans KR", system-ui, sans-serif; --f-map: "Space Grotesk", "IBM Plex Sans KR", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --board: #14181b; --board-ink: #e6eaed; --board-muted: #94a0a8; --board-line: #2a3136; --note-bg: #1b2024; --ask: #ffc266; --ask-bg: #3a2a10; --done: #7fd9a6; --done-bg: #12301f; color-scheme: dark } }
+:root[data-theme="dark"] { --board: #14181b; --board-ink: #e6eaed; --board-muted: #94a0a8; --board-line: #2a3136; --note-bg: #1b2024; --ask: #ffc266; --ask-bg: #3a2a10; --done: #7fd9a6; --done-bg: #12301f; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--board); color: var(--board-ink); font-family: var(--f-ui); line-height: 1.55; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px }
+header h1 { font-family: var(--f-map); font-size: clamp(26px, 4vw, 34px); margin: 0; letter-spacing: -0.01em; text-wrap: balance }
+header p { margin: 6px 0 0; color: var(--board-muted); max-width: 68ch }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--board-muted); margin-top: 12px }
+.legend b { color: var(--board-ink); font-weight: 500 }
+.asks { background: var(--done-bg); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px }
+.asks h2 { margin: 0; font-size: 15px; color: var(--done) }
+.asks ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px }
+.flow-title { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--board-muted); margin: 8px 0 -10px; font-family: var(--f-mono) }
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px 24px; align-items: start }
+figure { margin: 0; display: grid; gap: 10px; justify-items: center; min-width: 0 }
+figcaption { width: 100%; max-width: 320px; display: grid; gap: 4px; font-size: 13px }
+figcaption .name { font-weight: 700; font-size: 14px }
+figcaption .name span { font-family: var(--f-mono); color: var(--board-muted); font-weight: 400; margin-right: 6px }
+figcaption .ref { font-family: var(--f-mono); font-size: 12px; color: var(--board-muted) }
+figcaption ul { margin: 0; padding-left: 16px; color: var(--board-muted) }
+figcaption .q { color: var(--ask) }
+figcaption .d { color: var(--done) }
+figcaption .d::before { content: "확정 · "; font-family: var(--f-mono); font-size: 11px }
+
+/* 폰 프레임 */
+.phone { width: 300px; max-width: 100%; height: 620px; background: var(--app-bg); color: var(--app-text); border-radius: 34px; border: 7px solid #1d1f22; position: relative; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; box-shadow: 0 14px 30px -18px #0008 }
+.status { height: 30px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font-size: 11px; font-weight: 500 }
+.nav { padding: 2px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none }
+.nav h3 { margin: 0; font-size: 22px; font-weight: 700 }
+.nav .act { color: var(--tint); font-size: 20px; line-height: 1 }
+.body { flex: 1; overflow: hidden; padding: 0 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0 }
+.tabbar { height: 58px; flex: none; border-top: 1px solid var(--app-line); display: grid; grid-template-columns: repeat(2, 1fr); padding: 6px 4px 10px; background: var(--app-surface) }
+.tab { display: grid; justify-items: center; gap: 2px; font-size: 10px; color: #FFFFFF99 }
+.tab i { font-style: normal; font-size: 16px; line-height: 1.2 }
+.tab.on { color: var(--tint) }
+.chips { display: flex; gap: 6px; flex-wrap: wrap }
+.chip { border: 1px solid var(--card-stroke); background: var(--card-fill); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--app-text); white-space: nowrap }
+.chip.on { background: var(--app-text); color: #000; border-color: var(--app-text) }
+.chip.genre { border-color: #7DDEF566; color: var(--tint); background: var(--tint-weak) }
+.chip.genre.off { border-style: dashed; color: var(--app-sub); background: transparent; border-color: var(--app-line-strong) }
+.card { background: var(--card-fill); border: 1px solid var(--card-stroke); border-radius: 14px; padding: 10px; display: grid; gap: 8px }
+.row { display: flex; gap: 10px; align-items: center; min-width: 0 }
+.art { width: 46px; height: 46px; flex: none; border-radius: 8px; background: repeating-linear-gradient(135deg, #2C2C2E 0 6px, #3A3A3C 6px 12px) }
+.art.sm { width: 36px; height: 36px; border-radius: 6px }
+.art.lg { width: 92px; height: 92px; border-radius: 10px }
+.meta { min-width: 0; display: grid; gap: 1px; flex: 1 }
+.meta b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.meta small { color: var(--app-sub); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.kind { font-family: var(--f-mono); font-size: 10px; color: var(--app-sub); border: 1px solid var(--app-line-strong); border-radius: 4px; padding: 0 4px }
+.star { color: var(--tint) }
+.stars { color: var(--tint); letter-spacing: 1px; font-size: 11px }
+.hl { border-top: 1px solid var(--app-line); padding-top: 6px; display: grid; gap: 4px; font-size: 12px; color: var(--app-sub) }
+.hl div::before { content: "♪ "; color: var(--tint) }
+.memo { font-size: 12px; color: var(--app-sub) }
+.field { display: grid; gap: 5px }
+.field > label { font-size: 11px; color: var(--app-sub) }
+.input { background: var(--app-raised); border-radius: 10px; padding: 8px 10px; color: var(--app-sub); font-size: 12px }
+.toggle { width: 34px; height: 20px; border-radius: 999px; background: var(--tint); position: relative; flex: none }
+.toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #000 }
+.btn { background: var(--app-text); color: #000; border-radius: 12px; padding: 10px; text-align: center; font-weight: 700; font-size: 13px }
+.btn.ghost { background: transparent; color: var(--app-text); border: 1px solid var(--app-line-strong); font-weight: 500 }
+.btn.tint { background: var(--tint) }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--app-raised); border-radius: 9px; padding: 2px; font-size: 12px; text-align: center }
+.seg span { padding: 4px; border-radius: 7px; color: var(--app-sub); cursor: pointer }
+.seg span.on { background: var(--app-overlay); color: var(--app-text) }
+.search { background: var(--app-raised); border-radius: 10px; padding: 7px 10px; color: var(--app-sub); font-size: 12px }
+.sec { font-size: 11px; color: var(--app-sub); letter-spacing: 0.04em; margin-top: 2px }
+.play { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1px solid var(--app-line-strong); display: grid; place-items: center; font-size: 10px; color: var(--app-text) }
+.play.on { background: var(--tint); color: #000; border-color: var(--tint) }
+.plus { font-size: 11px; color: var(--tint); flex: none }
+.albums { display: flex; gap: 8px; overflow: hidden }
+.albums > div { display: grid; gap: 3px; width: 70px; flex: none; font-size: 10px; color: var(--app-sub) }
+.albums .art { width: 70px; height: 70px }
+.progress { height: 2px; background: var(--app-line-strong); border-radius: 2px; position: relative }
+.progress::after { content: ""; position: absolute; inset: 0 62% 0 0; background: var(--tint); border-radius: 2px }
+
+/* 2D 맵 */
+.map { position: relative; flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(circle at 50% 50%, #0d1416 0, #000 70%); border-radius: 12px; touch-action: none; cursor: grab }
+.map.dragging { cursor: grabbing }
+.plane { position: absolute; left: 0; top: 0; width: 760px; height: 760px; transform-origin: 0 0 }
+.plane svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.g { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--f-map); line-height: 1; cursor: pointer; user-select: none; padding: 3px 4px; border-radius: 4px }
+.g.mine { color: var(--tint) }
+.g.mine sup { font-family: var(--f-mono); font-size: 9px; color: var(--app-sub); margin-left: 2px; font-weight: 400 }
+.g.near { color: #FFFFFFCC; font-weight: 500; font-size: 13px; border-bottom: 1px dashed #FFFFFF55; border-radius: 0 }
+.g.far { color: #FFFFFF40; font-size: 11px }
+.g.cat { color: #FFFFFF26; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: default; pointer-events: none }
+.g.sel { outline: 1px solid var(--tint); outline-offset: 2px }
+.map.empty .g.mine, .map.empty .g.near { color: #FFFFFF40; font-size: 11px; font-weight: 400; border: 0 }
+.zoom { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 4px }
+.zoom button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--app-line-strong); background: #1C1C1Ecc; color: var(--app-text); font-size: 15px; cursor: pointer }
+.zoom button:focus-visible, .seg span:focus-visible, .g:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px }
+.maplegend { position: absolute; left: 8px; bottom: 8px; font-size: 10px; color: var(--app-sub); display: grid; gap: 2px; background: #000a; padding: 5px 7px; border-radius: 8px; pointer-events: none }
+.maplegend span::before { content: "■ "; }
+.maplegend .a::before { color: var(--tint) } .maplegend .b::before { color: #FFFFFFCC } .maplegend .c::before { color: #FFFFFF40 }
+.coach { position: absolute; left: 10px; right: 10px; top: 10px; background: #1C1C1Ef0; border: 1px solid var(--app-line-strong); border-radius: 12px; padding: 10px; font-size: 12px; display: grid; gap: 6px }
+
+/* 하단 시트 */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--app-raised); border-radius: 18px 18px 0 0; padding: 8px 14px 18px; display: grid; gap: 10px; box-shadow: 0 -10px 30px #000a; z-index: 3 }
+.sheet::before { content: ""; width: 36px; height: 4px; border-radius: 2px; background: var(--app-line-strong); justify-self: center }
+.sheet h4 { margin: 0; font-family: var(--f-map); font-size: 20px; display: flex; align-items: baseline; gap: 8px }
+.sheet h4 small { font-family: var(--f-ui); font-size: 11px; color: var(--app-sub); font-weight: 400 }
+.scrim { position: absolute; inset: 0; background: #0008; z-index: 2 }
+.why { font-size: 12px; color: var(--app-sub); display: grid; gap: 4px }
+.why b { color: var(--app-text); font-weight: 500 }
+.badge { font-family: var(--f-mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; background: var(--tint-weak); color: var(--tint) }
+.badge.gray { background: #FFFFFF14; color: var(--app-sub) }
+.close { margin-left: auto; color: var(--app-sub); font-size: 16px; cursor: pointer; background: none; border: 0 }
+@media (prefers-reduced-motion: no-preference) { .plane.anim { transition: transform .25s ease } }
+
+/* 재사용 표시 */
+.marks { display: flex; flex-wrap: wrap; gap: 4px }
+.mk { font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor }
+.mk.reuse { color: #2f8f5b } .mk.add { color: #1d86a3 } .mk.new { color: var(--board-muted) } .mk.rewrite { color: var(--ask) }
+:root:not([data-theme="light"]) .mk.reuse { color: #2f8f5b }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mk.reuse { color: #6fd39b } :root:not([data-theme="light"]) .mk.add { color: #7DDEF5 } }
+:root[data-theme="dark"] .mk.reuse { color: #6fd39b } :root[data-theme="dark"] .mk.add { color: #7DDEF5 }
+.phone .new-el { outline: 1px dashed #7DDEF5aa; outline-offset: 2px; border-radius: 10px }
+.dash { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.dash > div { background: var(--card-fill); border: 1px solid var(--card-stroke); border-radius: 12px; padding: 8px 10px; font-size: 11px; color: var(--app-sub); display: grid; gap: 2px }
+.dash b { color: var(--app-text); font-size: 15px }
+.sechead { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px }
+.sechead span { color: var(--app-sub); font-weight: 400; font-size: 14px }
+.icons { display: flex; gap: 12px; color: var(--app-text); font-size: 16px }
+.fab { position: absolute; right: 16px; bottom: 70px; width: 44px; height: 44px; border-radius: 50%; background: var(--app-text); color: #000; display: grid; place-items: center; font-size: 22px; box-shadow: 0 6px 16px #0009; z-index: 1 }
+.swipe { display: flex; border-radius: 12px; overflow: hidden }
+.swipe > .row { flex: 1; padding: 6px 0 }
+.swipe .del { background: #FF453A; color: #fff; font-size: 11px; display: grid; place-items: center; width: 58px; flex: none }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.tile { background: var(--card-fill); border: 1px solid var(--card-stroke); border-radius: 12px; padding: 10px; display: grid; gap: 4px; font-size: 12px }
+.tile b { font-size: 13px } .tile small { color: var(--app-sub); font-size: 11px }
+.tabs { display: flex; gap: 14px; font-size: 13px; color: var(--app-sub); border-bottom: 1px solid var(--app-line); padding-bottom: 6px; overflow: hidden; white-space: nowrap }
+.tabs .on { color: var(--app-text); font-weight: 700; box-shadow: 0 7px 0 -5px var(--tint) }
+.crumb { font-size: 11px; color: var(--app-sub) }
+.bar { height: 6px; border-radius: 3px; background: var(--app-line-strong); overflow: hidden }
+.bar i { display: block; height: 100%; width: 64%; background: #1DB954 }
+.spotify { background: #1DB954; color: #000 }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Taste Atlas 1차 화면 와이어프레임 v3</h1>
+  <p>아카이브 중심 피벗(ADR-0014) 이후 iOS 1차 앱(Phase 3)의 화면 구성과 흐름 초안입니다. 색·간격은 디자인 토큰의 다크 팔레트를 썼고, 시각 폴리싱은 Phase 4 범위입니다. 곡·앨범·장르 이름은 예시 데이터입니다. v3는 열린 결정 7건을 닫은 확정본이고(#42, 2026-12-07), 화면별 상태와 동작은 <code>Docs/design-system/screens.md</code>에 있습니다.</p>
+  <div class="legend"><span><b>③ 2D 맵</b>은 드래그로 이동, 휠·＋/− 로 확대, 장르 이름을 누르면 시트가 열립니다</span><span><b>정책 번호</b>는 각 화면 아래에 적었습니다</span><span>화면 안 <b>점선 테두리</b>는 기존 화면에 새로 더한 요소</span></div>
+  <div class="legend marks"><span class="mk reuse">기존 뷰 재사용</span><span class="mk add">ARC-019 요소 추가</span><span class="mk rewrite">로직 재작성 (TCA → Interactor)</span><span class="mk new">신규 화면</span></div>
+</header>
+
+<section class="asks" aria-labelledby="asks-h">
+  <h2 id="asks-h">확정한 결정 (2026-12-07)</h2>
+  <ol>
+    <li>탭 구성: <b>아카이브 · 지도 2개</b>. 곡·앨범 검색은 탭이 아니라 기록 시트 안에서 연다. 설정은 아카이브 상단 ⚙ 아이콘</li>
+    <li>지도 글자 크기: 내 영역을 <b>기록 1건 / 2~4건 / 5건 이상</b> 세 단계로 키우고, 기준점이 있으면 굵게 (MAP-001)</li>
+    <li>기록 시트의 서버 제안 세부장르는 <b>미리 선택</b>된 칩으로 넣고 사용자가 지운다 (ARC-015)</li>
+    <li>크레이트는 <b>시트</b>로 연다. 지도 맥락을 유지한다 (MAP-002)</li>
+    <li>홈 칩 줄은 <b>세부장르만</b>. 자유 태그는 필터 시트와 내 태그 폴더에서 다룬다 (ARC-009, ARC-017)</li>
+    <li>곡 전개 평가는 <b>유지</b>: 인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음 (ARC-002, ARC-009)</li>
+    <li>장르별 스마트 폴더는 <b>세부장르 기준</b>, 폴더 이름은 세부장르 표시 이름 (ARC-006)</li>
+  </ol>
+</section>
+
+<div class="flow-title">흐름 A · 곡을 심고 지도에 좌표 찍기</div>
+<div class="screens">
+
+<figure>
+  <div class="phone" aria-label="아카이브 홈 화면">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>아카이브</h3><span class="icons" aria-hidden="true"><span>⌕</span><span>▦</span><span>⚙</span></span></div>
+    <div class="body">
+      <div class="dash"><div>총 기록<b>42곡 · 9앨범</b></div><div>가장 즐겨듣는 장르<b>dream pop</b></div></div>
+      <div class="sechead">최근 기록한 음악 <span aria-hidden="true">⚲</span></div>
+      <div class="chips new-el"><span class="chip on">전체</span><span class="chip">앨범</span><span class="chip">곡</span><span class="chip">★ 기준점</span></div>
+      <div class="chips"><span class="chip genre">dream pop</span><span class="chip genre off">shoegaze</span><span class="chip genre off">slowcore</span><span class="chip genre off">indie rock</span></div>
+      <div class="card new-el">
+        <div class="row"><div class="art"></div><div class="meta"><b>Heaven or Las Vegas</b><small>Cocteau Twins · 1990</small><span class="stars">★★★★★</span></div><span class="kind">ALBUM</span></div>
+        <div class="chips"><span class="chip genre">★ dream pop</span><span class="chip genre">ethereal wave</span></div>
+        <div class="hl"><div>Cherry-coloured Funk</div><div>Iceblink Luck</div></div>
+      </div>
+      <div class="swipe"><div class="row"><div class="art sm"></div><div class="meta"><b>Alison <span class="star">★</span></b><small>Slowdive · shoegaze</small></div><span class="kind">TRACK</span></div><div class="del">삭제</div></div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Sunflower</b><small>Low · slowcore</small></div><span class="kind">TRACK</span></div>
+    </div>
+    <div class="fab" aria-hidden="true">＋</div>
+    <div class="tabbar"><div class="tab on"><i>▤</i>아카이브</div><div class="tab"><i>◎</i>지도</div></div>
+  </div>
+  <figcaption>
+    <div class="name"><span>①</span>아카이브 홈</div>
+    <div class="marks"><span class="mk reuse">Header · DashboardCards · TrackRow</span><span class="mk add">종류 필터 · 앨범 카드 · ★</span><span class="mk rewrite">ArchiveFeature</span></div>
+    <div class="ref">ARC-008 · ARC-009 · ARC-005 · ARC-019 · ARC-015</div>
+    <ul><li>기존 배치 유지: 상단 검색·폴더 아이콘, 대시보드 카드 2개, "최근 기록한 음악" + 필터 아이콘, 장르 칩 줄, 청취일 최신순 목록, 스와이프 삭제, ＋ 플로팅 버튼</li><li>추가: 전체 / 앨범 / 곡 / ★ 기준점 필터, 앨범 카드(세부장르 칩·하이라이트 트랙), 기준점 ★</li><li>대시보드 1번 문구에 앨범 수를 더할지는 ARC-008 수정 사항</li><li>칩 줄의 세부장르를 누르면 그 장르로 거른다(ARC-009). 앨범 카드 안의 세부장르 칩은 ③ 지도의 해당 좌표로 이동(ARC-019)</li><li>⌕는 보관함 내 검색(ARC-010 300ms), ⚙는 설정(SET-001·002)</li></ul>
+    <div class="d">결정 5: 칩 줄은 세부장르만, 자유 태그는 섞지 않음</div>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="아카이브 필터 시트">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>아카이브</h3></div>
+    <div class="body" style="opacity:.35"><div class="dash"><div>총 기록<b>42곡</b></div><div>장르<b>dream pop</b></div></div></div>
+    <div class="scrim"></div>
+    <div class="sheet" style="height:300px;align-content:start">
+      <h4 style="font-family:var(--f-ui);font-size:16px">필터 <small>장르는 모두 포함(AND)</small><button class="close" aria-label="완료">완료</button></h4>
+      <div class="field new-el"><label>종류</label><div class="chips"><span class="chip on">전체</span><span class="chip">앨범</span><span class="chip">곡</span><span class="chip">★ 기준점</span></div></div>
+      <div class="field"><label>세부장르</label><div class="chips"><span class="chip genre">dream pop</span><span class="chip genre">shoegaze</span><span class="chip genre off">slowcore</span><span class="chip genre off">post-rock</span></div></div>
+      <div class="field"><label>곡 전개 평가</label>
+        <div class="row" style="justify-content:space-between"><span>인트로가 좋음</span><div class="toggle" role="img" aria-label="켜짐"></div></div>
+        <div class="row" style="justify-content:space-between;color:var(--app-sub)"><span>중반까지 좋음</span><span class="kind">OFF</span></div>
+        <div class="row" style="justify-content:space-between;color:var(--app-sub)"><span>끝까지 좋음</span><span class="kind">OFF</span></div>
+      </div>
+      <div class="memo">필터 초기화</div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>①-1</span>필터 시트</div>
+    <div class="marks"><span class="mk reuse">ArchiveFilterSheetView 레이아웃</span><span class="mk add">종류</span><span class="mk rewrite">바인딩</span></div>
+    <div class="ref">ARC-009</div>
+    <ul><li>300pt 고정 바텀시트, 장르 다중 선택은 교집합</li><li>장르 목록은 세부장르 ID 기준으로 바뀜(ARC-015 개정)</li></ul>
+    <div class="d">결정 6: 곡 전개 평가 유지(인트로 / 중반까지 / 끝까지 좋음)</div>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="스마트 폴더 화면">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3 style="font-size:18px"><span style="color:var(--app-sub);font-size:14px">‹ </span>폴더</h3></div>
+    <div class="body">
+      <div class="tabs"><span class="on">발매연도</span><span>청취연도</span><span>장르별</span><span>별점별</span><span>내 태그</span></div>
+      <div class="tiles">
+        <div class="tile"><b>2024년 발매</b><small>12곡</small></div>
+        <div class="tile"><b>1993년 발매</b><small>4곡 · 1앨범</small></div>
+        <div class="tile"><b>1990년 발매</b><small>3곡 · 1앨범</small></div>
+        <div class="tile"><b>2001년 발매</b><small>2곡</small></div>
+      </div>
+      <div class="sec">1993년 발매 › 월 › 주차</div>
+      <div class="crumb">1993 › 05월 › 3주차</div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Souvlaki</b><small>Slowdive</small></div><span class="kind">ALBUM</span></div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Alison</b><small>Slowdive</small></div><span class="kind">TRACK</span></div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>①-2</span>스마트 폴더</div>
+    <div class="marks"><span class="mk reuse">FolderTileView · 폴더 분류 로직</span><span class="mk add">앨범 수 표시</span><span class="mk rewrite">ArchiveFolderFeature</span></div>
+    <div class="ref">ARC-006 · ARC-007 · ARC-017-D</div>
+    <ul><li>홈 상단 ▦ 아이콘으로 진입</li><li>연도 폴더는 연도 → 월 → 주차 3단계, 장르·별점은 바로 목록</li><li>내 태그 탭은 자유 태그별 폴더</li><li>장르별 탭은 세부장르 기준, 타일 이름은 세부장르 표시 이름(예: Dream Pop)</li></ul>
+    <div class="d">결정 7: 장르별 폴더는 세부장르 기준</div>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="폴더 상세와 Spotify 내보내기">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3 style="font-size:18px"><span style="color:var(--app-sub);font-size:14px">‹ </span>2024년 발매</h3></div>
+    <div class="body">
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Bloom</b><small>Beach House</small></div><span class="kind">ALBUM</span></div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Space Song</b><small>Beach House</small></div><span class="kind">TRACK</span></div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Myth</b><small>Beach House</small></div><span class="kind">TRACK</span></div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Sugar for the Pill</b><small>Slowdive</small></div><span class="kind">TRACK</span></div>
+      <div class="card" style="margin-top:auto">
+        <div class="row" style="justify-content:space-between"><b>내보내는 중 · 8 / 12곡</b><span class="memo">취소</span></div>
+        <div class="bar"><i></i></div>
+        <div class="memo">MusicSearch Archive - 2024년 발매</div>
+      </div>
+      <div class="btn spotify">Spotify 플레이리스트로 내보내기</div>
+      <div style="height:8px"></div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>①-3</span>폴더 상세 · 내보내기</div>
+    <div class="marks"><span class="mk reuse">ExportPlaylistUseCase · TrackRow</span><span class="mk rewrite">ArchiveFolderDetailFeature</span></div>
+    <div class="ref">ARC-011 · ARC-012 · ARC-013</div>
+    <ul><li>플레이리스트 이름 "MusicSearch Archive - {폴더명}", 100곡 단위 전송</li><li>진행률과 취소, 완료 후 실패 곡 안내</li><li>앨범 항목을 내보낼 때 하이라이트 트랙만 넣을지 앨범 전체를 넣을지는 아직 정책이 없음</li></ul>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="곡 검색 화면">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3 style="font-size:18px">곡·앨범 검색</h3><button class="close" aria-label="닫기">✕</button></div>
+    <div class="body">
+      <div class="search" style="color:var(--app-text)">souvlaki</div>
+      <div class="chips"><span class="chip on">앨범</span><span class="chip">곡</span></div>
+      <div class="row"><div class="art"></div><div class="meta"><b>Souvlaki</b><small>Slowdive · 1993 · 앨범</small></div><span class="plus">선택</span></div>
+      <div class="row"><div class="art"></div><div class="meta"><b>Souvlaki (Deluxe)</b><small>Slowdive · 2005 · 앨범</small></div><span class="plus">선택</span></div>
+      <div class="sec">곡</div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>Souvlaki Space Station</b><small>Slowdive · Souvlaki</small></div><span class="plus">선택</span></div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>Alison</b><small>Slowdive · Souvlaki</small></div><span class="plus">보관됨</span></div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>When the Sun Hits</b><small>Slowdive · Souvlaki</small></div><span class="plus">선택</span></div>
+    </div>
+    <div class="tabbar"><div class="tab"><i>▤</i>아카이브</div><div class="tab"><i>◎</i>지도</div></div>
+  </div>
+  <figcaption>
+    <div class="name"><span>②</span>곡·앨범 검색 (기록 시트 안)</div>
+    <div class="marks"><span class="mk reuse">ArchiveTrackSearch · AudioPreviewService</span><span class="mk add">앨범 결과</span></div>
+    <div class="ref">ARC-019 Cold Start · COM-009</div>
+    <ul><li>홈 ＋ → ②-1 기록 시트 → "곡·앨범 검색"으로 연다. 탭에는 없음</li><li>고르면 검색을 닫고 ②-1 시트에 값을 채움. 자동 추천은 띄우지 않음</li><li>▶ 1탭으로 30초 미리듣기, 롱프레스(Peek &amp; Play)도 유지</li></ul>
+    <div class="d">결정 1: 탭은 아카이브 · 지도 2개, 검색은 기록 시트 안</div>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="기록 시트">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3 style="font-size:16px;color:var(--app-sub)">아카이브</h3></div>
+    <div class="body" style="opacity:.35"><div class="dash"><div>총 기록<b>42곡</b></div><div>장르<b>dream pop</b></div></div></div>
+    <div class="scrim"></div>
+    <div class="sheet" style="top:70px;align-content:start;overflow:hidden">
+      <div class="row"><div class="art"></div><div class="meta"><b>Souvlaki</b><small>Slowdive · 1993 · 앨범</small></div><button class="close" aria-label="닫기">✕</button></div>
+      <div class="btn ghost" style="padding:6px">⌕ 곡·앨범 검색</div>
+      <div class="field"><label>세부장르 · 서버 제안은 미리 선택됨</label><div class="chips"><span class="chip genre">shoegaze</span><span class="chip genre">dream pop</span><span class="chip genre off">＋ 직접 추가</span></div></div>
+      <div class="field"><label>별점</label><span class="stars" style="font-size:16px">★★★★☆</span></div>
+      <div class="field"><label>하이라이트 트랙</label><div class="chips"><span class="chip on">Alison</span><span class="chip">Machine Gun</span><span class="chip on">When the Sun Hits</span><span class="chip">40 Days</span></div></div>
+      <div class="field"><label>메모</label><div class="input">듣는 내내 물속에 있는 느낌</div></div>
+      <div class="row" style="justify-content:space-between"><div class="meta"><b>★ 기준점으로 지정</b><small>shoegaze의 대표작으로 지도에 표시</small></div><div class="toggle" role="img" aria-label="켜짐"></div></div>
+      <div class="field"><label>들은 날</label><div class="input">2026-12-04</div></div>
+      <div class="btn">아카이브에 저장</div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>②-1</span>기록 시트</div>
+    <div class="marks"><span class="mk reuse">AddArchiveView 폼 레이아웃</span><span class="mk add">장르 제안 · 하이라이트 · 기준점</span><span class="mk rewrite">AddArchiveFeature</span></div>
+    <div class="ref">ARC-015 · ARC-019 · POST /api/v1/genres/suggest</div>
+    <ul><li>검색에서 곡·앨범을 고르면 장르 제안 API 호출. 제안은 선택된 칩으로 들어가고 ✕로 지움. 0건이면 직접 추가만 보임</li><li>수정으로 열면 검색 버튼 없음(ARC-004)</li><li>앨범이면 수록곡 칩에서 하이라이트 선택, 곡이면 이 영역 없음</li><li>기준점은 기본 꺼짐</li></ul>
+    <div class="d">결정 3: 제안 세부장르는 미리 선택</div>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="2D 장르 지도, 조작 가능">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>지도</h3><span class="act" aria-hidden="true">⌕</span></div>
+    <div class="body">
+      <div class="seg" role="tablist" aria-label="보기 범위"><span role="tab" tabindex="0" class="on" data-filter="all">전체 맵</span><span role="tab" tabindex="0" data-filter="near">내 주변만</span></div>
+      <div class="map" id="live-map">
+        <div class="zoom"><button type="button" data-z="1.25" aria-label="확대">＋</button><button type="button" data-z="0.8" aria-label="축소">−</button></div>
+        <div class="maplegend"><span class="a">내 영역 (1 / 2~4 / 5건+ 크기)</span><span class="b">인접 미개척</span><span class="c">원거리</span></div>
+      </div>
+    </div>
+    <div class="tabbar"><div class="tab"><i>▤</i>아카이브</div><div class="tab on"><i>◎</i>지도</div></div>
+  </div>
+  <figcaption>
+    <div class="name"><span>③</span>2D 장르 지도 <span style="font-family:var(--f-ui);color:var(--tint)">· 조작해 보세요</span></div>
+    <div class="ref">MAP-001 · GET /api/v1/genres/map</div>
+    <ul><li>평면 타이포그래피. 점·행성 같은 그래픽 없이 장르 이름만 배치</li><li>내 영역은 틴트색, 기록 1건 / 2~4건 / 5건 이상 세 단계 크기, 숫자는 기록 건수, ★와 굵은 글자는 기준점 있음</li><li>인접 미개척은 점선 밑줄, 원거리는 흐리게</li><li>옅은 큰 글자는 대분류 영역 표시</li><li>내 주변만: 원거리 숨김</li></ul>
+    <div class="d">결정 2: 기록 건수 세 단계로 글자 크기, 기준점은 굵게</div>
+  </figcaption>
+</figure>
+
+</div>
+
+<div class="flow-title">흐름 B · 지도에서 새 장르 넓히기</div>
+<div class="screens">
+
+<figure>
+  <div class="phone" aria-label="내 영역 세부장르 시트">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>지도</h3></div>
+    <div class="body"><div class="map" data-static="shoegaze"></div></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <h4>shoegaze <small>indie · 기록 5건</small><button class="close" aria-label="닫기">✕</button></h4>
+      <div class="sec">★ 기준점</div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Souvlaki</b><small>Slowdive · 앨범</small></div></div>
+      <div class="row"><div class="art sm"></div><div class="meta"><b>Loveless</b><small>My Bloody Valentine · 앨범</small></div></div>
+      <div class="sec">최근 메모</div>
+      <div class="memo">"듣는 내내 물속에 있는 느낌" · 12월 4일</div>
+      <div class="btn ghost">아카이브에서 5건 보기</div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>④</span>내 영역 시트</div>
+    <div class="ref">MAP-001 §3</div>
+    <ul><li>기준점, 최근 메모, 기록 건수</li><li>버튼은 ① 아카이브를 이 장르로 필터해서 엶</li></ul>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="인접 미개척 세부장르 시트">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>지도</h3></div>
+    <div class="body"><div class="map" data-static="noise pop"></div></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <h4>noise pop <small>indie</small><span class="badge gray">미개척</span><button class="close" aria-label="닫기">✕</button></h4>
+      <div class="why">
+        <div>왜 가까운가요?</div>
+        <div><b>shoegaze</b>의 상위 장르 <span class="badge">계보</span></div>
+        <div>내 영역 <b>shoegaze</b> (5건)와 연결</div>
+      </div>
+      <div class="btn tint">크레이트 열기 · 20곡 청음</div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>⑤</span>미개척 시트</div>
+    <div class="ref">MAP-001 §3 · MAP-002</div>
+    <ul><li>인접 근거: 공유 계보(parentIds) 또는 연결된 내 장르(neighborIds)</li><li>원거리 장르도 같은 시트, 근거 줄만 없음</li></ul>
+    <div class="d">결정 4: 크레이트는 시트로 연다</div>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="세부장르 크레이트 화면">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>지도</h3></div>
+    <div class="body"><div class="map" data-static="noise pop"></div></div>
+    <div class="scrim"></div>
+    <div class="sheet" style="top:56px;align-content:start;overflow:hidden">
+      <h4>noise pop <small>크레이트</small><button class="close" aria-label="닫기">✕</button></h4>
+      <div class="sec">대표 앨범</div>
+      <div class="albums"><div><div class="art"></div>Psychocandy</div><div><div class="art"></div>King of the Beach</div><div><div class="art"></div>Everything in Between</div><div><div class="art"></div>Yuck</div></div>
+      <div class="sec">20곡 · 아티스트당 최대 2곡</div>
+      <div class="row"><div class="play on">❚❚</div><div class="meta"><b>Just Like Honey</b><small>The Jesus and Mary Chain</small><div class="progress"></div></div><span class="plus">＋ 아카이브</span></div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>King of the Beach</b><small>Wavves</small></div><span class="plus">＋ 아카이브</span></div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>Get Away</b><small>Yuck</small></div><span class="plus">＋ 아카이브</span></div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>Fever Dreaming</b><small>No Age</small></div><span class="plus">＋ 아카이브</span></div>
+      <div class="row"><div class="play">▶</div><div class="meta"><b>Never Understand</b><small>The Jesus and Mary Chain</small></div><span class="plus">＋ 아카이브</span></div>
+    </div>
+  </div>
+  <figcaption>
+    <div class="name"><span>⑥</span>크레이트</div>
+    <div class="ref">MAP-002 · COM-009-E · SET-002</div>
+    <ul><li>⑤ 미개척 시트의 "크레이트 열기"에서 시트로 연다. 아래로 내리면 닫힘</li><li>▶ 1탭 재생/정지, 한 번에 한 곡만 재생</li><li>시트를 닫으면 재생 정지</li><li>＋ 아카이브는 noise pop과 고른 작품 정보가 미리 채워진 ②-1 시트</li><li>곡 행을 길게 누르면 고른 음악 앱으로 열기</li><li>0건이면 "해당 장르의 청음 가능한 곡이 아직 없습니다." (502 TRACKS_UNAVAILABLE, MAP-002)</li></ul>
+  </figcaption>
+</figure>
+
+<figure>
+  <div class="phone" aria-label="아카이브 0건일 때 지도">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="nav"><h3>지도</h3></div>
+    <div class="body">
+      <div class="seg"><span class="on">전체 맵</span><span>내 주변만</span></div>
+      <div class="map empty" data-static="">
+        <div class="coach"><b>아직 찍힌 좌표가 없어요</b><span style="color:var(--app-sub)">첫 곡·앨범을 아카이브해 내 취향 좌표를 찍어보세요</span><div class="btn" style="padding:7px">첫 기록 추가하기</div></div>
+      </div>
+    </div>
+    <div class="tabbar"><div class="tab"><i>▤</i>아카이브</div><div class="tab on"><i>◎</i>지도</div></div>
+  </div>
+  <figcaption>
+    <div class="name"><span>⑦</span>빈 지도 (아카이브 0건)</div>
+    <div class="ref">MAP-001 §4 예외</div>
+    <ul><li>모든 장르가 원거리처럼 흐리게</li><li>안내 문구는 정책 문구 그대로</li><li>서버 미연결 시에도 내장 번들로 그림</li><li>버튼은 ②-1 새 기록 시트를 연다</li></ul>
+  </figcaption>
+</figure>
+
+</div>
+</div>
+
+<script>
+(() => {
+  // 예시 좌표(760x760 평면). 실제 좌표는 GET /api/v1/genres/map 의 MDS 결과를 씀
+  const G = [
+    ["INDIE", 300, 240, "cat"], ["ELECTRONIC", 560, 170, "cat"], ["ROCK", 140, 470, "cat"], ["HIP HOP", 560, 600, "cat"], ["POP", 470, 380, "cat"],
+    ["shoegaze", 300, 300, "mine", 5, true, ["noise pop", "dream pop", "slowcore", "post-rock"]],
+    ["dream pop", 395, 255, "mine", 8, true, ["ethereal wave", "chillwave", "hypnagogic pop", "bedroom pop", "neo-psychedelia"]],
+    ["slowcore", 225, 370, "mine", 2, false, ["sadcore", "post-rock", "indie rock"]],
+    ["indie rock", 175, 290, "mine", 3, false, ["alternative rock"]],
+    ["post-rock", 250, 210, "mine", 1, false, []],
+    ["noise pop", 330, 375, "near"], ["ethereal wave", 450, 195, "near"], ["chillwave", 485, 255, "near"], ["hypnagogic pop", 455, 315, "near"],
+    ["bedroom pop", 395, 335, "near"], ["neo-psychedelia", 365, 160, "near"], ["sadcore", 160, 385, "near"], ["alternative rock", 120, 240, "near"],
+    ["synthwave", 600, 230, "far"], ["vaporwave", 620, 295, "far"], ["trip hop", 560, 120, "far"], ["techno", 660, 150, "far"], ["deep house", 650, 205, "far"],
+    ["synth-pop", 520, 350, "far"], ["city pop", 560, 410, "far"], ["k-pop", 470, 440, "far"], ["art pop", 410, 400, "far"],
+    ["post-punk", 120, 330, "far"], ["grunge", 90, 420, "far"], ["punk rock", 160, 520, "far"], ["hard rock", 220, 560, "far"],
+    ["jazz rap", 500, 560, "far"], ["trap", 610, 640, "far"], ["neo soul", 420, 600, "far"], ["alternative r&b", 450, 520, "far"], ["boom bap", 560, 680, "far"]
+  ];
+  const byName = Object.fromEntries(G.map(g => [g[0], g]));
+
+  function build(map, opts) {
+    const plane = document.createElement("div");
+    plane.className = "plane";
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 760 760");
+    svg.setAttribute("aria-hidden", "true");
+    if (!opts.empty) {
+      G.filter(g => g[3] === "mine").forEach(g => g[6].forEach(n => {
+        const t = byName[n]; if (!t) return;
+        const l = document.createElementNS(svgNS, "line");
+        l.setAttribute("x1", g[1]); l.setAttribute("y1", g[2]); l.setAttribute("x2", t[1]); l.setAttribute("y2", t[2]);
+        l.setAttribute("stroke", t[3] === "mine" ? "#7DDEF540" : "#FFFFFF1c"); l.setAttribute("stroke-width", "1"); l.setAttribute("fill", "none");
+        l.dataset.kind = t[3];
+        svg.appendChild(l);
+      }));
+    }
+    plane.appendChild(svg);
+    G.forEach(g => {
+      const [name, x, y, kind, count, anchor] = g;
+      const el = document.createElement("span");
+      el.className = "g " + kind;
+      el.style.left = x + "px"; el.style.top = y + "px";
+      el.dataset.kind = kind; el.dataset.name = name;
+      if (kind === "mine") {
+        // 결정 2: 기록 1건 / 2~4건 / 5건 이상 세 단계, 기준점이 있으면 굵게(MAP-001)
+        el.style.fontSize = (count >= 5 ? 21 : count >= 2 ? 17 : 14) + "px";
+        el.style.fontWeight = anchor ? 700 : 500;
+        el.innerHTML = (anchor ? "★ " : "") + name + "<sup>" + count + "</sup>";
+      } else el.textContent = name;
+      if (kind !== "cat" && opts.interactive) { el.tabIndex = 0; el.setAttribute("role", "button") }
+      if (opts.selected === name) el.classList.add("sel");
+      plane.appendChild(el);
+    });
+    map.prepend(plane);
+    return plane;
+  }
+
+  function place(map, plane, s, cx, cy) {
+    const w = map.clientWidth, h = map.clientHeight;
+    const tx = w / 2 - cx * s, ty = h / 2 - cy * s;
+    plane.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    return { s, tx, ty };
+  }
+
+  // 정적 프레임
+  document.querySelectorAll(".map[data-static]").forEach(map => {
+    const sel = map.dataset.static;
+    const plane = build(map, { interactive: false, selected: sel, empty: map.classList.contains("empty") });
+    const c = sel && byName[sel] ? byName[sel] : [0, 380, 380];
+    requestAnimationFrame(() => place(map, plane, sel ? 1 : 0.62, c[1], c[2] + (sel ? 70 : 20)));
+  });
+
+  // 조작 가능한 지도
+  const live = document.getElementById("live-map");
+  if (!live) return;
+  const plane = build(live, { interactive: true });
+  const phone = live.closest(".phone");
+  let st = { s: 0.75, tx: 0, ty: 0 };
+  requestAnimationFrame(() => { st = place(live, plane, 0.75, 330, 290) });
+  const apply = () => { plane.style.transform = `translate(${st.tx}px, ${st.ty}px) scale(${st.s})` };
+  const zoomAt = (f, px, py) => {
+    const ns = Math.min(2.2, Math.max(0.45, st.s * f));
+    const k = ns / st.s;
+    st = { s: ns, tx: px - (px - st.tx) * k, ty: py - (py - st.ty) * k };
+    apply();
+  };
+  let drag = null, moved = 0;
+  live.addEventListener("pointerdown", e => {
+    if (e.target.closest(".zoom")) return;
+    drag = { x: e.clientX, y: e.clientY, tx: st.tx, ty: st.ty }; moved = 0;
+    live.setPointerCapture(e.pointerId); live.classList.add("dragging");
+  });
+  live.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+    st = { ...st, tx: drag.tx + dx, ty: drag.ty + dy }; apply();
+  });
+  const end = e => {
+    if (!drag) return;
+    drag = null; live.classList.remove("dragging");
+    if (moved < 5) {
+      const hit = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.classList && n.classList.contains("g") && n.dataset.kind !== "cat");
+      if (hit) openSheet(hit.dataset.name);
+    }
+  };
+  live.addEventListener("pointerup", end);
+  live.addEventListener("pointercancel", () => { drag = null; live.classList.remove("dragging") });
+  live.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = live.getBoundingClientRect();
+    zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  live.querySelectorAll(".zoom button").forEach(b => b.addEventListener("click", () => zoomAt(+b.dataset.z, live.clientWidth / 2, live.clientHeight / 2)));
+  plane.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.name) { e.preventDefault(); openSheet(e.target.dataset.name) } });
+
+  // 보기 범위 필터
+  const segs = phone.querySelectorAll(".seg span");
+  const setFilter = f => {
+    segs.forEach(s => { const on = s.dataset.filter === f; s.classList.toggle("on", on); s.setAttribute("aria-selected", on) });
+    plane.querySelectorAll('[data-kind="far"]').forEach(n => { n.hidden = f === "near" });
+  };
+  segs.forEach(s => {
+    s.addEventListener("click", () => setFilter(s.dataset.filter));
+    s.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFilter(s.dataset.filter) } });
+  });
+
+  // 시트
+  const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let scrim = null, sheet = null;
+  function closeSheet() { scrim && scrim.remove(); sheet && sheet.remove(); scrim = sheet = null; plane.querySelectorAll(".sel").forEach(n => n.classList.remove("sel")) }
+  function openSheet(name) {
+    closeSheet();
+    const g = byName[name]; if (!g) return;
+    plane.querySelector(`[data-name="${CSS.escape(name)}"]`)?.classList.add("sel");
+    scrim = document.createElement("div"); scrim.className = "scrim"; scrim.addEventListener("click", closeSheet);
+    sheet = document.createElement("div"); sheet.className = "sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", name);
+    const kind = g[3];
+    if (kind === "mine") {
+      sheet.innerHTML = `<h4>${esc(name)} <small>기록 ${g[4]}건</small><button class="close" aria-label="닫기">✕</button></h4>
+        ${g[5] ? '<div class="sec">★ 기준점</div><div class="row"><div class="art sm"></div><div class="meta"><b>대표 기준작</b><small>예시</small></div></div>' : '<div class="memo">아직 기준점이 없어요. 기록에서 ★로 지정할 수 있어요</div>'}
+        <div class="btn ghost">아카이브에서 ${g[4]}건 보기</div>`;
+    } else {
+      const links = G.filter(m => m[3] === "mine" && m[6].includes(name)).map(m => m[0]);
+      const why = links.length ? `<div class="why"><div>왜 가까운가요?</div>${links.map(l => `<div>내 영역 <b>${esc(l)}</b>와 연결</div>`).join("")}</div>` : '<div class="why"><div>내 영역과 직접 연결되지 않은 장르예요</div></div>';
+      sheet.innerHTML = `<h4>${esc(name)} <span class="badge gray">${kind === "near" ? "미개척" : "원거리"}</span><button class="close" aria-label="닫기">✕</button></h4>${why}<div class="btn tint">크레이트 열기 · 20곡 청음</div>`;
+    }
+    phone.append(scrim, sheet);
+    const btn = sheet.querySelector(".close"); btn.addEventListener("click", closeSheet); btn.focus();
+  }
+  phone.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet() });
+})();
+</script>

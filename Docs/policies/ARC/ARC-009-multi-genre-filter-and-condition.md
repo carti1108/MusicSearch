@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-12-05 |
+| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-12-07 |
 
 ---
 
@@ -16,7 +16,8 @@
 | :--- | :--- | :--- |
 | **필터 시트 높이** | **300pt 고정** 바텀시트 | - |
 | **장르 다중 필터** | **교집합 (AND 조건)**: `selectedGenres.allSatisfy { track.genres.contains($0) }` | 전체 선택 해제 (모든 곡 노출) |
-| **곡 전개 평가 토글** | 곡 전개 평가가 `true`인 곡만 노출 | OFF |
+| **곡 전개 평가 토글** | **3개**(인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음). 켠 항목이 모두 `true`인 곡만 노출 | 모두 OFF |
+| **홈 칩 줄** | 보관함 메인 대시보드 아래 칩 줄에는 **세부장르만** 둔다. 자유 태그는 섞지 않는다([ARC-017](./ARC-017-custom-tagging-system.md)) | 선택 없음 |
 
 ---
 
@@ -52,6 +53,7 @@
 - `open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토 중)`
 
 ### 변경 이력
+- `2026-12-07 곡 전개 평가 토글을 3개로 명시, 홈 칩 줄은 세부장르만 둔다는 규칙 추가 (#42)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>
