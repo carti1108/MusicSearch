@@ -25,6 +25,7 @@ let project = Project(
                 .external(name: "SharedArchiveDomain"),
                 .external(name: "SharedGenreMapDomain"),
                 .external(name: "SharedNetworkInfrastructure"),
+                .external(name: "SharedAppRoot"),
                 .project(target: "MSDomain", path: "../Core"),
             ],
             settings: platformSettings

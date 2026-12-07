@@ -47,6 +47,7 @@
 - 목록 필터 화면 로직: `Shared/Features/Archive/Sources/ArchiveInteractor.swift`, `Shared/Core/Domain/Archive/Sources/Entities/ArchiveListFilter.swift` (전체·앨범·곡·기준점) (#41)
 - 기록 화면: `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (앨범 수록곡을 하이라이트 후보로, 기준점 토글), `Shared/Core/Domain/Search/Sources/UseCases/FetchAlbumTracksUseCase.swift` (#41)
 - iOS 저장(#43): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV1.swift`(기존 `SDArchivedTrack`), `ArchiveSchemaV2.swift`(`kind`·`tags`·`isAnchor`·`albumID`·`highlightTrackTitles`·`artworkURL` 추가, 가벼운 이전), `ArchiveRecord+ArchiveItem.swift`(무손실 변환), `ArchiveModelContainer.swift`
+- iOS 화면(#43): `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift` (앨범 기록의 하이라이트 곡 토글, 기준점 토글)
 
 ### 주요 값 및 원문 표현식
 - `kind: track | album, isAnchor 기본값 false, 세부장르당 복수 기준점 허용, Cold Start 직접 심기 기본`
@@ -61,6 +62,7 @@
 - `기존 ArchivedTrack 단독 모델에서 확장`
 
 ### 변경 이력
+- `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-12-07 iOS SwiftData V2 스키마·이전·무손실 변환 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`
 - `2026-12-03 신설: 곡·앨범 연결 아카이빙, 기준점(Anchor), 홈 탭 승격 및 Cold Start 규칙 수립 (ADR-0015)`
 - `2026-12-04 구현 근거 코드 갱신: Shared/Core ArchiveItem 모델·필터·저장소 포트 (#38)`

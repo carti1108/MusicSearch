@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 수정 화면 (`AddArchiveFeature`, `AddArchiveView`) | `Features/Archive/AddArchive` | 2026-12-06 |
+| `확정` | 트랙 수정 화면 (`AddArchiveFeature`, `AddArchiveView`) | `Features/Archive/AddArchive` | 2026-12-07 |
 
 ---
 
@@ -43,6 +43,7 @@
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:55-80, 252-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:131-156`
 - Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`init(editing:calendar:)`: ID·플랫폼 ID·태그 유지), `Shared/Core/Domain/Archive/Sources/UseCases/SaveArchiveItemUseCaseImpl.swift` (수정은 update), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (제목 '기록 수정', 검색 숨김) (#41)
 - Shared 조립: `Shared/App/Sources/Root/RootInteractor.swift`·`RootRouter.swift` (메인·폴더 상세에서 항목을 고르면 `ArchiveEditorStart.edit`로 기록 화면을 모달로 연다) (#41)
+- iOS 화면(#43): `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift` (수정으로 열면 기존 값을 채운 같은 기록 화면, 저장 버튼으로 수정 저장)
 
 ### 주요 값 및 원문 표현식
 - `editTrackId(UUID) 불변 유지, !isEditMode 조건부 버튼 노출`
@@ -56,6 +57,7 @@
 - `본문의 'Spotify 자동입력' 검색은 iTunes 검색으로 바뀌었다 (ADR-0018). 본문은 아직 고치지 않았다`
 
 ### 변경 이력
+- `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 기록 화면 수정 모드 (#41)`
 - `2026-12-06 Shared Root 조립 근거 코드·검증 방법 추가 (규칙 변경 없음, #41)`

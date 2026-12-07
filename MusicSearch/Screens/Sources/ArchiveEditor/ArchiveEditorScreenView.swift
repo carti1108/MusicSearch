@@ -1,0 +1,135 @@
+import MSDesignSystem
+import SharedArchiveDomain
+import SharedCommonDomain
+import SharedFeatureArchiveEditorInterface
+import SwiftUI
+
+/// ②-1 기록 시트(ARC-001~004, ARC-015, ARC-019). 입력값은 모두 Shared에 보내고, 다시 그려진 상태를 보인다.
+public struct ArchiveEditorScreenView: View {
+    let model: ScreenModel<ArchiveEditorViewState, ArchiveEditorViewAction>
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            ScreenHeader(title: model.state?.screenTitle ?? "", leading: .close { model.send(.closeTapped) }) {
+                DSButton("저장", isLoading: model.state?.isSaving ?? false) { model.send(.saveTapped) }
+                    .disabled(!(model.state?.isSaveEnabled ?? false))
+            }
+            if let state = model.state {
+                ScrollView {
+                    form(state).padding(DSSpacing.md)
+                }
+            } else {
+                LoadingScreen()
+            }
+        }
+        .background(DSColor.backgroundBase.color)
+        .tint(DSColor.accentTint.color)
+        .onAppear { model.send(.appeared) }
+        .alert(
+            model.state?.alert?.title ?? "",
+            isPresented: Binding(get: { model.state?.alert != nil }, set: { _ in }),
+            presenting: model.state?.alert
+        ) { alert in
+            Button(alert.confirmTitle) { model.send(.alertConfirmed) }
+        } message: { alert in
+            Text(alert.message)
+        }
+    }
+
+    private func form(_ state: ArchiveEditorViewState) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.lg) {
+            if state.isSearchAvailable {
+                DSButton("곡·앨범 검색", kind: .secondary) { model.send(.searchTapped) }
+            }
+            field("제목") {
+                TextField("제목", text: binding(state.draft.title) { .titleChanged($0) })
+            }
+            field("아티스트") {
+                TextField("아티스트", text: binding(state.draft.artist) { .artistChanged($0) })
+            }
+            genres(state)
+            field("평점 \(String(format: "%.1f", state.draft.rating))") {
+                Slider(
+                    value: binding(state.draft.rating) { .ratingChanged($0) },
+                    in: ArchiveItemDraft.ratingRange,
+                    step: ArchiveItemDraft.ratingStep
+                )
+            }
+            field("곡 전개 평가") {
+                ForEach(ProgressionPart.allCases, id: \.self) { part in
+                    Toggle(part.title, isOn: Binding(
+                        get: { part.isOn(in: state.draft.progression) },
+                        set: { model.send(.progressionChanged(part.setting($0, in: state.draft.progression))) }
+                    ))
+                }
+            }
+            Toggle("★ 이 세부장르의 기준점", isOn: binding(state.draft.isAnchor) { .anchorChanged($0) })
+            if !state.albumTrackTitles.isEmpty {
+                field("하이라이트 수록곡") {
+                    ForEach(state.albumTrackTitles, id: \.self) { title in
+                        Toggle(title, isOn: Binding(
+                            get: { state.draft.highlightTrackTitles.contains(title) },
+                            set: { _ in model.send(.highlightToggled(title: title)) }
+                        ))
+                    }
+                }
+            }
+            field("들은 날") {
+                DatePicker(
+                    "들은 날",
+                    selection: binding(state.draft.listenDate.date) { .listenDateChanged(Timestamp(date: $0)) },
+                    displayedComponents: .date
+                )
+                .labelsHidden()
+            }
+            field("메모 (\(state.draft.memo.count)/\(ArchiveItemDraft.memoLimit))") {
+                TextEditor(text: binding(state.draft.memo) { .memoChanged($0) })
+                    .frame(minHeight: 100)
+                    .scrollContentBackground(.hidden)
+                    .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.md))
+            }
+        }
+        .foregroundStyle(DSColor.textPrimary.color)
+    }
+
+    /// 선택된 세부장르 칩과 직접 추가(결정 3: 서버 제안은 미리 선택된 칩으로 들어온다).
+    private func genres(_ state: ArchiveEditorViewState) -> some View {
+        field("세부장르") {
+            FlowChips(items: state.genres) { genre in
+                DSChip(genre.displayName, kind: .input) { model.send(.genreRemoved(id: genre.id)) }
+            }
+            TextField("세부장르 추가", text: binding(state.genreQuery) { .genreQueryChanged($0) })
+            FlowChips(items: state.genreCandidates) { genre in
+                Button { model.send(.genreAdded(id: genre.id)) } label: {
+                    DSChip("+ \(genre.displayName)", kind: .filter(isSelected: false))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func field(_ label: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            Text(label).dsTypography(DSTypography.labelMd).foregroundStyle(DSColor.textSecondary.color)
+            content()
+        }
+    }
+
+    private func binding<Value>(_ value: Value, _ action: @escaping (Value) -> ArchiveEditorViewAction) -> Binding<Value> {
+        Binding(get: { value }, set: { model.send(action($0)) })
+    }
+}
+
+/// 가로로 넘치면 줄을 바꾸는 칩 묶음.
+struct FlowChips<Item: Identifiable, Chip: View>: View {
+    let items: [Item]
+    @ViewBuilder let chip: (Item) -> Chip
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: DSSpacing.xs) {
+                ForEach(items) { chip($0) }
+            }
+        }
+    }
+}

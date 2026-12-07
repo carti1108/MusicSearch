@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 전역 UI (`AddArchive`, `ArchiveFolder`, `ArchiveSearch`) | `Features/Archive` | 2026-12-05 |
+| `확정` | 보관함 전역 UI (`AddArchive`, `ArchiveFolder`, `ArchiveSearch`) | `Features/Archive` | 2026-12-07 |
 
 ---
 
@@ -43,6 +43,7 @@
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:220-230; MusicSearch/Features/Archive/ArchiveFolder/Sources/TCA/Views/ArchiveFolderView.swift:52-54`
 - 신규 스택: `Shared/Features/ArchiveFolderDetail/Interface/Sources/ArchiveFolderDetailAlert.swift` (Spotify 연동 필요, 내보내기 완료 문구) (#41)
+- iOS 화면(#43): `MusicSearch/Screens/Sources/ArchiveFolderDetail/ArchiveFolderDetailScreenView.swift`, `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift` (Shared가 넘긴 알럿 제목·문구·버튼을 그대로 표시)
 
 ### 주요 값 및 원문 표현식
 - `입력오류: '최소 1개의 장르를 입력해주세요.', 메모초과: '메모는 500자를 초과할 수 없습니다.', 이미지초과: '이미지 크기는 5MB를 초과할 수 없습니다.'`
@@ -54,6 +55,7 @@
 - `없음`
 
 ### 변경 이력
+- `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>

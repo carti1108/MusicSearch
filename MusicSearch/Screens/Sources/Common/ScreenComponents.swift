@@ -1,0 +1,103 @@
+import MSDesignSystem
+import SharedArchiveDomain
+import SwiftUI
+
+/// 화면 상단 막대. 왼쪽 버튼(뒤로·닫기)은 Shared에 알리는 동작을 부른다.
+struct ScreenHeader<Trailing: View>: View {
+    enum Leading {
+        case none
+        case back(() -> Void)
+        case close(() -> Void)
+    }
+
+    let title: String
+    var leading: Leading = .none
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: DSSpacing.sm) {
+            switch leading {
+            case .none:
+                EmptyView()
+            case let .back(action):
+                DSIconButton(.back, kind: .glass, accessibilityLabel: "뒤로", action: action)
+            case let .close(action):
+                DSIconButton(.close, kind: .glass, accessibilityLabel: "닫기", action: action)
+            }
+            Text(title)
+                .dsTypography(DSTypography.headlineMd)
+                .foregroundStyle(DSColor.textPrimary.color)
+                .lineLimit(1)
+            Spacer()
+            trailing()
+        }
+        .padding(.horizontal, DSSpacing.md)
+        .padding(.vertical, DSSpacing.xs)
+    }
+}
+
+extension ScreenHeader where Trailing == EmptyView {
+    init(title: String, leading: Leading = .none) {
+        self.init(title: title, leading: leading) { EmptyView() }
+    }
+}
+
+/// 아카이브 항목 한 줄. 앨범이면 종류 표시, 기준점이면 ★를 붙인다.
+struct ArchiveItemRow: View {
+    let item: ArchiveItem
+
+    var body: some View {
+        DSTrackRow(
+            title: (item.isAnchor ? "★ " : "") + item.title,
+            subtitle: (item.kind == .album ? "앨범 · " : "") + item.subtitleText,
+            artwork: item.artworkSource,
+            meta: DSTrackRowMeta(genre: item.genreIDs.first ?? "", rating: item.rating),
+            showsMore: false
+        )
+    }
+}
+
+/// 스마트 폴더 타일.
+struct FolderTile: View {
+    let folder: FolderItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xxs) {
+            Image(systemName: DSIcon.folder.rawValue)
+                .foregroundStyle(DSColor.accentTint.color)
+            Text(folder.title)
+                .dsTypography(DSTypography.titleMd)
+                .foregroundStyle(DSColor.textPrimary.color)
+                .lineLimit(1)
+            Text(folder.subtitle)
+                .dsTypography(DSTypography.bodySm)
+                .foregroundStyle(DSColor.textSecondary.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DSSpacing.md)
+        .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.lg))
+    }
+}
+
+/// 폴더 타일 격자. 누르면 폴더 종류를 넘긴다.
+struct FolderGrid: View {
+    let folders: [FolderItem]
+    let onTap: (FolderType) -> Void
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DSSpacing.sm) {
+            ForEach(folders) { folder in
+                Button { onTap(folder.type) } label: { FolderTile(folder: folder) }
+                    .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+/// 상태를 아직 받지 못했을 때.
+struct LoadingScreen: View {
+    var body: some View {
+        DSLoadingIndicator()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

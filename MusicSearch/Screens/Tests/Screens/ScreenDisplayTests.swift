@@ -1,0 +1,69 @@
+import IOSScreens
+import SharedArchiveDomain
+import SharedCommonDomain
+import SharedFeatureArchiveFolderDetailInterface
+import Testing
+
+private func item(albumTitle: String? = nil, rating: Double = 4.5) -> ArchiveItem {
+    ArchiveItem(
+        id: ArchiveItemID("a"), kind: .track, title: "Alison", artist: "Slowdive", rating: rating,
+        listenDate: Timestamp(secondsSince1970: 0), albumTitle: albumTitle
+    )
+}
+
+private let folder = FolderItem(title: "2026년 청취", subtitle: "2 곡", type: .listenYear(2026))
+private let genreFolder = FolderItem(title: "shoegaze", subtitle: "1 곡", type: .genre(id: "shoegaze"))
+
+/// 화면에 쓰는 문구와 필터 조작(screens.md).
+final class ScreenDisplayTests {
+    @Test func 앨범이름이있을때_부제는_아티스트와앨범인지() {
+        #expect(item(albumTitle: "Souvlaki").subtitleText == "Slowdive · Souvlaki")
+    }
+
+    @Test func 앨범이름이없을때_부제는_아티스트인지() {
+        #expect(item().subtitleText == "Slowdive")
+    }
+
+    @Test func 평점이있을때_평점문구는_별과소수한자리인지() {
+        #expect(item(rating: 4).ratingText == "★ 4.0")
+    }
+
+    @Test func 내보내는중일때_진행문구는_현재와전체건수인지() {
+        #expect(ArchiveExportState.exporting(ExportProgress(totalCount: 5, currentCount: 2)).progressText == "내보내는 중 2/5")
+    }
+
+    @Test func 대기중일때_진행문구는_없는지() {
+        #expect(ArchiveExportState.idle.progressText == nil)
+    }
+
+    @Test func 스마트폴더가있을때_탭을고르면_그탭의폴더를돌려주는지() {
+        // given
+        let folders = SmartFolders(releaseYear: [], listenYear: [folder], genre: [genreFolder], rating: [])
+
+        // when / then
+        #expect(FolderTab.allCases.map(\.title) == ["발매연도", "청취연도", "장르별", "별점별"])
+        #expect(FolderTab.genre.folders(in: folders) == [genreFolder])
+    }
+
+    @Test func 필터가있을때_종류를바꾸면_나머지조건은그대로인지() {
+        // given
+        let filter = ArchiveListFilter(genreIDs: ["shoegaze"], requiresIntroGood: true)
+
+        // when
+        let changed = filter.with(kind: .anchor)
+
+        // then
+        #expect(changed == ArchiveListFilter(kind: .anchor, genreIDs: ["shoegaze"], requiresIntroGood: true))
+    }
+
+    @Test func 필터가있을때_곡전개조건을켜면_그조건만바뀌는지() {
+        // given
+        let filter = ArchiveListFilter(kind: .track)
+
+        // when
+        let changed = filter.with(progression: .goodUntilEnd, isOn: true)
+
+        // then
+        #expect(changed == ArchiveListFilter(kind: .track, requiresGoodUntilEnd: true))
+    }
+}

@@ -42,17 +42,20 @@
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveFilterSheetView.swift:21-33`
 - 신규 스택: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveListFilter.swift` (종류·장르 AND·곡 전개 평가), `Shared/Features/Archive/Sources/ArchiveInteractor.swift` (필터 적용은 Interactor가 한다) (#41)
+- iOS 화면(#43): `MusicSearch/Screens/Sources/Archive/ArchiveScreenView.swift` (종류 칩, 장르 칩 줄, 필터 시트의 곡 전개 토글 3개), `MusicSearch/Screens/Sources/Common/ScreenDisplay.swift` (`ArchiveListFilter.with(kind:)`·`with(progression:isOn:)`). 장르 칩은 아직 세부장르 ID를 보여 주고 표시 이름은 후속 작업
 
 ### 주요 값 및 원문 표현식
 - `장르 필터: selectedGenreFilters.allSatisfy { track.genres.contains($0) }, 필터 시트 높이 300 고정`
 
 ### 검증 방법
 - `Shared/Core/Domain/Archive/Tests/ArchiveListFilterTests`(장르 교집합, 다시 누르면 해제, 종류와 평가 동시 적용), `Shared/Features/Archive/Tests/ArchiveInteractorTests`(필터 변경과 재로딩 후 유지)
+- `MusicSearch/Screens/Tests/Screens/ScreenDisplayTests`: 종류를 바꿔도 나머지 조건 유지, 곡 전개 조건 하나만 바뀜
 
 ### 비고
 - `open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토 중)`
 
 ### 변경 이력
+- `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-12-07 곡 전개 평가 토글을 3개로 명시, 홈 칩 줄은 세부장르만 둔다는 규칙 추가 (#42)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
