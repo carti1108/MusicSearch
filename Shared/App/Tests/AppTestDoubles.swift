@@ -91,6 +91,7 @@ func makeEnvironment(
         genreMapCache: InMemoryGenreMapCache(),
         bundledGenreMapNodes: bundledNodes,
         musicAppPreference: StubMusicAppPreference(),
+        archiveDisplayPreference: StubArchiveDisplayPreference(),
         archiveCalendar: FixedOffsetArchiveCalendar(offsetSeconds: 0, now: Timestamp(secondsSince1970: 1_000)),
         archiveItemIDGenerator: SequentialArchiveItemIDGenerator(),
         exportPlaylistUseCase: FakeExportPlaylistUseCase(),

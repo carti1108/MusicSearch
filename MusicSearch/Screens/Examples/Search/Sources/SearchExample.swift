@@ -30,7 +30,7 @@ final class SearchExample: SearchListener {
 
     func makeRoot() -> UIViewController {
         let menu = ExampleMenuViewController(title: "곡·앨범 검색", items: [
-            .init(title: "검색 열기 · 결과 있음") { self.open(.success(SearchExampleData.result)) },
+            .init(title: "검색 열기 · 결과 있음") { self.open(.success(.mock)) },
             .init(title: "검색 열기 · 결과 없음") { self.open(.success(CatalogSearchResult())) },
             .init(title: "검색 열기 · 연결 실패") { self.open(.failure(.unavailable)) },
         ])

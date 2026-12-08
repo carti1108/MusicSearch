@@ -31,6 +31,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 		guard let windowScene = (scene as? UIWindowScene) else { return }
 
 		guard let modelContainer = Self.makeModelContainer() else { return }
+		#if DEBUG
+		if MockArchiveSeed.isRequested {
+			Task {
+				await MockArchiveSeed.seedIfEmpty(modelContainer: modelContainer)
+				start(windowScene: windowScene, modelContainer: modelContainer)
+			}
+			return
+		}
+		#endif
+		start(windowScene: windowScene, modelContainer: modelContainer)
+	}
+
+	private func start(windowScene: UIWindowScene, modelContainer: ModelContainer) {
 		let window = UIWindow(windowScene: windowScene)
 		let appRoot = AppRoot(viewFactory: IOSViewFactory(), environment: Self.makeEnvironment(modelContainer: modelContainer))
 		appRoot.start(host: WindowViewHost(window: window))

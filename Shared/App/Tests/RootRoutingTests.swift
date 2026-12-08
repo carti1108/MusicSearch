@@ -237,7 +237,7 @@ final class RootRoutingTests {
 
         // then
         let tier = factory.genreMaps.views[0].state?.genres.first { $0.node.id == "dream-pop" }?.tier
-        #expect(tier == .mine(itemCount: 1, anchorCount: 0))
+        #expect(tier == .mine(itemCount: 1))
     }
 
     @Test func 폴더를열고하위폴더를고르면_아카이브탭위에폴더와상세를차례로쌓는지() async {

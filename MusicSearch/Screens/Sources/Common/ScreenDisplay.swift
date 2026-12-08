@@ -118,7 +118,6 @@ extension ArchiveFilter {
         case .all: "전체"
         case .album: "앨범"
         case .track: "곡"
-        case .anchor: "★ 기준점"
         }
     }
 }

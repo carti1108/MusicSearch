@@ -14,8 +14,6 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
     public let memo: String?
     public let listenDate: Timestamp
     public let releaseDate: Timestamp?
-    /// 세부장르의 대표 기준작. 세부장르당 여러 개 허용.
-    public let isAnchor: Bool
     /// 곡이 속한 앨범 항목. 단독 곡이면 nil.
     public let albumID: ArchiveItemID?
     /// 앨범 항목의 하이라이트 수록곡 제목.
@@ -42,7 +40,6 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         memo: String? = nil,
         listenDate: Timestamp,
         releaseDate: Timestamp? = nil,
-        isAnchor: Bool = false,
         albumID: ArchiveItemID? = nil,
         highlightTrackTitles: [String] = [],
         platformIDs: [String: String] = [:],
@@ -64,7 +61,6 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         self.memo = memo
         self.listenDate = listenDate
         self.releaseDate = releaseDate
-        self.isAnchor = isAnchor
         self.albumID = albumID
         self.highlightTrackTitles = highlightTrackTitles
         self.platformIDs = platformIDs
@@ -84,8 +80,9 @@ extension Array where Element == ArchiveItem {
         filter { $0.kind == .track && $0.albumID == album.id }
     }
 
-    /// 세부장르의 기준점 항목(저장 순서 유지).
-    public func anchors(inGenre genreID: String) -> [ArchiveItem] {
-        filter { $0.isAnchor && $0.genreIDs.contains(genreID) }
+    /// 세부장르의 대표작(MAP-001): 평점이 가장 높은 기록, 같으면 최근에 들은 것.
+    public func representative(inGenre genreID: String) -> ArchiveItem? {
+        filter { $0.genreIDs.contains(genreID) }
+            .max { ($0.rating, $0.listenDate) < ($1.rating, $1.listenDate) }
     }
 }

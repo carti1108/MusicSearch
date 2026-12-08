@@ -16,7 +16,6 @@ extension ArchiveRecord {
             memo: memo,
             listenDate: Timestamp(date: listenDate),
             releaseDate: releaseDate.map(Timestamp.init(date:)),
-            isAnchor: isAnchor,
             albumID: albumID.map(ArchiveItemID.init),
             highlightTrackTitles: highlightTrackTitles,
             platformIDs: platformIDs,
@@ -45,7 +44,6 @@ extension ArchiveRecord {
         memo = item.memo
         listenDate = item.listenDate.date
         releaseDate = item.releaseDate?.date
-        isAnchor = item.isAnchor
         albumID = item.albumID?.rawValue
         highlightTrackTitles = item.highlightTrackTitles
         platformIDs = item.platformIDs

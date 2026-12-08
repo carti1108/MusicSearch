@@ -44,7 +44,7 @@ flowchart TD
 | **ARC-006** | 4대 스마트 폴더 체계 | 수동 폴더 없음. 발매연도/청취연도/장르/별점 실시간 자동 집계 | 서브타이틀 '{count} 곡' 노출 | [상세보기](./ARC-006-smart-folders-classification.md) |
 | **ARC-007** | 연도별 계층 드릴다운 | 발매/청취연도는 연도 → 월('{MM}월') → 주차('{week}주차') 3단계 드릴다운 | 장르/별점은 1단계 즉시 노출 | [상세보기](./ARC-007-year-folder-hierarchical-drilldown.md) |
 | **ARC-008** | 메인 정렬 및 대시보드 | 청취일 최신순 내림차순 고정, 총 곡 수 및 최빈 장르 통계 카드 제공 | '총 {count} 곡', '최빈 장르: {name}' | [상세보기](./ARC-008-main-list-sorting-and-dashboard.md) |
-| **ARC-009** | 다중 조건 필터링 | 300pt 높이 바텀시트, 복수 장르 선택 시 교집합(AND) 적용 | 필터 해제 시 전체 트랙 노출 | [상세보기](./ARC-009-multi-genre-filter-and-condition.md) |
+| **ARC-009** | 다중 조건 필터링 | 필터 시트에 종류·세부장르·곡 전개 평가, 복수 장르 선택 시 교집합(AND) 적용 | 필터 해제 시 전체 트랙 노출 | [상세보기](./ARC-009-multi-genre-filter-and-condition.md) |
 | **ARC-010** | 검색 디바운스 규격 | 로컬 보관함 검색 300ms, 외부 Spotify 음원 검색 500ms (20건 제한) | 결과 0건 시 '검색 결과가 없습니다.' | [상세보기](./ARC-010-search-debounce-and-query-limits.md) |
 | **ARC-011** | Spotify 단독 연동 | Spotify Web API 전용 (Apple Music 미지원), 토큰 부재 시 차단 | 'Spotify 연동 필요' 유도 알럿 표시 | [상세보기](./ARC-011-spotify-exclusive-playlist-export.md) |
 | **ARC-012** | 플레이리스트 명명/청크 | 플레이리스트명: `MusicSearch Archive - {폴더명}`, 최대 100곡 단위 청크 | 실패 트랙 누적 후 계속 진행 | [상세보기](./ARC-012-playlist-naming-and-batch-chunks.md) |
@@ -55,6 +55,7 @@ flowchart TD
 | **ARC-017** | 자유 커스텀 태그 시스템 | 13종 제한 폐지, 무제한 `#` 해시태그, 가로 태그 바, 스마트 폴더 연계 | 태그별 필터 및 스포티파이 Export | [상세보기](./ARC-017-custom-tagging-system.md) |
 | **ARC-018** | 클라이언트-서버 동기화 | Local-First 즉시성, LWW 충돌 해결, Soft Delete(30일 톰스톤), 일괄 업로드 | 상태바 동기화 인디케이터 | [상세보기](./ARC-018-archive-client-server-sync.md) |
 | **ARC-020** | 기록 시트 닫기 확인 | 처음 연 상태에서 바뀐 내용이 있으면 ✕·쓸어내리기 때 확인 창, 없으면 바로 닫기 | '작성 중인 내용이 저장되지 않았어요.' 저장·변경 내용 버리기·계속 편집 | [상세보기](./ARC-020-editor-dismiss-confirmation.md) |
+| **ARC-021** | 아카이브 홈 보기 방식 | 캐러셀(기본)·리스트·앨범 벽, 고른 보기는 기기에 저장 | 보기 메뉴 '캐러셀'·'리스트'·'앨범 벽' | [상세보기](./ARC-021-archive-home-display-mode.md) |
 
 ---
 

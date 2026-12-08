@@ -26,8 +26,8 @@ final class ArchiveEditorExample: ArchiveEditorListener {
     func makeMenu() -> UIViewController {
         let menu = ExampleMenuViewController(title: "기록 시트", items: [
             .init(title: "새 기록") { self.open(.new) },
-            .init(title: "검색에서 고른 곡") { self.open(.searchedTrack(ArchiveEditorExampleData.alison)) },
-            .init(title: "검색에서 고른 앨범") { self.open(.searchedAlbum(ArchiveEditorExampleData.souvlaki)) },
+            .init(title: "검색에서 고른 곡") { self.open(.searchedTrack(ArchiveEditorExampleData.searchedTrack)) },
+            .init(title: "검색에서 고른 앨범") { self.open(.searchedAlbum(ArchiveEditorExampleData.searchedAlbum)) },
             .init(title: "저장된 기록 수정") { self.open(.edit(ArchiveEditorExampleData.savedItem)) },
         ])
         self.menu = menu

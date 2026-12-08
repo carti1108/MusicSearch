@@ -4,7 +4,7 @@ import SharedCommonDomain
 import Testing
 
 struct ArchiveItemTests {
-    @Test func 필수값만으로만들면_기준점이아니고앨범연결과하이라이트와태그가없는지() {
+    @Test func 필수값만으로만들면_앨범연결과하이라이트와태그가없는지() {
         // given / when
         let item = ArchiveItem(
             id: ArchiveItemID("a"), kind: .track, title: "t", artist: "a",
@@ -12,7 +12,6 @@ struct ArchiveItemTests {
         )
 
         // then
-        #expect(item.isAnchor == false)
         #expect(item.albumID == nil)
         #expect(item.highlightTrackTitles.isEmpty)
         #expect(item.tags.isEmpty)
@@ -58,19 +57,43 @@ struct ArchiveItemTests {
         #expect(album.highlightTrackTitles == ["B-side"])
     }
 
-    @Test func 한세부장르에기준점이여러개있을때_장르의기준점을찾으면_모두돌려주는지() {
+    @Test func 한세부장르에평점이다른기록이있을때_대표작을찾으면_평점이가장높은기록인지() {
         // given
         let items = [
-            makeItem(id: "a1", kind: .album, genreIDs: ["shoegaze"], isAnchor: true),
-            makeItem(id: "a2", genreIDs: ["shoegaze", "dream-pop"], isAnchor: true),
-            makeItem(id: "a3", genreIDs: ["shoegaze"]),
-            makeItem(id: "a4", genreIDs: ["dream-pop"], isAnchor: true),
+            makeItem(id: "a1", genreIDs: ["shoegaze"], rating: 4),
+            makeItem(id: "a2", genreIDs: ["shoegaze", "dream-pop"], rating: 4.5),
+            makeItem(id: "a3", genreIDs: ["dream-pop"], rating: 5),
         ]
 
         // when
-        let anchors = items.anchors(inGenre: "shoegaze")
+        let representative = items.representative(inGenre: "shoegaze")
 
         // then
-        #expect(anchors.map(\.id.rawValue) == ["a1", "a2"])
+        #expect(representative?.id.rawValue == "a2")
+    }
+
+    @Test func 평점이같은기록이있을때_대표작을찾으면_최근에들은기록인지() {
+        // given
+        let items = [
+            makeItem(id: "old", genreIDs: ["shoegaze"], rating: 4, listenDate: utc(2025, 1, 1)),
+            makeItem(id: "new", genreIDs: ["shoegaze"], rating: 4, listenDate: utc(2026, 1, 1)),
+        ]
+
+        // when
+        let representative = items.representative(inGenre: "shoegaze")
+
+        // then
+        #expect(representative?.id.rawValue == "new")
+    }
+
+    @Test func 장르에기록이없을때_대표작을찾으면_nil인지() {
+        // given
+        let items = [makeItem(id: "a1", genreIDs: ["dream-pop"])]
+
+        // when
+        let representative = items.representative(inGenre: "shoegaze")
+
+        // then
+        #expect(representative == nil)
     }
 }

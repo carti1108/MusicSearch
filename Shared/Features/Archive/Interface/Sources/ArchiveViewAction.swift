@@ -10,4 +10,6 @@ public enum ArchiveViewAction: Equatable, Sendable {
     /// 확인 없이 바로 지운다(ARC-005).
     case deleteTapped(id: ArchiveItemID)
     case filterChanged(ArchiveListFilter)
+    /// 고른 보기는 기기에 저장한다(ARC-021).
+    case displayModeChanged(ArchiveDisplayMode)
 }

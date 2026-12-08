@@ -20,7 +20,6 @@ public struct ArchiveItemDraft: Equatable, Sendable {
     public var memo: String
     public var listenDate: Timestamp
     public var releaseDate: CivilDate?
-    public var isAnchor: Bool
     public var albumID: ArchiveItemID?
     public var highlightTrackTitles: [String]
     public var platformIDs: [String: String]
@@ -47,7 +46,6 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         rating = item.rating
         memo = item.memo ?? ""
         releaseDate = item.releaseDate.map(calendar.civilDate(of:))
-        isAnchor = item.isAnchor
         albumID = item.albumID
         highlightTrackTitles = item.highlightTrackTitles
         platformIDs = item.platformIDs
@@ -71,7 +69,6 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         memo = ""
         self.listenDate = listenDate
         releaseDate = nil
-        isAnchor = false
         albumID = nil
         highlightTrackTitles = []
         platformIDs = [:]
@@ -106,7 +103,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         ArchiveItem(
             id: id, kind: kind, title: title, artist: artist, genreIDs: genreIDs, tags: tags, rating: rating,
             memo: memo.isEmpty ? nil : memo, listenDate: listenDate, releaseDate: releaseDate.map(calendar.startOfDay),
-            isAnchor: isAnchor, albumID: albumID, highlightTrackTitles: highlightTrackTitles, platformIDs: platformIDs,
+            albumID: albumID, highlightTrackTitles: highlightTrackTitles, platformIDs: platformIDs,
             artworkURL: artworkURL, coverImage: coverImage, label: label, albumTitle: albumTitle,
             distributor: distributor, albumType: albumType, progression: progression
         )

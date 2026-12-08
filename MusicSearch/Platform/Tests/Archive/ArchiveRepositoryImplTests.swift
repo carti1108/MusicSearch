@@ -23,7 +23,6 @@ private func makeItem(
         memo: "인트로",
         listenDate: Timestamp(secondsSince1970: 1_775_000_000),
         releaseDate: Timestamp(secondsSince1970: 738_000_000),
-        isAnchor: true,
         albumID: albumID,
         highlightTrackTitles: ["Souvlaki Space Station"],
         platformIDs: ["spotify": "abc"],

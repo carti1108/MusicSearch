@@ -26,9 +26,9 @@ private let nodes = [
     node("jazz", "Jazz"),
 ]
 
-private let anchorItem = ArchiveItem(
+private let topRatedItem = ArchiveItem(
     id: ArchiveItemID("a1"), kind: .album, title: "Souvlaki", artist: "Slowdive", genreIDs: ["shoegaze"],
-    rating: 5, memo: "새벽에 듣기 좋음", listenDate: utc(2025, 1, 1), isAnchor: true
+    rating: 5, memo: "새벽에 듣기 좋음", listenDate: utc(2025, 1, 1)
 )
 private let recentItem = ArchiveItem(
     id: ArchiveItemID("a2"), kind: .track, title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"],
@@ -42,7 +42,7 @@ private let shoegazeCrateAlbum = CrateAlbum(id: "al1", title: "Loveless", artist
 @MainActor
 final class GenreMapInteractorTests {
     private let mapRepository = FakeGenreMapRepository(genreMap: .success(nodes))
-    private var archive = InMemoryArchiveRepository(items: [anchorItem, recentItem])
+    private var archive = InMemoryArchiveRepository(items: [topRatedItem, recentItem])
     private let crateBuilder = FakeGenreCrateBuilder()
     private let views = FakeGenreMapViewFactory()
     private let listener = FakeGenreMapListener()
@@ -77,7 +77,7 @@ final class GenreMapInteractorTests {
         // then
         #expect(state.scope == .all)
         #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop", "jazz"])
-        #expect(state.genres[1].tier == .mine(itemCount: 2, anchorCount: 1))
+        #expect(state.genres[1].tier == .mine(itemCount: 2))
         #expect(state.guide == nil)
         #expect(state.isLoading == false)
     }
@@ -117,7 +117,7 @@ final class GenreMapInteractorTests {
         #expect(state.sheet == nil)
     }
 
-    @Test func 내영역장르를탭하면_기준점과최근메모와기록건수시트를그리는지() async {
+    @Test func 내영역장르를탭하면_대표작과최근메모와기록건수시트를그리는지() async {
         // given
         await open()
 
@@ -126,7 +126,7 @@ final class GenreMapInteractorTests {
 
         // then
         #expect(state.sheet == .mine(MineGenreSheet(
-            genreID: "shoegaze", displayName: "Shoegaze", itemCount: 2, anchors: [anchorItem], recentMemo: "새벽에 듣기 좋음"
+            genreID: "shoegaze", displayName: "Shoegaze", itemCount: 2, representative: topRatedItem, recentMemo: "새벽에 듣기 좋음"
         )))
     }
 
@@ -283,7 +283,7 @@ final class GenreMapInteractorTests {
         await runCurrent()
 
         // then
-        #expect(state.genres.first { $0.node.id == "jazz" }?.tier == .mine(itemCount: 1, anchorCount: 0))
+        #expect(state.genres.first { $0.node.id == "jazz" }?.tier == .mine(itemCount: 1))
     }
 
     @Test func 지도를불러오지못했을때_화면이나타나면_오류문구를그리는지() async {

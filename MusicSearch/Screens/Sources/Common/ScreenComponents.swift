@@ -42,13 +42,13 @@ extension ScreenHeader where Trailing == EmptyView {
     }
 }
 
-/// 아카이브 항목 한 줄. 앨범이면 종류 표시, 기준점이면 ★를 붙인다.
+/// 아카이브 항목 한 줄. 앨범이면 종류를 표시한다.
 struct ArchiveItemRow: View {
     let item: ArchiveItem
 
     var body: some View {
         DSTrackRow(
-            title: (item.isAnchor ? "★ " : "") + item.title,
+            title: item.title,
             subtitle: (item.kind == .album ? "앨범 · " : "") + item.subtitleText,
             artwork: item.artworkSource,
             meta: DSTrackRowMeta(genre: item.genreIDs.first ?? "", rating: item.rating),

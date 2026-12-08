@@ -36,7 +36,7 @@ struct FetchGenreMapSnapshotUseCaseTests {
 
         // then
         #expect(snapshot.items == items)
-        #expect(snapshot.tiers.tier(of: "shoegaze") == .mine(itemCount: 1, anchorCount: 0))
+        #expect(snapshot.tiers.tier(of: "shoegaze") == .mine(itemCount: 1))
         #expect(snapshot.tiers.tier(of: "dream-pop") == .adjacentUnexplored(connectedMineIDs: ["shoegaze"]))
         #expect(snapshot.tiers.tier(of: "jazz") == .distant)
     }

@@ -97,6 +97,10 @@ let project = Project(
             .external(name: "SharedSearchDomain"),
             .external(name: "SharedSearchTesting"),
         ]),
+        exampleTarget(screen: "Archive", dependencies: [
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+        ]),
         exampleTarget(screen: "Search", dependencies: [
             .external(name: "SharedCommonDomain"),
             .external(name: "SharedSearchDomain"),

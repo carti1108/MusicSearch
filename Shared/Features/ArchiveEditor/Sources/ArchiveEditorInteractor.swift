@@ -69,7 +69,6 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .memoChanged(let text): editDraft { $0.memo = text }
         case .ratingChanged(let value): editDraft { $0.setRating(value) }
         case .progressionChanged(let value): editDraft { $0.progression = value }
-        case .anchorChanged(let value): editDraft { $0.isAnchor = value }
         case .listenDateChanged(let value): editDraft { $0.listenDate = value }
         case .releaseDateChanged(let value): editDraft { $0.releaseDate = value }
         case .genreQueryChanged(let query): searchGenres(query)

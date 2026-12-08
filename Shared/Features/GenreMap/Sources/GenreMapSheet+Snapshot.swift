@@ -1,3 +1,4 @@
+import SharedArchiveDomain
 import SharedFeatureGenreMapInterface
 import SharedGenreMapDomain
 
@@ -8,13 +9,13 @@ extension GenreMapSheet {
         guard let target = genres.first(where: { $0.node.id == genreID }) else { return nil }
         let node = target.node
         switch target.tier {
-        case .mine(let itemCount, _):
+        case .mine(let itemCount):
             let items = snapshot.items(inGenre: genreID)
             return .mine(MineGenreSheet(
                 genreID: genreID,
                 displayName: node.displayName,
                 itemCount: itemCount,
-                anchors: items.filter(\.isAnchor),
+                representative: items.representative(inGenre: genreID),
                 recentMemo: items.lazy.compactMap(\.memo).first { !$0.isEmpty }
             ))
         case .adjacentUnexplored(let connectedMineIDs):

@@ -23,7 +23,7 @@ struct InMemoryArchiveRepositoryTests {
         // given
         let original = makeItem(id: "1")
         let repository = InMemoryArchiveRepository(items: [original, makeItem(id: "2")])
-        let updated = makeItem(id: "1", isAnchor: true)
+        let updated = makeItem(id: "1", rating: 5)
 
         // when
         try await repository.update(updated)
