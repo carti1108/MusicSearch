@@ -20,6 +20,8 @@ const tokens = [
   { path: ['primitive', 'color', 'gray', '1000'], $type: 'color', $value: '#FFFFFF' },
   { path: ['semantic', 'color', 'text', 'primary'], $type: 'color', $value: '#FFFFFF' },
   { path: ['semantic', 'color', 'card', 'weak', 'fill'], $type: 'color', $value: '#FFFFFF12' },
+  { path: ['semantic', 'light', 'color', 'text', 'primary'], $type: 'color', $value: '#000000' },
+  { path: ['semantic', 'light', 'color', 'card', 'weak', 'fill'], $type: 'color', $value: '#0000000A' },
   { path: ['semantic', 'space', 'md'], $type: 'number', $value: 16 },
   { path: ['semantic', 'space', 'lg'], $type: 'number', $value: 24 },
   ...typography('title.md', { size: 17, lineHeight: 22, weight: 600, letterSpacing: 0 }),
@@ -32,10 +34,16 @@ const withStyle = (style) => [...tokens, ...typography(style, { size: 20, lineHe
 const withFamily = (family) => tokens.map((t) =>
   t.path.join('.') === 'semantic.typography.title.md.fontFamily' ? { ...t, $value: family } : t);
 
-test('emits opaque color', () => assert.match(out,
-  /public enum DSColor \{[\s\S]*    public static let textPrimary = DSColorToken\(rgb: 0xFFFFFF, alpha: 1\.0\)/));
+test('emits opaque color with dark and light values', () => assert.match(out,
+  /public enum DSColor \{[\s\S]*    public static let textPrimary = DSColorToken\(\n        dark: DSColorValue\(rgb: 0xFFFFFF, alpha: 1\.0\),\n        light: DSColorValue\(rgb: 0x000000, alpha: 1\.0\)\n    \)/));
 test('emits translucent color with 3-decimal alpha', () => assert.match(out,
-  /public static let cardWeakFill = DSColorToken\(rgb: 0xFFFFFF, alpha: 0\.071\)/));
+  /public static let cardWeakFill = DSColorToken\(\n        dark: DSColorValue\(rgb: 0xFFFFFF, alpha: 0\.071\),\n        light: DSColorValue\(rgb: 0x000000, alpha: 0\.039\)\n    \)/));
+test('throws on color without light value', () => assert.throws(
+  () => formatSwift(tokens.filter((t) => t.path.join('.') !== 'semantic.light.color.text.primary'), styles),
+  /Missing light value for color\.text\.primary/));
+test('throws on light value without dark color', () => assert.throws(
+  () => formatSwift([...tokens, { path: ['semantic', 'light', 'color', 'text', 'tertiary'], $type: 'color', $value: '#333333' }], styles),
+  /Light value without dark color: color\.text\.tertiary/));
 test('emits spacing as CGFloat', () => assert.match(out,
   /public enum DSSpacing \{[\s\S]*    public static let md: CGFloat = 16\n/));
 test('emits typography grouped by style', () => assert.match(out,

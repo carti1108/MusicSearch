@@ -29,7 +29,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.cyan.300}"
+        "$value": "{color.gray.1000}"
       }
     },
     "background": {
@@ -58,7 +58,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.300}"
+        "$value": "{color.neutral.800}"
       },
       "subtle": {
         "$extensions": {
@@ -70,7 +70,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.200}"
+        "$value": "{color.neutral.850}"
       }
     },
     "brand": {
@@ -178,9 +178,7 @@
         "$extensions": {
           "com.figma.scopes": [
             "FRAME_FILL",
-            "SHAPE_FILL",
-            "TEXT_FILL",
-            "STROKE_COLOR"
+            "SHAPE_FILL"
           ],
           "com.figma.codeSyntax": {
             "iOS": "DSColor.statusErrorContainer"
@@ -192,10 +190,8 @@
       "onErrorContainer": {
         "$extensions": {
           "com.figma.scopes": [
-            "FRAME_FILL",
             "SHAPE_FILL",
-            "TEXT_FILL",
-            "STROKE_COLOR"
+            "TEXT_FILL"
           ],
           "com.figma.codeSyntax": {
             "iOS": "DSColor.statusOnErrorContainer"
@@ -232,7 +228,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.100}"
+        "$value": "{color.neutral.950}"
       },
       "overlay": {
         "$extensions": {
@@ -245,7 +241,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.200}"
+        "$value": "{color.neutral.850}"
       },
       "raised": {
         "$extensions": {
@@ -258,13 +254,14 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.150}"
+        "$value": "{color.neutral.900}"
       }
     },
     "text": {
       "disabled": {
         "$extensions": {
           "com.figma.scopes": [
+            "SHAPE_FILL",
             "TEXT_FILL"
           ],
           "com.figma.codeSyntax": {
@@ -272,11 +269,12 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.400}"
+        "$value": "{color.neutral.700}"
       },
       "onAccent": {
         "$extensions": {
           "com.figma.scopes": [
+            "SHAPE_FILL",
             "TEXT_FILL"
           ],
           "com.figma.codeSyntax": {
@@ -289,6 +287,7 @@
       "primary": {
         "$extensions": {
           "com.figma.scopes": [
+            "SHAPE_FILL",
             "TEXT_FILL"
           ],
           "com.figma.codeSyntax": {
@@ -301,6 +300,7 @@
       "secondary": {
         "$extensions": {
           "com.figma.scopes": [
+            "SHAPE_FILL",
             "TEXT_FILL"
           ],
           "com.figma.codeSyntax": {
@@ -308,7 +308,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.gray.550}"
+        "$value": "{color.neutral.500}"
       }
     },
     "trend": {
@@ -370,7 +370,7 @@
           }
         },
         "$type": "color",
-        "$value": "{color.cyan.300}"
+        "$value": "{color.gray.1000}"
       },
       "normal": {
         "$extensions": {
@@ -525,6 +525,427 @@
           },
           "$type": "color",
           "$value": "{color.weather.snow-bottom}"
+        }
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "accent": {
+        "primary": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.gray.0}"
+        },
+        "tint": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.gray.0}"
+        }
+      },
+      "background": {
+        "base": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.50}"
+        }
+      },
+      "surface": {
+        "base": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.100}"
+        },
+        "raised": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.150}"
+        },
+        "overlay": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.200}"
+        }
+      },
+      "border": {
+        "default": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.300}"
+        },
+        "subtle": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.200}"
+        }
+      },
+      "text": {
+        "primary": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.gray.0}"
+        },
+        "secondary": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.600}"
+        },
+        "disabled": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.400}"
+        },
+        "onAccent": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.neutral.50}"
+        }
+      },
+      "card": {
+        "weak": {
+          "fill": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.black-alpha.a04}"
+          },
+          "stroke": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "STROKE_COLOR"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.black-alpha.a08}"
+          }
+        },
+        "medium": {
+          "fill": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.black-alpha.a06}"
+          },
+          "stroke": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "STROKE_COLOR"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.black-alpha.a12}"
+          }
+        },
+        "shadow": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "EFFECT_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.black-alpha.a10}"
+        }
+      },
+      "tabBar": {
+        "selected": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.gray.0}"
+        },
+        "normal": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.black-alpha.a55}"
+        }
+      },
+      "brand": {
+        "spotify": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.green.spotify}"
+        }
+      },
+      "status": {
+        "error": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.red.700}"
+        },
+        "errorContainer": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.red.100}"
+        },
+        "onErrorContainer": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.red.700}"
+        },
+        "success": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.green.500}"
+        }
+      },
+      "trend": {
+        "up": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.green.500}"
+        },
+        "down": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.red.500}"
+        },
+        "flat": {
+          "$extensions": {
+            "com.figma.scopes": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "$type": "color",
+          "$value": "{color.gray.500}"
+        }
+      },
+      "weather": {
+        "clear": {
+          "top": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.clear-top}"
+          },
+          "bottom": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.clear-bottom}"
+          }
+        },
+        "clouds": {
+          "top": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.clouds-top}"
+          },
+          "bottom": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.clouds-bottom}"
+          }
+        },
+        "rain": {
+          "top": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.rain-top}"
+          },
+          "bottom": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.rain-bottom}"
+          }
+        },
+        "thunderstorm": {
+          "top": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.thunderstorm-top}"
+          },
+          "bottom": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.thunderstorm-bottom}"
+          }
+        },
+        "snow": {
+          "top": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.snow-top}"
+          },
+          "bottom": {
+            "$extensions": {
+              "com.figma.scopes": [
+                "FRAME_FILL",
+                "SHAPE_FILL"
+              ]
+            },
+            "$type": "color",
+            "$value": "{color.weather.snow-bottom}"
+          }
         }
       }
     }

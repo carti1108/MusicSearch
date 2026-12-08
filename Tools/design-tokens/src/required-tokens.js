@@ -10,7 +10,7 @@ const TYPOGRAPHY_STYLES = [
 const WEATHER_CONDITIONS = ['clear', 'clouds', 'rain', 'thunderstorm', 'snow'];
 const TYPOGRAPHY_PROPERTIES = ['fontFamily', 'fontSize', 'lineHeight', 'fontWeight', 'letterSpacing'];
 
-export const REQUIRED_TOKENS = [
+const REQUIRED_COLORS = [
   'semantic.color.background.base',
   ...expand('semantic.color.surface', ['base', 'raised', 'overlay']),
   ...expand('semantic.color.text', ['primary', 'secondary', 'disabled', 'onAccent']),
@@ -22,6 +22,13 @@ export const REQUIRED_TOKENS = [
   ...expand('semantic.color.trend', ['up', 'down', 'flat']),
   'semantic.color.brand.spotify',
   ...expand('semantic.color.card', ['weak.fill', 'weak.stroke', 'medium.fill', 'medium.stroke', 'shadow']),
+];
+// semantic.color.x → semantic.light.color.x
+const lightOf = (path) => path.replace(/^semantic\./, 'semantic.light.');
+
+export const REQUIRED_TOKENS = [
+  ...REQUIRED_COLORS,
+  ...REQUIRED_COLORS.map(lightOf),
   ...expand('semantic.space', ['xxs', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl']),
   ...expand('semantic.radius', ['xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'full']),
   ...expand('semantic.size', ['touchTarget', 'artwork.compact', 'artwork.regular']),
@@ -33,9 +40,15 @@ const TEXT_BACKGROUNDS = ['background.base', 'surface.base', 'surface.raised', '
 const MIN_TEXT_CONTRAST = 4.5;
 const pair = (fg, bg) => ({ fg: `semantic.color.${fg}`, bg: `semantic.color.${bg}`, min: MIN_TEXT_CONTRAST });
 
-export const CONTRAST_PAIRS = [
+const DARK_CONTRAST_PAIRS = [
   ...['text.primary', 'text.secondary'].flatMap((fg) => TEXT_BACKGROUNDS.map((bg) => pair(fg, bg))),
   pair('text.onAccent', 'accent.primary'),
   pair('status.error', 'surface.base'),
   pair('status.onErrorContainer', 'status.errorContainer'),
+];
+
+// The same pairs are checked against the light values.
+export const CONTRAST_PAIRS = [
+  ...DARK_CONTRAST_PAIRS,
+  ...DARK_CONTRAST_PAIRS.map(({ fg, bg, min }) => ({ fg: lightOf(fg), bg: lightOf(bg), min })),
 ];

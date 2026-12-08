@@ -17,7 +17,9 @@ const ENUMS = [
   ['typography', 'DSTypography'],
 ];
 
-const FONT_FAMILIES = { 'SF Pro': 'system', 'SF Mono': 'monospaced' };
+// semantic.light.color.* holds the light value of semantic.color.* (Figma variables "light/color/...").
+const LIGHT_GROUP = 'light';
+const FONT_FAMILIES ={ 'SF Pro': 'system', 'SF Mono': 'monospaced' };
 const TYPOGRAPHY_PROPERTIES = ['fontFamily', 'fontSize', 'lineHeight', 'fontWeight', 'letterSpacing'];
 const HEX_COLOR = /^#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?$/;
 const ALPHA_DECIMALS = 1000;
@@ -27,11 +29,33 @@ function formatAlpha(alphaByte) {
   return Number.isInteger(alpha) ? `${alpha}.0` : String(alpha);
 }
 
-function colorMember(name, value, path) {
+function colorValue(value, path) {
   const match = typeof value === 'string' ? value.match(HEX_COLOR) : null;
   if (!match) throw new Error(`Expected resolved hex color at ${path}, got ${JSON.stringify(value)}`);
   const alphaByte = match[2] ? parseInt(match[2], 16) : 255;
-  return `public static let ${name} = DSColorToken(rgb: 0x${match[1].toUpperCase()}, alpha: ${formatAlpha(alphaByte)})`;
+  return `DSColorValue(rgb: 0x${match[1].toUpperCase()}, alpha: ${formatAlpha(alphaByte)})`;
+}
+
+// A color carries its dark value (semantic.color.*) and light value (semantic.light.color.*).
+function colorMember(name, dark, light) {
+  return [
+    `public static let ${name} = DSColorToken(`,
+    `        dark: ${colorValue(dark.value, dark.path)},`,
+    `        light: ${colorValue(light.value, light.path)}`,
+    '    )',
+  ].join('\n');
+}
+
+// Pairs every dark color with its light value; either side missing is an error.
+function colorMembers(darkColors, lightColors) {
+  for (const key of lightColors.keys()) {
+    if (!darkColors.has(key)) throw new Error(`Light value without dark color: color.${key}`);
+  }
+  return [...darkColors].map(([key, dark]) => {
+    const light = lightColors.get(key);
+    if (!light) throw new Error(`Missing light value for color.${key}`);
+    return { name: dark.name, line: colorMember(dark.name, dark, light) };
+  });
 }
 
 function numberMember(name, value, path) {
@@ -59,12 +83,24 @@ function typographyMember(style, properties, textStyles) {
 function collectMembers(tokens, textStyles) {
   const members = Object.fromEntries(ENUMS.map(([category]) => [category, []]));
   const typography = new Map();
+  const darkColors = new Map();
+  const lightColors = new Map();
 
   for (const token of tokens) {
     const [layer, category, ...rest] = token.path;
     if (layer !== 'semantic') continue;
     const path = token.path.slice(1).join('.');
+    if (category === LIGHT_GROUP) {
+      if (rest[0] !== 'color') throw new Error(`Only colors have light values: ${path}`);
+      lightColors.set(rest.slice(1).join('.'), { value: token.$value, path });
+      continue;
+    }
     if (!(category in members)) throw new Error(`Unknown token category "${category}" at ${path}`);
+
+    if (category === 'color') {
+      darkColors.set(rest.join('.'), { name: swiftName(rest), value: token.$value, path });
+      continue;
+    }
 
     if (category === 'typography') {
       const style = rest.slice(0, -1).join('.');
@@ -75,9 +111,9 @@ function collectMembers(tokens, textStyles) {
     }
 
     const name = swiftName(rest);
-    const line = category === 'color' ? colorMember(name, token.$value, path) : numberMember(name, token.$value, path);
-    members[category].push({ name, line });
+    members[category].push({ name, line: numberMember(name, token.$value, path) });
   }
+  members.color.push(...colorMembers(darkColors, lightColors));
 
   for (const [style, properties] of typography) {
     members.typography.push({ name: swiftName(style.split('.')), line: typographyMember(style, properties, textStyles) });
