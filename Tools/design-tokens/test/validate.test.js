@@ -46,3 +46,16 @@ test('reports non-number dimension', () => {
   t.semantic.space.md.$value = '16px';
   assert.ok(validateTokens(t).includes('Expected number at semantic.space.md'));
 });
+
+test('reports missing light value for required color', () => {
+  const t = load();
+  delete t.semantic.light.color.text.primary;
+  assert.ok(validateTokens(t).includes('Missing required token: semantic.light.color.text.primary'));
+});
+
+test('reports low contrast in light', () => {
+  const t = load();
+  t.semantic.light.color.text.secondary.$value = '#D6D6D6';
+  assert.ok(validateTokens(t).some((e) =>
+    /^Contrast \d+\.\d:1 below 4\.5:1: semantic\.light\.color\.text\.secondary on semantic\.light\.color\.surface\.base$/.test(e)));
+});

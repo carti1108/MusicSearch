@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// 디자인 토큰 색. 성분은 sRGB 0...1 범위다.
-public struct DSColorToken: Sendable, Hashable {
+/// 한 모드의 색. 성분은 sRGB 0...1 범위다.
+public struct DSColorValue: Sendable, Hashable {
     public let red: Double
     public let green: Double
     public let blue: Double
@@ -18,16 +18,29 @@ public struct DSColorToken: Sendable, Hashable {
         self.alpha = alpha
     }
 
-    /// 그릴 때 라이트·다크에 맞춰 흑백 팔레트 값을 고른다.
+    var uiColor: UIColor {
+        UIColor(red: CGFloat(red), green: CGFloat(green), blue: CGFloat(blue), alpha: CGFloat(alpha))
+    }
+}
+
+/// 디자인 토큰 색. 다크·라이트 값을 갖고, 그릴 때 화면 모드에 맞는 값을 쓴다.
+/// 값은 Figma 변수 `color/...`(다크)와 `light/color/...`(라이트)에서 생성된다.
+public struct DSColorToken: Sendable, Hashable {
+    public let dark: DSColorValue
+    public let light: DSColorValue
+
+    public init(dark: DSColorValue, light: DSColorValue) {
+        self.dark = dark
+        self.light = light
+    }
+
     public var color: Color {
         Color(uiColor: uiColor)
     }
 
     public var uiColor: UIColor {
-        UIColor { resolved(isLight: $0.userInterfaceStyle == .light).staticUIColor }
-    }
-
-    var staticUIColor: UIColor {
-        UIColor(red: CGFloat(red), green: CGFloat(green), blue: CGFloat(blue), alpha: CGFloat(alpha))
+        let dark = dark.uiColor
+        let light = light.uiColor
+        return UIColor { $0.userInterfaceStyle == .light ? light : dark }
     }
 }

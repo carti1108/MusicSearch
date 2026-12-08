@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-10-24 | `Docs/design-system`, `Tools/design-tokens`, `Tools/figma-builder`, `MSDesignSystem` (iOS), 후속 Android | 해당 없음 (서비스 정책 변경 없음) |
+| `부분 대체됨 (→ ADR-0020, 모드·변수 덮어쓰기)` | 2026-10-24 | `Docs/design-system`, `Tools/design-tokens`, `Tools/figma-builder`, `MSDesignSystem` (iOS), 후속 Android | 해당 없음 (서비스 정책 변경 없음) |
 
 ---
 

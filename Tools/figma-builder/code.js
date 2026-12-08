@@ -1,8 +1,12 @@
 // MusicSearch DS Builder — Figma development plugin.
 // Rebuilds the design-system draft in the "MusicSearch Design System" file so it
-// matches the shipped iOS app: adds missing variables and text styles (never
-// changes existing variable values), then regenerates the Tokens specimen and the
-// Components / Screens pages. Run it from the Figma desktop app.
+// matches the shipped iOS app: sets the color variables from the tables below
+// (dark values and their `light/` twins), adds text styles, then regenerates the
+// Tokens specimen and the Components / Screens pages in dark and light.
+// Run it from the Figma desktop app.
+//
+// Light mode: the Starter plan allows one mode per collection, so light values are
+// separate variables in the `semantic` collection named `light/<dark name>`.
 
 const LOG = [];
 const step = async (name, fn) => {
@@ -19,6 +23,15 @@ const step = async (name, fn) => {
 const PRIMITIVE_ADDITIONS = [
   ['color/cyan/300', '#7DDEF5'],
   ['color/white-alpha/a60', '#FFFFFF99'],
+  // Neutral grays without the blue cast of gray/*: the black-and-white palette.
+  ['color/neutral/50', '#F2F2F2'], ['color/neutral/100', '#EAEAEA'], ['color/neutral/150', '#E2E2E2'],
+  ['color/neutral/200', '#D6D6D6'], ['color/neutral/300', '#C4C4C4'], ['color/neutral/400', '#ADADAD'],
+  ['color/neutral/500', '#9C9C9C'], ['color/neutral/600', '#575757'], ['color/neutral/700', '#484848'],
+  ['color/neutral/800', '#3C3C3C'], ['color/neutral/850', '#2E2E2E'], ['color/neutral/900', '#202020'],
+  ['color/neutral/950', '#141414'],
+  ['color/black-alpha/a04', '#0000000A'], ['color/black-alpha/a06', '#0000000F'], ['color/black-alpha/a08', '#00000014'],
+  ['color/black-alpha/a10', '#0000001A'], ['color/black-alpha/a12', '#0000001F'], ['color/black-alpha/a55', '#0000008C'],
+  ['color/red/100', '#FFE5E5'], ['color/red/700', '#B3261E'],
   ['color/weather/clear-top', '#3399E6'], ['color/weather/clear-bottom', '#1A66CC'],
   ['color/weather/clouds-top', '#667380'], ['color/weather/clouds-bottom', '#33404D'],
   ['color/weather/rain-top', '#334D66'], ['color/weather/rain-bottom', '#1A2633'],
@@ -31,15 +44,45 @@ const REMOVED_VARIABLES = [
   ['semantic', 'color/rank/first'], ['semantic', 'color/rank/second'], ['semantic', 'color/rank/third'], ['semantic', 'color/rank/other'],
   ['primitive', 'color/yellow/500'], ['primitive', 'color/orange/500'],
 ];
-const SEMANTIC_COLOR_ADDITIONS = [
-  ['color/accent/tint', 'color/cyan/300', ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR']],
-  ['color/tabBar/selected', 'color/cyan/300', ['TEXT_FILL', 'SHAPE_FILL']],
-  ['color/tabBar/normal', 'color/white-alpha/a60', ['TEXT_FILL', 'SHAPE_FILL']],
+// Every semantic color: [name, dark primitive, light primitive, scopes].
+// Black and white UI; color stays only in artwork, brand, status, trend and weather.
+const ALL_SCOPES = ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR'];
+const FILL_SCOPES = ['FRAME_FILL', 'SHAPE_FILL'];
+const TEXT_SCOPES = ['TEXT_FILL', 'SHAPE_FILL'];
+const SEMANTIC_COLORS = [
+  ['color/accent/primary', 'color/gray/1000', 'color/gray/0', ALL_SCOPES],
+  ['color/accent/tint', 'color/gray/1000', 'color/gray/0', ALL_SCOPES],
+  ['color/background/base', 'color/gray/0', 'color/neutral/50', FILL_SCOPES],
+  ['color/surface/base', 'color/neutral/950', 'color/neutral/100', FILL_SCOPES],
+  ['color/surface/raised', 'color/neutral/900', 'color/neutral/150', FILL_SCOPES],
+  ['color/surface/overlay', 'color/neutral/850', 'color/neutral/200', FILL_SCOPES],
+  ['color/border/default', 'color/neutral/800', 'color/neutral/300', ['STROKE_COLOR']],
+  ['color/border/subtle', 'color/neutral/850', 'color/neutral/200', ['STROKE_COLOR']],
+  ['color/text/primary', 'color/gray/1000', 'color/gray/0', TEXT_SCOPES],
+  ['color/text/secondary', 'color/neutral/500', 'color/neutral/600', TEXT_SCOPES],
+  ['color/text/disabled', 'color/neutral/700', 'color/neutral/400', TEXT_SCOPES],
+  ['color/text/onAccent', 'color/gray/0', 'color/neutral/50', TEXT_SCOPES],
+  ['color/card/weak/fill', 'color/white-alpha/a07', 'color/black-alpha/a04', FILL_SCOPES],
+  ['color/card/weak/stroke', 'color/white-alpha/a14', 'color/black-alpha/a08', ['STROKE_COLOR']],
+  ['color/card/medium/fill', 'color/white-alpha/a12', 'color/black-alpha/a06', FILL_SCOPES],
+  ['color/card/medium/stroke', 'color/white-alpha/a30', 'color/black-alpha/a12', ['STROKE_COLOR']],
+  ['color/card/shadow', 'color/black-alpha/a20', 'color/black-alpha/a10', ['EFFECT_COLOR']],
+  ['color/tabBar/selected', 'color/gray/1000', 'color/gray/0', TEXT_SCOPES],
+  ['color/tabBar/normal', 'color/white-alpha/a60', 'color/black-alpha/a55', TEXT_SCOPES],
+  ['color/brand/spotify', 'color/green/spotify', 'color/green/spotify', ALL_SCOPES],
+  ['color/status/error', 'color/red/500', 'color/red/700', ALL_SCOPES],
+  ['color/status/errorContainer', 'color/red/900', 'color/red/100', FILL_SCOPES],
+  ['color/status/onErrorContainer', 'color/red/300', 'color/red/700', TEXT_SCOPES],
+  ['color/status/success', 'color/green/500', 'color/green/500', ALL_SCOPES],
+  ['color/trend/up', 'color/green/500', 'color/green/500', ALL_SCOPES],
+  ['color/trend/down', 'color/red/500', 'color/red/500', ALL_SCOPES],
+  ['color/trend/flat', 'color/gray/500', 'color/gray/500', ALL_SCOPES],
   ...WEATHER.flatMap((w) => [
-    [`color/weather/${w}/top`, `color/weather/${w}-top`, ['FRAME_FILL', 'SHAPE_FILL']],
-    [`color/weather/${w}/bottom`, `color/weather/${w}-bottom`, ['FRAME_FILL', 'SHAPE_FILL']],
+    [`color/weather/${w}/top`, `color/weather/${w}-top`, `color/weather/${w}-top`, FILL_SCOPES],
+    [`color/weather/${w}/bottom`, `color/weather/${w}-bottom`, `color/weather/${w}-bottom`, FILL_SCOPES],
   ]),
 ];
+const LIGHT_PREFIX = 'light/';
 // style → [size, lineHeight, weight, letterSpacing]
 const TYPOGRAPHY_ADDITIONS = {
   'display/xl': [62, 64, 800, -2.48],
@@ -58,20 +101,30 @@ const hexToRgba = (hex) => {
   return { r: n(0), g: n(2), b: n(4), a: v.length === 8 ? n(6) : 1 };
 };
 const findVar = (collection, name) => ALL.find((v) => v.variableCollectionId === COL[collection].id && v.name === name);
+// Theme being drawn. In light, color variables resolve to their `light/` twins.
+let THEME = 'dark';
+const themed = (name) => (THEME === 'light' && name.startsWith('color/') ? `${LIGHT_PREFIX}${name}` : name);
 const V = (name) => {
-  const v = findVar('semantic', name);
-  if (!v) throw new Error(`semantic 변수 없음: ${name}`);
+  const v = findVar('semantic', themed(name));
+  if (!v) throw new Error(`semantic 변수 없음: ${themed(name)}`);
   return v;
 };
+// Draws with dark variables regardless of THEME (e.g. text over artwork).
+const asDark = async (fn) => {
+  const saved = THEME;
+  THEME = 'dark';
+  try { return await fn(); } finally { THEME = saved; }
+};
 
-// Creates the variable only when missing; existing values are never overwritten.
+// Creates the variable when missing and always writes the value from this file:
+// the tables above are the source for color values.
 function ensureVariable(collection, name, type, value, scopes, iosSyntax) {
   let v = findVar(collection, name);
   if (!v) {
     v = figma.variables.createVariable(name, COL[collection], type);
-    v.setValueForMode(COL[collection].modes[0].modeId, value);
     ALL.push(v);
   }
+  v.setValueForMode(COL[collection].modes[0].modeId, value);
   v.scopes = scopes;
   if (iosSyntax) v.setVariableCodeSyntax('iOS', iosSyntax);
   return v;
@@ -90,9 +143,15 @@ async function setupVariables() {
   }
 
   for (const [name, hex] of PRIMITIVE_ADDITIONS) ensureVariable('primitive', name, 'COLOR', hexToRgba(hex), []);
-  for (const [name, target, scopes] of SEMANTIC_COLOR_ADDITIONS) {
-    const alias = { type: 'VARIABLE_ALIAS', id: findVar('primitive', target).id };
-    ensureVariable('semantic', name, 'COLOR', alias, scopes, `DSColor.${camel(name.split('/').slice(1))}`);
+  const alias = (target) => {
+    const v = findVar('primitive', target);
+    if (!v) throw new Error(`primitive 변수 없음: ${target}`);
+    return { type: 'VARIABLE_ALIAS', id: v.id };
+  };
+  for (const [name, dark, light, scopes] of SEMANTIC_COLORS) {
+    const ios = `DSColor.${camel(name.split('/').slice(1))}`;
+    ensureVariable('semantic', name, 'COLOR', alias(dark), scopes, ios);
+    ensureVariable('semantic', `${LIGHT_PREFIX}${name}`, 'COLOR', alias(light), scopes);
   }
   for (const [style, [size, lineHeight, weight, letterSpacing]] of Object.entries(TYPOGRAPHY_ADDITIONS)) {
     const base = `typography/${style}`;
@@ -211,14 +270,18 @@ async function clearPage(page) {
 
 let cursorY = 0;
 const SET_WIDTH = 1240;
+// Light components sit in a second column to the right of the dark ones.
+const LIGHT_COLUMN_X = 1600;
+const columnX = () => (THEME === 'light' ? LIGHT_COLUMN_X : 0);
+const themeName = (name) => (THEME === 'light' ? `${name} (light)` : name);
 function place(node) {
-  node.x = 0;
+  node.x = columnX();
   node.y = cursorY;
   cursorY += node.height + 96;
 }
 function makeSet(name, comps, description, wrapWidth = SET_WIDTH) {
   const set = figma.combineAsVariants(comps, PAGE.Components);
-  set.name = name;
+  set.name = themeName(name);
   set.description = description;
   set.layoutMode = 'HORIZONTAL';
   set.layoutWrap = 'WRAP';
@@ -273,16 +336,14 @@ const ICONS = {
   close: [STROKE, '<path d="M6 6l12 12M18 6L6 18"/>'],
   plus: [STROKE, '<path d="M12 5v14M5 12h14"/>'],
   filter: [STROKE, '<circle cx="12" cy="12" r="9"/><path d="M8 10h8M9.5 13h5M11 16h2"/>'],
-  flame: [FILL, '<path d="M12 2c1 3.5 6 5.5 6 11a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.6-5.6.2 2.2 1.2 3.4 2.4 3.6-.4-3.4.2-6.2 1-9z"/>'],
-  mic: [STROKE, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'],
-  home: [FILL, '<path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
-  chart: [FILL, '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/>'],
-  gear: [STROKE, '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'],
+  stack: [FILL, '<rect x="3" y="8" width="18" height="13" rx="2.5"/><rect x="5.5" y="4.5" width="13" height="2" rx="1"/><rect x="8" y="1.5" width="8" height="2" rx="1"/>'],
+  map: [FILL, '<path d="M2 6.5l6.5-3 7 3 6.5-3v14l-6.5 3-7-3-6.5 3z"/>'],
+  list: [STROKE, '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'],
+  grid: [STROKE, [3.5, 9.75, 16].flatMap((y) => [3.5, 9.75, 16].map((x) => `<rect x="${x}" y="${y}" width="4.5" height="4.5" rx="1"/>`)).join('')],
   star: [FILL, '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'],
   bookmark: [FILL, '<path d="M6 3h12v18l-6-4.2L6 21z"/>'],
   more: [FILL, '<circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>'],
   note: [STROKE, '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
-  cloudRain: [FILL, '<path d="M7 15a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17.1 8.6 3.5 3.5 0 0 1 17 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>'],
   check: [STROKE, '<path d="M5 12.5l4.5 4.5L19 7"/>'],
 };
 const ICON = {};
@@ -295,7 +356,7 @@ const recolor = (node, colorVar) => {
   }
 };
 async function buildIcons() {
-  const frame = autoLayout('HORIZONTAL', 'Icons', { itemSpacing: 24 });
+  const frame = autoLayout('HORIZONTAL', themeName('Icons'), { itemSpacing: 24 });
   PAGE.Components.appendChild(frame);
   pad(frame, 'space/lg', 'space/lg');
   frame.fills = [paint('color/surface/base')];
@@ -303,7 +364,7 @@ async function buildIcons() {
   for (const [name, [attrs, body]] of Object.entries(ICONS)) {
     const svg = figma.createNodeFromSvg(`<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g ${attrs}>${body}</g></svg>`);
     const c = figma.createComponent();
-    c.name = `Icon/${name}`;
+    c.name = themeName(`Icon/${name}`);
     c.resize(24, 24);
     c.fills = [];
     for (const child of [...svg.children]) c.appendChild(child);
@@ -318,7 +379,8 @@ async function buildIcons() {
 const icon = (name, colorVar = 'color/text/primary', size = 24) => {
   const i = ICON[name].createInstance();
   if (size !== 24) i.rescale(size / 24);
-  if (colorVar !== 'color/text/primary') recolor(i, colorVar);
+  // Always recolor: the master was drawn in the current theme, but asDark() may differ.
+  recolor(i, colorVar);
   i.name = 'icon';
   return i;
 };
@@ -520,30 +582,31 @@ async function buildSearchField() {
   SETS.SearchField = makeSet('System / SearchField', comps, 'Reference only: platform search bar (iOS UISearchController / .searchable, Android Material 3 SearchBar) per ADR-0009. Not a design-system component to implement in apps. Spec: Docs/design-system/components/SearchField.md');
 }
 
+// Labels and the selected segment as the screens use them.
+const SEGMENTS = { 2: [['전체 맵', '내 주변만'], 0], 3: [['전체', '앨범', '곡'], 0], 4: [['발매연도', '청취연도', '장르별', '별점별'], 2] };
 async function buildSegmentedControl() {
   const comps = [];
-  for (const content of ['icon', 'text']) {
-    const c = component(`content=${content}`, 'HORIZONTAL');
+  for (const [count, [items, selectedIndex]] of Object.entries(SEGMENTS)) {
+    const c = component(`segments=${count}`, 'HORIZONTAL');
     c.primaryAxisSizingMode = 'FIXED';
     c.resize(361, 36);
     card(c, 'weak');
     radius(c, 'radius/full');
     c.paddingLeft = c.paddingRight = c.paddingTop = c.paddingBottom = 3;
-    const items = content === 'icon' ? ['flame', 'mic'] : ['Tracks', 'Artists'];
     for (const [i, item] of items.entries()) {
       const seg = autoLayout('HORIZONTAL', `segment ${i + 1}`, { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
       c.appendChild(seg);
       seg.layoutSizingHorizontal = 'FILL';
       seg.paddingTop = seg.paddingBottom = 5;
       radius(seg, 'radius/full');
-      const selected = i === 0;
+      const selected = i === selectedIndex;
       if (selected) seg.fills = [paint('color/accent/primary')];
       const fg = selected ? 'color/text/onAccent' : 'color/text/secondary';
-      seg.appendChild(content === 'icon' ? icon(item, fg, 18) : await text(item, 'label/md', fg, 'label'));
+      seg.appendChild(await text(item, 'label/md', fg, 'label'));
     }
     comps.push(c);
   }
-  SETS.SegmentedControl = makeSet('SegmentedControl', comps, 'Chart Tracks/Artists switch. iOS uses the system control; this records the app styling (white selected segment). Spec: Docs/design-system/components/SegmentedControl.md');
+  SETS.SegmentedControl = makeSet('SegmentedControl', comps, 'iOS system segmented control with the app styling (accent selected segment, UISegmentedControl+DSStyle). segments=2 map scope, 3 filter kind, 4 smart folder grouping. Spec: Docs/design-system/components/SegmentedControl.md');
 }
 
 async function buildSectionHeader() {
@@ -665,14 +728,17 @@ async function buildTrackCard() {
           c.appendChild(textBlock);
           textBlock.x = 14;
           textBlock.y = h - (size === 'large' ? 62 : 52);
-          textBlock.appendChild(await text('Alison', size === 'large' ? 'headline/md' : 'title/md', 'color/text/primary', 'title'));
-          textBlock.appendChild(await text('Slowdive', 'body/sm', 'color/text/secondary', 'subtitle'));
-          if (state !== 'default') {
-            const badge = state === 'playing' ? equalizer() : icon('bookmark', 'color/text/primary', 18);
-            badge.name = 'state';
-            c.appendChild(badge);
-            badge.x = w - 30; badge.y = 14;
-          }
+          // Text over artwork stays light-on-dark in both themes (literal black scrim above).
+          await asDark(async () => {
+            textBlock.appendChild(await text('Alison', size === 'large' ? 'headline/md' : 'title/md', 'color/text/primary', 'title'));
+            textBlock.appendChild(await text('Slowdive', 'body/sm', 'color/text/secondary', 'subtitle'));
+            if (state !== 'default') {
+              const badge = state === 'playing' ? equalizer() : icon('bookmark', 'color/text/primary', 18);
+              badge.name = 'state';
+              c.appendChild(badge);
+              badge.x = w - 30; badge.y = 14;
+            }
+          });
         } else {
           const px = SIZE.caption[size];
           c = component(`layout=caption, size=${size}, state=${state}`, 'VERTICAL');
@@ -695,7 +761,7 @@ async function buildTrackCard() {
       }
     }
   }
-  const set = makeSet('TrackCard', comps, 'Artwork-first card. overlay = title over the artwork with a scrim (Digging); caption = title below the artwork (weather carousel). Spec: Docs/design-system/components/TrackCard.md');
+  const set = makeSet('TrackCard', comps, 'Artwork-first card. overlay = title over the artwork with a scrim (archive carousel); caption = title below the artwork. Spec: Docs/design-system/components/TrackCard.md');
   const keys = { title: set.addComponentProperty('title', 'TEXT', 'Alison'), subtitle: set.addComponentProperty('subtitle', 'TEXT', 'Slowdive') };
   for (const c of set.children) {
     c.findOne((n) => n.name === 'title').componentPropertyReferences = { characters: keys.title };
@@ -839,7 +905,7 @@ async function buildBlurredBackdrop() {
       c.appendChild(e);
     };
     if (source === 'image') {
-      // The featured track's artwork, enlarged and blurred (Chart: #1 track, Digging: seed track).
+      // The centred archive item's artwork, enlarged and blurred (archive carousel).
       // Screens replace this fill with the featured artwork.
       const art = figma.createRectangle();
       art.name = 'art';
@@ -851,16 +917,20 @@ async function buildBlurredBackdrop() {
     } else if (source === 'weather') {
       // Literal stops; values mirror color/weather/rain/{top,bottom} (bound gradient stops did not render).
       c.fills = [gradient([[0, '#334D66'], [1, '#1A2633']], VERTICAL_GRADIENT)];
+    } else if (THEME === 'light') {
+      blob(-120, -60, 320, '#D6D6D6', 0.7);
+      blob(200, 380, 300, '#E2E2E2', 0.6);
     } else {
-      blob(-120, -60, 320, '#3A3A3C', 0.7);
-      blob(200, 380, 300, '#2C2C2E', 0.6);
+      blob(-120, -60, 320, '#3C3C3C', 0.7);
+      blob(200, 380, 300, '#2E2E2E', 0.6);
     }
     if (source !== 'weather') {
       // Literal paint: a variable-bound paint lost its opacity and covered the backdrop.
+      // Mirrors background/base at DSBlurredBackdrop.overlayOpacity (0.65).
       const overlay = figma.createRectangle();
       overlay.name = 'overlay';
       overlay.resize(W, H);
-      overlay.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 0.35 }];
+      overlay.fills = [{ type: 'SOLID', color: THEME === 'light' ? rgb('#F2F2F2') : rgb('#000000'), opacity: 0.65 }];
       c.appendChild(overlay);
     }
     comps.push(c);
@@ -868,14 +938,16 @@ async function buildBlurredBackdrop() {
   SETS.BlurredBackdrop = makeSet('BlurredBackdrop', comps, 'Full-screen background: blurred artwork (image), weather gradient (bound to color/weather/*), or dark. Solid background.base with Reduce Transparency. Spec: Docs/design-system/components/BlurredBackdrop.md', 1400);
 }
 
+const TAB_BAR_W = 220;
 async function buildTabBar() {
-  const TABS = [['weather', 'home', 'Weather'], ['search', 'search', 'Search'], ['archive', 'folder', 'Archive'], ['chart', 'chart', 'Chart'], ['settings', 'gear', 'Settings']];
+  // RootViewController: 아카이브 (square.stack.fill) and 지도 (map.fill).
+  const TABS = [['archive', 'stack', '아카이브'], ['map', 'map', '지도']];
   const comps = [];
   for (const [selected] of TABS) {
     const c = component(`selected=${selected}`, 'HORIZONTAL');
     c.primaryAxisSizingMode = 'FIXED';
     c.counterAxisSizingMode = 'FIXED';
-    c.resize(361, 62);
+    c.resize(TAB_BAR_W, 62);
     c.cornerRadius = 26;
     card(c, 'medium');
     c.paddingLeft = c.paddingRight = c.paddingTop = c.paddingBottom = 4;
@@ -895,22 +967,23 @@ async function buildTabBar() {
     }
     comps.push(c);
   }
-  SETS.TabBar = makeSet('System / TabBar', comps, 'Reference only: system UITabBar (floating Liquid Glass) styled by the app with tabBar/selected (#7DDEF5) and tabBar/normal (white 60%). Not a design-system component to implement.');
+  SETS.TabBar = makeSet('System / TabBar', comps, 'Reference only: system UITabBar (floating Liquid Glass) styled by the app with tabBar/selected and tabBar/normal. Not a design-system component to implement.');
 }
 
 // ---------- tokens specimen ----------
 
 async function buildTokensSpecimen() {
   await figma.setCurrentPageAsync(PAGE.Tokens);
-  const old = PAGE.Tokens.findOne((n) => n.name === 'Tokens Specimen');
+  const old = PAGE.Tokens.findOne((n) => n.name === themeName('Tokens Specimen'));
   if (old) old.remove();
-  const root = autoLayout('VERTICAL', 'Tokens Specimen', { itemSpacing: 40 });
+  const root = autoLayout('VERTICAL', themeName('Tokens Specimen'), { itemSpacing: 40 });
   root.fills = [paint('color/background/base')];
   root.paddingLeft = root.paddingRight = root.paddingTop = root.paddingBottom = 48;
   PAGE.Tokens.appendChild(root);
-  root.appendChild(await text('MusicSearch Design Tokens', 'display/lg'));
-  root.appendChild(await text('Semantic layer (collection "semantic", mode "dark"). Figma → Tokens Studio → tokens.json → DesignTokens.swift', 'body/sm', 'color/text/secondary'));
-  const colorVars = ALL.filter((v) => v.variableCollectionId === COL.semantic.id && v.resolvedType === 'COLOR');
+  root.appendChild(await text(`MusicSearch Design Tokens — ${THEME}`, 'display/lg'));
+  root.appendChild(await text(`Semantic layer (collection "semantic"; light values are "light/*" variables). Figma → Tokens Studio → tokens.json → DesignTokens.swift`, 'body/sm', 'color/text/secondary'));
+  // Dark names only; paint() maps them to light/* in the light specimen.
+  const colorVars = ALL.filter((v) => v.variableCollectionId === COL.semantic.id && v.resolvedType === 'COLOR' && !v.name.startsWith(LIGHT_PREFIX));
   const groups = [...new Set(colorVars.map((v) => v.name.split('/')[1]))];
   for (const g of groups) {
     const section = autoLayout('VERTICAL', `color/${g}`, { itemSpacing: 12 });
@@ -940,16 +1013,20 @@ async function buildTokensSpecimen() {
     line.appendChild(await text(name, 'mono/sm', 'color/text/secondary'));
     line.appendChild(await text(name.startsWith('rank') ? '1 2 3' : 'Hype Boy — 하입보이', name));
   }
+  const dark = PAGE.Tokens.findOne((n) => n.name === 'Tokens Specimen');
+  root.x = THEME === 'light' && dark ? dark.x + dark.width + 120 : 0;
+  root.y = 0;
 }
 
 // ---------- screens ----------
 
 const SCREEN_W = 393;
 const SCREEN_H = 852;
+const LIGHT_ROW_Y = SCREEN_H + 160;
 let screenX = 0;
 
 async function screen(name, backdrop, tab, navTitle, backdropArt) {
-  const s = autoLayout('VERTICAL', `Screen / ${name}`);
+  const s = autoLayout('VERTICAL', themeName(`Screen / ${name}`));
   PAGE.Screens.appendChild(s);
   s.resize(SCREEN_W, SCREEN_H);
   s.primaryAxisSizingMode = 'FIXED';
@@ -960,7 +1037,8 @@ async function screen(name, backdrop, tab, navTitle, backdropArt) {
   s.itemSpacing = 16;
   s.fills = [paint('color/background/base')];
   s.x = screenX;
-  s.y = 0;
+  // Light screens form a second row under the dark ones.
+  s.y = THEME === 'light' ? LIGHT_ROW_Y : 0;
   screenX += SCREEN_W + 80;
 
   const bg = variant(SETS.BlurredBackdrop, `source=${backdrop}`).createInstance();
@@ -976,7 +1054,7 @@ async function screen(name, backdrop, tab, navTitle, backdropArt) {
   const tabBar = variant(SETS.TabBar, `selected=${tab}`).createInstance();
   s.appendChild(tabBar);
   tabBar.layoutPositioning = 'ABSOLUTE';
-  tabBar.x = 16;
+  tabBar.x = (SCREEN_W - TAB_BAR_W) / 2;
   tabBar.y = SCREEN_H - 34 - 62;
   return s;
 }
@@ -990,21 +1068,6 @@ const block = (s, name, props = {}, direction = 'VERTICAL') => {
   return b;
 };
 const addFill = (parent, node) => { parent.appendChild(node); node.layoutSizingHorizontal = 'FILL'; return node; };
-
-async function buildWeatherScreen() {
-  const s = await screen('Weather', 'weather', 'weather', 'Home');
-  const hero = block(s, 'hero', { itemSpacing: 4, counterAxisAlignItems: 'CENTER' });
-  hero.paddingTop = 24;
-  hero.appendChild(icon('cloudRain', 'color/text/primary', 64));
-  hero.appendChild(await text('22°', 'display/xl'));
-  hero.appendChild(await text('비', 'title/md'));
-  hero.appendChild(await text('서울', 'body/sm', 'color/text/secondary'));
-  const section = block(s, 'section');
-  section.paddingTop = 24;
-  addFill(section, setProps(variant(SETS.SectionHeader, 'action=none').createInstance(), { title: '오늘 날씨와 어울리는 선곡 🎧' }));
-  const center = trackCard('layout=caption, size=large, state=playing', { title: 'Love on the Brain', subtitle: 'Rihanna' }, 1);
-  coverFlow(s, 'carousel', center, 200, 200, [6, 2], 290);
-}
 
 // Cover-flow neighbours, projected like the app's CATransform3D (m34 = -1/500,
 // rotateY by progress·π/4.5, scale 1 − 0.25·progress, alpha 1 − 0.5·progress).
@@ -1064,107 +1127,432 @@ function coverFlow(s, name, center, artWidth, artHeight, [leftArt, rightArt], fr
   return frame;
 }
 
-async function buildChartScreen() {
-  const s = await screen('Chart', 'image', 'chart', 'Chart', 7);
-  const head = block(s, 'header', { itemSpacing: 4 });
-  head.appendChild(await text('GLOBAL MOMENTUM', 'label/sm', 'color/text/secondary'));
-  head.appendChild(await text('지금 가장 뜨거운\n트랙과 아티스트', 'headline/md'));
-  const seg = block(s, 'segmented');
-  addFill(seg, variant(SETS.SegmentedControl, 'content=icon').createInstance());
-  // Initial state: the podium sits centred in the space above the tab bar; ranks 4+ appear
-  // only after scrolling (see "Chart · scrolled").
-  const stage = block(s, 'stage', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'CENTER' });
-  stage.layoutGrow = 1;
-  stage.paddingBottom = 34 + 62;
-  const podium = autoLayout('HORIZONTAL', 'podium', { primaryAxisAlignItems: 'CENTER', counterAxisAlignItems: 'MAX', itemSpacing: 10 });
-  stage.appendChild(podium);
-  for (const [rank, name, art] of [['2', 'Olivia Rodrigo', 3], ['1', 'Ariana Grande', 7], ['3', 'The Weeknd', 5]]) {
-    const p = setProps(variant(SETS.PodiumCard, `rank=${rank}`).createInstance(), { name });
-    const a = p.findOne((n) => n.name === 'artwork');
-    if (a) a.fills = [artGradient(art)];
-    podium.appendChild(p);
+// ---------- screens: Archive and Map tabs (MusicSearch/Screens/Sources) ----------
+
+// The app's DEBUG seed (MockArchiveSeed). Genres use display names.
+const SEED = [
+  { title: 'Souvlaki', artist: 'Slowdive', genres: ['Shoegaze', 'Dream Pop'], rating: '4.5', art: 0 },
+  { title: 'loveless', artist: 'my bloody valentine', genres: ['Shoegaze'], rating: '5.0', art: 5 },
+  { title: 'Heaven or Las Vegas', artist: 'Cocteau Twins', genres: ['Dream Pop'], rating: '4.5', art: 1 },
+  { title: 'Bloom', artist: 'Beach House', genres: ['Dream Pop'], rating: '4.0', art: 6 },
+  { title: 'In Rainbows', artist: 'Radiohead', genres: ['Art Rock'], rating: '4.5', art: 2 },
+  { title: 'Ágætis byrjun', artist: 'Sigur Rós', genres: ['Post-Rock'], rating: '4.0', art: 4 },
+  { title: 'Dummy', artist: 'Portishead', genres: ['Trip-Hop'], rating: '4.5', art: 7 },
+  { title: 'So Tonight That I Might See', artist: 'Mazzy Star', genres: ['Dream Pop'], rating: '3.5', art: 3 },
+  { title: 'PACIFIC', artist: 'Haruomi Hosono, Shigeru Suzuki & Tatsuro Yamashita', genres: ['City Pop'], rating: '4.0', art: 4 },
+  { title: 'The Beatles (The White Album)', artist: 'The Beatles', genres: ['Rock'], rating: '4.5', art: 6 },
+];
+const DREAM_POP = SEED.filter((item) => item.genres.includes('Dream Pop'));
+const MEMO = '기타 소리가 안개처럼 번진다';
+
+const textButton = (label, kind) => setProps(variant(SETS.Button, `kind=${kind}, state=default`).createInstance(), { label });
+const chip = (label, kind, selected = false) => setProps(variant(SETS.Chip, `kind=${kind}, selected=${selected}`).createInstance(), { label });
+const segmented = (count) => variant(SETS.SegmentedControl, `segments=${count}`).createInstance();
+const sectionHeader = (title) => setProps(variant(SETS.SectionHeader, 'action=none').createInstance(), { title });
+
+// ScreenHeader: optional leading icon button, headline title, trailing controls. Padding h16 v8.
+async function screenHeader(s, title, { leading, trailing = [] } = {}) {
+  const h = block(s, 'header', { counterAxisAlignItems: 'CENTER' }, 'HORIZONTAL');
+  h.setBoundVariable('itemSpacing', V('space/sm'));
+  h.paddingTop = h.paddingBottom = 8;
+  if (leading) h.appendChild(iconButton(leading));
+  const t = await text(title, 'headline/md', 'color/text/primary', 'title');
+  h.appendChild(t);
+  fillText(t);
+  for (const node of trailing) h.appendChild(node);
+  return h;
+}
+
+// ArchiveItemRow: DSTrackRow regular with the genre tag and rating.
+const archiveRow = (item) => {
+  const row = trackRow('regular', 'default', { title: item.title, subtitle: `앨범 · ${item.artist}`, meta: true, trailing: false }, item.art);
+  setProps(row.findOne((n) => n.name === 'meta').findOne((n) => n.type === 'INSTANCE'), { label: item.genres[0] });
+  row.findOne((n) => n.name === 'ratingValue').characters = item.rating;
+  return row;
+};
+const searchRow = (title, subtitle, art) => trackRow('regular', 'default', { title, subtitle, trailing: false }, art);
+
+async function surfaceTile(parent, name, lines) {
+  const c = autoLayout('VERTICAL', name, { itemSpacing: 4 });
+  parent.appendChild(c);
+  c.layoutSizingHorizontal = 'FILL';
+  pad(c, 'space/md', 'space/md');
+  c.fills = [paint('color/surface/raised')];
+  radius(c, 'radius/lg');
+  for (const node of lines) {
+    c.appendChild(await node);
+    if (node.type === 'TEXT') fillText(node);
+  }
+  return c;
+}
+
+async function dashboard(s) {
+  const row = block(s, 'dashboard', {}, 'HORIZONTAL');
+  row.setBoundVariable('itemSpacing', V('space/sm'));
+  for (const [label, value] of [['총 기록', '10곡'], ['가장 많은 장르', 'Dream Pop']]) {
+    await surfaceTile(row, label, [
+      await text(label, 'label/md', 'color/text/secondary', 'label'),
+      await text(value, 'title/md', 'color/text/primary', 'value'),
+    ]);
   }
 }
 
-// Same screen after scrolling: header and segmented control stay pinned, the podium has
-// scrolled away and ranks continue under them.
-async function buildChartScrolledScreen() {
-  const s = await screen('Chart · scrolled', 'image', 'chart', 'Chart', 7);
-  const head = block(s, 'header', { itemSpacing: 4 });
-  head.appendChild(await text('GLOBAL MOMENTUM', 'label/sm', 'color/text/secondary'));
-  head.appendChild(await text('지금 가장 뜨거운\n트랙과 아티스트', 'headline/md'));
-  const seg = block(s, 'segmented');
-  addFill(seg, variant(SETS.SegmentedControl, 'content=icon').createInstance());
-  const list = block(s, 'list', { itemSpacing: 8 });
-  const rows = [
-    ['Beauty and a Beat', 'Justin Bieber', '4', 'down', 1], ['Fame Is a Gun', 'Addison Rae', '5', 'down', 2],
-    ['Girl Like Me', 'PinkPantheress', '6', 'up', 4], ['The Less I Know the Better', 'Tame Impala', '7', 'up', 5],
-    ['Creep', 'Radiohead', '8', 'down', 7], ['cigarette smoke', 'Olivia Rodrigo', '9', 'up', 6],
-    ['505', 'Arctic Monkeys', '10', 'flat', 3],
-  ];
-  for (const [title, artist, rank, trend, art] of rows) {
-    const row = trackRow('compact', 'default', { title, subtitle: artist, rank: true, trend: true, trailing: false }, art);
-    row.findOne((n) => n.name === 'rank').findOne((n) => n.type === 'TEXT').characters = rank;
-    const t = row.findOne((n) => n.name === 'trend');
-    if (t) t.swapComponent(variant(SETS.TrendIndicator, `trend=${trend}`));
-    addFill(list, row);
-  }
+async function archiveHome(s, modeIcon) {
+  await screenHeader(s, '아카이브', { trailing: [iconButton(modeIcon), iconButton('search'), iconButton('filter'), iconButton('folder')] });
+  await dashboard(s);
 }
 
-async function buildSearchScreen() {
-  const s = await screen('Search', 'dark', 'search', null);
-  const bar = block(s, 'search bar', {}, 'HORIZONTAL');
-  bar.itemSpacing = 8;
-  bar.counterAxisAlignItems = 'CENTER';
-  bar.paddingTop = 8;
-  const field = setProps(variant(SETS.SearchField, 'state=filled').createInstance(), {});
-  bar.appendChild(field);
-  field.layoutSizingHorizontal = 'FILL';
-  const fieldText = field.findOne((n) => n.name === 'text');
-  if (fieldText) fieldText.characters = 'Slowdive';
-  bar.appendChild(iconButton('close'));
-  const content = block(s, 'results', { itemSpacing: 8 });
-  content.appendChild(await text('Discover', 'display/lg'));
-  const rows = [['Alison', 'Slowdive', 'playing', 4], ['When the Sun Hits', 'Slowdive', 'default', 7], ['Sugar for the Pill', 'Slowdive', 'saved', 3], ['40 Days', 'Slowdive', 'default', 6]];
-  for (const [title, artist, state, art] of rows) addFill(content, trackRow('regular', state, { title, subtitle: artist }, art));
-}
-
-async function buildDiggingScreen() {
-  const s = await screen('Digging', 'image', 'search', null, 4);
-  const head = block(s, 'header', { itemSpacing: 8 });
-  head.appendChild(iconButton('back'));
-  head.appendChild(await text('Digging', 'display/lg'));
-  const seed = block(s, 'seed', { counterAxisAlignItems: 'CENTER' });
-  seed.appendChild(trackCard('layout=overlay, size=large, state=playing', { title: 'Alison', subtitle: 'Slowdive' }, 4));
-  const center = trackCard('layout=overlay, size=medium, state=default', { title: 'Cherry-Coloured Funk', subtitle: 'Cocteau Twins' }, 5);
-  coverFlow(s, 'similar tracks', center, 220, 260, [7, 3], 270);
-}
-
-async function buildArchiveScreen() {
-  const s = await screen('Archive', 'dark', 'archive', '나의 보관함');
-  const header = block(s, 'header', {}, 'HORIZONTAL');
-  header.counterAxisAlignItems = 'CENTER';
-  header.itemSpacing = 8;
-  header.paddingTop = 12;
-  const title = await text('Archive', 'display/lg');
-  header.appendChild(title);
-  title.layoutSizingHorizontal = 'FILL';
-  title.textAutoResize = 'HEIGHT';
-  header.appendChild(iconButton('search'));
-  header.appendChild(iconButton('folder'));
-  const summary = block(s, 'summary', { itemSpacing: 2 });
-  summary.appendChild(await text('총 3 곡을 기록했어요.', 'body/sm', 'color/text/secondary'));
-  summary.appendChild(await text('가장 즐겨듣는 장르: R&B', 'label/sm', 'color/text/disabled'));
-  const list = block(s, 'recent', { itemSpacing: 10 });
-  list.paddingTop = 12;
-  addFill(list, setProps(variant(SETS.SectionHeader, 'action=icon').createInstance(), { title: '최근 기록한 음악' }));
-  const rows = [['E85', 'Don Toliver', 6], ['Snooze (Acoustic)', 'SZA, Justin Bieber', 3], ['Superpowers', 'Daniel Caesar', 4]];
-  for (const [t, a, art] of rows) addFill(list, trackRow('regular', 'default', { title: t, subtitle: a, meta: true, trailing: false }, art));
+function floatingButton(s) {
   const fab = variant(SETS.Button, 'kind=floating, state=default').createInstance();
   s.appendChild(fab);
   fab.layoutPositioning = 'ABSOLUTE';
-  fab.x = SCREEN_W - 16 - 56;
+  fab.x = SCREEN_W - 24 - 56;
   fab.y = SCREEN_H - 34 - 62 - 16 - 56;
+}
+
+const spacer = (s) => { const b = block(s, 'spacer'); b.layoutGrow = 1; return b; };
+
+async function drawArchiveCarousel(s) {
+  await archiveHome(s, 'stack');
+  spacer(s);
+  const [centered, left, right] = [SEED[0], SEED[1], SEED[2]];
+  const center = trackCard('layout=overlay, size=medium, state=default', { title: centered.title, subtitle: centered.artist }, centered.art);
+  coverFlow(s, 'carousel', center, 220, 260, [left.art, right.art], 260, 0);
+  const detail = block(s, 'detail', { counterAxisAlignItems: 'CENTER', itemSpacing: 8 });
+  detail.appendChild(await text(`★ ${centered.rating}`, 'label/md', 'color/accent/tint', 'rating'));
+  const chips = autoLayout('HORIZONTAL', 'genres', { itemSpacing: 8 });
+  detail.appendChild(chips);
+  for (const g of centered.genres) chips.appendChild(chip(g, 'filter'));
+  spacer(s);
+  floatingButton(s);
+}
+
+async function buildArchiveCarouselScreen() {
+  const s = await screen('Archive · Carousel', 'image', 'archive', null, SEED[0].art);
+  s.paddingBottom = 34 + 62 + 16;
+  await drawArchiveCarousel(s);
+}
+
+async function buildArchiveListScreen() {
+  const s = await screen('Archive · List', 'dark', 'archive', null);
+  await archiveHome(s, 'list');
+  const list = block(s, 'list', { itemSpacing: 8 });
+  for (const item of SEED.slice(0, 7)) addFill(list, archiveRow(item));
+  floatingButton(s);
+}
+
+// 앨범 벽: 3 fixed columns, column gap 12, row gap 16, tile = (393 - 32 - 24) / 3.
+async function buildArchiveGridScreen() {
+  const s = await screen('Archive · Grid', 'dark', 'archive', null);
+  await archiveHome(s, 'grid');
+  const side = (SCREEN_W - 32 - 24) / 3;
+  const grid = block(s, 'grid', { itemSpacing: 16 });
+  grid.paddingTop = 12;
+  for (let r = 0; r < SEED.length; r += 3) {
+    const row = autoLayout('HORIZONTAL', `row ${r / 3 + 1}`, { itemSpacing: 12 });
+    grid.appendChild(row);
+    for (const item of SEED.slice(r, r + 3)) {
+      const tile = autoLayout('VERTICAL', item.title, { itemSpacing: 4 });
+      row.appendChild(tile);
+      tile.counterAxisSizingMode = 'FIXED';
+      tile.resize(side, tile.height);
+      tile.appendChild(artwork('large', item.art, side));
+      for (const [chars, style, color] of [[item.title, 'label/md', 'color/text/primary'], [item.artist, 'label/sm', 'color/text/secondary']]) {
+        const t = await text(chars, style, color);
+        tile.appendChild(t);
+        fillText(t);
+      }
+    }
+  }
+  floatingButton(s);
+}
+
+// iOS switch and slider knob: white in both themes, like the system controls.
+const knob = (size) => {
+  const k = figma.createEllipse();
+  k.name = 'knob';
+  k.resize(size, size);
+  k.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 } }];
+  k.strokes = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 0.08 }];
+  k.effects = [{ type: 'DROP_SHADOW', color: { r: 0, g: 0, b: 0, a: 0.2 }, offset: { x: 0, y: 2 }, radius: 6, spread: 0, visible: true, blendMode: 'NORMAL' }];
+  return k;
+};
+// iOS switch tinted with accent/tint.
+const toggle = (on) => {
+  const t = figma.createFrame();
+  t.name = on ? 'toggle on' : 'toggle off';
+  t.resize(51, 31);
+  t.cornerRadius = 15.5;
+  t.fills = [paint(on ? 'color/accent/tint' : 'color/surface/overlay')];
+  const k = knob(27);
+  t.appendChild(k);
+  k.x = on ? 22 : 2;
+  k.y = 2;
+  return t;
+};
+
+async function progressionToggles(parent, onStates) {
+  const titles = ['인트로가 좋음', '중반까지 좋음', '끝까지 좋음'];
+  for (const [i, title] of titles.entries()) {
+    const row = autoLayout('HORIZONTAL', title, { counterAxisAlignItems: 'CENTER' });
+    parent.appendChild(row);
+    row.layoutSizingHorizontal = 'FILL';
+    const t = await text(title, 'body/md', 'color/text/primary', 'label');
+    row.appendChild(t);
+    fillText(t);
+    row.appendChild(toggle(onStates[i]));
+  }
+}
+
+// A sheet with a visible grabber over the dimmed screen. Returns the content column.
+function sheet(s, top) {
+  const dim = figma.createRectangle();
+  dim.name = 'dim';
+  dim.resize(SCREEN_W, SCREEN_H);
+  dim.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 0.4 }];
+  s.appendChild(dim);
+  dim.layoutPositioning = 'ABSOLUTE';
+  dim.x = 0; dim.y = 0;
+  const panel = autoLayout('VERTICAL', 'sheet', { itemSpacing: 24 });
+  s.appendChild(panel);
+  panel.layoutPositioning = 'ABSOLUTE';
+  panel.primaryAxisSizingMode = 'FIXED';
+  panel.counterAxisSizingMode = 'FIXED';
+  panel.resize(SCREEN_W, SCREEN_H - top);
+  panel.x = 0; panel.y = top;
+  panel.fills = [paint('color/surface/base')];
+  panel.topLeftRadius = panel.topRightRadius = 24;
+  panel.clipsContent = true;
+  panel.paddingTop = 24;
+  panel.paddingLeft = panel.paddingRight = panel.paddingBottom = 24;
+  const grabber = figma.createRectangle();
+  grabber.name = 'grabber';
+  grabber.resize(36, 5);
+  grabber.cornerRadius = 2.5;
+  grabber.fills = [paint('color/text/disabled')];
+  panel.appendChild(grabber);
+  grabber.layoutPositioning = 'ABSOLUTE';
+  grabber.x = (SCREEN_W - 36) / 2;
+  grabber.y = 6;
+  return panel;
+}
+
+// A labelled column inside a sheet (label/md secondary over the content, spacing 8).
+async function sheetSection(parent, label, { header = false } = {}) {
+  const c = autoLayout('VERTICAL', label, { itemSpacing: 8 });
+  parent.appendChild(c);
+  c.layoutSizingHorizontal = 'FILL';
+  if (header) addFill(c, sectionHeader(label));
+  else c.appendChild(await text(label, 'label/md', 'color/text/secondary', 'label'));
+  return c;
+}
+
+// Wrapping needs a fixed width, so the row fills its parent before wrap is turned on.
+const wrapRow = (parent, name) => {
+  const row = addFill(parent, autoLayout('HORIZONTAL', name, { itemSpacing: 8 }));
+  row.layoutWrap = 'WRAP';
+  row.counterAxisSpacing = 8;
+  return row;
+};
+
+async function buildFilterSheetScreen() {
+  const s = await screen('Archive · Filter', 'image', 'archive', null, SEED[0].art);
+  s.paddingBottom = 34 + 62 + 16;
+  await drawArchiveCarousel(s);
+  const panel = sheet(s, 300);
+  const kind = await sheetSection(panel, '종류', { header: true });
+  addFill(kind, segmented(3));
+  const genres = await sheetSection(panel, '세부장르', { header: true });
+  const chips = wrapRow(genres, 'chips');
+  for (const [i, g] of ['Shoegaze', 'Dream Pop', 'Art Rock', 'Post-Rock', 'Trip-Hop', 'City Pop', 'Rock'].entries()) chips.appendChild(chip(g, 'filter', i === 0));
+  const progression = await sheetSection(panel, '곡 전개 평가', { header: true });
+  await progressionToggles(progression, [true, false, false]);
+  panel.appendChild(textButton('초기화', 'secondary'));
+}
+
+async function inputBox(parent, value, color = 'color/text/primary', height) {
+  const box = autoLayout('HORIZONTAL', 'field', {});
+  parent.appendChild(box);
+  box.layoutSizingHorizontal = 'FILL';
+  box.paddingLeft = box.paddingRight = box.paddingTop = box.paddingBottom = 12;
+  box.fills = [paint('color/surface/raised')];
+  radius(box, 'radius/md');
+  if (height) { box.counterAxisSizingMode = 'FIXED'; box.resize(box.width, height); }
+  const t = await text(value, 'body/md', color, 'value');
+  box.appendChild(t);
+  fillText(t, height ? 4 : 1);
+  return box;
+}
+
+function slider(parent, fraction) {
+  const row = autoLayout('HORIZONTAL', 'slider', { counterAxisAlignItems: 'CENTER' });
+  parent.appendChild(row);
+  row.layoutSizingHorizontal = 'FILL';
+  const filled = figma.createRectangle();
+  filled.name = 'value';
+  filled.resize(Math.round((SCREEN_W - 48 - 28) * fraction), 4);
+  filled.cornerRadius = 2;
+  filled.fills = [paint('color/accent/tint')];
+  row.appendChild(filled);
+  row.appendChild(knob(28));
+  const rest = figma.createRectangle();
+  rest.name = 'track';
+  rest.resize(10, 4);
+  rest.cornerRadius = 2;
+  rest.fills = [paint('color/surface/overlay')];
+  row.appendChild(rest);
+  rest.layoutGrow = 1;
+}
+
+async function drawSearch(s) {
+  await screenHeader(s, '곡·앨범 검색', { leading: 'back', trailing: [textButton('직접 입력', 'secondary')] });
+  const bar = block(s, 'search field');
+  const field = variant(SETS.SearchField, 'state=filled').createInstance();
+  addFill(bar, field);
+  field.findOne((n) => n.name === 'text').characters = 'Slowdive';
+  const results = block(s, 'results', { itemSpacing: 8 });
+  addFill(results, sectionHeader('곡'));
+  for (const [title, art] of [['Alison', 0], ['When the Sun Hits', 0], ['40 Days', 0]]) addFill(results, searchRow(title, 'Slowdive · Souvlaki', art));
+  addFill(results, sectionHeader('앨범'));
+  for (const [title, art] of [['Souvlaki', 0], ['Pygmalion', 7], ['Just for a Day', 3]]) addFill(results, searchRow(title, '앨범 · Slowdive', art));
+}
+
+async function buildSearchScreen() {
+  const s = await screen('Search', 'dark', 'archive', null);
+  await drawSearch(s);
+}
+
+async function buildEditorSheetScreen() {
+  const s = await screen('Archive Editor', 'dark', 'archive', null);
+  await drawSearch(s);
+  const panel = sheet(s, 54);
+  const header = autoLayout('HORIZONTAL', 'header', { counterAxisAlignItems: 'CENTER' });
+  panel.appendChild(header);
+  header.layoutSizingHorizontal = 'FILL';
+  header.setBoundVariable('itemSpacing', V('space/sm'));
+  header.appendChild(iconButton('close'));
+  const title = await text('새 기록 추가', 'headline/md', 'color/text/primary', 'title');
+  header.appendChild(title);
+  fillText(title);
+  header.appendChild(textButton('저장', 'primary'));
+  await inputBox(await sheetSection(panel, '제목'), 'Souvlaki');
+  await inputBox(await sheetSection(panel, '아티스트'), 'Slowdive');
+  const genres = await sheetSection(panel, '세부장르');
+  const selected = wrapRow(genres, 'selected');
+  for (const g of ['Shoegaze', 'Dream Pop']) selected.appendChild(chip(g, 'input'));
+  await inputBox(genres, '세부장르 추가', 'color/text/secondary');
+  const candidates = wrapRow(genres, 'candidates');
+  for (const g of ['Slowcore', 'Ethereal Wave', 'Noise Pop']) candidates.appendChild(chip(`+ ${g}`, 'filter'));
+  slider(await sheetSection(panel, '평점 4.5'), 0.875);
+  await progressionToggles(await sheetSection(panel, '곡 전개 평가'), [true, true, false]);
+  const date = await sheetSection(panel, '들은 날');
+  const pill = autoLayout('HORIZONTAL', 'date', {});
+  date.appendChild(pill);
+  pill.paddingLeft = pill.paddingRight = 12;
+  pill.paddingTop = pill.paddingBottom = 6;
+  pill.fills = [paint('color/surface/overlay')];
+  radius(pill, 'radius/sm');
+  pill.appendChild(await text('2026. 12. 8.', 'body/md'));
+  await inputBox(await sheetSection(panel, `메모 (${MEMO.length}/500)`), MEMO, 'color/text/primary', 100);
+}
+
+async function buildFoldersScreen() {
+  const s = await screen('Smart Folders', 'dark', 'archive', null);
+  await screenHeader(s, '스마트 폴더', { leading: 'back' });
+  addFill(block(s, 'grouping'), segmented(4));
+  const counts = [['Dream Pop', 4], ['Shoegaze', 2], ['Art Rock', 1], ['Post-Rock', 1], ['Trip-Hop', 1], ['City Pop', 1], ['Rock', 1]];
+  const grid = block(s, 'folders', { itemSpacing: 12 });
+  for (let r = 0; r < counts.length; r += 2) {
+    const row = autoLayout('HORIZONTAL', `row ${r / 2 + 1}`, { itemSpacing: 12 });
+    addFill(grid, row);
+    for (const [name, count] of counts.slice(r, r + 2)) {
+      await surfaceTile(row, name, [
+        icon('folder', 'color/accent/tint', 20),
+        await text(name, 'title/md', 'color/text/primary', 'title'),
+        await text(`${count}곡`, 'body/sm', 'color/text/secondary', 'subtitle'),
+      ]);
+    }
+    if (row.children.length === 1) { const empty = autoLayout('VERTICAL', 'empty'); row.appendChild(empty); empty.layoutSizingHorizontal = 'FILL'; }
+  }
+}
+
+async function buildFolderDetailScreen() {
+  const s = await screen('Folder Detail', 'dark', 'archive', null);
+  await screenHeader(s, 'Dream Pop', { leading: 'back', trailing: [textButton('내보내기', 'secondary')] });
+  const list = block(s, 'list', { itemSpacing: 8 });
+  for (const item of DREAM_POP) addFill(list, archiveRow(item));
+}
+
+// Genre map (MAP-001): typography on a 2D plane. Mine = 1+ records, sized 1 / 2–4 / 5+;
+// near = unexplored and linked to mine; far = the rest. Positions are illustrative, not REC-001 output.
+const MAP_TIER = {
+  mine1: ['title/md', 'color/text/primary'], mine2: ['headline/md', 'color/text/primary'], mine3: ['display/lg', 'color/text/primary'],
+  near: ['body/md', 'color/text/secondary'], far: ['body/sm', 'color/text/disabled'],
+};
+const MAP_GENRES = [
+  ['Dream Pop', 'mine2', 130, 250], ['Shoegaze', 'mine2', 40, 190], ['Post-Rock', 'mine1', 230, 330], ['Trip-Hop', 'mine1', 60, 400],
+  ['Art Rock', 'mine1', 250, 150], ['City Pop', 'mine1', 290, 470], ['Rock', 'mine1', 200, 70],
+  ['Ethereal Wave', 'near', 210, 205], ['Slowcore', 'near', 20, 290], ['Noise Pop', 'near', 170, 168], ['Neo-Psychedelia', 'near', 10, 140],
+  ['Post-Punk', 'near', 120, 100], ['Downtempo', 'near', 40, 450], ['Ambient Pop', 'near', 120, 300], ['Math Rock', 'near', 270, 380],
+  ['Shibuya-kei', 'near', 180, 520], ['Krautrock', 'near', 300, 260], ['Synth-pop', 'near', 310, 520],
+  ['Trap', 'far', 330, 30], ['Drill', 'far', 20, 30], ['K-pop', 'far', 250, 20], ['Hard Bop', 'far', 320, 110],
+  ['Bossa Nova', 'far', 290, 580], ['Gospel', 'far', 20, 560], ['Death Metal', 'far', 110, 600], ['House', 'far', 60, 510],
+  ['Techno', 'far', 230, 430], ['Reggaeton', 'far', -20, 640], ['Grime', 'far', 360, 420], ['Bluegrass', 'far', 160, 650],
+];
+
+async function drawMap(s) {
+  await screenHeader(s, '지도');
+  addFill(block(s, 'scope'), segmented(2));
+  const plane = figma.createFrame();
+  plane.name = 'plane';
+  plane.fills = [];
+  plane.clipsContent = true;
+  s.insertChild(s.children.length - 1, plane);
+  plane.layoutSizingHorizontal = 'FILL';
+  plane.layoutGrow = 1;
+  for (const [name, tier, x, y] of MAP_GENRES) {
+    const [style, color] = MAP_TIER[tier];
+    const t = await text(name, style, color, `${tier} / ${name}`);
+    plane.appendChild(t);
+    t.x = x; t.y = y;
+  }
+}
+
+async function buildMapScreen() {
+  const s = await screen('Map', 'dark', 'map', null);
+  await drawMap(s);
+}
+
+async function sheetTitle(panel, title, caption) {
+  const head = autoLayout('VERTICAL', 'title', { itemSpacing: 4 });
+  panel.appendChild(head);
+  head.appendChild(await text(title, 'headline/md'));
+  head.appendChild(await text(caption, 'label/md', 'color/text/secondary'));
+}
+
+async function buildMapMineSheetScreen() {
+  const s = await screen('Map · Mine Sheet', 'dark', 'map', null);
+  await drawMap(s);
+  const panel = sheet(s, 400);
+  await sheetTitle(panel, 'Dream Pop', `내 영역 · 기록 ${DREAM_POP.length}곡`);
+  addFill(await sheetSection(panel, '대표작'), archiveRow(SEED[0]));
+  const memo = await sheetSection(panel, '최근 메모');
+  const t = await text(MEMO, 'body/md');
+  memo.appendChild(t);
+  fillText(t, 3);
+  addFill(panel, textButton('아카이브에서 보기', 'primary'));
+}
+
+async function buildMapUnexploredSheetScreen() {
+  const s = await screen('Map · Unexplored Sheet', 'dark', 'map', null);
+  await drawMap(s);
+  const panel = sheet(s, 460);
+  await sheetTitle(panel, 'Slowcore', '인접 미개척');
+  for (const [label, names] of [['연결된 내 세부장르', ['Dream Pop', 'Shoegaze']], ['공유 계보', ['Indie Rock']]]) {
+    const row = wrapRow(await sheetSection(panel, label), 'chips');
+    for (const n of names) row.appendChild(chip(n, 'tag'));
+  }
+  addFill(panel, textButton('크레이트 열기', 'primary'));
 }
 
 // Self-check written under the screens so a screenshot carries the evidence.
@@ -1184,7 +1572,7 @@ async function buildReport() {
   const t = await text(lines.join('\n'), 'mono/sm', 'color/text/secondary', 'Build Report');
   PAGE.Screens.appendChild(t);
   t.x = 0;
-  t.y = SCREEN_H + 60;
+  t.y = LIGHT_ROW_Y + SCREEN_H + 60;
   t.fills = [{ type: 'SOLID', color: { r: 0.15, g: 0.15, b: 0.15 } }];
 }
 
@@ -1194,10 +1582,22 @@ async function main() {
   await setupPages();
   await setupVariables();
   await setupTextStyles();
-  await step('Tokens specimen', buildTokensSpecimen);
-
   await clearPage(PAGE.Screens);
   await clearPage(PAGE.Components);
+  for (const theme of ['dark', 'light']) {
+    THEME = theme;
+    await buildTheme();
+  }
+  THEME = 'dark';
+  await figma.setCurrentPageAsync(PAGE.Screens);
+  await step('Build report', buildReport);
+  figma.viewport.scrollAndZoomIntoView(PAGE.Screens.children);
+}
+
+// Draws the specimen, components and screens with the current THEME.
+async function buildTheme() {
+  await step(`Tokens specimen (${THEME})`, buildTokensSpecimen);
+  await figma.setCurrentPageAsync(PAGE.Components);
   cursorY = 0;
   const builders = [
     ['Icons', buildIcons], ['Artwork', buildArtwork], ['GlassContainer', buildGlassContainer],
@@ -1207,15 +1607,19 @@ async function main() {
     ['PodiumCard', buildPodiumCard], ['EmptyState', buildEmptyState], ['LoadingIndicator', buildLoadingIndicator],
     ['Toast', buildToast], ['BlurredBackdrop', buildBlurredBackdrop], ['TabBar', buildTabBar],
   ];
-  for (const [name, fn] of builders) await step(name, fn);
+  for (const [name, fn] of builders) await step(`${name} (${THEME})`, fn);
 
   await figma.setCurrentPageAsync(PAGE.Screens);
   screenX = 0;
-  for (const [name, fn] of [['Weather screen', buildWeatherScreen], ['Chart screen', buildChartScreen], ['Chart scrolled screen', buildChartScrolledScreen], ['Search screen', buildSearchScreen], ['Digging screen', buildDiggingScreen], ['Archive screen', buildArchiveScreen]]) {
-    await step(name, fn);
+  const screens = [
+    ['Archive carousel', buildArchiveCarouselScreen], ['Archive list', buildArchiveListScreen], ['Archive grid', buildArchiveGridScreen],
+    ['Filter sheet', buildFilterSheetScreen], ['Search', buildSearchScreen], ['Editor sheet', buildEditorSheetScreen],
+    ['Smart folders', buildFoldersScreen], ['Folder detail', buildFolderDetailScreen],
+    ['Map', buildMapScreen], ['Map mine sheet', buildMapMineSheetScreen], ['Map unexplored sheet', buildMapUnexploredSheetScreen],
+  ];
+  for (const [name, fn] of screens) {
+    await step(`${name} (${THEME})`, fn);
   }
-  await step('Build report', buildReport);
-  figma.viewport.scrollAndZoomIntoView(PAGE.Screens.children);
 }
 
 main()

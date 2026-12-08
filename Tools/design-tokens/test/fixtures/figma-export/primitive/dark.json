@@ -4,6 +4,30 @@
       "a20": {
         "$type": "color",
         "$value": "#00000033"
+      },
+      "a04": {
+        "$type": "color",
+        "$value": "#0000000a"
+      },
+      "a06": {
+        "$type": "color",
+        "$value": "#0000000f"
+      },
+      "a08": {
+        "$type": "color",
+        "$value": "#00000014"
+      },
+      "a10": {
+        "$type": "color",
+        "$value": "#0000001a"
+      },
+      "a12": {
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "a55": {
+        "$type": "color",
+        "$value": "#0000008c"
       }
     },
     "gray": {
@@ -67,6 +91,10 @@
       }
     },
     "red": {
+      "100": {
+        "$type": "color",
+        "$value": "#ffe5e5"
+      },
       "300": {
         "$type": "color",
         "$value": "#ff8a80"
@@ -74,6 +102,10 @@
       "500": {
         "$type": "color",
         "$value": "#ff453a"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#b3261e"
       },
       "900": {
         "$type": "color",
@@ -148,6 +180,60 @@
       "snow-bottom": {
         "$type": "color",
         "$value": "#4d6680"
+      }
+    },
+    "neutral": {
+      "50": {
+        "$type": "color",
+        "$value": "#f2f2f2"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#eaeaea"
+      },
+      "150": {
+        "$type": "color",
+        "$value": "#e2e2e2"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#d6d6d6"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#c4c4c4"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#adadad"
+      },
+      "500": {
+        "$type": "color",
+        "$value": "#9c9c9c"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#575757"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#484848"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#3c3c3c"
+      },
+      "850": {
+        "$type": "color",
+        "$value": "#2e2e2e"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#202020"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#141414"
       }
     }
   }

@@ -4,43 +4,154 @@
 import CoreGraphics
 
 public enum DSColor {
-    public static let accentPrimary = DSColorToken(rgb: 0xFFFFFF, alpha: 1.0)
-    public static let accentTint = DSColorToken(rgb: 0x7DDEF5, alpha: 1.0)
-    public static let backgroundBase = DSColorToken(rgb: 0x000000, alpha: 1.0)
-    public static let borderDefault = DSColorToken(rgb: 0x3A3A3C, alpha: 1.0)
-    public static let borderSubtle = DSColorToken(rgb: 0x2C2C2E, alpha: 1.0)
-    public static let brandSpotify = DSColorToken(rgb: 0x1DB954, alpha: 1.0)
-    public static let cardMediumFill = DSColorToken(rgb: 0xFFFFFF, alpha: 0.122)
-    public static let cardMediumStroke = DSColorToken(rgb: 0xFFFFFF, alpha: 0.302)
-    public static let cardShadow = DSColorToken(rgb: 0x000000, alpha: 0.2)
-    public static let cardWeakFill = DSColorToken(rgb: 0xFFFFFF, alpha: 0.071)
-    public static let cardWeakStroke = DSColorToken(rgb: 0xFFFFFF, alpha: 0.141)
-    public static let statusError = DSColorToken(rgb: 0xFF453A, alpha: 1.0)
-    public static let statusErrorContainer = DSColorToken(rgb: 0x3A0A0A, alpha: 1.0)
-    public static let statusOnErrorContainer = DSColorToken(rgb: 0xFF8A80, alpha: 1.0)
-    public static let statusSuccess = DSColorToken(rgb: 0x30D158, alpha: 1.0)
-    public static let surfaceBase = DSColorToken(rgb: 0x121212, alpha: 1.0)
-    public static let surfaceOverlay = DSColorToken(rgb: 0x2C2C2E, alpha: 1.0)
-    public static let surfaceRaised = DSColorToken(rgb: 0x1C1C1E, alpha: 1.0)
-    public static let tabBarNormal = DSColorToken(rgb: 0xFFFFFF, alpha: 0.6)
-    public static let tabBarSelected = DSColorToken(rgb: 0x7DDEF5, alpha: 1.0)
-    public static let textDisabled = DSColorToken(rgb: 0x48484A, alpha: 1.0)
-    public static let textOnAccent = DSColorToken(rgb: 0x000000, alpha: 1.0)
-    public static let textPrimary = DSColorToken(rgb: 0xFFFFFF, alpha: 1.0)
-    public static let textSecondary = DSColorToken(rgb: 0x9C9CA1, alpha: 1.0)
-    public static let trendDown = DSColorToken(rgb: 0xFF453A, alpha: 1.0)
-    public static let trendFlat = DSColorToken(rgb: 0x8E8E93, alpha: 1.0)
-    public static let trendUp = DSColorToken(rgb: 0x30D158, alpha: 1.0)
-    public static let weatherClearBottom = DSColorToken(rgb: 0x1A66CC, alpha: 1.0)
-    public static let weatherClearTop = DSColorToken(rgb: 0x3399E6, alpha: 1.0)
-    public static let weatherCloudsBottom = DSColorToken(rgb: 0x33404D, alpha: 1.0)
-    public static let weatherCloudsTop = DSColorToken(rgb: 0x667380, alpha: 1.0)
-    public static let weatherRainBottom = DSColorToken(rgb: 0x1A2633, alpha: 1.0)
-    public static let weatherRainTop = DSColorToken(rgb: 0x334D66, alpha: 1.0)
-    public static let weatherSnowBottom = DSColorToken(rgb: 0x4D6680, alpha: 1.0)
-    public static let weatherSnowTop = DSColorToken(rgb: 0x8099B3, alpha: 1.0)
-    public static let weatherThunderstormBottom = DSColorToken(rgb: 0x0D0D1A, alpha: 1.0)
-    public static let weatherThunderstormTop = DSColorToken(rgb: 0x331A4D, alpha: 1.0)
+    public static let accentPrimary = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
+        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+    )
+    public static let accentTint = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
+        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+    )
+    public static let backgroundBase = DSColorToken(
+        dark: DSColorValue(rgb: 0x000000, alpha: 1.0),
+        light: DSColorValue(rgb: 0xF2F2F2, alpha: 1.0)
+    )
+    public static let borderDefault = DSColorToken(
+        dark: DSColorValue(rgb: 0x3C3C3C, alpha: 1.0),
+        light: DSColorValue(rgb: 0xC4C4C4, alpha: 1.0)
+    )
+    public static let borderSubtle = DSColorToken(
+        dark: DSColorValue(rgb: 0x2E2E2E, alpha: 1.0),
+        light: DSColorValue(rgb: 0xD6D6D6, alpha: 1.0)
+    )
+    public static let brandSpotify = DSColorToken(
+        dark: DSColorValue(rgb: 0x1DB954, alpha: 1.0),
+        light: DSColorValue(rgb: 0x1DB954, alpha: 1.0)
+    )
+    public static let cardMediumFill = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 0.122),
+        light: DSColorValue(rgb: 0x000000, alpha: 0.059)
+    )
+    public static let cardMediumStroke = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 0.302),
+        light: DSColorValue(rgb: 0x000000, alpha: 0.122)
+    )
+    public static let cardShadow = DSColorToken(
+        dark: DSColorValue(rgb: 0x000000, alpha: 0.2),
+        light: DSColorValue(rgb: 0x000000, alpha: 0.102)
+    )
+    public static let cardWeakFill = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 0.071),
+        light: DSColorValue(rgb: 0x000000, alpha: 0.039)
+    )
+    public static let cardWeakStroke = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 0.141),
+        light: DSColorValue(rgb: 0x000000, alpha: 0.078)
+    )
+    public static let statusError = DSColorToken(
+        dark: DSColorValue(rgb: 0xFF453A, alpha: 1.0),
+        light: DSColorValue(rgb: 0xB3261E, alpha: 1.0)
+    )
+    public static let statusErrorContainer = DSColorToken(
+        dark: DSColorValue(rgb: 0x3A0A0A, alpha: 1.0),
+        light: DSColorValue(rgb: 0xFFE5E5, alpha: 1.0)
+    )
+    public static let statusOnErrorContainer = DSColorToken(
+        dark: DSColorValue(rgb: 0xFF8A80, alpha: 1.0),
+        light: DSColorValue(rgb: 0xB3261E, alpha: 1.0)
+    )
+    public static let statusSuccess = DSColorToken(
+        dark: DSColorValue(rgb: 0x30D158, alpha: 1.0),
+        light: DSColorValue(rgb: 0x30D158, alpha: 1.0)
+    )
+    public static let surfaceBase = DSColorToken(
+        dark: DSColorValue(rgb: 0x141414, alpha: 1.0),
+        light: DSColorValue(rgb: 0xEAEAEA, alpha: 1.0)
+    )
+    public static let surfaceOverlay = DSColorToken(
+        dark: DSColorValue(rgb: 0x2E2E2E, alpha: 1.0),
+        light: DSColorValue(rgb: 0xD6D6D6, alpha: 1.0)
+    )
+    public static let surfaceRaised = DSColorToken(
+        dark: DSColorValue(rgb: 0x202020, alpha: 1.0),
+        light: DSColorValue(rgb: 0xE2E2E2, alpha: 1.0)
+    )
+    public static let tabBarNormal = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 0.6),
+        light: DSColorValue(rgb: 0x000000, alpha: 0.549)
+    )
+    public static let tabBarSelected = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
+        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+    )
+    public static let textDisabled = DSColorToken(
+        dark: DSColorValue(rgb: 0x484848, alpha: 1.0),
+        light: DSColorValue(rgb: 0xADADAD, alpha: 1.0)
+    )
+    public static let textOnAccent = DSColorToken(
+        dark: DSColorValue(rgb: 0x000000, alpha: 1.0),
+        light: DSColorValue(rgb: 0xF2F2F2, alpha: 1.0)
+    )
+    public static let textPrimary = DSColorToken(
+        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
+        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+    )
+    public static let textSecondary = DSColorToken(
+        dark: DSColorValue(rgb: 0x9C9C9C, alpha: 1.0),
+        light: DSColorValue(rgb: 0x575757, alpha: 1.0)
+    )
+    public static let trendDown = DSColorToken(
+        dark: DSColorValue(rgb: 0xFF453A, alpha: 1.0),
+        light: DSColorValue(rgb: 0xFF453A, alpha: 1.0)
+    )
+    public static let trendFlat = DSColorToken(
+        dark: DSColorValue(rgb: 0x8E8E93, alpha: 1.0),
+        light: DSColorValue(rgb: 0x8E8E93, alpha: 1.0)
+    )
+    public static let trendUp = DSColorToken(
+        dark: DSColorValue(rgb: 0x30D158, alpha: 1.0),
+        light: DSColorValue(rgb: 0x30D158, alpha: 1.0)
+    )
+    public static let weatherClearBottom = DSColorToken(
+        dark: DSColorValue(rgb: 0x1A66CC, alpha: 1.0),
+        light: DSColorValue(rgb: 0x1A66CC, alpha: 1.0)
+    )
+    public static let weatherClearTop = DSColorToken(
+        dark: DSColorValue(rgb: 0x3399E6, alpha: 1.0),
+        light: DSColorValue(rgb: 0x3399E6, alpha: 1.0)
+    )
+    public static let weatherCloudsBottom = DSColorToken(
+        dark: DSColorValue(rgb: 0x33404D, alpha: 1.0),
+        light: DSColorValue(rgb: 0x33404D, alpha: 1.0)
+    )
+    public static let weatherCloudsTop = DSColorToken(
+        dark: DSColorValue(rgb: 0x667380, alpha: 1.0),
+        light: DSColorValue(rgb: 0x667380, alpha: 1.0)
+    )
+    public static let weatherRainBottom = DSColorToken(
+        dark: DSColorValue(rgb: 0x1A2633, alpha: 1.0),
+        light: DSColorValue(rgb: 0x1A2633, alpha: 1.0)
+    )
+    public static let weatherRainTop = DSColorToken(
+        dark: DSColorValue(rgb: 0x334D66, alpha: 1.0),
+        light: DSColorValue(rgb: 0x334D66, alpha: 1.0)
+    )
+    public static let weatherSnowBottom = DSColorToken(
+        dark: DSColorValue(rgb: 0x4D6680, alpha: 1.0),
+        light: DSColorValue(rgb: 0x4D6680, alpha: 1.0)
+    )
+    public static let weatherSnowTop = DSColorToken(
+        dark: DSColorValue(rgb: 0x8099B3, alpha: 1.0),
+        light: DSColorValue(rgb: 0x8099B3, alpha: 1.0)
+    )
+    public static let weatherThunderstormBottom = DSColorToken(
+        dark: DSColorValue(rgb: 0x0D0D1A, alpha: 1.0),
+        light: DSColorValue(rgb: 0x0D0D1A, alpha: 1.0)
+    )
+    public static let weatherThunderstormTop = DSColorToken(
+        dark: DSColorValue(rgb: 0x331A4D, alpha: 1.0),
+        light: DSColorValue(rgb: 0x331A4D, alpha: 1.0)
+    )
 }
 
 public enum DSSpacing {

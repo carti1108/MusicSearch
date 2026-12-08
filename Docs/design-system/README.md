@@ -24,7 +24,8 @@ flowchart LR
 
 | Figma 변수 (컬렉션 `semantic`) | tokens.json | Swift |
 |---|---|---|
-| `color/text/primary` | `semantic.color.text.primary` | `DSColor.textPrimary` |
+| `color/text/primary` | `semantic.color.text.primary` | `DSColor.textPrimary` (다크 값) |
+| `light/color/text/primary` | `semantic.light.color.text.primary` | `DSColor.textPrimary` (라이트 값) |
 | `space/md` | `semantic.space.md` | `DSSpacing.md` |
 | `typography/title/md/fontSize` 외 4개 | `semantic.typography.title.md.*` | `DSTypography.titleMd` |
 
@@ -63,7 +64,9 @@ Figma MCP 커넥터로 내보내지 않는 이유는 [ADR-0008](../adr/ADR-0008-
 
 ## Figma 파일 메모
 
-- 변수 컬렉션: `primitive`(원시 팔레트, 스코프 숨김), `semantic`(기능이 쓰는 토큰). 각각 모드 1개 `dark`. 모든 `semantic` 변수에 iOS 코드 문법(`DSColor.textPrimary` 등)이 설정되어 있습니다.
+- 변수 컬렉션: `primitive`(원시 팔레트, 스코프 숨김), `semantic`(기능이 쓰는 토큰). 각각 모드 1개 `dark`. 다크 `semantic` 색 변수에 iOS 코드 문법(`DSColor.textPrimary` 등)이 설정되어 있습니다.
+- 라이트 모드: Starter 요금제는 컬렉션마다 모드가 1개라, 라이트 값은 같은 `semantic` 컬렉션의 `light/color/...` 변수로 둡니다. 다크 `color/...`와 이름이 같고 접두어만 다릅니다. 생성기는 둘을 짝지어 `DSColorToken(dark:light:)`를 만들고, 한쪽이 없으면 실패합니다. 글자 대비 검사는 두 모드 모두에 적용됩니다.
+- 색 값의 기준은 [`Tools/figma-builder`](../../Tools/figma-builder/README.md)의 색 표(`SEMANTIC_COLORS`)입니다. 플러그인이 실행할 때마다 다크·라이트 변수 값을 그 표대로 덮어씁니다.
 - 텍스트 스타일 9개는 `typography/*` 변수(크기·행간·자간·굵기)에 바인딩되어 있습니다.
 - **폰트 대체**: SF Pro·SF Mono는 공유 Figma 파일에서 렌더링되지 않아 미리보기는 Inter·Roboto Mono로 그립니다. 토큰의 `fontFamily` 값(`SF Pro`, `SF Mono`)은 iOS 시스템 폰트를 뜻하며 텍스트 스타일에 바인딩하지 않습니다.
 - 콘텐츠 카드 표면(채움·테두리·그림자·블러)은 모든 컴포넌트에서 같은 `color/card/*`, `effect/card/*` 변수에 바인딩되어 있어, 변수만 바꾸면 모든 카드가 함께 바뀝니다.
