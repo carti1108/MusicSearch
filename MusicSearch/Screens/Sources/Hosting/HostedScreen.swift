@@ -89,6 +89,6 @@ public final class SlotHostedScreen<State: Equatable, Action, Slot, Content: Vie
 final class ScreenHostingController<Content: View>: UIHostingController<Content> {
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .black
+        view.backgroundColor = .systemBackground
     }
 }
