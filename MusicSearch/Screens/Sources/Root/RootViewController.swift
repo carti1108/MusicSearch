@@ -1,3 +1,4 @@
+import MSDesignSystem
 import RIBs
 import RIBsUIKit
 import SharedAppRoot
@@ -21,8 +22,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         archiveNavigation.tabBarItem = UITabBarItem(title: "아카이브", image: UIImage(systemName: "square.stack.fill"), tag: 0)
         archiveNavigation.setNavigationBarHidden(true, animated: false)
         archiveNavigation.interactivePopGestureRecognizer?.isEnabled = false
-        tabBar.tintColor = UIColor(red: 0x7D / 255, green: 0xDE / 255, blue: 0xF5 / 255, alpha: 1)
-        overrideUserInterfaceStyle = .dark
+        tabBar.tintColor = DSColor.tabBarSelected.uiColor
     }
 
     @available(*, unavailable)

@@ -18,11 +18,16 @@ public struct DSColorToken: Sendable, Hashable {
         self.alpha = alpha
     }
 
+    /// 그릴 때 라이트·다크에 맞춰 흑백 팔레트 값을 고른다.
     public var color: Color {
-        Color(.sRGB, red: red, green: green, blue: blue, opacity: alpha)
+        Color(uiColor: uiColor)
     }
 
     public var uiColor: UIColor {
+        UIColor { resolved(isLight: $0.userInterfaceStyle == .light).staticUIColor }
+    }
+
+    var staticUIColor: UIColor {
         UIColor(red: CGFloat(red), green: CGFloat(green), blue: CGFloat(blue), alpha: CGFloat(alpha))
     }
 }
