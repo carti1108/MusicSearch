@@ -9,7 +9,6 @@ public func makeItem(
     rating: Double = 3,
     listenDate: Timestamp = Timestamp(secondsSince1970: 0),
     releaseDate: Timestamp? = nil,
-    isAnchor: Bool = false,
     albumID: ArchiveItemID? = nil,
     highlightTrackTitles: [String] = []
 ) -> ArchiveItem {
@@ -22,7 +21,6 @@ public func makeItem(
         rating: rating,
         listenDate: listenDate,
         releaseDate: releaseDate,
-        isAnchor: isAnchor,
         albumID: albumID,
         highlightTrackTitles: highlightTrackTitles
     )

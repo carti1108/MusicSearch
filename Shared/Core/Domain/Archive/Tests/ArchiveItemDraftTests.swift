@@ -17,7 +17,6 @@ struct ArchiveItemDraftTests {
         #expect(draft.albumType == "정규")
         #expect(draft.listenDate == Timestamp(secondsSince1970: 100))
         #expect(draft.progression == TrackProgression())
-        #expect(draft.isAnchor == false)
     }
 
     @Test func 저장된항목을수정하면_ID와플랫폼ID와태그가그대로인지() {

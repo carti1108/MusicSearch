@@ -14,7 +14,6 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case memoChanged(String)
     case ratingChanged(Double)
     case progressionChanged(TrackProgression)
-    case anchorChanged(Bool)
     case listenDateChanged(Timestamp)
     case releaseDateChanged(CivilDate?)
     case genreQueryChanged(String)

@@ -6,21 +6,21 @@ public enum GenreMapSheet: Equatable, Sendable {
     case unexplored(UnexploredGenreSheet)
 }
 
-/// 내 영역 세부장르. 기준점, 최근 메모, 기록 건수.
+/// 내 영역 세부장르. 대표작, 최근 메모, 기록 건수.
 public struct MineGenreSheet: Equatable, Sendable {
     public let genreID: String
     public let displayName: String
     public let itemCount: Int
-    /// 기준점 항목, 청취일 최신순.
-    public let anchors: [ArchiveItem]
+    /// 평점이 가장 높은 기록, 같으면 최근에 들은 것.
+    public let representative: ArchiveItem?
     /// 메모가 있는 가장 최근 항목의 메모.
     public let recentMemo: String?
 
-    public init(genreID: String, displayName: String, itemCount: Int, anchors: [ArchiveItem], recentMemo: String?) {
+    public init(genreID: String, displayName: String, itemCount: Int, representative: ArchiveItem?, recentMemo: String?) {
         self.genreID = genreID
         self.displayName = displayName
         self.itemCount = itemCount
-        self.anchors = anchors
+        self.representative = representative
         self.recentMemo = recentMemo
     }
 }

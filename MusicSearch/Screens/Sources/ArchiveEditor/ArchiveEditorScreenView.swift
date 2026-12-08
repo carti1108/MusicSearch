@@ -83,7 +83,6 @@ public struct ArchiveEditorScreenView: View {
                     ))
                 }
             }
-            Toggle("★ 이 세부장르의 기준점", isOn: binding(state.draft.isAnchor) { .anchorChanged($0) })
             if !state.albumTrackTitles.isEmpty {
                 field("하이라이트 수록곡") {
                     ForEach(state.albumTrackTitles, id: \.self) { title in

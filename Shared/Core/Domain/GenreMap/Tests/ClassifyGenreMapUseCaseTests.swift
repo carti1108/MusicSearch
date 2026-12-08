@@ -29,27 +29,27 @@ struct ClassifyGenreMapUseCaseTests {
         // then
         #expect(result.isArchiveEmpty == false)
         #expect(result.genres.map(\.node.id) == ["alt-rock", "shoegaze", "dream-pop", "noise-pop", "jazz"])
-        #expect(result.tier(of: "shoegaze") == .mine(itemCount: 1, anchorCount: 0))
+        #expect(result.tier(of: "shoegaze") == .mine(itemCount: 1))
         #expect(result.tier(of: "dream-pop") == .adjacentUnexplored(connectedMineIDs: ["shoegaze"]))
         #expect(result.tier(of: "alt-rock") == .adjacentUnexplored(connectedMineIDs: ["shoegaze"]))
         #expect(result.tier(of: "noise-pop") == .distant)
         #expect(result.tier(of: "jazz") == .distant)
     }
 
-    @Test func 여러장르에속한항목과기준점이있을때_판정하면_장르마다건수와기준점수를세는지() {
+    @Test func 여러장르에속한항목이있을때_판정하면_장르마다건수를세는지() {
         // given
         let items = [
-            makeItem(id: "1", genreIDs: ["shoegaze", "dream-pop"], isAnchor: true),
+            makeItem(id: "1", genreIDs: ["shoegaze", "dream-pop"]),
             makeItem(id: "2", genreIDs: ["shoegaze"]),
-            makeItem(id: "3", genreIDs: ["shoegaze"], isAnchor: true),
+            makeItem(id: "3", genreIDs: ["shoegaze", "shoegaze"]),
         ]
 
         // when
         let result = useCase.execute(nodes: nodes, items: items)
 
         // then
-        #expect(result.tier(of: "shoegaze") == .mine(itemCount: 3, anchorCount: 2))
-        #expect(result.tier(of: "dream-pop") == .mine(itemCount: 1, anchorCount: 1))
+        #expect(result.tier(of: "shoegaze") == .mine(itemCount: 3))
+        #expect(result.tier(of: "dream-pop") == .mine(itemCount: 1))
         #expect(result.tier(of: "alt-rock") == .adjacentUnexplored(connectedMineIDs: ["shoegaze"]))
     }
 

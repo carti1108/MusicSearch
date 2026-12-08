@@ -50,10 +50,10 @@ final class ScreenDisplayTests {
         let filter = ArchiveListFilter(genreIDs: ["shoegaze"], requiresIntroGood: true)
 
         // when
-        let changed = filter.with(kind: .anchor)
+        let changed = filter.with(kind: .album)
 
         // then
-        #expect(changed == ArchiveListFilter(kind: .anchor, genreIDs: ["shoegaze"], requiresIntroGood: true))
+        #expect(changed == ArchiveListFilter(kind: .album, genreIDs: ["shoegaze"], requiresIntroGood: true))
     }
 
     @Test func 필터가있을때_곡전개조건을켜면_그조건만바뀌는지() {
