@@ -1,7 +1,7 @@
 import SwiftUI
 
 public enum DSIconButtonKind: Sendable {
-    /// 글래스 원형 44pt
+    /// Liquid Glass 원형 44pt (iOS 26 미만은 머티리얼 블러)
     case glass
     /// 흰 원형 56pt + 그림자
     case floating

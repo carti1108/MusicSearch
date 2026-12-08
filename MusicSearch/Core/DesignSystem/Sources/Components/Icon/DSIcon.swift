@@ -9,6 +9,8 @@ public enum DSIcon: String, CaseIterable, Sendable {
     case close = "xmark"
     case plus = "plus"
     case filter = "line.3.horizontal.decrease.circle"
+    /// 필터가 걸려 있을 때
+    case filterActive = "line.3.horizontal.decrease.circle.fill"
     case flame = "flame.fill"
     case mic = "music.mic"
     case home = "house.fill"
@@ -22,6 +24,8 @@ public enum DSIcon: String, CaseIterable, Sendable {
     case check = "checkmark"
     case info = "info.circle.fill"
     case warning = "exclamationmark.circle.fill"
+    case list = "list.bullet"
+    case carousel = "rectangle.stack"
 
     public var image: Image {
         Image(systemName: rawValue)

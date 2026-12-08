@@ -55,8 +55,20 @@ struct DSButtonBackground: ViewModifier {
         case .color(let token):
             content.background(token.color, in: Capsule())
         case .glass:
-            content.dsSurface(.medium, cornerRadius: DSRadius.full)
+            // iOS 26부터 Liquid Glass. 그 아래는 머티리얼 블러로 대신한다.
+            if #available(iOS 26.0, *) {
+                content.glassEffect(.regular.interactive(), in: Capsule())
+            } else {
+                content.dsSurface(.medium, cornerRadius: DSRadius.full)
+            }
         }
+    }
+}
+
+extension View {
+    /// DS 글래스 버튼과 같은 배경. `DSIconButton`으로 못 만드는 컨트롤(메뉴 라벨 등)에 쓴다.
+    public func dsGlassBackground() -> some View {
+        modifier(DSButtonBackground(background: .glass))
     }
 }
 
