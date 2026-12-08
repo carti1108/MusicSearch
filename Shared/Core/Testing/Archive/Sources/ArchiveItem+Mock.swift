@@ -22,6 +22,9 @@ extension ArchiveItem {
              artwork: "Music116/v4/0f/03/ea/0f03ead1-d1eb-27fd-0734-b257b515692f/13UABIM59278.rgb.jpg"),
         mock("pacific", listened: utc(2026, 9, 5), "PACIFIC", "Haruomi Hosono, Shigeru Suzuki & Tatsuro Yamashita", ["city-pop"], rating: 4,
              artwork: "Music124/v4/71/26/d8/7126d88b-7cf5-5ba5-7043-f1d26a8dd87f/jacket_MHXX00766B00Z_550.jpg"),
+        // 흰 커버. 밝은 아트에서 배경·글자 대비를 보는 용도.
+        mock("white-album", listened: utc(2026, 8, 20), "The Beatles (The White Album)", "The Beatles", ["rock"], rating: 4.5,
+             artwork: "Music115/v4/fa/5b/89/fa5b898d-bad6-e053-4195-260e5c74f2bb/00602567725466.rgb.jpg"),
     ]
 
     private static func mock(

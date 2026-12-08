@@ -50,7 +50,8 @@ enum DSBackdropRendering: Equatable {
 /// 화면 전체 배경. 투명도 줄이기가 켜져 있으면 단색이다.
 public struct DSBlurredBackdrop: View {
     public static let artworkBlurRadius: CGFloat = 40
-    public static let overlayOpacity: Double = 0.35
+    /// 바탕색 막. 밝은 커버(다크)·어두운 커버(라이트)에서도 바로 위 글자가 읽히게 바탕 쪽으로 충분히 기울인다.
+    public static let overlayOpacity: Double = 0.65
 
     private let source: DSBackdropSource
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency

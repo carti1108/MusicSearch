@@ -94,12 +94,16 @@ public struct DSTrackCard: View {
             .lineLimit(lineLimit)
             .padding(Self.overlayInset)
         }
+        // 아트 위 글자는 모드와 상관없이 어두운 그라데이션 + 밝은 글자.
+        .environment(\.colorScheme, .dark)
         .frame(width: frame.width, height: frame.height)
         .overlay(alignment: .topTrailing) {
             stateBadge(iconSide: Self.overlayStateIconSide, iconColor: DSColor.textPrimary)
                 .padding(Self.overlayInset)
         }
         .dsSurface(.weak, cornerRadius: DSRadius.xl)
+        // 배경과 커버 밝기가 비슷해도 카드 가장자리가 보이게.
+        .shadow(color: DSColor.cardShadow.color, radius: DSEffect.cardShadowRadius, x: 0, y: DSEffect.cardShadowY)
     }
 
     private func scrim(height: CGFloat) -> some View {
