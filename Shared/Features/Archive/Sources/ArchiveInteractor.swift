@@ -8,9 +8,11 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
 
     private let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+    private let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     private weak var listener: (any ArchiveListener)?
     private var overview = ArchiveOverview(items: [])
     private var filter = ArchiveListFilter()
+    private var displayMode: ArchiveDisplayMode
     /// 마지막으로 그린 상태. 처음 불러온 결과는 기본값과 같아도 그린다.
     private var viewState: ArchiveViewState?
 
@@ -18,10 +20,14 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
         presenter: any ArchiveViewContract,
         fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase,
         deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
+        fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase,
+        saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase,
         listener: any ArchiveListener
     ) {
         self.fetchArchiveOverviewUseCase = fetchArchiveOverviewUseCase
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
+        self.saveArchiveDisplayModeUseCase = saveArchiveDisplayModeUseCase
+        displayMode = fetchArchiveDisplayModeUseCase.execute()
         self.listener = listener
         super.init(presenter: presenter)
     }
@@ -61,6 +67,10 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
         case .filterChanged(let filter):
             self.filter = filter
             render()
+        case .displayModeChanged(let mode):
+            displayMode = mode
+            saveArchiveDisplayModeUseCase.execute(mode)
+            render()
         }
     }
 
@@ -94,7 +104,8 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
             totalCount: overview.totalCount,
             topGenreName: overview.topGenreID ?? Self.noTopGenre,
             genreIDs: overview.genreIDs,
-            filter: filter
+            filter: filter,
+            displayMode: displayMode
         )
         guard next != viewState else { return }
         viewState = next

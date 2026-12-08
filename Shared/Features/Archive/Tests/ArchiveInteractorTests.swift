@@ -20,14 +20,21 @@ final class ArchiveInteractorTests {
     private let listener = FakeArchiveListener()
     private let parent = TestParentRouter()
     private var router: (any ArchiveRouting)?
+    private var displayPreference = StubArchiveDisplayPreference()
 
     private var view: FakeArchiveView { views.views[0] }
 
     /// `deleteRepository`를 따로 주면 삭제만 그 저장소로 한다(삭제 실패 재현용).
-    private func attach(deleteRepository: (any ArchiveRepository)? = nil) {
+    private func attach(
+        repository: (any ArchiveRepository)? = nil,
+        deleteRepository: (any ArchiveRepository)? = nil
+    ) {
+        let repository = repository ?? self.repository
         let dependency = FakeArchiveDependency(
             fetchArchiveOverviewUseCase: FetchArchiveOverviewUseCaseImpl(repository: repository),
-            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: deleteRepository ?? repository)
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: deleteRepository ?? repository),
+            fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: displayPreference),
+            saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: displayPreference)
         )
         let router = ArchiveBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
         parent.attach(router)
@@ -85,14 +92,7 @@ final class ArchiveInteractorTests {
 
     @Test func 항목이없을때_화면이나타나면_최빈장르를없음으로그리는지() async {
         // given
-        let empty = InMemoryArchiveRepository()
-        let dependency = FakeArchiveDependency(
-            fetchArchiveOverviewUseCase: FetchArchiveOverviewUseCaseImpl(repository: empty),
-            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: empty)
-        )
-        let router = ArchiveBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
-        parent.attach(router)
-        self.router = router
+        attach(repository: InMemoryArchiveRepository())
 
         // when
         await appear()
@@ -182,6 +182,31 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(listener.events == [.item(album.id)])
+    }
+
+    @Test func 저장된보기가있을때_화면이나타나면_그보기로그리는지() async {
+        // given
+        displayPreference = StubArchiveDisplayPreference(storedMode: .grid)
+        attach()
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.displayMode == .grid)
+    }
+
+    @Test func 목록이보일때_보기를바꾸면_그보기로그리고저장하는지() async {
+        // given
+        attach()
+        await appear()
+
+        // when
+        view.onAction?(.displayModeChanged(.list))
+
+        // then
+        #expect(view.state?.displayMode == .list)
+        #expect(displayPreference.storedMode == .list)
     }
 
     @Test func 화면이떨어지면_입력을받지않는지() async {

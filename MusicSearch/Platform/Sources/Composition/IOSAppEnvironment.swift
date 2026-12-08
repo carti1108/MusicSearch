@@ -28,6 +28,7 @@ public enum IOSAppEnvironment {
             // 내장 장르 맵은 #44에서 붙인다. 그 전에는 서버나 마지막 캐시가 없으면 지도를 그리지 못한다.
             bundledGenreMapNodes: [],
             musicAppPreference: MusicAppPreferenceImpl(repository: musicAppPreferenceRepository),
+            archiveDisplayPreference: ArchiveDisplayPreferenceImpl(),
             archiveCalendar: ArchiveCalendarImpl(),
             archiveItemIDGenerator: ArchiveItemIDGeneratorImpl(),
             exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),

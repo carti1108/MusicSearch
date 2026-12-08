@@ -30,6 +30,8 @@ final class RootComponent: EmptyComponent,
 {
     let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+    let fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase
+    let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     let fetchSmartFoldersUseCase: any FetchSmartFoldersUseCase
     let fetchFolderContentsUseCase: any FetchFolderContentsUseCase
     let exportPlaylistUseCase: any ExportPlaylistUseCase
@@ -61,6 +63,8 @@ final class RootComponent: EmptyComponent,
 
         fetchArchiveOverviewUseCase = FetchArchiveOverviewUseCaseImpl(repository: archive)
         deleteArchiveItemUseCase = DeleteArchiveItemUseCaseImpl(repository: archive)
+        fetchArchiveDisplayModeUseCase = FetchArchiveDisplayModeUseCaseImpl(preference: environment.archiveDisplayPreference)
+        saveArchiveDisplayModeUseCase = SaveArchiveDisplayModeUseCaseImpl(preference: environment.archiveDisplayPreference)
         fetchSmartFoldersUseCase = FetchSmartFoldersUseCaseImpl(repository: archive, calendar: calendar)
         fetchFolderContentsUseCase = FetchFolderContentsUseCaseImpl(repository: archive, calendar: calendar)
         exportPlaylistUseCase = environment.exportPlaylistUseCase
