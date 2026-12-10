@@ -7,13 +7,18 @@ public protocol ModalPresenting: AnyObject {
     func dismiss(_ controller: UIViewController)
 }
 
-/// UIKit의 present·dismiss를 그대로 부른다.
+/// UIKit의 present·dismiss를 부른다. 화면이 이미 시트를 띄우고 있으면 그 위에 띄운다
+/// (지도의 세부장르 시트 위 크레이트).
 @MainActor
 public final class UIKitModalPresenter: ModalPresenting {
     public init() {}
 
     public func present(_ controller: UIViewController, from presenter: UIViewController) {
-        presenter.present(controller, animated: true)
+        var top = presenter
+        while let presented = top.presentedViewController, !presented.isBeingDismissed {
+            top = presented
+        }
+        top.present(controller, animated: true)
     }
 
     public func dismiss(_ controller: UIViewController) {

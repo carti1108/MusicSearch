@@ -101,6 +101,16 @@ let project = Project(
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
         ]),
+        exampleTarget(screen: "GenreMap", dependencies: [
+            .project(target: "IOSPlatform", path: "../Platform"),
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+            .external(name: "SharedCrateDomain"),
+            .external(name: "SharedCrateTesting"),
+            .external(name: "SharedFeatureGenreCrate"),
+            .external(name: "SharedFeatureGenreCrateTesting"),
+            .external(name: "SharedGenreMapDomain"),
+        ]),
         exampleTarget(screen: "Search", dependencies: [
             .external(name: "SharedCommonDomain"),
             .external(name: "SharedSearchDomain"),

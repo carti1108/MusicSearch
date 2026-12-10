@@ -13,6 +13,8 @@ public struct GenreMapViewState: Equatable, Sendable {
     public var isLoading: Bool
     public var errorMessage: String?
     public var sheet: GenreMapSheet?
+    /// 처음 열 때 화면 가운데에 둘 세부장르(MAP-001). 내 영역이 없으면 nil이고 지도 가운데를 보인다.
+    public var focusGenreID: String?
 
     public init(
         scope: MapScope = .all,
@@ -20,7 +22,8 @@ public struct GenreMapViewState: Equatable, Sendable {
         guide: String? = nil,
         isLoading: Bool = false,
         errorMessage: String? = nil,
-        sheet: GenreMapSheet? = nil
+        sheet: GenreMapSheet? = nil,
+        focusGenreID: String? = nil
     ) {
         self.scope = scope
         self.genres = genres
@@ -28,5 +31,6 @@ public struct GenreMapViewState: Equatable, Sendable {
         self.isLoading = isLoading
         self.errorMessage = errorMessage
         self.sheet = sheet
+        self.focusGenreID = focusGenreID
     }
 }

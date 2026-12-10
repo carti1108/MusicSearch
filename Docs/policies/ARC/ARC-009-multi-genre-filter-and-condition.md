@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-12-08 |
+| `확정` | 보관함 메인 필터 (`ArchiveView`, `ArchiveFilterSheetView`) | `Features/Archive/ArchiveMain` | 2026-12-10 |
 
 ---
 
@@ -15,10 +15,10 @@
 | 필터 항목 | 동작 규격 및 조건식 | 기본 상태 |
 | :--- | :--- | :--- |
 | **필터 시트 높이** | 중간 높이로 열고 끝까지 끌어올릴 수 있다 | - |
-| **필터 시트 구성** | 위에서부터 **종류**(`전체 / 앨범 / 곡` 하나 선택), **세부장르** 칩, **곡 전개 평가** 토글, 맨 아래 `초기화` | - |
+| **필터 시트 구성** | 위에서부터 **종류**(`전체 / 앨범 / 곡` 하나 선택), **세부장르** 칩, 맨 아래 `초기화` | - |
 | **종류** | `전체 / 앨범 / 곡` 중 하나([ARC-019](./ARC-019-album-track-archive-and-anchor.md)) | 전체 |
 | **장르 다중 필터** | **교집합 (AND 조건)**: `selectedGenres.allSatisfy { track.genres.contains($0) }`. 칩에는 세부장르만 두고 자유 태그는 섞지 않는다([ARC-017](./ARC-017-custom-tagging-system.md)) | 전체 선택 해제 (모든 곡 노출) |
-| **곡 전개 평가 토글** | **3개**(인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음). 켠 항목이 모두 `true`인 곡만 노출 | 모두 OFF |
+| **곡 전개 평가 조건** | **화면 노출 보류**(2026-12-10, [ARC-002](./ARC-002-default-metadata-values.md)). 조건 규칙(켠 항목이 모두 `true`인 곡만)은 도메인에 남겨 두고 필터 시트에는 두지 않는다 | 모두 OFF |
 | **초기화** | 종류·장르·곡 전개 평가를 모두 기본 상태로 되돌린다 | - |
 | **홈 화면** | 칩 줄을 두지 않는다. 필터가 하나라도 걸려 있으면 헤더의 필터 버튼을 채운 아이콘으로 표시한다 | 빈 아이콘 |
 
@@ -46,7 +46,7 @@
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveView.swift:20-29; MusicSearch/Features/Archive/ArchiveMain/Sources/TCA/Views/ArchiveFilterSheetView.swift:21-33`
 - 신규 스택: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveListFilter.swift` (종류·장르 AND·곡 전개 평가), `Shared/Features/Archive/Sources/ArchiveInteractor.swift` (필터 적용은 Interactor가 한다) (#41)
-- iOS 화면(#43): `MusicSearch/Screens/Sources/Archive/ArchiveScreenView.swift` (필터 버튼 채움 표시, 필터 시트의 종류·세부장르·곡 전개 토글 3개·초기화), `MusicSearch/Screens/Sources/Common/ScreenDisplay.swift` (`ArchiveListFilter.with(kind:)`·`with(progression:isOn:)`). 장르 칩은 아직 세부장르 ID를 보여 주고 표시 이름은 후속 작업
+- iOS 화면(#43): `MusicSearch/Screens/Sources/Archive/ArchiveScreenView.swift` (필터 버튼 채움 표시, 필터 시트의 종류·세부장르·초기화. 곡 전개 평가는 보류로 없음), `MusicSearch/Screens/Sources/Common/ScreenDisplay.swift` (`ArchiveListFilter.with(kind:)`·`with(progression:isOn:)`). 장르 칩은 아직 세부장르 ID를 보여 주고 표시 이름은 후속 작업
 
 ### 주요 값 및 원문 표현식
 - `장르 필터: selectedGenreFilters.allSatisfy { track.genres.contains($0) }, 필터 시트 중간·전체 높이, 초기화`
@@ -59,6 +59,8 @@
 - `open-question OQ-ARC-004 관련 (교집합 AND 대신 합집합 OR 변경 검토 중)`
 
 ### 변경 이력
+- `2026-12-10 필터 시트에서 곡 전개 평가 조건을 뺌(화면 노출 보류, 도메인 조건 규칙은 유지)`
+- `2026-12-08 필터 시트의 곡 전개 평가를 토글에서 칩 3개(누르면 켜고 끔)로 변경 (조건 규칙 변경 없음, #44)`
 - `2026-12-08 홈 칩 줄 폐지: 종류·세부장르를 필터 시트로 옮기고 초기화 추가, 시트 높이 300pt 고정 → 중간·전체, 필터가 걸리면 필터 버튼 채움`
 - `2026-12-07 iOS 화면(SwiftUI) 근거 코드 추가 (규칙 변경 없음, #43)`
 - `2026-12-07 곡 전개 평가 토글을 3개로 명시, 홈 칩 줄은 세부장르만 둔다는 규칙 추가 (#42)`

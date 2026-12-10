@@ -7,7 +7,7 @@ import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
 
-/// Shared 화면 계약마다 iOS 화면을 만든다(#43). 지도·크레이트는 아직 자리표시다.
+/// Shared 화면 계약마다 iOS 화면을 만든다(#43). 크레이트는 아직 자리표시다(#45).
 @MainActor
 public final class IOSViewFactory: AppViewFactory {
     public init() {}
@@ -43,7 +43,7 @@ public final class IOSViewFactory: AppViewFactory {
 
     public func makeGenreMapView() -> any GenreMapViewContract {
         SlotHostedScreen(childDismissedAction: { (_: GenreMapSlot) in .crateDismissedByUser }) {
-            (_: ScreenModel<GenreMapViewState, GenreMapViewAction>) in ComingSoonView(title: "2D 장르 맵")
+            GenreMapScreenView(model: $0)
         }
     }
 

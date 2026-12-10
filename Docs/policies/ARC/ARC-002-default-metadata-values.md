@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-12-07 |
+| `확정` | 트랙 추가 리듀서 (`AddArchiveFeature`) | `Features/Archive/AddArchive` | 2026-12-10 |
 
 ---
 
@@ -17,7 +17,7 @@
 | **평점** (`rating`) | **3.0점** | 0.0 ~ 5.0 (0.5 단위 스텝) | 신규 등록 시 중간 기본값으로 자동 세팅 |
 | **앨범 유형** (`albumType`) | **정규** | 정규 / 싱글 / EP / 기타 | 프리셋 분류 기본값 |
 | **청취일자** (`listenDate`) | **현재 일시** | `Date()` | 작성 시점의 로컬 시스템 일시 |
-| **평가 3요소** | **모두 OFF (false)** | true / false 토글 | 곡 전개 평가: 인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음 개별 플래그 |
+| **평가 3요소** | **모두 OFF (false)** | true / false | 곡 전개 평가: 인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음 개별 플래그. **화면 입력 보류**(2026-12-10): 기록 시트에 보이지 않고 저장값은 기본값 그대로. 자유 태그([ARC-017](./ARC-017-custom-tagging-system.md))로 옮길지 태그 고도화 때 정한다 |
 
 ---
 
@@ -42,6 +42,7 @@
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:34-43; MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:101-106`
 - Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`new(listenDate:)`, `setRating(_:)` 0~5·0.5 단위), 현재 시각은 `ArchiveCalendar.now()` (#41)
+- iOS 기록 시트(#44): `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift` (평점은 `MSDesignSystem`의 `DSStarRating` 별 5개·반 별, 곡 전개 평가 입력은 보류로 없음)
 
 ### 주요 값 및 원문 표현식
 - `기본 평점 3.0점 (범위 0.0~5.0, 0.5단위), 기본 앨범유형 '정규', 기본 청취일 현재일시(Date()), 평가 3요소 모두 false`
@@ -54,6 +55,8 @@
 - `평가 3요소는 코드의 TrackProgression(isIntroGood, isGoodUntilMiddle, isGoodUntilEnd)이다`
 
 ### 변경 이력
+- `2026-12-10 곡 전개 평가 화면 입력 보류: 기록 시트에서 뺌. 데이터(TrackProgression)는 유지하고 새 기록은 모두 false로 저장, 태그 기능(ARC-017) 고도화 때 다시 정함`
+- `2026-12-08 기록 시트의 곡 전개 평가 입력을 토글 3줄에서 한 줄 칩 3개로 변경 (값 규칙 변경 없음, #44)`
 - `2026-12-07 평가 3요소 이름을 곡 전개 평가(인트로가 좋음 / 중반까지 좋음 / 끝까지 좋음)로 정정, 피벗 후에도 유지 (#42)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-06 구현 근거 코드·검증 방법 추가: Shared ArchiveItemDraft (#41)`

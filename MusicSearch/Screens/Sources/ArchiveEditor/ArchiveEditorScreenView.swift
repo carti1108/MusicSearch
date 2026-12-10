@@ -9,20 +9,22 @@ public struct ArchiveEditorScreenView: View {
     let model: ScreenModel<ArchiveEditorViewState, ArchiveEditorViewAction>
 
     public var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(title: model.state?.screenTitle ?? "", leading: .close { model.send(.closeTapped) }) {
-                DSButton("저장", isLoading: model.state?.isSaving ?? false) { model.send(.saveTapped) }
-                    .disabled(!(model.state?.isSaveEnabled ?? false))
-            }
-            if let state = model.state {
-                ScrollView {
-                    form(state).padding(DSSpacing.md)
+        NavigationStack {
+            Group {
+                if let state = model.state {
+                    ScrollView {
+                        form(state).padding(DSSpacing.md)
+                    }
+                } else {
+                    LoadingScreen()
                 }
-            } else {
-                LoadingScreen()
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(DSColor.backgroundBase.color)
+            .navigationTitle(model.state?.screenTitle ?? "")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbar }
         }
-        .background(DSColor.backgroundBase.color)
         .tint(DSColor.accentTint.color)
         .onAppear { model.send(.appeared) }
         .alert(
@@ -49,6 +51,24 @@ public struct ArchiveEditorScreenView: View {
         }
     }
 
+    /// 시스템 툴바의 닫기·저장. 저장 중에는 저장 자리에 진행 표시를 둔다.
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarTitle(title: model.state?.screenTitle ?? "")
+        ToolbarItem(placement: .cancellationAction) {
+            Button { model.send(.closeTapped) } label: { DSIcon.close.image }
+                .accessibilityLabel("닫기")
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            if model.state?.isSaving == true {
+                ProgressView()
+            } else {
+                Button { model.send(.saveTapped) } label: { Text("저장").dsTypography(DSTypography.titleMd) }
+                    .disabled(!(model.state?.isSaveEnabled ?? false))
+            }
+        }
+    }
+
     /// 닫기 확인 창(ARC-020). 저장은 저장 버튼이 켜졌을 때만 보인다.
     @ViewBuilder
     private func dismissConfirmationButtons(_ confirmation: ArchiveEditorDismissConfirmation) -> some View {
@@ -69,19 +89,7 @@ public struct ArchiveEditorScreenView: View {
             }
             genres(state)
             field("평점 \(String(format: "%.1f", state.draft.rating))") {
-                Slider(
-                    value: binding(state.draft.rating) { .ratingChanged($0) },
-                    in: ArchiveItemDraft.ratingRange,
-                    step: ArchiveItemDraft.ratingStep
-                )
-            }
-            field("곡 전개 평가") {
-                ForEach(ProgressionPart.allCases, id: \.self) { part in
-                    Toggle(part.title, isOn: Binding(
-                        get: { part.isOn(in: state.draft.progression) },
-                        set: { model.send(.progressionChanged(part.setting($0, in: state.draft.progression))) }
-                    ))
-                }
+                DSStarRating(rating: state.draft.rating) { model.send(.ratingChanged($0)) }
             }
             if !state.albumTrackTitles.isEmpty {
                 field("하이라이트 수록곡") {
@@ -109,16 +117,17 @@ public struct ArchiveEditorScreenView: View {
                     .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.md))
             }
         }
+        .dsTypography(DSTypography.bodyLg)
         .foregroundStyle(DSColor.textPrimary.color)
     }
 
     /// 선택된 세부장르 칩과 직접 추가(결정 3: 서버 제안은 미리 선택된 칩으로 들어온다).
     private func genres(_ state: ArchiveEditorViewState) -> some View {
-        field("세부장르") {
+        field("장르") {
             FlowChips(items: state.genres) { genre in
                 DSChip(genre.displayName, kind: .input) { model.send(.genreRemoved(id: genre.id)) }
             }
-            TextField("세부장르 추가", text: binding(state.genreQuery) { .genreQueryChanged($0) })
+            TextField("장르 추가", text: binding(state.genreQuery) { .genreQueryChanged($0) })
             FlowChips(items: state.genreCandidates) { genre in
                 Button { model.send(.genreAdded(id: genre.id)) } label: {
                     DSChip("+ \(genre.displayName)", kind: .filter(isSelected: false))

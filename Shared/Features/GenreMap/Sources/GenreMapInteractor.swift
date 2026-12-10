@@ -110,6 +110,7 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
             $0.genres = visible
             $0.guide = snapshot.tiers.isArchiveEmpty ? GenreMapViewState.emptyArchiveGuide : nil
             $0.sheet = sheet
+            $0.focusGenreID = snapshot.focusGenreID
         }
     }
 
