@@ -101,3 +101,18 @@ struct LoadingScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
+
+
+/// 툴바 가운데 제목. 시스템 제목 대신 DS 글꼴(프리텐다드)로 그린다. `navigationTitle`은 VoiceOver용으로 같이 둔다.
+struct ToolbarTitle: ToolbarContent {
+    let title: String
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Text(title)
+                .dsTypography(DSTypography.titleMd)
+                .foregroundStyle(DSColor.textPrimary.color)
+                .lineLimit(1)
+        }
+    }
+}

@@ -147,7 +147,7 @@ public struct ArchiveScreenView: View {
 
 }
 
-/// ①-1 필터 시트(ARC-009): 종류, 세부장르(자유 태그는 섞지 않음), 곡 전개 평가, 초기화.
+/// ①-1 필터 시트(ARC-009): 종류, 세부장르(자유 태그는 섞지 않음), 초기화.
 struct ArchiveFilterSheet: View {
     let filter: ArchiveListFilter
     let genreIDs: [String]
@@ -160,7 +160,6 @@ struct ArchiveFilterSheet: View {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
                 kindSection
                 if !genreIDs.isEmpty { genreSection }
-                progressionSection
                 DSButton("초기화", kind: .secondary) { onChange(ArchiveListFilter()) }
                     .disabled(!filter.isActive)
             }
@@ -181,7 +180,7 @@ struct ArchiveFilterSheet: View {
 
     private var genreSection: some View {
         VStack(alignment: .leading, spacing: DSSpacing.sm) {
-            DSSectionHeader("세부장르")
+            DSSectionHeader("장르")
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: Self.genreChipMinWidth), spacing: DSSpacing.xs, alignment: .leading)],
                 alignment: .leading,
@@ -193,19 +192,6 @@ struct ArchiveFilterSheet: View {
                     }
                     .buttonStyle(.plain)
                 }
-            }
-        }
-    }
-
-    private var progressionSection: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.sm) {
-            DSSectionHeader("곡 전개 평가")
-            ForEach(ProgressionPart.allCases, id: \.self) { part in
-                Toggle(part.title, isOn: Binding(
-                    get: { filter.requires(part) },
-                    set: { onChange(filter.with(progression: part, isOn: $0)) }
-                ))
-                .foregroundStyle(DSColor.textPrimary.color)
             }
         }
     }

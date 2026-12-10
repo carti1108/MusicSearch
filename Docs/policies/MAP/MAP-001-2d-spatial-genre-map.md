@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 취향 지도 화면 (`TasteMap`), 장르 맵 API (`GET /api/v1/genres/map`) | `Shared/Features/GenreMap`, `iOS/TasteMap`, `Back` | 2026-12-08 |
+| `확정` | 취향 지도 화면 (`TasteMap`), 장르 맵 API (`GET /api/v1/genres/map`) | `Shared/Features/GenreMap`, `iOS/TasteMap`, `Back` | 2026-12-10 |
 
 ---
 
@@ -17,7 +17,10 @@
 | **표현 방식** | EverySound 스타일의 **2D 공간 좌표 · 타이포그래피 평면 (Pan & Zoom)**. 우주·성좌·행성 같은 코스믹 비주얼 컨셉은 사용하지 않는다 |
 | **3단계 위계 판정** | 1. **내 영역**: 사용자의 아카이브 항목이 **1건 이상** 속한 세부장르 (건수에 따라 강조)<br>2. **인접 미개척**: 아카이브 **0건**이면서, 내 영역 세부장르의 `neighborIds` 또는 `parentIds`에 직접 연결된 세부장르<br>3. **원거리**: 그 외 모든 세부장르 |
 | **내 영역 글자 크기** | 기록 건수에 따라 **3단계**: 1건 / 2~4건 / 5건 이상. 단계별 실제 크기(pt)는 플랫폼 디자인이 정한다 |
-| **보기 범위 필터** | `전체 맵` (모든 세부장르 노출) / `내 주변만` (내 영역 + 인접 미개척만 노출) 전환 지원 |
+| **표시 좌표** | 서버 좌표([REC-001-B](../REC/REC-001-recommendation-engine.md))를 x·y 각각 **순위로 바꿔 지도 전체에 고르게** 편다. 좌우·위아래 순서는 지키지만 장르 사이 거리 비율은 그대로가 아니다 |
+| **처음 위치** | 지도를 처음 열면 **기록이 가장 많은 내 영역 세부장르**를 화면 가운데에 둔다. 건수가 같으면 **가장 최근에 들은** 쪽. 내 영역이 없으면 지도 가운데 |
+| **글자 겹침** | 세부장르 글자가 겹치면 서로 밀어내 **모두 보이게** 한다. 그래서 글자 자리는 실제 좌표와 조금 다를 수 있다 |
+| **보기 범위** | 지도는 늘 **전체 맵**(모든 세부장르)을 보인다. `내 주변만` 전환은 화면에서 뺐다(2026-12-10): 처음 위치가 가장 많이 기록한 장르로 맞춰지고 글자 크기·색으로 내 영역과 인접 미개척이 구분되므로 따로 거를 필요가 적다. 도메인의 `MapScope`·`visibleGenres(in:)`는 남겨 둔다 |
 | **오프라인 / 초기 캐시** | `GET /api/v1/genres/map` 응답은 클라이언트에 캐시하며, 서버 미연결 시에도 내장 정적 번들 또는 마지막 캐시로 지도를 렌더링할 수 있다 |
 
 ---
@@ -46,17 +49,23 @@
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/ClassifyGenreMapUseCaseImpl.swift`: 3단계 위계 판정(`ClassifyGenreMapUseCase.execute`). 판정 결과(`GenreMapTiers`)와 보기 범위(`MapScope`) 등 모델은 `Shared/Core/Domain/GenreMap/Sources/Entities/` (#39)
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapUseCaseImpl.swift`: 서버 → 마지막 캐시 → 내장 데이터 순 로딩. API 호출은 `Shared/Core/Data/GenreMap/Sources/GenreMapRepositoryImpl.swift`(DTO 변환)와 `Shared/Core/Infrastructure/GenreMap/Sources/GenreMapRemoteDataSourceImpl.swift`(요청) (#40)
 - `Shared/Core/Domain/GenreMap/Sources/UseCases/FetchGenreMapSnapshotUseCaseImpl.swift`: 맵과 아카이브 항목을 불러와 판정(`GenreMapSnapshot`) (#41)
+- 처음 위치(#44): `GenreMapSnapshot.focusGenreID`(Shared Domain)를 Interactor가 `GenreMapViewState.focusGenreID`로 넘긴다
 - `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 보기 범위 전환, 0건 안내, 세부장르 탭 시 하단 시트, 화면이 보일 때마다 다시 판정. 시트 내용은 `GenreMapSheet+Snapshot.swift`, 크레이트는 `GenreMapRouter`가 `crate` 슬롯에 붙인다 (#41)
 - `Shared/App/Sources/Root/RootRouter.swift`: "아카이브에서 보기"는 아카이브 탭으로 바꾸고 쌓인 화면을 내린 뒤 그 세부장르로 거른다(`ArchiveRouting.applyGenreFilter`) (#41)
-- (구현 예정) `iOS` (`RIBsUIKit` 기반 Pan/Zoom 평면, #44)
-- iOS 마지막 캐시(#43): `MusicSearch/Platform/Sources/GenreMap/GenreMapCacheImpl.swift` (Caches 폴더 JSON, 없거나 깨졌으면 캐시 없음). 내장 정적 번들은 #44에서 붙인다
+- iOS 지도 화면(#44): `MusicSearch/Screens/Sources/GenreMap/` — `GenreMapScreenView`(0건 안내·실패 다시 시도·세부장르 시트), `GenreMapCanvas`(`UIScrollView` 글자 평면, 밀기·확대 0.4~3배, 오므리기·두 번 탭·두 손가락 탭·＋/− 버튼, 처음 위치는 포커스 세부장르), `GenreLabelLayout`(겹친 글자 밀어내기), `GenreMapDisplay`(위계별 글자 단계, `GenreMapPlane.spreadPositions` 순위 펴기)
+- iOS 마지막 캐시(#43): `MusicSearch/Platform/Sources/GenreMap/GenreMapCacheImpl.swift` (Caches 폴더 JSON, 없거나 깨졌으면 캐시 없음)
+- iOS 내장 정적 번들(#44): `MusicSearch/Platform/Resources/genre-map.json`(`GET /api/v1/genres/map` 응답 저장본)을 `BundledGenreMap`이 읽어 `IOSAppEnvironment`가 넘긴다. 없거나 깨졌으면 빈 목록
 
 ### 주요 값 및 원문 표현식
-- `3단계 위계(내 영역 >= 1건 / 인접 미개척 == 0건 & neighborIds|parentIds 연결 / 원거리), 필터: 전체 맵 | 내 주변만`
+- `3단계 위계(내 영역 >= 1건 / 인접 미개척 == 0건 & neighborIds|parentIds 연결 / 원거리), 보기 범위: 전체 맵만 (내 주변만은 화면에서 뺌)`
 
 ### 검증 방법
 - `Phase 1(백엔드 2D 좌표 결정성 테스트) · Phase 2(Shared/Core/Domain/GenreMap/Tests ClassifyGenreMapUseCaseTests: 위계 경계값, 건수 집계, 0건, 필터) · Shared/Features/GenreMap/Tests GenreMapInteractorTests(범위 전환, 0건 안내, 내 영역·인접·원거리 시트, 아카이브 필터·크레이트 진입, 저장 뒤 시트 전환, refresh 재판정, 로딩 실패·다시 시도) · Shared/App/Tests RootRoutingTests(아카이브에서 보기 → 탭 전환과 필터)`
 - `MusicSearch/Platform/Tests/GenreMap/GenreMapCacheImplTests`: 저장 전 nil, 저장 후 재생성해도 같은 노드, 깨진 파일 nil
+- `MusicSearch/Platform/Tests/GenreMap/BundledGenreMapTests`: 내장 파일에 노드가 있고 ID가 겹치지 않으며 좌표가 -1~1, 파일 없음·깨짐은 빈 목록
+- `Shared/Core/Domain/GenreMap/Tests/GenreMapSnapshotTests`: 처음 위치는 기록이 가장 많은 장르, 같으면 최근에 들은 장르, 0건이면 없음. `GenreMapInteractorTests`가 화면 상태로 넘기는지 확인
+- `MusicSearch/Screens/Tests/Screens/GenreMapDisplayTests`: 내영역 글자 단계 경계(1 / 2·4 / 5건)와 크기(17 / 24 / 42pt), 인접·원거리 단계, 순위 펴기(순서 유지·양끝까지·같은 값 같은 자리·하나면 가운데), 보기 범위 이름, 시트 설명 문구
+- `MusicSearch/Screens/Tests/Screens/GenreLabelLayoutTests`: 겹친 글자를 떼어 놓고, 겹치지 않은 글자는 그대로, 한 자리에 모인 글자도 모두 풀림
 
 ### 비고
 - `시각 스타일링 세부사항은 Phase 4에서 디자인 시스템 토큰에 맞춰 폴리싱`
@@ -64,8 +73,13 @@
 - `아카이브 0건이면 모든 세부장르를 인접 미개척(연결된 내 장르 없음)으로 판정하므로 '내 주변만'에서도 전부 보인다. 지도에 없는 장르 ID를 가진 항목은 판정에서 무시한다`
 - `Shared 시트 해석: 대표작은 그 장르 항목 중 평점이 가장 높은 하나(같으면 청취일 최신), 최근 메모는 메모가 있는 가장 최근 항목의 메모. 공유 계보는 이 장르의 parentIds 중 내 영역 세부장르도 가진 계보, 연결된 내 세부장르는 판정의 connectedMineIDs. 원거리 장르도 같은 미개척 시트(인접 근거 없음)를 쓴다`
 - `지도 로딩 실패 문구는 정책에 없어 '지도를 불러오지 못했습니다.' + 다시 시도로 두었다 (OQ-MAP-001)`
+- `iOS 글자 크기: 내 영역 1건 17pt / 2~4건 24pt / 5건 이상 42pt, 인접 미개척 16pt, 원거리 14pt (GenreMapDisplay, #44)`
 
 ### 변경 이력
+- `2026-12-10 보기 범위 전환(전체 맵 / 내 주변만)을 화면에서 뺌: 늘 전체 맵. 도메인 MapScope는 유지 (#44)`
+- `2026-12-08 표시 좌표를 x·y 순위로 펴서 지도 전체에 고르게 그리는 규칙 추가. 장르 덩어리 사이 빈 공간을 줄이려는 것 (#44)`
+- `2026-12-08 처음 위치(기록이 가장 많은 내 영역 세부장르, 같으면 최근 청취)와 글자 겹침 밀어내기 규칙 추가, iOS 내 영역 큰 단계 글자를 36 → 42pt로 (#44)`
+- `2026-12-08 iOS 지도 화면·내장 정적 번들 근거 코드와 검증 방법 추가, 내 영역 글자 크기 17 / 24 / 36pt(인접 16pt, 원거리 14pt)를 비고에 기록 (규칙 변경 없음, #44)`
 - `2026-12-08 기준점 굵게 규칙 삭제, 시트 대표작을 평점 최고(같으면 최근 청취)로 자동 선정 (ARC-019 기준점 폐지)`
 - `2026-12-07 iOS 장르 맵 파일 캐시 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`
 - `2026-12-07 내 영역 글자 크기 3단계(1 / 2~4 / 5건 이상)와 기준점 굵게 규칙 추가 (#42)`

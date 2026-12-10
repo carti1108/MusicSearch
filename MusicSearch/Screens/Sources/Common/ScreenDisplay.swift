@@ -55,7 +55,7 @@ public enum FolderTab: CaseIterable, Hashable, Sendable {
     }
 }
 
-/// 곡 전개 평가 3요소(ARC-002).
+/// 곡 전개 평가 3요소(ARC-002). 화면 입력은 보류(2026-12-10)라 지금은 필터 조건·테스트만 쓴다.
 public enum ProgressionPart: CaseIterable, Hashable, Sendable {
     case intro
     case goodUntilMiddle

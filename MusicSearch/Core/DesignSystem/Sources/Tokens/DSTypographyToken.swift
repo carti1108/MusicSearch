@@ -49,7 +49,7 @@ public struct DSTypographyToken: Sendable, Hashable {
     func baseFont(ofSize pointSize: CGFloat) -> UIFont {
         switch family {
         case .system:
-            UIFont.systemFont(ofSize: pointSize, weight: uiWeight)
+            DSFont.pretendard(ofSize: pointSize, weight: uiWeight)
         case .monospaced:
             UIFont.monospacedSystemFont(ofSize: pointSize, weight: uiWeight)
         }

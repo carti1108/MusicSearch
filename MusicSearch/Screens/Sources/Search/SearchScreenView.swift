@@ -9,22 +9,37 @@ public struct SearchScreenView: View {
     let model: ScreenModel<SearchViewState, SearchViewAction>
 
     public var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(title: "곡·앨범 검색", leading: .back { model.send(.closeTapped) }) {
-                DSButton("직접 입력", kind: .secondary) { model.send(.manualEntryTapped) }
+        NavigationStack {
+            VStack(spacing: 0) {
+                DSSearchField(text: Binding(
+                    get: { model.state?.query ?? "" },
+                    set: { model.send(.queryChanged($0)) }
+                ))
+                .padding(.horizontal, DSSpacing.md)
+                if let state = model.state {
+                    results(state)
+                } else {
+                    Spacer()
+                }
             }
-            DSSearchField(text: Binding(
-                get: { model.state?.query ?? "" },
-                set: { model.send(.queryChanged($0)) }
-            ))
-            .padding(.horizontal, DSSpacing.md)
-            if let state = model.state {
-                results(state)
-            } else {
-                Spacer()
-            }
+            .background(DSColor.backgroundBase.color)
+            .navigationTitle("곡·앨범 검색")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbar }
         }
-        .background(DSColor.backgroundBase.color)
+    }
+
+    /// 시스템 툴바의 뒤로·직접 입력.
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarTitle(title: "곡·앨범 검색")
+        ToolbarItem(placement: .cancellationAction) {
+            Button { model.send(.closeTapped) } label: { DSIcon.back.image }
+                .accessibilityLabel("뒤로")
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button { model.send(.manualEntryTapped) } label: { Text("직접 입력").dsTypography(DSTypography.bodyMd) }
+        }
     }
 
     @ViewBuilder
@@ -57,7 +72,7 @@ public struct SearchScreenView: View {
             )
         }
         .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
+        .modifier(SearchResultRowStyle())
     }
 
     private func albumRow(_ album: CatalogAlbum) -> some View {
@@ -70,6 +85,16 @@ public struct SearchScreenView: View {
             )
         }
         .buttonStyle(.plain)
-        .listRowBackground(Color.clear)
+        .modifier(SearchResultRowStyle())
+    }
+}
+
+/// 검색 결과 행: 구분선 없이 위아래 4pt씩, 행 사이 8pt를 띄운다.
+private struct SearchResultRowStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: DSSpacing.xxs, leading: DSSpacing.md, bottom: DSSpacing.xxs, trailing: DSSpacing.md))
     }
 }

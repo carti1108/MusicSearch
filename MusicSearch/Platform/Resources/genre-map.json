@@ -1,0 +1,1541 @@
+{
+ "genres": [
+  {
+   "id": "acoustic",
+   "displayName": "acoustic",
+   "categoryId": "folk-acoustic",
+   "x": -0.2170491271751316,
+   "y": -0.3429161573256333,
+   "parentIds": [],
+   "neighborIds": [
+    "folk-pop",
+    "k-pop",
+    "singer-songwriter",
+    "chamber-folk",
+    "folk-rock",
+    "freak-folk"
+   ]
+  },
+  {
+   "id": "alternative-country",
+   "displayName": "alternative country",
+   "categoryId": "country",
+   "x": -0.020576032567894028,
+   "y": -0.18965704263888566,
+   "parentIds": [],
+   "neighborIds": [
+    "indie-folk",
+    "heartland-rock",
+    "slacker-rock",
+    "soft-rock",
+    "indie-rock",
+    "noise-pop"
+   ]
+  },
+  {
+   "id": "alternative-r&b",
+   "displayName": "alternative r&b",
+   "categoryId": "rnb",
+   "x": -0.5408128103867742,
+   "y": -0.18223446834959,
+   "parentIds": [
+    "contemporary-r&b"
+   ],
+   "neighborIds": [
+    "neo-soul",
+    "experimental-pop",
+    "contemporary-r&b",
+    "trap-soul",
+    "art-pop",
+    "bedroom-pop"
+   ]
+  },
+  {
+   "id": "alternative-rock",
+   "displayName": "alternative rock",
+   "categoryId": "indie",
+   "x": 0.9774573792899708,
+   "y": -0.055046447826709866,
+   "parentIds": [
+    "post-punk"
+   ],
+   "neighborIds": [
+    "k-rock",
+    "britpop",
+    "indie-rock",
+    "post-punk",
+    "post-punk-revival",
+    "art-punk"
+   ]
+  },
+  {
+   "id": "ambient",
+   "displayName": "ambient",
+   "categoryId": "ambient",
+   "x": -0.05118349046037866,
+   "y": -0.21522369216884488,
+   "parentIds": [],
+   "neighborIds": [
+    "drone",
+    "space-ambient",
+    "post-rock",
+    "downtempo",
+    "ethereal-wave",
+    "slowcore"
+   ]
+  },
+  {
+   "id": "art-pop",
+   "displayName": "art pop",
+   "categoryId": "pop",
+   "x": -0.5607873861617851,
+   "y": 0.702837189384249,
+   "parentIds": [],
+   "neighborIds": [
+    "experimental-pop",
+    "art-rock",
+    "baroque-pop",
+    "chamber-pop",
+    "sophisti-pop",
+    "electronica"
+   ]
+  },
+  {
+   "id": "art-punk",
+   "displayName": "art punk",
+   "categoryId": "indie",
+   "x": 0.9031033780255717,
+   "y": -0.004552591802489124,
+   "parentIds": [
+    "post-punk",
+    "punk-rock"
+   ],
+   "neighborIds": [
+    "post-punk",
+    "punk-rock",
+    "dance-punk",
+    "post-punk-revival",
+    "new-wave",
+    "experimental-rock"
+   ]
+  },
+  {
+   "id": "art-rock",
+   "displayName": "art rock",
+   "categoryId": "indie",
+   "x": 0.45731177493516395,
+   "y": 0.32003886779340174,
+   "parentIds": [],
+   "neighborIds": [
+    "experimental-rock",
+    "art-pop",
+    "post-rock",
+    "alternative-rock",
+    "indie-rock",
+    "math-rock"
+   ]
+  },
+  {
+   "id": "ballad",
+   "displayName": "ballad",
+   "categoryId": "ballad",
+   "x": -0.19985099474274737,
+   "y": -0.2581071932142881,
+   "parentIds": [],
+   "neighborIds": [
+    "k-ballad",
+    "singer-songwriter",
+    "chamber-pop",
+    "acoustic",
+    "contemporary-r&b",
+    "jazz-pop"
+   ]
+  },
+  {
+   "id": "baroque-pop",
+   "displayName": "baroque pop",
+   "categoryId": "pop",
+   "x": -0.4057314097518205,
+   "y": 0.679621624060833,
+   "parentIds": [],
+   "neighborIds": [
+    "chamber-pop",
+    "art-pop",
+    "electropop",
+    "soft-rock",
+    "experimental-pop",
+    "indie-pop"
+   ]
+  },
+  {
+   "id": "bedroom-pop",
+   "displayName": "bedroom pop",
+   "categoryId": "pop",
+   "x": -0.4717623280301195,
+   "y": 0.7009229796755029,
+   "parentIds": [
+    "indie-pop",
+    "lo-fi-indie"
+   ],
+   "neighborIds": [
+    "indie-pop",
+    "lo-fi-indie",
+    "dream-pop",
+    "chillwave",
+    "noise-pop",
+    "jazz-pop"
+   ]
+  },
+  {
+   "id": "blue-eyed-soul",
+   "displayName": "blue-eyed soul",
+   "categoryId": "soul-funk",
+   "x": -0.46695649760717817,
+   "y": -0.17206269378187017,
+   "parentIds": [
+    "soul"
+   ],
+   "neighborIds": [
+    "sophisti-pop",
+    "soft-rock",
+    "soul",
+    "quiet-storm",
+    "funk",
+    "neo-soul"
+   ]
+  },
+  {
+   "id": "bossa-nova",
+   "displayName": "bossa nova",
+   "categoryId": "jazz",
+   "x": -0.216380137086139,
+   "y": -0.21031386211313177,
+   "parentIds": [],
+   "neighborIds": [
+    "jazz-pop",
+    "k-folk",
+    "nu-jazz",
+    "smooth-jazz",
+    "singer-songwriter",
+    "indie-folk"
+   ]
+  },
+  {
+   "id": "britpop",
+   "displayName": "britpop",
+   "categoryId": "rock",
+   "x": 0.2738488147679828,
+   "y": -0.37564450105753094,
+   "parentIds": [
+    "alternative-rock"
+   ],
+   "neighborIds": [
+    "alternative-rock",
+    "k-rock",
+    "jangle-pop",
+    "indie-rock",
+    "psychedelic-rock",
+    "garage-rock"
+   ]
+  },
+  {
+   "id": "chamber-folk",
+   "displayName": "chamber folk",
+   "categoryId": "folk-acoustic",
+   "x": -0.24737467682466244,
+   "y": -0.18376580564077638,
+   "parentIds": [],
+   "neighborIds": [
+    "indie-folk",
+    "chamber-pop",
+    "disco",
+    "acoustic",
+    "folk-pop",
+    "folk-rock"
+   ]
+  },
+  {
+   "id": "chamber-pop",
+   "displayName": "chamber pop",
+   "categoryId": "pop",
+   "x": -0.4258479063971269,
+   "y": 0.6646664648683099,
+   "parentIds": [
+    "baroque-pop"
+   ],
+   "neighborIds": [
+    "baroque-pop",
+    "art-pop",
+    "indie-pop",
+    "chamber-folk",
+    "soft-rock",
+    "experimental-pop"
+   ]
+  },
+  {
+   "id": "chillwave",
+   "displayName": "chillwave",
+   "categoryId": "electronic",
+   "x": -0.44613711795173544,
+   "y": 0.32195786653038794,
+   "parentIds": [
+    "hypnagogic-pop"
+   ],
+   "neighborIds": [
+    "hypnagogic-pop",
+    "synth-pop",
+    "dream-pop",
+    "bedroom-pop",
+    "glitch-pop",
+    "psychedelic-pop"
+   ]
+  },
+  {
+   "id": "city-pop",
+   "displayName": "city pop",
+   "categoryId": "jpop",
+   "x": -0.3168902263299125,
+   "y": 0.08368994378825209,
+   "parentIds": [],
+   "neighborIds": [
+    "soft-rock",
+    "jazz-pop",
+    "sophisti-pop",
+    "k-ballad",
+    "singer-songwriter",
+    "k-folk"
+   ]
+  },
+  {
+   "id": "coldwave",
+   "displayName": "coldwave",
+   "categoryId": "indie",
+   "x": 0.8419425272894279,
+   "y": 0.14957918089155806,
+   "parentIds": [
+    "post-punk"
+   ],
+   "neighborIds": [
+    "dark-wave",
+    "post-punk",
+    "gothic-rock",
+    "new-wave",
+    "alternative-rock",
+    "art-punk"
+   ]
+  },
+  {
+   "id": "contemporary-r&b",
+   "displayName": "contemporary r&b",
+   "categoryId": "rnb",
+   "x": -0.44662459501799345,
+   "y": -0.47792878258326665,
+   "parentIds": [],
+   "neighborIds": [
+    "alternative-r&b",
+    "neo-soul",
+    "quiet-storm",
+    "uk-garage",
+    "trap-soul",
+    "soul"
+   ]
+  },
+  {
+   "id": "dance-pop",
+   "displayName": "dance-pop",
+   "categoryId": "pop",
+   "x": -0.3716119306740952,
+   "y": 0.4639462564587746,
+   "parentIds": [],
+   "neighborIds": [
+    "k-pop",
+    "new-romantic",
+    "synth-pop",
+    "electronic",
+    "art-pop",
+    "baroque-pop"
+   ]
+  },
+  {
+   "id": "dance-punk",
+   "displayName": "dance-punk",
+   "categoryId": "indie",
+   "x": 0.8811133926067632,
+   "y": 0.05180636615584444,
+   "parentIds": [
+    "post-punk"
+   ],
+   "neighborIds": [
+    "post-punk-revival",
+    "art-punk",
+    "post-punk",
+    "new-wave",
+    "alternative-rock",
+    "coldwave"
+   ]
+  },
+  {
+   "id": "dark-wave",
+   "displayName": "dark wave",
+   "categoryId": "indie",
+   "x": 0.8117694546576071,
+   "y": 0.47512630089948277,
+   "parentIds": [
+    "new-wave",
+    "post-punk"
+   ],
+   "neighborIds": [
+    "coldwave",
+    "synth-pop",
+    "new-wave",
+    "ethereal-wave",
+    "post-punk",
+    "sophisti-pop"
+   ]
+  },
+  {
+   "id": "disco",
+   "displayName": "disco",
+   "categoryId": "soul-funk",
+   "x": -0.21933196276112346,
+   "y": -0.22362258748559047,
+   "parentIds": [],
+   "neighborIds": [
+    "funk",
+    "chamber-folk",
+    "blue-eyed-soul",
+    "soul",
+    "garage-rock",
+    "hypnagogic-pop"
+   ]
+  },
+  {
+   "id": "downtempo",
+   "displayName": "downtempo",
+   "categoryId": "electronic",
+   "x": -0.42198221847005857,
+   "y": -0.48307311833560224,
+   "parentIds": [
+    "electronica"
+   ],
+   "neighborIds": [
+    "electronica",
+    "ambient",
+    "nu-jazz",
+    "uk-garage",
+    "idm",
+    "experimental-hip-hop"
+   ]
+  },
+  {
+   "id": "dream-pop",
+   "displayName": "dream pop",
+   "categoryId": "pop",
+   "x": -0.156338994614234,
+   "y": 0.845519802144876,
+   "parentIds": [
+    "ethereal-wave"
+   ],
+   "neighborIds": [
+    "shoegaze",
+    "neo-psychedelia",
+    "ethereal-wave",
+    "bedroom-pop",
+    "chillwave",
+    "hypnagogic-pop"
+   ]
+  },
+  {
+   "id": "drone",
+   "displayName": "drone",
+   "categoryId": "ambient",
+   "x": -0.11362996291425233,
+   "y": -0.259712696227034,
+   "parentIds": [
+    "ambient"
+   ],
+   "neighborIds": [
+    "ambient",
+    "space-ambient",
+    "slowcore",
+    "lo-fi-indie",
+    "dream-pop",
+    "indie-pop"
+   ]
+  },
+  {
+   "id": "electronic",
+   "displayName": "electronic",
+   "categoryId": "electronic",
+   "x": -0.12392768930192793,
+   "y": -0.2168670198385748,
+   "parentIds": [],
+   "neighborIds": [
+    "dance-punk",
+    "dance-pop",
+    "chillwave",
+    "downtempo",
+    "electronica",
+    "folktronica"
+   ]
+  },
+  {
+   "id": "electronica",
+   "displayName": "electronica",
+   "categoryId": "electronic",
+   "x": -0.37203667832964415,
+   "y": -0.32559467416344867,
+   "parentIds": [],
+   "neighborIds": [
+    "downtempo",
+    "folktronica",
+    "idm",
+    "uk-garage",
+    "art-pop",
+    "alternative-r&b"
+   ]
+  },
+  {
+   "id": "electropop",
+   "displayName": "electropop",
+   "categoryId": "pop",
+   "x": -0.48478552396737307,
+   "y": 0.5381743088557549,
+   "parentIds": [],
+   "neighborIds": [
+    "glitch-pop",
+    "synth-pop",
+    "baroque-pop",
+    "art-pop",
+    "chamber-pop",
+    "soft-rock"
+   ]
+  },
+  {
+   "id": "ethereal-wave",
+   "displayName": "ethereal wave",
+   "categoryId": "indie",
+   "x": 0.6294939968423466,
+   "y": 0.21689333843123504,
+   "parentIds": [
+    "gothic-rock"
+   ],
+   "neighborIds": [
+    "gothic-rock",
+    "dark-wave",
+    "dream-pop",
+    "coldwave",
+    "shoegaze",
+    "slowcore"
+   ]
+  },
+  {
+   "id": "experimental-hip-hop",
+   "displayName": "experimental hip hop",
+   "categoryId": "hiphop",
+   "x": -0.1946659121063956,
+   "y": -0.25348054755473487,
+   "parentIds": [],
+   "neighborIds": [
+    "downtempo",
+    "jazz-rap",
+    "trap-soul",
+    "electronica",
+    "art-pop",
+    "contemporary-r&b"
+   ]
+  },
+  {
+   "id": "experimental-pop",
+   "displayName": "experimental pop",
+   "categoryId": "pop",
+   "x": -0.5899522487550812,
+   "y": 0.5545724995243401,
+   "parentIds": [],
+   "neighborIds": [
+    "art-pop",
+    "alternative-r&b",
+    "hypnagogic-pop",
+    "psychedelic-pop",
+    "sophisti-pop",
+    "soft-rock"
+   ]
+  },
+  {
+   "id": "experimental-rock",
+   "displayName": "experimental rock",
+   "categoryId": "indie",
+   "x": 0.6249022086882732,
+   "y": 0.08377306663779585,
+   "parentIds": [],
+   "neighborIds": [
+    "post-rock",
+    "art-rock",
+    "art-punk",
+    "math-rock",
+    "alternative-rock",
+    "neo-psychedelia"
+   ]
+  },
+  {
+   "id": "folk-pop",
+   "displayName": "folk pop",
+   "categoryId": "folk-acoustic",
+   "x": -0.15481719598555777,
+   "y": -0.36624267302619296,
+   "parentIds": [],
+   "neighborIds": [
+    "indie-folk",
+    "acoustic",
+    "k-pop",
+    "chamber-folk",
+    "folk-rock",
+    "freak-folk"
+   ]
+  },
+  {
+   "id": "folk-rock",
+   "displayName": "folk rock",
+   "categoryId": "folk-acoustic",
+   "x": -0.10232746943551993,
+   "y": -0.35087476471747003,
+   "parentIds": [],
+   "neighborIds": [
+    "jangle-pop",
+    "k-folk",
+    "singer-songwriter",
+    "garage-rock",
+    "psychedelic-rock",
+    "acoustic"
+   ]
+  },
+  {
+   "id": "folktronica",
+   "displayName": "folktronica",
+   "categoryId": "electronic",
+   "x": -0.22803706826150832,
+   "y": -0.24610975333309104,
+   "parentIds": [
+    "indie-folk"
+   ],
+   "neighborIds": [
+    "indie-folk",
+    "electronica",
+    "chillwave",
+    "latin",
+    "downtempo",
+    "electronic"
+   ]
+  },
+  {
+   "id": "freak-folk",
+   "displayName": "freak folk",
+   "categoryId": "folk-acoustic",
+   "x": -0.13147993392766635,
+   "y": -0.28248096312556514,
+   "parentIds": [],
+   "neighborIds": [
+    "indie-folk",
+    "acoustic",
+    "chamber-folk",
+    "folk-pop",
+    "folk-rock",
+    "k-folk"
+   ]
+  },
+  {
+   "id": "funk",
+   "displayName": "funk",
+   "categoryId": "soul-funk",
+   "x": -0.31476777837437614,
+   "y": -0.20007451005873467,
+   "parentIds": [
+    "soul"
+   ],
+   "neighborIds": [
+    "disco",
+    "soul",
+    "neo-soul",
+    "blue-eyed-soul",
+    "quiet-storm",
+    "bedroom-pop"
+   ]
+  },
+  {
+   "id": "garage-rock",
+   "displayName": "garage rock",
+   "categoryId": "rock",
+   "x": -0.03229272137739042,
+   "y": -0.49139209637570175,
+   "parentIds": [],
+   "neighborIds": [
+    "garage-rock-revival",
+    "psychedelic-rock",
+    "k-rock",
+    "folk-rock",
+    "britpop",
+    "glam-rock"
+   ]
+  },
+  {
+   "id": "garage-rock-revival",
+   "displayName": "garage rock revival",
+   "categoryId": "rock",
+   "x": 0.1698687582167493,
+   "y": -0.3758279440138053,
+   "parentIds": [
+    "garage-rock"
+   ],
+   "neighborIds": [
+    "post-punk-revival",
+    "garage-rock",
+    "punk-rock",
+    "dance-punk",
+    "post-punk",
+    "britpop"
+   ]
+  },
+  {
+   "id": "glam-rock",
+   "displayName": "glam rock",
+   "categoryId": "rock",
+   "x": -0.07275249027934431,
+   "y": -0.24563698022128647,
+   "parentIds": [],
+   "neighborIds": [
+    "new-romantic",
+    "britpop",
+    "garage-rock",
+    "garage-rock-revival",
+    "gothic-rock",
+    "heartland-rock"
+   ]
+  },
+  {
+   "id": "glitch-pop",
+   "displayName": "glitch pop",
+   "categoryId": "electronic",
+   "x": -0.3812604936693113,
+   "y": -0.1353924465398411,
+   "parentIds": [
+    "idm"
+   ],
+   "neighborIds": [
+    "electropop",
+    "idm",
+    "chillwave",
+    "hypnagogic-pop",
+    "blue-eyed-soul",
+    "downtempo"
+   ]
+  },
+  {
+   "id": "gothic-rock",
+   "displayName": "gothic rock",
+   "categoryId": "rock",
+   "x": 0.5980478733997234,
+   "y": -0.13604249887815187,
+   "parentIds": [
+    "post-punk"
+   ],
+   "neighborIds": [
+    "post-punk",
+    "ethereal-wave",
+    "new-wave",
+    "coldwave",
+    "post-punk-revival",
+    "art-punk"
+   ]
+  },
+  {
+   "id": "heartland-rock",
+   "displayName": "heartland rock",
+   "categoryId": "rock",
+   "x": -0.024245994559061224,
+   "y": -0.35334135529539,
+   "parentIds": [],
+   "neighborIds": [
+    "alternative-country",
+    "britpop",
+    "garage-rock",
+    "garage-rock-revival",
+    "glam-rock",
+    "gothic-rock"
+   ]
+  },
+  {
+   "id": "hypnagogic-pop",
+   "displayName": "hypnagogic pop",
+   "categoryId": "pop",
+   "x": -0.5432066630974973,
+   "y": 0.6240915391655275,
+   "parentIds": [],
+   "neighborIds": [
+    "chillwave",
+    "dream-pop",
+    "psychedelic-pop",
+    "experimental-pop",
+    "sophisti-pop",
+    "synth-pop"
+   ]
+  },
+  {
+   "id": "idm",
+   "displayName": "idm",
+   "categoryId": "electronic",
+   "x": -0.22976092495613806,
+   "y": -0.3399768571626141,
+   "parentIds": [
+    "electronica"
+   ],
+   "neighborIds": [
+    "electronica",
+    "glitch-pop",
+    "downtempo",
+    "space-ambient",
+    "noise-pop",
+    "chillwave"
+   ]
+  },
+  {
+   "id": "indie-folk",
+   "displayName": "indie folk",
+   "categoryId": "indie",
+   "x": 0.30123063758059193,
+   "y": -0.2415728116520307,
+   "parentIds": [],
+   "neighborIds": [
+    "singer-songwriter",
+    "k-folk",
+    "folktronica",
+    "chamber-folk",
+    "alternative-country",
+    "folk-pop"
+   ]
+  },
+  {
+   "id": "indie-pop",
+   "displayName": "indie pop",
+   "categoryId": "pop",
+   "x": -0.32808626524124934,
+   "y": 0.7229576008222692,
+   "parentIds": [
+    "jangle-pop"
+   ],
+   "neighborIds": [
+    "bedroom-pop",
+    "jangle-pop",
+    "chamber-pop",
+    "noise-pop",
+    "dream-pop",
+    "soft-rock"
+   ]
+  },
+  {
+   "id": "indie-rock",
+   "displayName": "indie rock",
+   "categoryId": "indie",
+   "x": 0.9403435379203683,
+   "y": 0.13588120594902653,
+   "parentIds": [
+    "alternative-rock"
+   ],
+   "neighborIds": [
+    "post-punk-revival",
+    "slacker-rock",
+    "alternative-rock",
+    "k-indie",
+    "lo-fi-indie",
+    "slowcore"
+   ]
+  },
+  {
+   "id": "jangle-pop",
+   "displayName": "jangle pop",
+   "categoryId": "indie",
+   "x": 0.514993891778872,
+   "y": 0.1779152991318176,
+   "parentIds": [
+    "folk-rock"
+   ],
+   "neighborIds": [
+    "indie-pop",
+    "britpop",
+    "folk-rock",
+    "noise-pop",
+    "indie-rock",
+    "post-punk-revival"
+   ]
+  },
+  {
+   "id": "jazz-pop",
+   "displayName": "jazz pop",
+   "categoryId": "pop",
+   "x": -0.5720647201322107,
+   "y": 0.44921647394222064,
+   "parentIds": [],
+   "neighborIds": [
+    "sophisti-pop",
+    "city-pop",
+    "bossa-nova",
+    "bedroom-pop",
+    "indie-pop",
+    "dream-pop"
+   ]
+  },
+  {
+   "id": "jazz-rap",
+   "displayName": "jazz rap",
+   "categoryId": "hiphop",
+   "x": -0.2345784132799113,
+   "y": -0.22049244292025774,
+   "parentIds": [],
+   "neighborIds": [
+    "neo-soul",
+    "experimental-hip-hop",
+    "trap-soul",
+    "hypnagogic-pop",
+    "lo-fi-indie",
+    "psychedelic-pop"
+   ]
+  },
+  {
+   "id": "k-ballad",
+   "displayName": "k-ballad",
+   "categoryId": "ballad",
+   "x": -0.27017172210743423,
+   "y": -0.288614411572402,
+   "parentIds": [
+    "ballad"
+   ],
+   "neighborIds": [
+    "ballad",
+    "k-pop",
+    "singer-songwriter",
+    "jazz-pop",
+    "acoustic",
+    "k-indie"
+   ]
+  },
+  {
+   "id": "k-folk",
+   "displayName": "k-folk",
+   "categoryId": "folk-acoustic",
+   "x": -0.07771340263657146,
+   "y": -0.41796550150668227,
+   "parentIds": [],
+   "neighborIds": [
+    "indie-folk",
+    "k-indie",
+    "singer-songwriter",
+    "bossa-nova",
+    "folk-rock",
+    "acoustic"
+   ]
+  },
+  {
+   "id": "k-indie",
+   "displayName": "k-indie",
+   "categoryId": "indie",
+   "x": 0.6101828923784152,
+   "y": -0.1153207587182152,
+   "parentIds": [
+    "indie-rock"
+   ],
+   "neighborIds": [
+    "k-rock",
+    "k-folk",
+    "indie-rock",
+    "slacker-rock",
+    "lo-fi-indie",
+    "slowcore"
+   ]
+  },
+  {
+   "id": "k-pop",
+   "displayName": "k-pop",
+   "categoryId": "kpop",
+   "x": -0.2582137140254659,
+   "y": -0.18582868180419124,
+   "parentIds": [
+    "dance-pop"
+   ],
+   "neighborIds": [
+    "k-ballad",
+    "dance-pop",
+    "acoustic",
+    "folk-pop",
+    "pop-rock",
+    "indie-pop"
+   ]
+  },
+  {
+   "id": "k-rock",
+   "displayName": "k-rock",
+   "categoryId": "rock",
+   "x": 0.2362733481915972,
+   "y": -0.49336325991252666,
+   "parentIds": [
+    "alternative-rock"
+   ],
+   "neighborIds": [
+    "k-indie",
+    "alternative-rock",
+    "britpop",
+    "psychedelic-rock",
+    "garage-rock",
+    "indie-rock"
+   ]
+  },
+  {
+   "id": "latin",
+   "displayName": "latin",
+   "categoryId": "latin",
+   "x": -0.20117269342648778,
+   "y": -0.1705389386985851,
+   "parentIds": [],
+   "neighborIds": [
+    "latin-pop",
+    "folktronica",
+    "chillwave",
+    "psychedelic-pop",
+    "slacker-rock",
+    "bedroom-pop"
+   ]
+  },
+  {
+   "id": "latin-pop",
+   "displayName": "latin pop",
+   "categoryId": "latin",
+   "x": -0.23615193752224004,
+   "y": -0.23208699201315747,
+   "parentIds": [
+    "latin"
+   ],
+   "neighborIds": [
+    "latin",
+    "neo-soul",
+    "pop-rock",
+    "alternative-r&b",
+    "contemporary-r&b",
+    "bedroom-pop"
+   ]
+  },
+  {
+   "id": "lo-fi-indie",
+   "displayName": "lo-fi indie",
+   "categoryId": "indie",
+   "x": 0.48640606729041663,
+   "y": 0.22269914897366927,
+   "parentIds": [
+    "indie-rock"
+   ],
+   "neighborIds": [
+    "slacker-rock",
+    "bedroom-pop",
+    "indie-rock",
+    "slowcore",
+    "k-indie",
+    "math-rock"
+   ]
+  },
+  {
+   "id": "math-rock",
+   "displayName": "math rock",
+   "categoryId": "indie",
+   "x": 0.7272887014494408,
+   "y": 0.06572952950292478,
+   "parentIds": [
+    "indie-rock"
+   ],
+   "neighborIds": [
+    "post-rock",
+    "indie-rock",
+    "experimental-rock",
+    "k-indie",
+    "lo-fi-indie",
+    "slacker-rock"
+   ]
+  },
+  {
+   "id": "neo-psychedelia",
+   "displayName": "neo-psychedelia",
+   "categoryId": "indie",
+   "x": 0.4141315192445152,
+   "y": 0.3364593841606895,
+   "parentIds": [
+    "psychedelic-rock"
+   ],
+   "neighborIds": [
+    "psychedelic-pop",
+    "dream-pop",
+    "psychedelic-rock",
+    "indie-rock",
+    "experimental-rock",
+    "slacker-rock"
+   ]
+  },
+  {
+   "id": "neo-soul",
+   "displayName": "neo soul",
+   "categoryId": "rnb",
+   "x": -0.5295006302067878,
+   "y": -0.5852929286111568,
+   "parentIds": [
+    "soul"
+   ],
+   "neighborIds": [
+    "alternative-r&b",
+    "nu-jazz",
+    "soul",
+    "contemporary-r&b",
+    "jazz-rap",
+    "funk"
+   ]
+  },
+  {
+   "id": "new-romantic",
+   "displayName": "new romantic",
+   "categoryId": "pop",
+   "x": -0.26371281358258053,
+   "y": 0.7076229756917709,
+   "parentIds": [
+    "new-wave"
+   ],
+   "neighborIds": [
+    "new-wave",
+    "synth-pop",
+    "sophisti-pop",
+    "dance-pop",
+    "dark-wave",
+    "art-pop"
+   ]
+  },
+  {
+   "id": "new-wave",
+   "displayName": "new wave",
+   "categoryId": "indie",
+   "x": 0.7374891155637854,
+   "y": 0.5789583960857687,
+   "parentIds": [
+    "post-punk"
+   ],
+   "neighborIds": [
+    "synth-pop",
+    "post-punk",
+    "dark-wave",
+    "new-romantic",
+    "sophisti-pop",
+    "gothic-rock"
+   ]
+  },
+  {
+   "id": "noise-pop",
+   "displayName": "noise pop",
+   "categoryId": "indie",
+   "x": 0.5125611387487292,
+   "y": 0.20630505778503905,
+   "parentIds": [
+    "indie-pop"
+   ],
+   "neighborIds": [
+    "shoegaze",
+    "indie-pop",
+    "jangle-pop",
+    "bedroom-pop",
+    "slowcore",
+    "slacker-rock"
+   ]
+  },
+  {
+   "id": "nu-jazz",
+   "displayName": "nu jazz",
+   "categoryId": "jazz",
+   "x": -0.3041906493098772,
+   "y": -0.4721317973151535,
+   "parentIds": [],
+   "neighborIds": [
+    "neo-soul",
+    "downtempo",
+    "soul",
+    "bossa-nova",
+    "smooth-jazz",
+    "uk-garage"
+   ]
+  },
+  {
+   "id": "pop-rock",
+   "displayName": "pop rock",
+   "categoryId": "pop",
+   "x": -0.4408785311285045,
+   "y": 0.37472730359615364,
+   "parentIds": [],
+   "neighborIds": [
+    "k-pop",
+    "indie-pop",
+    "bedroom-pop",
+    "art-pop",
+    "baroque-pop",
+    "chamber-pop"
+   ]
+  },
+  {
+   "id": "post-grunge",
+   "displayName": "post-grunge",
+   "categoryId": "rock",
+   "x": 0.004119112034216961,
+   "y": -0.37779124629675837,
+   "parentIds": [],
+   "neighborIds": [
+    "space-ambient",
+    "britpop",
+    "garage-rock",
+    "garage-rock-revival",
+    "glam-rock",
+    "gothic-rock"
+   ]
+  },
+  {
+   "id": "post-punk",
+   "displayName": "post-punk",
+   "categoryId": "rock",
+   "x": 0.7941859212476409,
+   "y": -0.018667232304339053,
+   "parentIds": [],
+   "neighborIds": [
+    "new-wave",
+    "gothic-rock",
+    "art-punk",
+    "post-punk-revival",
+    "coldwave",
+    "dark-wave"
+   ]
+  },
+  {
+   "id": "post-punk-revival",
+   "displayName": "post-punk revival",
+   "categoryId": "indie",
+   "x": 0.9766536724592418,
+   "y": 0.06401144563777446,
+   "parentIds": [
+    "post-punk"
+   ],
+   "neighborIds": [
+    "dance-punk",
+    "garage-rock-revival",
+    "indie-rock",
+    "post-punk",
+    "art-punk",
+    "gothic-rock"
+   ]
+  },
+  {
+   "id": "post-rock",
+   "displayName": "post-rock",
+   "categoryId": "indie",
+   "x": 0.6458030822650893,
+   "y": 0.16959734599617005,
+   "parentIds": [
+    "experimental-rock"
+   ],
+   "neighborIds": [
+    "experimental-rock",
+    "math-rock",
+    "ambient",
+    "shoegaze",
+    "slowcore",
+    "art-rock"
+   ]
+  },
+  {
+   "id": "psychedelic-pop",
+   "displayName": "psychedelic pop",
+   "categoryId": "pop",
+   "x": -0.4295103207308512,
+   "y": 0.548265590185733,
+   "parentIds": [
+    "psychedelic-rock"
+   ],
+   "neighborIds": [
+    "neo-psychedelia",
+    "psychedelic-rock",
+    "hypnagogic-pop",
+    "chillwave",
+    "experimental-pop",
+    "soft-rock"
+   ]
+  },
+  {
+   "id": "psychedelic-rock",
+   "displayName": "psychedelic rock",
+   "categoryId": "rock",
+   "x": 0.0030812198443839114,
+   "y": -0.3302428516661427,
+   "parentIds": [],
+   "neighborIds": [
+    "neo-psychedelia",
+    "psychedelic-pop",
+    "garage-rock",
+    "k-rock",
+    "britpop",
+    "folk-rock"
+   ]
+  },
+  {
+   "id": "punk-rock",
+   "displayName": "punk rock",
+   "categoryId": "rock",
+   "x": 0.13151571038671442,
+   "y": -0.3713732267496201,
+   "parentIds": [],
+   "neighborIds": [
+    "art-punk",
+    "garage-rock-revival",
+    "post-punk",
+    "britpop",
+    "garage-rock",
+    "glam-rock"
+   ]
+  },
+  {
+   "id": "quiet-storm",
+   "displayName": "quiet storm",
+   "categoryId": "rnb",
+   "x": -0.43480764896348584,
+   "y": -0.47305825687345,
+   "parentIds": [
+    "soul"
+   ],
+   "neighborIds": [
+    "smooth-jazz",
+    "contemporary-r&b",
+    "soul",
+    "blue-eyed-soul",
+    "funk",
+    "neo-soul"
+   ]
+  },
+  {
+   "id": "sadcore",
+   "displayName": "sadcore",
+   "categoryId": "indie",
+   "x": 0.502987896811974,
+   "y": 0.007668644173703256,
+   "parentIds": [],
+   "neighborIds": [
+    "slowcore",
+    "indie-folk",
+    "indie-rock",
+    "jangle-pop",
+    "post-punk-revival",
+    "alternative-rock"
+   ]
+  },
+  {
+   "id": "shoegaze",
+   "displayName": "shoegaze",
+   "categoryId": "indie",
+   "x": 0.664859951461037,
+   "y": 0.22009858937633875,
+   "parentIds": [
+    "dream-pop",
+    "noise-pop"
+   ],
+   "neighborIds": [
+    "dream-pop",
+    "noise-pop",
+    "slowcore",
+    "post-rock",
+    "ethereal-wave",
+    "alternative-rock"
+   ]
+  },
+  {
+   "id": "singer-songwriter",
+   "displayName": "singer-songwriter",
+   "categoryId": "folk-acoustic",
+   "x": -0.1499665392043856,
+   "y": -0.3869198647022217,
+   "parentIds": [],
+   "neighborIds": [
+    "indie-folk",
+    "k-folk",
+    "k-ballad",
+    "acoustic",
+    "folk-rock",
+    "chamber-folk"
+   ]
+  },
+  {
+   "id": "slacker-rock",
+   "displayName": "slacker rock",
+   "categoryId": "indie",
+   "x": 0.6236478759643478,
+   "y": 0.12568470947433866,
+   "parentIds": [
+    "indie-rock"
+   ],
+   "neighborIds": [
+    "lo-fi-indie",
+    "indie-rock",
+    "k-indie",
+    "math-rock",
+    "slowcore",
+    "neo-psychedelia"
+   ]
+  },
+  {
+   "id": "slowcore",
+   "displayName": "slowcore",
+   "categoryId": "indie",
+   "x": 0.754427615853373,
+   "y": 0.08634317365501254,
+   "parentIds": [
+    "indie-rock"
+   ],
+   "neighborIds": [
+    "indie-rock",
+    "shoegaze",
+    "post-rock",
+    "sadcore",
+    "lo-fi-indie",
+    "k-indie"
+   ]
+  },
+  {
+   "id": "smooth-jazz",
+   "displayName": "smooth jazz",
+   "categoryId": "jazz",
+   "x": -0.281112386890306,
+   "y": -0.28844878785143074,
+   "parentIds": [],
+   "neighborIds": [
+    "quiet-storm",
+    "blue-eyed-soul",
+    "bossa-nova",
+    "nu-jazz",
+    "downtempo",
+    "sophisti-pop"
+   ]
+  },
+  {
+   "id": "soft-rock",
+   "displayName": "soft rock",
+   "categoryId": "pop",
+   "x": -0.5800308391646664,
+   "y": 0.5908850673429542,
+   "parentIds": [],
+   "neighborIds": [
+    "sophisti-pop",
+    "city-pop",
+    "blue-eyed-soul",
+    "indie-pop",
+    "chamber-pop",
+    "bedroom-pop"
+   ]
+  },
+  {
+   "id": "sophisti-pop",
+   "displayName": "sophisti-pop",
+   "categoryId": "pop",
+   "x": -0.4979523903732155,
+   "y": 0.8703427883168852,
+   "parentIds": [
+    "new-wave",
+    "soft-rock"
+   ],
+   "neighborIds": [
+    "synth-pop",
+    "jazz-pop",
+    "blue-eyed-soul",
+    "new-wave",
+    "soft-rock",
+    "city-pop"
+   ]
+  },
+  {
+   "id": "soul",
+   "displayName": "soul",
+   "categoryId": "soul-funk",
+   "x": -0.39351534324320825,
+   "y": -0.5406008496500628,
+   "parentIds": [],
+   "neighborIds": [
+    "neo-soul",
+    "blue-eyed-soul",
+    "funk",
+    "quiet-storm",
+    "nu-jazz",
+    "disco"
+   ]
+  },
+  {
+   "id": "space-ambient",
+   "displayName": "space ambient",
+   "categoryId": "ambient",
+   "x": -0.08573011333214486,
+   "y": -0.3139961918594575,
+   "parentIds": [
+    "ambient"
+   ],
+   "neighborIds": [
+    "ambient",
+    "drone",
+    "idm",
+    "post-grunge",
+    "slowcore",
+    "lo-fi-indie"
+   ]
+  },
+  {
+   "id": "synth-pop",
+   "displayName": "synth-pop",
+   "categoryId": "pop",
+   "x": -0.29427051858129416,
+   "y": 1.0,
+   "parentIds": [
+    "new-wave"
+   ],
+   "neighborIds": [
+    "new-wave",
+    "sophisti-pop",
+    "dark-wave",
+    "chillwave",
+    "electropop",
+    "new-romantic"
+   ]
+  },
+  {
+   "id": "trap-soul",
+   "displayName": "trap soul",
+   "categoryId": "hiphop",
+   "x": -0.24285171440426653,
+   "y": -0.27311501411611033,
+   "parentIds": [],
+   "neighborIds": [
+    "alternative-r&b",
+    "contemporary-r&b",
+    "experimental-hip-hop",
+    "jazz-rap",
+    "neo-soul",
+    "bedroom-pop"
+   ]
+  },
+  {
+   "id": "uk-garage",
+   "displayName": "uk garage",
+   "categoryId": "electronic",
+   "x": -0.34768256739823633,
+   "y": -0.3879685534166018,
+   "parentIds": [],
+   "neighborIds": [
+    "electronica",
+    "downtempo",
+    "contemporary-r&b",
+    "neo-soul",
+    "chillwave",
+    "electronic"
+   ]
+  }
+ ]
+}

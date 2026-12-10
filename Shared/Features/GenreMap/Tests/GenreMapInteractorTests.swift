@@ -82,6 +82,25 @@ final class GenreMapInteractorTests {
         #expect(state.isLoading == false)
     }
 
+    @Test func 아카이브가있을때_화면이나타나면_기록이가장많은장르를처음위치로그리는지() async {
+        // given / when
+        await open()
+
+        // then
+        #expect(state.focusGenreID == "shoegaze")
+    }
+
+    @Test func 아카이브가비었을때_화면이나타나면_처음위치장르가없는지() async {
+        // given
+        archive = InMemoryArchiveRepository()
+
+        // when
+        await open()
+
+        // then
+        #expect(state.focusGenreID == nil)
+    }
+
     @Test func 아카이브가비었을때_화면이나타나면_첫기록안내를그리는지() async {
         // given
         archive = InMemoryArchiveRepository()

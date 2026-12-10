@@ -1,7 +1,7 @@
 import ProjectDescription
 import ProjectDescriptionHelpers
 
-// Shared 포트의 iOS 구현(#43). SwiftData 저장소, URLSession 전송, 파일 캐시, Spotify 내보내기 어댑터.
+// Shared 포트의 iOS 구현(#43). SwiftData 저장소, URLSession 전송, 파일 캐시, 내장 장르 맵, Spotify 내보내기 어댑터.
 // Shared와 같이 Swift 6 언어 모드로 빌드한다.
 let platformSettings: Settings = .settings(
     base: ProjectEnvironment.projectSettings.base.merging(["SWIFT_VERSION": "6.0"]) { _, new in new },
@@ -20,6 +20,7 @@ let project = Project(
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
             sources: ["Sources/**"],
+            resources: ["Resources/**"],
             dependencies: [
                 .external(name: "SharedCommonDomain"),
                 .external(name: "SharedArchiveDomain"),

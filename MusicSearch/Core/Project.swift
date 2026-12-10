@@ -13,6 +13,7 @@ let project = Project(
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
             sources: ["DesignSystem/Sources/**"],
+            resources: ["DesignSystem/Resources/**"],
             settings: ProjectEnvironment.projectSettings
         ),
         .target(

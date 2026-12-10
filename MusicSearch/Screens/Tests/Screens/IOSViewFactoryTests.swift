@@ -47,7 +47,7 @@ final class IOSViewFactoryTests {
     @Test func 지도화면을만들때_크레이트시트를내려닫으면_크레이트닫힘동작을보내는지() throws {
         // given
         let view = factory.makeGenreMapView()
-        let screen = try #require(view as? SlotHostedScreen<GenreMapViewState, GenreMapViewAction, GenreMapSlot, ComingSoonView>)
+        let screen = try #require(view as? SlotHostedScreen<GenreMapViewState, GenreMapViewAction, GenreMapSlot, GenreMapScreenView>)
         var received: [GenreMapViewAction] = []
         view.onAction = { received.append($0) }
         let crate = TestScreen()

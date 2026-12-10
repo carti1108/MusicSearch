@@ -19,6 +19,10 @@ import UIKit
         #expect(traits?[.weight] as? CGFloat == UIFont.Weight.semibold.rawValue)
     }
 
+    @Test func 기본글꼴토큰일때_굵기에맞는프리텐다드인지() {
+        #expect([DSTypography.titleMd, DSTypography.bodyMd].map { $0.uiFont(compatibleWith: large).fontName } == ["Pretendard-SemiBold", "Pretendard-Regular"])
+    }
+
     @Test func monospacedFamily() {
         #expect(DSTypography.monoSm.uiFont(compatibleWith: large).fontDescriptor.symbolicTraits.contains(.traitMonoSpace))
     }

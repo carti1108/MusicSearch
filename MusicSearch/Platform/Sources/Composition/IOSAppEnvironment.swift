@@ -25,8 +25,7 @@ public enum IOSAppEnvironment {
             iTunesTransport: HTTPTransportImpl(baseURL: iTunesBaseURL, session: session),
             deviceRegion: DeviceRegion.code(of: locale),
             genreMapCache: GenreMapCacheImpl(),
-            // 내장 장르 맵은 #44에서 붙인다. 그 전에는 서버나 마지막 캐시가 없으면 지도를 그리지 못한다.
-            bundledGenreMapNodes: [],
+            bundledGenreMapNodes: BundledGenreMap.nodes(),
             musicAppPreference: MusicAppPreferenceImpl(repository: musicAppPreferenceRepository),
             archiveDisplayPreference: ArchiveDisplayPreferenceImpl(),
             archiveCalendar: ArchiveCalendarImpl(),

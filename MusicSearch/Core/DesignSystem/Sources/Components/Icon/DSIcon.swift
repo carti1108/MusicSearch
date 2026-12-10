@@ -8,6 +8,7 @@ public enum DSIcon: String, CaseIterable, Sendable {
     case back = "chevron.left"
     case close = "xmark"
     case plus = "plus"
+    case minus = "minus"
     case filter = "line.3.horizontal.decrease.circle"
     /// 필터가 걸려 있을 때
     case filterActive = "line.3.horizontal.decrease.circle.fill"
@@ -17,6 +18,8 @@ public enum DSIcon: String, CaseIterable, Sendable {
     case chart = "chart.bar.fill"
     case gear = "gearshape.fill"
     case star = "star.fill"
+    case starHalf = "star.leadinghalf.filled"
+    case starEmpty = "star"
     case bookmark = "bookmark.fill"
     case more = "ellipsis"
     case note = "music.note"
