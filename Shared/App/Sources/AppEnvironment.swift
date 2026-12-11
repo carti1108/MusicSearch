@@ -25,6 +25,8 @@ public struct AppEnvironment {
     public let exportPlaylistUseCase: any ExportPlaylistUseCase
     public let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     public let authorizeMusicUseCase: any AuthorizeMusicUseCase
+    /// 30초 미리듣기 재생기(COM-009). 앱 전체가 하나를 같이 쓴다.
+    public let audioPreviewPlayer: any AudioPreviewPlayer
     public let sleeper: any Sleeper
 
     public init(
@@ -41,6 +43,7 @@ public struct AppEnvironment {
         exportPlaylistUseCase: any ExportPlaylistUseCase,
         checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase,
         authorizeMusicUseCase: any AuthorizeMusicUseCase,
+        audioPreviewPlayer: any AudioPreviewPlayer,
         sleeper: any Sleeper = TaskSleeper()
     ) {
         self.archiveRepository = archiveRepository
@@ -56,6 +59,7 @@ public struct AppEnvironment {
         self.exportPlaylistUseCase = exportPlaylistUseCase
         self.checkMusicAuthorizationUseCase = checkMusicAuthorizationUseCase
         self.authorizeMusicUseCase = authorizeMusicUseCase
+        self.audioPreviewPlayer = audioPreviewPlayer
         self.sleeper = sleeper
     }
 }

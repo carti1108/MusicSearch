@@ -45,3 +45,24 @@ extension [CrateTrack] {
         return self[index + offset].id
     }
 }
+
+/// 미리듣기 진행 바와 시간 글자(COM-009, 30초).
+struct GenreCratePreviewTime: Equatable {
+    let elapsed: Double
+    var duration: Double = GenreCrateViewState.previewDuration
+
+    var fraction: Double {
+        guard duration > 0 else { return 0 }
+        return min(max(elapsed / duration, 0), 1)
+    }
+
+    var elapsedText: String { Self.text(Int(elapsed.rounded(.down))) }
+
+    /// 남은 시간은 올려서 보인다. 0초가 될 때 끝난다.
+    var remainingText: String { "-" + Self.text(Int((duration - elapsed).rounded(.up))) }
+
+    private static func text(_ seconds: Int) -> String {
+        let whole = max(seconds, 0)
+        return "\(whole / 60):" + (whole % 60 < 10 ? "0" : "") + "\(whole % 60)"
+    }
+}

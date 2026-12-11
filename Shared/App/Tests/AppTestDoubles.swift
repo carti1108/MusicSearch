@@ -97,6 +97,7 @@ func makeEnvironment(
         exportPlaylistUseCase: FakeExportPlaylistUseCase(),
         checkMusicAuthorizationUseCase: check,
         authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
+        audioPreviewPlayer: FakeAudioPreviewPlayer(),
         sleeper: sleeper
     )
     return (environment, repository)

@@ -31,6 +31,7 @@ final class AppRootAssemblyTests {
             exportPlaylistUseCase: FakeExportPlaylistUseCase(),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
+            audioPreviewPlayer: FakeAudioPreviewPlayer(),
             sleeper: ManualSleeper()
         )
     }

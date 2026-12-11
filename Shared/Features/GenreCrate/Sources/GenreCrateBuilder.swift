@@ -20,6 +20,9 @@ public final class GenreCrateBuilder: Builder<any GenreCrateDependency>, GenreCr
             saveArchiveItemUseCase: dependency.saveArchiveItemUseCase,
             deleteArchiveItemUseCase: dependency.deleteArchiveItemUseCase,
             archiveCalendar: dependency.archiveCalendar,
+            preview: GenreCratePreview(
+                findPreviewURLUseCase: dependency.findPreviewURLUseCase, player: dependency.audioPreviewPlayer
+            ),
             listener: listener
         )
         return ViewableRouter<GenreCrateInteractor, any GenreCrateViewContract>(interactor: interactor, viewController: view)

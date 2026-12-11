@@ -65,4 +65,20 @@ final class GenreCrateDisplayTests {
     @Test func 곡이있을때_내용은_곡목록인지() {
         #expect(GenreCrateContent(GenreCrateViewState(genreName: "Shoegaze", tracks: [alison])) == .tracks([alison]))
     }
+
+    @Test func 미리듣기를12점7초재생했을때_지난시간은_0분12초인지() {
+        #expect(GenreCratePreviewTime(elapsed: 12.7).elapsedText == "0:12")
+    }
+
+    @Test func 미리듣기를12점7초재생했을때_남은시간은_올려서0분18초인지() {
+        #expect(GenreCratePreviewTime(elapsed: 12.7).remainingText == "-0:18")
+    }
+
+    @Test func 미리듣기를15초재생했을때_진행비율은_절반인지() {
+        #expect(GenreCratePreviewTime(elapsed: 15).fraction == 0.5)
+    }
+
+    @Test func 진행시간이30초를넘었을때_진행비율은_1인지() {
+        #expect(GenreCratePreviewTime(elapsed: 31).fraction == 1)
+    }
 }

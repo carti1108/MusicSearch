@@ -4,8 +4,7 @@ import SharedFeatureGenreCrateInterface
 import SwiftUI
 
 /// 세부장르 크레이트(MAP-002). 지도 시트의 들어보기·More로 열린다.
-/// 커버를 넘겨 보고, 아래 글래스 패널의 하트로 곡 기록을 바로 저장한다.
-/// 30초 청음(재생 버튼·진행 바)과 외부 앱 열기는 오디오 모듈과 함께 붙인다(#45).
+/// 커버를 넘겨 보고, 아래 글래스 패널에서 30초 미리듣기(COM-009)와 하트 저장을 한다.
 public struct GenreCrateScreenView: View {
     let model: ScreenModel<GenreCrateViewState, GenreCrateViewAction>
 
@@ -13,7 +12,7 @@ public struct GenreCrateScreenView: View {
         NavigationStack {
             Group {
                 if let state = model.state {
-                    content(GenreCrateContent(state), likedIDs: state.likedTrackIDs)
+                    content(state)
                 } else {
                     LoadingScreen()
                 }
@@ -33,8 +32,8 @@ public struct GenreCrateScreenView: View {
     }
 
     @ViewBuilder
-    private func content(_ content: GenreCrateContent, likedIDs: Set<String>) -> some View {
-        switch content {
+    private func content(_ state: GenreCrateViewState) -> some View {
+        switch GenreCrateContent(state) {
         case .loading:
             LoadingScreen()
                 .background(DSColor.backgroundBase.color)
@@ -49,7 +48,7 @@ public struct GenreCrateScreenView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DSColor.backgroundBase.color)
         case .tracks(let tracks):
-            GenreCrateCoverFlow(tracks: tracks, likedIDs: likedIDs) { model.send(.likeTapped(id: $0)) }
+            GenreCrateCoverFlow(tracks: tracks, state: state, send: model.send)
         }
     }
 }

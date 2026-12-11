@@ -130,8 +130,8 @@ let screens = [
     Screen(
         name: "GenreCrate",
         area: crate,
-        dependencies: ["SharedArchiveDomain"],
-        testDependencies: ["SharedArchiveTesting"]
+        dependencies: ["SharedArchiveDomain", "SharedSearchDomain"],
+        testDependencies: ["SharedArchiveTesting", "SharedSearchTesting"]
     ),
     Screen(
         name: "GenreMap",

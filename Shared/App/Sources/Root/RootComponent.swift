@@ -45,6 +45,8 @@ final class RootComponent: EmptyComponent,
     let fetchGenreMapSnapshotUseCase: any FetchGenreMapSnapshotUseCase
     let fetchGenreCrateUseCase: any FetchGenreCrateUseCase
     let archiveCalendar: any ArchiveCalendar
+    let findPreviewURLUseCase: any FindPreviewURLUseCase
+    let audioPreviewPlayer: any AudioPreviewPlayer
     let sleeper: any Sleeper
     private let viewFactory: any SearchViewFactory & GenreCrateViewFactory
 
@@ -87,6 +89,8 @@ final class RootComponent: EmptyComponent,
             musicAppPreference: environment.musicAppPreference
         )
         archiveCalendar = calendar
+        findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: catalog)
+        audioPreviewPlayer = environment.audioPreviewPlayer
         sleeper = environment.sleeper
         self.viewFactory = viewFactory
         super.init()

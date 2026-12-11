@@ -11,6 +11,8 @@ import SharedFeatureGenreCrateTesting
 import SharedFeatureGenreMap
 import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
+import SharedSearchDomain
+import SharedSearchTesting
 import SharedGenreMapDomain
 import SharedPresentationTesting
 import UIKit
@@ -74,7 +76,9 @@ final class GenreMapExample: GenreMapListener {
                             repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
                         ),
                         deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
-                        archiveCalendar: calendar
+                        archiveCalendar: calendar,
+                        findPreviewURLUseCase: FindPreviewURLUseCaseImpl(catalog: FakeMusicCatalog()),
+                        audioPreviewPlayer: FakeAudioPreviewPlayer()
                     ),
                     viewFactory: IOSViewFactory()
                 )
