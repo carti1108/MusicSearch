@@ -146,7 +146,7 @@ private struct GenreCrateControlPanel: View {
         .foregroundStyle(.primary)
         .padding(.horizontal, DSSpacing.lg)
         .padding(.vertical, DSSpacing.md)
-        .modifier(PanelGlass())
+        .dsGlassPanel()
         .sensoryFeedback(.selection, trigger: isLiked)
     }
 
@@ -217,17 +217,5 @@ private struct GenreCrateControlPanel: View {
         }
         .buttonStyle(DSPressStyle())
         .accessibilityLabel(label)
-    }
-}
-
-/// 패널용 둥근 사각 글래스. DS 글래스(`dsGlassBackground`)는 캡슐뿐이다.
-private struct PanelGlass: ViewModifier {
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: DSRadius.xl, style: .continuous)
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
-        } else {
-            content.background(.ultraThinMaterial, in: shape)
-        }
     }
 }

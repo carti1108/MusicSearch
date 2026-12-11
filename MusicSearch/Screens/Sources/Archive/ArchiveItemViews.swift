@@ -11,8 +11,8 @@ struct ArchiveItemActions {
 
 extension View {
     func archiveItemActions(_ id: ArchiveItemID, _ actions: ArchiveItemActions) -> some View {
-        contentShape(Rectangle())
-            .onTapGesture { actions.select(id) }
+        Button { actions.select(id) } label: { contentShape(Rectangle()) }
+            .buttonStyle(DSPressStyle(.subtle))
             .contextMenu {
                 Button("삭제", systemImage: "trash", role: .destructive) { actions.delete(id) }
             }

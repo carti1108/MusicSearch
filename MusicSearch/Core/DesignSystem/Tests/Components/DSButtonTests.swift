@@ -19,6 +19,12 @@ import Testing
         #expect(a.foreground == DSColor.textDisabled)
     }
 
+    @Test func 떠있는버튼일때_배경은_강조색글래스인지() {
+        // when / then
+        #expect(DSButtonAppearance(iconKind: .floating).background == .tintedGlass(DSColor.accentPrimary))
+        #expect(DSPressEffect.forButton(background: .tintedGlass(DSColor.accentPrimary), supportsInteractiveGlass: true) == .none)
+    }
+
     @Test func floatingIs56() {
         #expect(DSButtonAppearance(iconKind: .floating).minSide == 56)
     }

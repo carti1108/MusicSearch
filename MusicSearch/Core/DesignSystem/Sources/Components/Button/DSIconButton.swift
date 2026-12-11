@@ -43,7 +43,7 @@ public struct DSIconButton: View {
                 )
                 .contentShape(Circle())
         }
-        .buttonStyle(DSPressStyle())
+        .buttonStyle(DSPressStyle(.forButton(background: appearance.background, supportsInteractiveGlass: DSPressEffect.supportsInteractiveGlass)))
         .accessibilityLabel(accessibilityLabel)
     }
 }
