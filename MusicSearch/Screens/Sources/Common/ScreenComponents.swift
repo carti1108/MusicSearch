@@ -116,3 +116,18 @@ struct ToolbarTitle: ToolbarContent {
         }
     }
 }
+
+/// 목록 행 공통 모양: 구분선과 배경 없이 위아래 4pt씩, 행 사이 8pt를 띄운다.
+private struct PlainListRow: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: DSSpacing.xxs, leading: DSSpacing.md, bottom: DSSpacing.xxs, trailing: DSSpacing.md))
+    }
+}
+
+extension View {
+    /// `List` 행에 구분선 없는 공통 모양을 입힌다.
+    func plainListRow() -> some View { modifier(PlainListRow()) }
+}

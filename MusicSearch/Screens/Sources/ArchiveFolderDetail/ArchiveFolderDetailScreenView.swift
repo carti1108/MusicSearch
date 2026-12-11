@@ -48,7 +48,7 @@ public struct ArchiveFolderDetailScreenView: View {
             List(items) { item in
                 Button { model.send(.itemTapped(id: item.id)) } label: { ArchiveItemRow(item: item) }
                     .buttonStyle(.plain)
-                    .listRowBackground(Color.clear)
+                    .plainListRow()
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

@@ -72,7 +72,7 @@ public struct SearchScreenView: View {
             )
         }
         .buttonStyle(.plain)
-        .modifier(SearchResultRowStyle())
+        .plainListRow()
     }
 
     private func albumRow(_ album: CatalogAlbum) -> some View {
@@ -85,16 +85,6 @@ public struct SearchScreenView: View {
             )
         }
         .buttonStyle(.plain)
-        .modifier(SearchResultRowStyle())
-    }
-}
-
-/// 검색 결과 행: 구분선 없이 위아래 4pt씩, 행 사이 8pt를 띄운다.
-private struct SearchResultRowStyle: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: DSSpacing.xxs, leading: DSSpacing.md, bottom: DSSpacing.xxs, trailing: DSSpacing.md))
+        .plainListRow()
     }
 }

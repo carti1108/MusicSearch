@@ -81,11 +81,7 @@ public struct ArchiveScreenView: View {
                 ForEach(state.items) { item in
                     Button { model.send(.itemTapped(id: item.id)) } label: { ArchiveItemRow(item: item) }
                         .buttonStyle(.plain)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(
-                            top: DSSpacing.xxs, leading: DSSpacing.md, bottom: DSSpacing.xxs, trailing: DSSpacing.md
-                        ))
+                        .plainListRow()
                         .swipeActions {
                             Button("삭제", role: .destructive) { model.send(.deleteTapped(id: item.id)) }
                         }
