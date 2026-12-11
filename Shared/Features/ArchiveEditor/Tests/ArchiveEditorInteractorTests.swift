@@ -46,6 +46,11 @@ final class ArchiveEditorInteractorTests {
         CatalogTrack(id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive"),
         CatalogTrack(id: CatalogID(provider: "itunes", value: "102"), title: "Machine Gun", artist: "Slowdive"),
     ]))
+    /// 다른 기록에 이미 쓴 태그(ARC-017-A). 저장 확인용 `repository`와 따로 둔다.
+    private let tagRepository = InMemoryArchiveRepository(items: [
+        makeItem(id: "t1", tags: ["#새벽", "#드라이브"]),
+        makeItem(id: "t2", tags: ["#새벽"]),
+    ])
     private let views = FakeArchiveEditorViewFactory()
     private let listener = FakeArchiveEditorListener()
     private let parent = TestParentRouter()
@@ -64,6 +69,7 @@ final class ArchiveEditorInteractorTests {
             fetchGenreMapUseCase: FetchGenreMapUseCaseImpl(
                 repository: FakeGenreMapRepository(genreMap: .success(genreNodes)), cache: InMemoryGenreMapCache(), bundledNodes: []
             ),
+            fetchArchiveTagsUseCase: FetchArchiveTagsUseCaseImpl(repository: tagRepository),
             archiveCalendar: calendar
         )
         let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, start: start)
@@ -431,5 +437,65 @@ final class ArchiveEditorInteractorTests {
         // then
         #expect(state.dismissConfirmation == nil)
         #expect(try #require(listener.savedItems.first).title == "Alison")
+    }
+
+    // MARK: - 태그(ARC-017-A)
+
+    @Test func 열면_다른기록에쓴태그를많이쓴순으로추천하는지() async {
+        // given / when
+        await open()
+
+        // then
+        #expect(state.tagSuggestions == ["#새벽", "#드라이브"])
+    }
+
+    @Test func 태그를입력했을때_추가하면_정규화해달고입력을비우는지() async {
+        // given
+        await open()
+        await send(.tagQueryChanged(" 비 오는 날!"))
+
+        // when
+        await send(.tagSubmitted)
+
+        // then
+        #expect(state.draft.tags == ["#비오는날"])
+        #expect(state.tagQuery == "")
+    }
+
+    @Test func 태그를입력하면_입력이들어간추천만보이는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.tagQueryChanged("#드"))
+
+        // then
+        #expect(state.tagSuggestions == ["#드라이브"])
+    }
+
+    @Test func 추천태그를누르면_달고추천에서빼는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.tagAdded("#새벽"))
+
+        // then
+        #expect(state.draft.tags == ["#새벽"])
+        #expect(state.tagSuggestions == ["#드라이브"])
+        #expect(state.hasUnsavedChanges)
+    }
+
+    @Test func 단태그일때_빼면_기록에서빠지고추천에다시보이는지() async {
+        // given
+        await open()
+        await send(.tagAdded("#새벽"))
+
+        // when
+        await send(.tagRemoved("#새벽"))
+
+        // then
+        #expect(state.draft.tags.isEmpty)
+        #expect(state.tagSuggestions == ["#새벽", "#드라이브"])
     }
 }

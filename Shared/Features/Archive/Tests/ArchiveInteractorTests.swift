@@ -219,4 +219,34 @@ final class ArchiveInteractorTests {
         // then
         #expect(view.onAction == nil)
     }
+
+    @Test func 태그가달린기록이있을때_보이면_필터에보일태그를많이쓴순으로그리는지() async {
+        // given
+        attach(repository: InMemoryArchiveRepository(items: [
+            makeItem(id: "1", tags: ["#드라이브"]),
+            makeItem(id: "2", tags: ["#새벽", "#드라이브"]),
+        ]))
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.tags == ["#드라이브", "#새벽"])
+    }
+
+    @Test func 태그필터를고르면_그태그가달린기록만그리는지() async {
+        // given
+        attach(repository: InMemoryArchiveRepository(items: [
+            makeItem(id: "1", tags: ["#드라이브"]),
+            makeItem(id: "2", tags: ["#새벽"]),
+        ]))
+        await appear()
+
+        // when
+        view.onAction?(.filterChanged(ArchiveListFilter().togglingTag("#새벽")))
+        await runCurrent()
+
+        // then
+        #expect(view.state?.items.map(\.id.rawValue) == ["2"])
+    }
 }

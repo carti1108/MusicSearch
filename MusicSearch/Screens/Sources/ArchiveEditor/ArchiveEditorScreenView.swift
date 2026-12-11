@@ -88,6 +88,7 @@ public struct ArchiveEditorScreenView: View {
                 TextField("아티스트", text: binding(state.draft.artist) { .artistChanged($0) })
             }
             genres(state)
+            tags(state)
             field("평점 \(String(format: "%.1f", state.draft.rating))") {
                 DSStarRating(rating: state.draft.rating) { model.send(.ratingChanged($0)) }
             }
@@ -137,6 +138,27 @@ public struct ArchiveEditorScreenView: View {
         }
     }
 
+    /// 자유 태그(ARC-017-A): 단 태그 칩, 입력칸(완료로 추가), 다른 기록에 쓴 태그 추천.
+    private func tags(_ state: ArchiveEditorViewState) -> some View {
+        field("태그") {
+            FlowChips(items: state.draft.tags.map(TagChipItem.init)) { tag in
+                DSChip(tag.name, kind: .input) { model.send(.tagRemoved(tag.name)) }
+            }
+            TextField("#태그 추가", text: binding(state.tagQuery) { .tagQueryChanged($0) })
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .onSubmit { model.send(.tagSubmitted) }
+            FlowChips(items: state.tagSuggestions.map(TagChipItem.init)) { tag in
+                Button { model.send(.tagAdded(tag.name)) } label: {
+                    DSChip("+ \(tag.name)", kind: .filter(isSelected: false))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(tag.name) 태그 달기")
+            }
+        }
+    }
+
     private func field(_ label: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
             Text(label).dsTypography(DSTypography.labelMd).foregroundStyle(DSColor.textSecondary.color)
@@ -150,6 +172,12 @@ public struct ArchiveEditorScreenView: View {
 }
 
 /// 가로로 넘치면 줄을 바꾸는 칩 묶음.
+/// 태그 문자열을 `FlowChips`에 넘기기 위한 감싸개.
+struct TagChipItem: Identifiable {
+    let name: String
+    var id: String { name }
+}
+
 struct FlowChips<Item: Identifiable, Chip: View>: View {
     let items: [Item]
     @ViewBuilder let chip: (Item) -> Chip

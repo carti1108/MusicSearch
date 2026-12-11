@@ -67,6 +67,17 @@ struct FetchFolderContentsUseCaseTests {
         #expect(contents.folders?.map(\.title) == ["05월"])
     }
 
+    @Test func 태그가다른항목이있을때_태그폴더를열면_대소문자없이그태그항목만돌려주는지() async throws {
+        // given
+        let items = [
+            makeItem(id: "1", tags: ["#Drive"]),
+            makeItem(id: "2", tags: ["#새벽"]),
+        ]
+
+        // when / then
+        #expect(try await useCase(items).execute(folder: .tag("#drive")).items?.map(\.id.rawValue) == ["1"])
+    }
+
     @Test func 장르와별점이다른항목이있을때_장르나별점폴더를열면_바로항목목록을돌려주는지() async throws {
         // given
         let items = [

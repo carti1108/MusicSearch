@@ -1,6 +1,7 @@
 /// 스마트 폴더 종류(ARC-006, ARC-007).
 public enum FolderType: Hashable, Sendable {
-    case custom
+    /// 태그 폴더(ARC-017-D). 대소문자 없이 같은 태그를 모은다.
+    case tag(String)
     case releaseYear(Int)
     case listenYear(Int)
     case releaseMonth(year: Int, month: Int)

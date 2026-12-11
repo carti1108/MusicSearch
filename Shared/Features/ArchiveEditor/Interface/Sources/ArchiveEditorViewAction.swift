@@ -19,6 +19,13 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case genreQueryChanged(String)
     case genreAdded(id: String)
     case genreRemoved(id: String)
+    /// 태그 입력칸(ARC-017-A).
+    case tagQueryChanged(String)
+    /// 입력칸의 태그를 정규화해 단다.
+    case tagSubmitted
+    /// 추천 칩의 태그를 단다.
+    case tagAdded(String)
+    case tagRemoved(String)
     /// 앨범 하이라이트 곡을 넣거나 뺀다(ARC-019).
     case highlightToggled(title: String)
     case saveTapped

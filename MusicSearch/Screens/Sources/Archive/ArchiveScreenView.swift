@@ -47,7 +47,7 @@ public struct ArchiveScreenView: View {
         .onAppear { model.send(.appeared) }
         .sheet(isPresented: $isFilterSheetPresented) {
             if let state = model.state {
-                ArchiveFilterSheet(filter: state.filter, genreIDs: state.genreIDs) { model.send(.filterChanged($0)) }
+                ArchiveFilterSheet(filter: state.filter, genreIDs: state.genreIDs, tags: state.tags) { model.send(.filterChanged($0)) }
                     .presentationDetents([.medium, .large])
             }
         }
@@ -147,10 +147,11 @@ public struct ArchiveScreenView: View {
 
 }
 
-/// ①-1 필터 시트(ARC-009): 종류, 세부장르(자유 태그는 섞지 않음), 초기화.
+/// ①-1 필터 시트(ARC-009, ARC-017-C): 종류, 세부장르, 태그(장르와 따로), 초기화. 고른 조건은 모두 AND.
 struct ArchiveFilterSheet: View {
     let filter: ArchiveListFilter
     let genreIDs: [String]
+    let tags: [String]
     let onChange: (ArchiveListFilter) -> Void
 
     private static let genreChipMinWidth: CGFloat = 96
@@ -160,6 +161,7 @@ struct ArchiveFilterSheet: View {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
                 kindSection
                 if !genreIDs.isEmpty { genreSection }
+                if !tags.isEmpty { tagSection }
                 DSButton("초기화", kind: .secondary) { onChange(ArchiveListFilter()) }
                     .disabled(!filter.isActive)
             }
@@ -189,6 +191,24 @@ struct ArchiveFilterSheet: View {
                 ForEach(genreIDs, id: \.self) { genreID in
                     Button { onChange(filter.togglingGenre(genreID)) } label: {
                         DSChip(genreID, kind: .filter(isSelected: filter.genreIDs.contains(genreID)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var tagSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.sm) {
+            DSSectionHeader("태그")
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: Self.genreChipMinWidth), spacing: DSSpacing.xs, alignment: .leading)],
+                alignment: .leading,
+                spacing: DSSpacing.xs
+            ) {
+                ForEach(tags, id: \.self) { tag in
+                    Button { onChange(filter.togglingTag(tag)) } label: {
+                        DSChip(tag, kind: .filter(isSelected: filter.tags.contains(tag)))
                     }
                     .buttonStyle(.plain)
                 }

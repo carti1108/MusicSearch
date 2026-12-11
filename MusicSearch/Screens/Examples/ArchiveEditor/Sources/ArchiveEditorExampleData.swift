@@ -37,6 +37,12 @@ enum ArchiveEditorExampleData {
                 cache: InMemoryGenreMapCache(),
                 bundledNodes: []
             ),
+            fetchArchiveTagsUseCase: FetchArchiveTagsUseCaseImpl(repository: InMemoryArchiveRepository(items: [
+                ArchiveItem(
+                    id: ArchiveItemID("tag-sample"), kind: .track, title: "Alison", artist: "Slowdive",
+                    genreIDs: ["shoegaze"], tags: ["#새벽", "#드라이브"], rating: 4, listenDate: Timestamp(secondsSince1970: 0)
+                ),
+            ])),
             archiveCalendar: calendar
         )
     }

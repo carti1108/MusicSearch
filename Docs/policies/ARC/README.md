@@ -52,7 +52,7 @@ flowchart TD
 | **ARC-014** | 시스템 알럿 문구 표준 | 입력오류, 메모초과, 이미지초과, Spotify연동 등 전수 문구 표준화 | 표준 정의 문구 엄격 준수 | [상세보기](./ARC-014-archive-system-alerts-and-texts.md) |
 | **ARC-015** | 13종 기본 추천 장르 | 13종 프리셋 장르 제공, 커스텀 장르 확장 합산, 앨범타입 국문 매핑 | Pop, Rock, Jazz 등 13종 기본 칩 | [상세보기](./ARC-015-predefined-genres-metadata-scope.md) |
 | **ARC-016** | 전역 원터치 보관 제스처 | 카드 더블탭(0.35s), 리스트 좌측 스와이프 즉시 보관, 3대 제스처 공존 | 🔖 팝업 및 순차 넛지 노출 | [상세보기](./ARC-016-no-collision-one-touch-bookmark.md) |
-| **ARC-017** | 자유 커스텀 태그 시스템 | 13종 제한 폐지, 무제한 `#` 해시태그, 가로 태그 바, 스마트 폴더 연계 | 태그별 필터 및 스포티파이 Export | [상세보기](./ARC-017-custom-tagging-system.md) |
+| **ARC-017** | 자유 커스텀 태그 시스템 | 편집 화면 자유 `#` 태그(20자, 정규화), 필터 시트 AND, 폴더 태그 탭 | 태그별 필터·폴더·내보내기 | [상세보기](./ARC-017-custom-tagging-system.md) |
 | **ARC-018** | 클라이언트-서버 동기화 | Local-First 즉시성, LWW 충돌 해결, Soft Delete(30일 톰스톤), 일괄 업로드 | 상태바 동기화 인디케이터 | [상세보기](./ARC-018-archive-client-server-sync.md) |
 | **ARC-020** | 기록 시트 닫기 확인 | 처음 연 상태에서 바뀐 내용이 있으면 ✕·쓸어내리기 때 확인 창, 없으면 바로 닫기 | '작성 중인 내용이 저장되지 않았어요.' 저장·변경 내용 버리기·계속 편집 | [상세보기](./ARC-020-editor-dismiss-confirmation.md) |
 | **ARC-021** | 아카이브 홈 보기 방식 | 캐러셀(기본)·리스트·앨범 벽, 고른 보기는 기기에 저장 | 보기 메뉴 '캐러셀'·'리스트'·'앨범 벽' | [상세보기](./ARC-021-archive-home-display-mode.md) |
@@ -63,7 +63,7 @@ flowchart TD
 보관함 도메인과 관련하여 기획 또는 개발 협의가 진행 중인 항목입니다:
 * ⚠️ **[OQ-ARC-001] 동일 곡 중복 저장 무제한 허용 재검토** ([ARC-003](./ARC-003-duplicate-save-and-unlimited-quota.md) 관련): 다회 청취 기록 목적의 의도된 사양인지, 중복 경고가 필요한지 확인 필요.
 * ⚠️ **[OQ-ARC-002] 트랙 삭제 시 확인 팝업 부재** ([ARC-005](./ARC-005-swipe-immediate-deletion.md) 관련): 실수 삭제 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토.
-* ✅ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 정리** ([ARC-017](./ARC-017-custom-tagging-system.md)에서 해결): `FolderType.custom`을 사용자의 커스텀 해시태그별 스마트 폴더로 정식 채택 및 활성화 완료.
+* ✅ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 정리** ([ARC-017](./ARC-017-custom-tagging-system.md)에서 해결): `FolderType.custom`을 태그별 폴더(`FolderType.tag`)로 바꿔 폴더 태그 탭에 씀 (2026-12-11, #69).
 * ⚠️ **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건** ([ARC-009](./ARC-009-multi-genre-filter-and-condition.md) 관련): 복수 선택 시 결과 0건 방지를 위한 합집합(OR) 전환 검토.
 * ⚠️ **[OQ-ARC-005] 플레이리스트 Export 오류 무시 버그** ([ARC-013](./ARC-013-export-progress-cancellation-results.md) 관련): 전송 실패 시 성공 0건 완료 알럿이 뜨는 문제 수정 필요.
 * ⚠️ **[OQ-ARC-006] Apple Music 연동 지원 여부** ([ARC-011](./ARC-011-spotify-exclusive-playlist-export.md) 관련): 향후 MusicKit 추가 지원 여부 확인 필요.
