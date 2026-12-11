@@ -15,9 +15,10 @@ extension ArchiveItem {
         String(format: "★ %.1f", rating)
     }
 
+    /// 예전에 100px iTunes 주소로 저장된 기록도 600px로 받는다.
     var artworkSource: DSArtworkSource {
         if let coverImage { return .data(Data(coverImage)) }
-        return .remote(artworkURL.flatMap(URL.init(string:)))
+        return .remote(ArtworkURL.highResolution(artworkURL).flatMap(URL.init(string:)))
     }
 }
 
