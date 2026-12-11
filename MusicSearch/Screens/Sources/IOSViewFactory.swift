@@ -7,7 +7,7 @@ import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
 
-/// Shared 화면 계약마다 iOS 화면을 만든다(#43). 크레이트는 아직 자리표시다(#45).
+/// Shared 화면 계약마다 iOS 화면을 만든다(#43).
 @MainActor
 public final class IOSViewFactory: AppViewFactory {
     public init() {}
@@ -48,6 +48,6 @@ public final class IOSViewFactory: AppViewFactory {
     }
 
     public func makeGenreCrateView() -> any GenreCrateViewContract {
-        HostedScreen { (_: ScreenModel<GenreCrateViewState, GenreCrateViewAction>) in ComingSoonView(title: "크레이트") }
+        HostedScreen { GenreCrateScreenView(model: $0) }
     }
 }

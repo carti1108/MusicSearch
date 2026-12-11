@@ -1,9 +1,6 @@
-import SharedCrateDomain
-
 @MainActor
 public protocol GenreCrateListener: AnyObject {
-    /// "아카이브하기"로 고른 곡. 부모가 세부장르를 미리 채운 기록 화면을 연다(MAP-002).
-    func didRequestArchiveTrack(_ track: CrateTrack, genre: CrateGenre)
-    func didRequestArchiveAlbum(_ album: CrateAlbum, genre: CrateGenre)
+    /// 하트로 기록을 저장하거나 지웠다. 부모가 기록을 보이는 화면을 다시 불러온다(MAP-002, 내 영역 전환).
+    func didChangeArchive()
     func didCloseGenreCrate()
 }

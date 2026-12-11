@@ -80,11 +80,6 @@ final class RootInteractor: Interactor,
 
     func didRequestEditArchiveItem(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
 
-    func didRequestArchiveTrack(_ track: CrateTrack, genre: CrateGenre) {
-        router?.routeToEditor(.prefilled(ArchiveEditorPrefill(track: track, genre: genre)))
-    }
-
-    func didRequestArchiveAlbum(_ album: CrateAlbum, genre: CrateGenre) {
-        router?.routeToEditor(.prefilled(ArchiveEditorPrefill(album: album, genre: genre)))
-    }
+    /// 크레이트 하트는 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(MAP-002).
+    func didChangeArchive() { router?.refreshAfterSave() }
 }

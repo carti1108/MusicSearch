@@ -24,7 +24,6 @@ struct CrateRepositoryImplTests {
         // given
         let remote = FakeCrateRemoteDataSource(body: CrateBody(
             genre: .init(id: "dream-pop", displayName: "Dream Pop"),
-            albums: [.init(id: "al1", title: "Souvlaki", artist: "Slowdive", imageUrl: nil)],
             tracks: [
                 .init(
                     id: "t1", title: "Alison", artist: "Slowdive", imageUrl: "https://img/1", thumbnailUrl: nil,
@@ -44,7 +43,6 @@ struct CrateRepositoryImplTests {
         // then
         #expect(remote.requests.map(\.genreID) == ["dream-pop"])
         #expect(crate.genre == CrateGenre(id: "dream-pop", displayName: "Dream Pop"))
-        #expect(crate.albums == [CrateAlbum(id: "al1", title: "Souvlaki", artist: "Slowdive", imageURL: nil)])
         #expect(crate.tracks.count == 2)
         #expect(crate.tracks[0] == CrateTrack(
             id: "t1", title: "Alison", artist: "Slowdive", imageURL: "https://img/1", thumbnailURL: nil,

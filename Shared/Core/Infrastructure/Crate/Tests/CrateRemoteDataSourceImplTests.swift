@@ -26,7 +26,6 @@ struct CrateRemoteDataSourceImplTests {
         // then
         #expect(transport.requests.map(\.path) == ["/api/v1/genres/dream-pop/crate?app=apple-music"])
         #expect(body.genre.displayName == "Dream Pop")
-        #expect(body.albums.map(\.imageUrl) == [nil])
         #expect(body.tracks.map(\.imageUrl) == ["https://img/1", nil])
         #expect(body.tracks.map(\.link?.kind) == ["track", nil])
     }

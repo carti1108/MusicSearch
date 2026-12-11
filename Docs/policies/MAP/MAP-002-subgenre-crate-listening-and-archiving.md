@@ -15,9 +15,9 @@
 | 항목 | 규칙 및 기준 |
 | :--- | :--- |
 | **크레이트 구성** | `GET /api/v1/genres/{genreId}/crate?app={musicApp}`로 해당 세부장르의 대표 곡 최대 **20건**(아티스트당 최대 **2건**, 인기도 감쇄 $\lambda=0.35$)을 조회해 **곡만** 보인다 ([REC-001-D](../REC/REC-001-recommendation-engine.md)). 응답의 대표 앨범은 앱에서 쓰지 않는다 |
-| **인앱 30초 청음** | `COM-009`(iTunes Search API 30초 m4a 미리듣기, 무비용·무인증)를 사용한다. 크레이트 화면에서는 기존 롱프레스(Peek & Play) 외에 **재생 버튼 1탭 재생/정지**를 함께 지원한다 |
+| **인앱 30초 청음** | `COM-009`(iTunes Search API 30초 m4a 미리듣기, 무비용·무인증)를 사용한다. 크레이트 화면 아래 컨트롤 바의 **재생 버튼 1탭으로 재생/정지**하고, 가운데 커버의 롱프레스(Peek & Play)도 지원한다 |
 | **풀곡 감상 (외부 앱)** | 전곡 감상은 `SET-002`(고른 음악 앱: Spotify / Apple Music) 딥링크로 연결한다. 미리듣기 미지원 곡은 외부 검색 링크(음악 앱 또는 YouTube 검색)로 폴백한다 |
-| **아카이브 편입** | 크레이트 곡에서 "아카이브하기"를 선택하면 해당 세부장르가 미리 채워진 곡 기록 시트(앨범은 기록 시트에서 연결)([ARC-015](../ARC/ARC-015-predefined-genres-metadata-scope.md), [ARC-019](../ARC/ARC-019-album-track-archive-and-anchor.md))가 열린다. 저장 완료 즉시 2D 맵에서 해당 세부장르가 **내 영역**으로 전환된다 |
+| **아카이브 편입** | 크레이트 화면의 **하트를 누르면 기록 시트 없이 곡 기록으로 바로 저장**한다. 제목·아티스트·앨범명은 크레이트 곡 그대로, 장르는 해당 세부장르([ARC-015](../ARC/ARC-015-predefined-genres-metadata-scope.md), [ARC-019](../ARC/ARC-019-album-track-archive-and-anchor.md)), 그 밖의 값은 [ARC-002](../ARC/ARC-002-default-metadata-values.md) 기본값(평점 3.0, 청취일 현재 등)이다. 같은 크레이트 화면에서 **하트를 다시 누르면 방금 저장한 기록을 지운다**. 저장한 곡은 화면을 닫을 때까지 크레이트에 남고, 다음에 열 때 "내 영역 크레이트" 규칙으로 빠진다. 저장 즉시 2D 맵에서 해당 세부장르가 **내 영역**으로 전환된다. 평점·메모는 아카이브에서 그 기록을 열어 고친다 |
 | **진입 경로** | 지도의 세부장르 하단 시트([MAP-001](./MAP-001-2d-spatial-genre-map.md))에서 연다. 미개척은 **들어보기**, 내 영역은 **More** |
 | **내 영역 크레이트** | 이미 아카이브에 **곡으로 기록한 곡**은 **크레이트에서 뺀다**(같은 결의 새 작품을 찾는 용도). 제목·아티스트가 같으면 같은 곡으로 본다. 앨범으로만 기록한 경우 그 수록곡은 빼지 않는다. 빼고 남은 것이 0건이면 빈 크레이트 문구를 쓴다. |
 | **빈 크레이트 / 실패** | 해당 세부장르의 카탈로그 곡이 0건이면 백엔드는 `TRACKS_UNAVAILABLE`(502)을 반환하며([COM-008](../COM/COM-008-bff-api-error-response.md)), 대체 자동 추천을 넣지 않고 `해당 장르의 청음 가능한 곡이 아직 없습니다.`를 안내한다 |
@@ -46,10 +46,13 @@
 ### 구현 근거 코드
 - 백엔드: `Back/domain/.../curation/GetGenreCrateUseCase.kt`, `GenreCrate.kt`, `Back/api/.../genre/GenreCrateController.kt`, `Back/infrastructure/.../cache/RedisGenreCrateCache.kt` (#25)
 - `Shared/Core/Domain/Crate/Sources/UseCases/FetchGenreCrateUseCaseImpl.swift`: 고른 음악 앱(`MusicAppPreference`, SET-002)으로 크레이트 조회 (#41)
-- `Shared/Features/GenreCrate/Sources/GenreCrateInteractor.swift`: 앨범·곡 목록, 0건 안내 문구, "아카이브하기" 요청을 리스너로 전달 (#41)
+- `Shared/Features/GenreCrate/Sources/GenreCrateInteractor.swift`: 곡 목록, 0건 안내 문구, "아카이브하기" 요청을 리스너로 전달 (#41). 받은 `RecordedTrack`(제목·아티스트)과 같은 곡을 빼고, 남은 곡이 0건이면 빈 크레이트 문구 (#45)
+- `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift` `recordedTracks(for:)`: 내 영역 시트의 More일 때만 아카이브의 곡 기록(앨범 기록 제외)을 크레이트에 넘긴다 (#45)
+- `Shared/Core/Data/Crate/Sources/DTO/CrateBody.swift`: 응답의 `albums`는 읽지 않는다 (#45)
+- iOS 크레이트 화면: `MusicSearch/Screens/Sources/GenreCrate/` — `GenreCrateScreenView`(장르 이름, 곡 줄과 ＋ 아카이브하기 버튼, 로딩·0건·실패와 다시 시도, 닫기), `GenreCrateDisplay`(부제 `아티스트 · 앨범`, 작은 썸네일 우선) (#45)
 - `Shared/Features/ArchiveEditor/Sources/ArchiveItemDraft+Start.swift`: `ArchiveEditorStart.prefilled`로 세부장르와 작품 정보를 미리 채운 새 기록 (#41)
 - `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 화면이 보일 때마다 다시 판정해 저장한 세부장르를 내 영역으로 바꾼다 (#41)
-- `Shared/App/Sources/Root/RootInteractor.swift`·`ArchiveEditorPrefill+Crate.swift`: 크레이트의 곡·앨범을 `ArchiveEditorStart.prefilled`로 바꿔 기록 화면을 열고, `RootRouter.refreshAfterSave`가 저장 뒤 장르 맵을 다시 판정한다 (#41)
+- `Shared/App/Sources/Root/RootInteractor.swift`·`ArchiveEditorPrefill+Crate.swift`: 크레이트의 곡을 `ArchiveEditorStart.prefilled`로 바꿔 기록 화면을 열고, `RootRouter.refreshAfterSave`가 저장 뒤 장르 맵을 다시 판정한다 (#41)
 - (구현 예정) `Core/Audio`(30초 청음)
 
 ### 주요 값 및 원문 표현식
@@ -57,7 +60,7 @@
 
 ### 검증 방법
 - `Phase 1(크레이트 다양성·0건 실패 테스트) · Phase 3(청음 배타성 및 편입 후 맵 전환 테스트)`
-- `Shared: FetchGenreCrateUseCaseTests(고른 앱 전달, 0건 오류), GenreCrateInteractorTests(목록, 0건 문구, 실패·다시 시도, 아카이브하기), ArchiveEditorInteractorTests(크레이트에서 미리 채운 새 기록), GenreMapInteractorTests(저장 뒤 내 영역 시트 전환), RootRoutingTests(크레이트 곡·앨범 → 미리 채운 기록 화면, 새 기록 저장 → 장르 맵 내 영역 전환)`
+- `Shared: FetchGenreCrateUseCaseTests(고른 앱 전달, 0건 오류), GenreCrateInteractorTests(목록, 0건 문구, 실패·다시 시도, 아카이브하기, 기록한 곡 제외·모두 제외 시 빈 문구), ArchiveEditorInteractorTests(크레이트에서 미리 채운 새 기록), GenreMapInteractorTests(저장 뒤 내 영역 시트 전환, 내 영역 More만 곡 기록을 넘김), RootRoutingTests(크레이트 곡 → 미리 채운 기록 화면, 새 기록 저장 → 장르 맵 내 영역 전환) · iOS: GenreCrateDisplayTests(부제, 썸네일, 로딩·안내·목록 내용)`
 
 ### 비고
 - `WTR-010(식별자 정규화)·WTR-011(고른 앱 기준 링크/이미지 보강) 공통 규칙 계승`
@@ -65,6 +68,8 @@
 - `0건(TRACKS_UNAVAILABLE)은 다시 시도 없이 안내만 한다. 그 밖의 실패 문구는 정책에 없어 '크레이트를 불러오지 못했습니다.' + 다시 시도로 두었다 (OQ-MAP-001)`
 
 ### 변경 이력
+- `2026-12-11 아카이브 편입을 기록 시트에서 하트 바로 저장(다시 누르면 삭제, ARC-002 기본값)으로 변경, 30초 청음은 컨트롤 바 재생 버튼 1탭 + 가운데 커버 롱프레스로 정리 (#45)`
+- `2026-12-11 구현 근거 코드·검증 방법 갱신: 앨범 경로 제거, 기록한 곡 제외, iOS 크레이트 화면 (규칙 변경 없음, #45)`
 - `2026-12-11 진입 경로를 하단 시트로 되돌리고, 기록 목록과 인접 근거는 크레이트 위쪽이 아니라 지도 시트에서 보임 (MAP-001, #45)`
 - `2026-12-11 크레이트를 곡만 보이게 변경(앨범 표시·편입 제외, 응답의 대표 앨범은 쓰지 않음), 내 영역 크레이트는 곡으로 기록한 곡만 뺌 (#45)`
 - `2026-12-10 지도 말풍선 진입 경로 추가, 내 영역 크레이트(기록한 작품 제외, 기록 건수·대표작 표시)와 미개척 크레이트 위쪽 연결 근거 추가 (#45)`

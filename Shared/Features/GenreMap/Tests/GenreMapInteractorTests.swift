@@ -36,7 +36,6 @@ private let recentItem = ArchiveItem(
 )
 
 private let shoegazeCrateTrack = CrateTrack(id: "t1", title: "Polaroid", artist: "Lush")
-private let shoegazeCrateAlbum = CrateAlbum(id: "al1", title: "Loveless", artist: "My Bloody Valentine", imageURL: nil)
 
 /// 장르 맵(MAP-001)과 크레이트 진입(MAP-002).
 @MainActor
@@ -225,6 +224,30 @@ final class GenreMapInteractorTests {
         #expect(view.shown.map(\.slot) == [.crate])
     }
 
+    @Test func 내영역시트일때_More를누르면_곡으로기록한곡만크레이트에서빼도록넘기는지() async {
+        // given
+        await open()
+        await send(.genreTapped(id: "shoegaze"))
+
+        // when
+        await send(.crateTapped)
+
+        // then
+        #expect(crateBuilder.excludedTracks == [[RecordedTrack(title: "Alison", artist: "Slowdive")]])
+    }
+
+    @Test func 미개척시트일때_들어보기를누르면_뺄곡없이크레이트를여는지() async {
+        // given
+        await open()
+        await send(.genreTapped(id: "dream-pop"))
+
+        // when
+        await send(.crateTapped)
+
+        // then
+        #expect(crateBuilder.excludedTracks == [[]])
+    }
+
     @Test func 크레이트가열려있을때_사용자가닫으면_슬롯에서떼는지() async {
         // given
         await open()
@@ -251,21 +274,17 @@ final class GenreMapInteractorTests {
         #expect(view.shown.isEmpty)
     }
 
-    @Test func 크레이트에서곡과앨범을아카이브하면_리스너에작품과세부장르를넘기는지() async {
+    @Test func 크레이트가열려있을때_크레이트에서아카이브가바뀌면_리스너에알리는지() async {
         // given
         await open()
         await send(.genreTapped(id: "dream-pop"))
         await send(.crateTapped)
-        let genre = CrateGenre(id: "dream-pop", displayName: "Dream Pop")
 
         // when
-        crateBuilder.listeners[0].didRequestArchiveTrack(shoegazeCrateTrack, genre: genre)
-        crateBuilder.listeners[0].didRequestArchiveAlbum(shoegazeCrateAlbum, genre: genre)
+        crateBuilder.listeners[0].didChangeArchive()
 
         // then
-        #expect(listener.archivedTracks.map(\.track) == [shoegazeCrateTrack])
-        #expect(listener.archivedAlbums.map(\.album) == [shoegazeCrateAlbum])
-        #expect(listener.archivedTracks.map(\.genre) == [genre])
+        #expect(listener.archiveChangeCount == 1)
     }
 
     @Test func 미개척시트가열린채기록이저장됐을때_다시나타나면_시트가내영역으로바뀌는지() async throws {

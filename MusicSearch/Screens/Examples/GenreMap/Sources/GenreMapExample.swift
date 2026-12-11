@@ -51,18 +51,16 @@ final class GenreMapExample: GenreMapListener {
         menu?.log("기록 수정 · \(item.title)")
     }
 
-    func didRequestArchiveTrack(_ track: CrateTrack, genre: CrateGenre) {
-        menu?.log("곡 아카이브하기 · \(track.title)")
-    }
-
-    func didRequestArchiveAlbum(_ album: CrateAlbum, genre: CrateGenre) {
-        menu?.log("앨범 아카이브하기 · \(album.title)")
+    func didChangeArchive() {
+        menu?.log("크레이트 하트로 아카이브 변경")
     }
 
     private func open(_ exampleCase: Case) {
         if let genreMap {
             parent.detach(genreMap)
         }
+        let archive = InMemoryArchiveRepository()
+        let calendar = FixedOffsetArchiveCalendar(offsetSeconds: 0)
         let builder = GenreMapBuilder(
             dependency: FakeGenreMapDependency(
                 fetchGenreMapSnapshotUseCase: ExampleSnapshotUseCase(exampleCase: exampleCase),
@@ -71,7 +69,12 @@ final class GenreMapExample: GenreMapListener {
                         fetchGenreCrateUseCase: FetchGenreCrateUseCaseImpl(
                             repository: FakeCrateRepository(),
                             musicAppPreference: StubMusicAppPreference()
-                        )
+                        ),
+                        saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
+                            repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+                        ),
+                        deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
+                        archiveCalendar: calendar
                     ),
                     viewFactory: IOSViewFactory()
                 )

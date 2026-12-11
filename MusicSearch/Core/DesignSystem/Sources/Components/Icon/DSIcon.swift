@@ -29,6 +29,13 @@ public enum DSIcon: String, CaseIterable, Sendable {
     case warning = "exclamationmark.circle.fill"
     case list = "list.bullet"
     case carousel = "rectangle.stack"
+    case heart = "heart"
+    case heartFill = "heart.fill"
+    case previous = "backward.fill"
+    case next = "forward.fill"
+    case play = "play.fill"
+    case pause = "pause.fill"
+    case openExternal = "arrow.up.right"
 
     public var image: Image {
         Image(systemName: rawValue)
