@@ -84,7 +84,7 @@ public enum GenreMapPlane {
 
 extension MineGenreSheet {
     public var captionText: String {
-        "내 영역 · 기록 \(itemCount)곡"
+        "기록 \(itemCount)곡"
     }
 }
 

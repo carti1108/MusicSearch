@@ -121,13 +121,6 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     }
 
     /// 아카이브 탭으로 바꾸고, 쌓인 화면을 내린 뒤 그 장르로 거른다(MAP-001).
-    func showArchive(filteredBy genreID: String) {
-        routeAwayFromSearch()
-        routeAwayFromFolders()
-        viewController.select(.archive)
-        archive?.applyGenreFilter(genreID)
-    }
-
     /// 기록을 보이는 화면을 모두 다시 불러온다. 장르 맵은 저장한 세부장르를 내 영역으로 바꾼다(MAP-002).
     func refreshAfterSave() {
         archive?.refresh()

@@ -33,6 +33,7 @@ public struct GenreMapScreenView: View {
             if let sheet = model.state?.sheet {
                 GenreMapSheetView(sheet: sheet, send: model.send)
                     .presentationDetents([.medium, .large])
+                    .presentationContentInteraction(.scrolls)
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
         }

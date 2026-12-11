@@ -298,20 +298,19 @@ final class RootRoutingTests {
         #expect(editorState?.draft.editingID == alison.id)
     }
 
-    @Test func 장르맵내영역시트에서_아카이브에서보기를누르면_아카이브탭으로바꾸고그장르로거르는지() async {
+    @Test func 장르맵내영역시트에서_저장한기록을누르면_그기록수정화면을모달로여는지() async {
         // given
         await start()
-        await archive(.foldersTapped)
         await genreMap(.appeared)
         await genreMap(.genreTapped(id: "shoegaze"))
 
         // when
-        await genreMap(.archiveFilterTapped)
+        await genreMap(.archiveItemTapped(id: alison.id))
+        await editor(.appeared)
 
         // then
-        #expect(root.selectedTab == .archive)
-        #expect(root.children(in: .stack).isEmpty)
-        #expect(factory.archive.views[0].state?.filter == ArchiveListFilter(genreIDs: ["shoegaze"]))
+        #expect(root.children(in: .modal).count == 1)
+        #expect(editorState?.draft.editingID == alison.id)
     }
 
     @Test func 크레이트에서곡을아카이브하면_세부장르와작품정보를미리채운기록화면을여는지() async {
