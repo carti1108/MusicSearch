@@ -65,12 +65,12 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
         case .sheetDismissed:
             selectedGenreID = nil
             applySnapshot()
-        case .archiveFilterTapped:
-            guard case .mine(let sheet) = viewState.sheet else { return }
-            listener?.didRequestArchiveFilter(genreID: sheet.genreID)
+        case .archiveItemTapped(let id):
+            guard case .mine(let sheet) = viewState.sheet, let item = sheet.items.first(where: { $0.id == id }) else { return }
+            listener?.didRequestEditArchiveItem(item)
         case .crateTapped:
-            guard case .unexplored(let sheet) = viewState.sheet else { return }
-            router?.routeToCrate(genre: CrateGenre(id: sheet.genreID, displayName: sheet.displayName))
+            guard let genre = viewState.sheet?.crateGenre else { return }
+            router?.routeToCrate(genre: genre)
         case .crateDismissedByUser:
             router?.routeAwayFromCrate()
         }

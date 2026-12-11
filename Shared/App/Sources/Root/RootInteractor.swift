@@ -20,7 +20,6 @@ protocol RootRouting: AnyObject {
     func routeAwayFromSearch()
     func routeToEditor(_ start: ArchiveEditorStart)
     func routeAwayFromEditor()
-    func showArchive(filteredBy genreID: String)
     func refreshAfterSave()
 }
 
@@ -79,7 +78,7 @@ final class RootInteractor: Interactor,
 
     // MARK: - 장르 맵
 
-    func didRequestArchiveFilter(genreID: String) { router?.showArchive(filteredBy: genreID) }
+    func didRequestEditArchiveItem(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
 
     func didRequestArchiveTrack(_ track: CrateTrack, genre: CrateGenre) {
         router?.routeToEditor(.prefilled(ArchiveEditorPrefill(track: track, genre: genre)))

@@ -47,8 +47,8 @@ final class GenreMapExample: GenreMapListener {
         return menu
     }
 
-    func didRequestArchiveFilter(genreID: String) {
-        menu?.log("아카이브에서 보기 · \(genreID)")
+    func didRequestEditArchiveItem(_ item: ArchiveItem) {
+        menu?.log("기록 수정 · \(item.title)")
     }
 
     func didRequestArchiveTrack(_ track: CrateTrack, genre: CrateGenre) {

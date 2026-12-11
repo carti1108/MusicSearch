@@ -1,4 +1,5 @@
 import CoreGraphics
+import MSDesignSystem
 @testable import IOSScreens
 import SharedFeatureGenreMapInterface
 import SharedGenreMapDomain
@@ -78,18 +79,29 @@ final class GenreMapDisplayTests {
         #expect(positions["a"] == CGPoint(x: GenreMapPlane.side / 2, y: GenreMapPlane.side / 2))
     }
 
+    @Test func 위계별글자일때_내영역은굵고진하며_인접은원거리보다한단계진한지() {
+        // when
+        let mine = [GenreLabelStyle.mineSmall, .mineMedium, .mineLarge]
+        let unexplored = [GenreLabelStyle.adjacent, .distant]
+
+        // then
+        #expect(mine.allSatisfy { $0.typography.weight >= 600 && $0.color == DSColor.textPrimary })
+        #expect(unexplored.allSatisfy { $0.typography.weight == 400 })
+        #expect(unexplored.map(\.color) == [DSColor.textSecondary, DSColor.textDisabled])
+    }
+
     @Test func 내영역시트일때_설명은_기록건수인지() {
-        let sheet = MineGenreSheet(genreID: "dream-pop", displayName: "Dream Pop", itemCount: 4, representative: nil, recentMemo: nil)
-        #expect(sheet.captionText == "내 영역 · 기록 4곡")
+        let sheet = MineGenreSheet(genreID: "dream-pop", displayName: "Dream Pop", itemCount: 4, items: [])
+        #expect(sheet.captionText == "기록 4곡")
     }
 
     @Test func 인접미개척시트일때_설명은_인접미개척인지() {
-        let sheet = UnexploredGenreSheet(genreID: "slowcore", displayName: "Slowcore", isAdjacent: true, connectedGenreNames: [], sharedLineageNames: [])
+        let sheet = UnexploredGenreSheet(genreID: "slowcore", displayName: "Slowcore", isAdjacent: true, connectedGenreNames: [])
         #expect(sheet.captionText == "인접 미개척")
     }
 
     @Test func 원거리시트일때_설명은_원거리인지() {
-        let sheet = UnexploredGenreSheet(genreID: "trap", displayName: "Trap", isAdjacent: false, connectedGenreNames: [], sharedLineageNames: [])
+        let sheet = UnexploredGenreSheet(genreID: "trap", displayName: "Trap", isAdjacent: false, connectedGenreNames: [])
         #expect(sheet.captionText == "원거리")
     }
 }

@@ -1,3 +1,4 @@
+import SharedArchiveDomain
 import SharedGenreMapDomain
 
 public enum GenreMapViewAction: Equatable, Sendable {
@@ -7,9 +8,9 @@ public enum GenreMapViewAction: Equatable, Sendable {
     case scopeChanged(MapScope)
     case genreTapped(id: String)
     case sheetDismissed
-    /// 내 영역 시트에서만 쓴다.
-    case archiveFilterTapped
-    /// 미개척·원거리 시트에서만 쓴다.
+    /// 내 영역 시트의 기록 목록에서 고른 항목. 수정 화면을 연다(MAP-001).
+    case archiveItemTapped(id: ArchiveItemID)
+    /// 내 영역은 "More", 미개척·원거리는 "들어보기"(MAP-001).
     case crateTapped
     case crateDismissedByUser
 }
