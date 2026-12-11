@@ -7,13 +7,15 @@ import SharedFeatureGenreCrateInterface
 public final class FakeGenreCrateBuilder: GenreCrateBuildable {
     public private(set) var listeners: [any GenreCrateListener] = []
     public private(set) var genres: [CrateGenre] = []
+    public private(set) var excludedTracks: [Set<RecordedTrack>] = []
     public private(set) var routers: [ViewableRouter<Interactor, FakeGenreCrateViewControllable>] = []
 
     public init() {}
 
-    public func build(listener: any GenreCrateListener, genre: CrateGenre) -> any ViewableRouting {
+    public func build(listener: any GenreCrateListener, genre: CrateGenre, excluding recordedTracks: Set<RecordedTrack>) -> any ViewableRouting {
         listeners.append(listener)
         genres.append(genre)
+        excludedTracks.append(recordedTracks)
         let router = ViewableRouter(interactor: Interactor(), viewController: FakeGenreCrateViewControllable())
         routers.append(router)
         return router

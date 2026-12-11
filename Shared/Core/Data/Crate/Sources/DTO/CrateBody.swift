@@ -1,17 +1,11 @@
 import SharedCrateDomain
 import SharedCommonDomain
 
+/// 응답의 `albums`는 앱에서 쓰지 않아 읽지 않는다(MAP-002).
 public struct CrateBody: Decodable, Sendable {
     public struct Genre: Decodable, Sendable {
         public let id: String
         public let displayName: String
-    }
-
-    public struct Album: Decodable, Sendable {
-        public let id: String
-        public let title: String
-        public let artist: String
-        public let imageUrl: String?
     }
 
     public struct Link: Decodable, Sendable {
@@ -41,13 +35,11 @@ public struct CrateBody: Decodable, Sendable {
     }
 
     public let genre: Genre
-    public let albums: [Album]
     public let tracks: [Track]
 
     var domain: GenreCrate {
         GenreCrate(
             genre: CrateGenre(id: genre.id, displayName: genre.displayName),
-            albums: albums.map { CrateAlbum(id: $0.id, title: $0.title, artist: $0.artist, imageURL: $0.imageUrl) },
             tracks: tracks.map(\.domain)
         )
     }

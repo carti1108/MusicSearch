@@ -9,7 +9,7 @@ private let shoegaze = CrateGenre(id: "shoegaze", displayName: "Shoegaze")
 struct FetchGenreCrateUseCaseTests {
     @Test func 음악앱으로애플뮤직을골랐을때_크레이트를요청하면_그앱으로조회하는지() async throws {
         // given
-        let crate = GenreCrate(genre: shoegaze, albums: [], tracks: [CrateTrack(id: "t1", title: "Alison", artist: "Slowdive")])
+        let crate = GenreCrate(genre: shoegaze, tracks: [CrateTrack(id: "t1", title: "Alison", artist: "Slowdive")])
         let repository = FakeCrateRepository(crate: .success(crate))
         let useCase = FetchGenreCrateUseCaseImpl(
             repository: repository, musicAppPreference: StubMusicAppPreference(selectedApp: .appleMusic)

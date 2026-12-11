@@ -5,7 +5,7 @@ import SharedFeatureGenreMapInterface
 
 @MainActor
 protocol GenreMapCrateRouting: AnyObject {
-    func routeToCrate(genre: CrateGenre)
+    func routeToCrate(genre: CrateGenre, excluding recordedTracks: Set<RecordedTrack>)
     func routeAwayFromCrate()
 }
 
@@ -22,9 +22,9 @@ final class GenreMapRouter: ViewableRouter<GenreMapInteractor, any GenreMapViewC
 
     func refresh() { interactor.refresh() }
 
-    func routeToCrate(genre: CrateGenre) {
+    func routeToCrate(genre: CrateGenre, excluding recordedTracks: Set<RecordedTrack>) {
         guard crate == nil else { return }
-        let child = genreCrateBuilder.build(listener: interactor, genre: genre)
+        let child = genreCrateBuilder.build(listener: interactor, genre: genre, excluding: recordedTracks)
         attachChild(child)
         viewController.show(child.viewControllable, in: .crate)
         crate = child

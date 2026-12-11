@@ -8,8 +8,9 @@ public struct GenreCrateViewState: Equatable, Sendable {
 
     public var genreName: String
     public var isLoading: Bool
-    public var albums: [CrateAlbum]
     public var tracks: [CrateTrack]
+    /// 이 화면에서 하트로 저장한 곡. 화면을 닫을 때까지 크레이트에 남는다(MAP-002).
+    public var likedTrackIDs: Set<String>
     /// 목록 대신 보일 안내. 없으면 nil.
     public var message: String?
     public var isRetryAvailable: Bool
@@ -17,15 +18,15 @@ public struct GenreCrateViewState: Equatable, Sendable {
     public init(
         genreName: String,
         isLoading: Bool = false,
-        albums: [CrateAlbum] = [],
         tracks: [CrateTrack] = [],
+        likedTrackIDs: Set<String> = [],
         message: String? = nil,
         isRetryAvailable: Bool = false
     ) {
         self.genreName = genreName
         self.isLoading = isLoading
-        self.albums = albums
         self.tracks = tracks
+        self.likedTrackIDs = likedTrackIDs
         self.message = message
         self.isRetryAvailable = isRetryAvailable
     }

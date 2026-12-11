@@ -10,12 +10,16 @@ public final class GenreCrateBuilder: Builder<any GenreCrateDependency>, GenreCr
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any GenreCrateListener, genre: CrateGenre) -> any ViewableRouting {
+    public func build(listener: any GenreCrateListener, genre: CrateGenre, excluding recordedTracks: Set<RecordedTrack>) -> any ViewableRouting {
         let view = viewFactory.makeGenreCrateView()
         let interactor = GenreCrateInteractor(
             presenter: view,
             genre: genre,
+            recordedTracks: recordedTracks,
             fetchGenreCrateUseCase: dependency.fetchGenreCrateUseCase,
+            saveArchiveItemUseCase: dependency.saveArchiveItemUseCase,
+            deleteArchiveItemUseCase: dependency.deleteArchiveItemUseCase,
+            archiveCalendar: dependency.archiveCalendar,
             listener: listener
         )
         return ViewableRouter<GenreCrateInteractor, any GenreCrateViewContract>(interactor: interactor, viewController: view)

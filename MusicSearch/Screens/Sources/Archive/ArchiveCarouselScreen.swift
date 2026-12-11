@@ -1,6 +1,7 @@
 import MSDesignSystem
 import SharedArchiveDomain
 import SwiftUI
+import UIKit
 
 /// 캐러셀 보기: 커버 캐러셀과 가운데 앨범의 평점·세부장르(ARC-021).
 struct ArchiveCarouselScreen: View {
@@ -15,18 +16,34 @@ struct ArchiveCarouselScreen: View {
     var body: some View {
         VStack(spacing: DSSpacing.lg) {
             Spacer(minLength: 0)
-            ArchiveCarousel(
+            CoverCarousel(
                 items: items,
                 centeredID: $centeredID,
+                cardSize: Self.cardSize,
+                card: { item in
+                    DSTrackCard(
+                        title: item.title, subtitle: item.subtitleText, artwork: item.artworkSource,
+                        layout: .overlay, size: .medium
+                    )
+                },
                 onSelect: actions.select,
-                onDelete: actions.delete
+                contextMenu: deleteMenu
             )
-            .frame(height: ArchiveCarousel.cardSize.height)
+            .frame(height: Self.cardSize.height)
             if let centered {
                 detail(centered)
             }
             Spacer(minLength: 0)
         }
+    }
+
+    private static let cardSize = DSTrackCard.frameSize(layout: .overlay, size: .medium)
+
+    private func deleteMenu(_ id: ArchiveItemID) -> UIMenu? {
+        let delete = actions.delete
+        return UIMenu(children: [
+            UIAction(title: "삭제", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in delete(id) },
+        ])
     }
 
     private func detail(_ item: ArchiveItem) -> some View {

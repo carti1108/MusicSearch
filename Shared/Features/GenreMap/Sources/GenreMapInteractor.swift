@@ -35,12 +35,8 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
 
     // MARK: - GenreCrateListener
 
-    func didRequestArchiveTrack(_ track: CrateTrack, genre: CrateGenre) {
-        listener?.didRequestArchiveTrack(track, genre: genre)
-    }
-
-    func didRequestArchiveAlbum(_ album: CrateAlbum, genre: CrateGenre) {
-        listener?.didRequestArchiveAlbum(album, genre: genre)
+    func didChangeArchive() {
+        listener?.didChangeArchive()
     }
 
     func didCloseGenreCrate() {
@@ -69,11 +65,17 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
             guard case .mine(let sheet) = viewState.sheet, let item = sheet.items.first(where: { $0.id == id }) else { return }
             listener?.didRequestEditArchiveItem(item)
         case .crateTapped:
-            guard let genre = viewState.sheet?.crateGenre else { return }
-            router?.routeToCrate(genre: genre)
+            guard let sheet = viewState.sheet else { return }
+            router?.routeToCrate(genre: sheet.crateGenre, excluding: recordedTracks(for: sheet))
         case .crateDismissedByUser:
             router?.routeAwayFromCrate()
         }
+    }
+
+    /// 내 영역 크레이트만 아카이브에 곡으로 기록한 곡을 뺀다. 앨범 기록은 빼지 않는다(MAP-002).
+    private func recordedTracks(for sheet: GenreMapSheet) -> Set<RecordedTrack> {
+        guard case .mine = sheet, let snapshot else { return [] }
+        return Set(snapshot.items.filter { $0.kind == .track }.map { RecordedTrack(title: $0.title, artist: $0.artist) })
     }
 
     // MARK: - 불러오기

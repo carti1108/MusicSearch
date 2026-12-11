@@ -313,45 +313,21 @@ final class RootRoutingTests {
         #expect(editorState?.draft.editingID == alison.id)
     }
 
-    @Test func 크레이트에서곡을아카이브하면_세부장르와작품정보를미리채운기록화면을여는지() async {
+    @Test func 크레이트에서곡에하트를누르면_기록화면없이저장하고장르맵이그세부장르를내영역으로바꾸는지() async {
         // given: 장르 맵 요청은 실패해 내장 노드로, 크레이트 요청은 응답으로
-        await start(backend: [.failure(.unreachable), response(200, crateJSON)])
+        await start(items: [], backend: [.failure(.unreachable), response(200, crateJSON)])
         await genreMap(.appeared)
         await genreMap(.genreTapped(id: "dream-pop"))
         await genreMap(.crateTapped)
         await crate(.appeared)
 
         // when
-        await crate(.archiveTrackTapped(id: "t1"))
-        await editor(.appeared)
+        await crate(.likeTapped(id: "t1"))
 
         // then
-        #expect(root.children(in: .modal).count == 1)
-        #expect(editorState?.draft.kind == .track)
-        #expect(editorState?.draft.title == "Polaroid")
-        #expect(editorState?.draft.artist == "Lush")
-        #expect(editorState?.draft.albumTitle == "Spooky")
-        #expect(editorState?.draft.artworkURL == "https://i/t1.jpg")
-        #expect(editorState?.draft.genreIDs == ["dream-pop"])
-    }
-
-    @Test func 크레이트에서앨범을아카이브하면_앨범으로미리채운기록화면을여는지() async {
-        // given
-        await start(backend: [.failure(.unreachable), response(200, crateJSON)])
-        await genreMap(.appeared)
-        await genreMap(.genreTapped(id: "dream-pop"))
-        await genreMap(.crateTapped)
-        await crate(.appeared)
-
-        // when
-        await crate(.archiveAlbumTapped(id: "al1"))
-        await editor(.appeared)
-
-        // then
-        #expect(editorState?.draft.kind == .album)
-        #expect(editorState?.draft.title == "Loveless")
-        #expect(editorState?.draft.albumTitle == "Loveless")
-        #expect(editorState?.draft.genreIDs == ["dream-pop"])
+        let tier = factory.genreMaps.views[0].state?.genres.first { $0.node.id == "dream-pop" }?.tier
+        #expect(tier == .mine(itemCount: 1))
+        #expect(factory.editors.views.isEmpty)
     }
 
     @Test func 폴더위에기록화면이열려있을때_뒤로가기를누르면_기록화면부터닫는지() async {

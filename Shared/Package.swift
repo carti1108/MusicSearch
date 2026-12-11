@@ -127,7 +127,12 @@ let screens = [
         testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting"]
     ),
     Screen(name: "Search", area: search),
-    Screen(name: "GenreCrate", area: crate),
+    Screen(
+        name: "GenreCrate",
+        area: crate,
+        dependencies: ["SharedArchiveDomain"],
+        testDependencies: ["SharedArchiveTesting"]
+    ),
     Screen(
         name: "GenreMap",
         area: genreMap,
