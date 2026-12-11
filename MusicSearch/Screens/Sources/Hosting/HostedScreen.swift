@@ -14,10 +14,15 @@ public final class HostedScreen<State: Equatable, Action, Content: View>: StateV
         set { model.onAction = newValue }
     }
 
-    public init(@ViewBuilder content: (ScreenModel<State, Action>) -> Content) {
+    /// - Parameter systemBackAction: 쌓인 화면을 사용자가 가장자리 쓸기로 뺐을 때 보낼 동작. 뒤로 버튼과 같은 동작을 넣는다.
+    public init(systemBackAction: Action? = nil, @ViewBuilder content: (ScreenModel<State, Action>) -> Content) {
         let model = ScreenModel<State, Action>()
         self.model = model
-        uiviewController = ScreenHostingController(rootView: content(model))
+        let controller = ScreenHostingController(rootView: content(model))
+        if let systemBackAction {
+            controller.onSystemBack = { [weak model] in model?.send(systemBackAction) }
+        }
+        uiviewController = controller
     }
 
     public func render(_ state: State) {
@@ -85,8 +90,20 @@ public final class SlotHostedScreen<State: Equatable, Action, Slot, Content: Vie
     }
 }
 
+/// 쌓인 화면이 시스템 뒤로 가기(가장자리 쓸기)로 빠졌을 때 알림을 받는다.
+@MainActor
+public protocol SystemBackHandling: AnyObject {
+    func didPopBySystem()
+}
+
 /// 화면 배경을 디자인 시스템 기본색으로 둔 호스팅 컨트롤러.
-final class ScreenHostingController<Content: View>: UIHostingController<Content> {
+final class ScreenHostingController<Content: View>: UIHostingController<Content>, SystemBackHandling {
+    var onSystemBack: (() -> Void)?
+
+    func didPopBySystem() {
+        onSystemBack?()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
