@@ -43,7 +43,7 @@ public struct DSSectionHeader: View {
                     .frame(minHeight: DSSize.touchTarget)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(DSPressStyle())
         case .icon(let icon, let label, let perform):
             Button(action: perform) {
                 icon.image
@@ -54,7 +54,7 @@ public struct DSSectionHeader: View {
                     .frame(width: DSSize.touchTarget, height: DSSize.touchTarget)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(DSPressStyle())
             .accessibilityLabel(label)
         }
     }

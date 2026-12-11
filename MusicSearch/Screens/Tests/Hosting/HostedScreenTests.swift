@@ -33,6 +33,20 @@ final class HostedScreenTests {
         #expect(screen.model.state == 3)
     }
 
+    @Test func 시스템뒤로동작이있는화면일때_시스템이뒤로빼면_그동작을보내는지() throws {
+        // given
+        let screen = HostedScreen<Int, TestAction, EmptyView>(systemBackAction: .tapped) { _ in EmptyView() }
+        var received: [TestAction] = []
+        screen.onAction = { received.append($0) }
+        let handler = try #require(screen.uiviewController as? any SystemBackHandling)
+
+        // when
+        handler.didPopBySystem()
+
+        // then
+        #expect(received == [.tapped])
+    }
+
     @Test func 동작처리기가있을때_뷰가동작을보내면_onAction으로나가는지() {
         // given
         let screen = HostedScreen<Int, TestAction, EmptyView> { _ in EmptyView() }

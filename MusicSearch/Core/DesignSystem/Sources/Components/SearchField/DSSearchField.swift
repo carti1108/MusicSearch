@@ -66,7 +66,7 @@ public struct DSSearchField: View {
                 .frame(width: DSSize.touchTarget, height: DSSize.touchTarget)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DSPressStyle())
         .accessibilityLabel(Self.clearAccessibilityLabel)
     }
 }

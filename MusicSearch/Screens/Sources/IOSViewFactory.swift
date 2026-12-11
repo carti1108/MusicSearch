@@ -21,11 +21,11 @@ public final class IOSViewFactory: AppViewFactory {
     }
 
     public func makeArchiveFolderView() -> any ArchiveFolderViewContract {
-        HostedScreen { ArchiveFolderScreenView(model: $0) }
+        HostedScreen(systemBackAction: .closeTapped) { ArchiveFolderScreenView(model: $0) }
     }
 
     public func makeArchiveFolderDetailView() -> any ArchiveFolderDetailViewContract {
-        HostedScreen { ArchiveFolderDetailScreenView(model: $0) }
+        HostedScreen(systemBackAction: .closeTapped) { ArchiveFolderDetailScreenView(model: $0) }
     }
 
     public func makeArchiveEditorView() -> any ArchiveEditorViewContract {
@@ -38,7 +38,7 @@ public final class IOSViewFactory: AppViewFactory {
     }
 
     public func makeSearchView() -> any SearchViewContract {
-        HostedScreen { SearchScreenView(model: $0) }
+        HostedScreen(systemBackAction: .closeTapped) { SearchScreenView(model: $0) }
     }
 
     public func makeGenreMapView() -> any GenreMapViewContract {

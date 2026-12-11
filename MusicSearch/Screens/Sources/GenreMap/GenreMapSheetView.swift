@@ -84,7 +84,7 @@ struct GenreMapSheetView: View {
             VStack(spacing: DSSpacing.xs) {
                 ForEach(mine.items) { item in
                     Button { send(.archiveItemTapped(id: item.id)) } label: { ArchiveItemRow(item: item) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(DSPressStyle(.highlight))
                 }
             }
         }

@@ -83,12 +83,12 @@ public struct DSToast: View {
                         .frame(minHeight: DSSize.touchTarget)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(DSPressStyle())
             }
         }
         .padding(.horizontal, DSSpacing.md)
         .padding(.vertical, DSSpacing.sm)
-        .dsSurface(.medium, cornerRadius: DSRadius.xl)
+        .dsGlassPanel()
         .accessibilityElement(children: .contain)
         .onAppear {
             AccessibilityNotification.Announcement(item.message).post()

@@ -47,7 +47,7 @@ public struct DSButton: View {
             .modifier(DSButtonBackground(background: appearance.background))
             .contentShape(Capsule())
         }
-        .buttonStyle(DSPressStyle())
+        .buttonStyle(DSPressStyle(.forButton(background: appearance.background, supportsInteractiveGlass: DSPressEffect.supportsInteractiveGlass)))
         .accessibilityValue(isLoading ? Self.loadingAccessibilityValue : "")
     }
 

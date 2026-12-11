@@ -88,7 +88,7 @@ struct FolderGrid: View {
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DSSpacing.sm) {
             ForEach(folders) { folder in
                 Button { onTap(folder.type) } label: { FolderTile(folder: folder) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(DSPressStyle(.subtle))
             }
         }
     }

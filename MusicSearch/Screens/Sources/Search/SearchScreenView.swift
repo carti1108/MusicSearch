@@ -71,7 +71,7 @@ public struct SearchScreenView: View {
                 showsMore: false
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DSPressStyle(.highlight))
         .plainListRow()
     }
 
@@ -84,7 +84,7 @@ public struct SearchScreenView: View {
                 showsMore: false
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DSPressStyle(.highlight))
         .plainListRow()
     }
 }

@@ -11,6 +11,19 @@ private final class TestScreen: UIKitViewControllable {
     let uiviewController = UIViewController()
 }
 
+/// 시스템 뒤로 가기를 알림받는 화면.
+@MainActor
+private final class BackAwareController: UIViewController, SystemBackHandling {
+    private(set) var systemBackCount = 0
+    func didPopBySystem() { systemBackCount += 1 }
+}
+
+@MainActor
+private final class BackAwareScreen: UIKitViewControllable {
+    let controller = BackAwareController()
+    var uiviewController: UIViewController { controller }
+}
+
 /// iOS 셸: 탭 2개, 아카이브 탭 쌓기, 모달(#43, 결정 1).
 @MainActor
 final class RootViewControllerTests {
@@ -78,6 +91,56 @@ final class RootViewControllerTests {
 
         // then
         #expect(root.archiveNavigation.viewControllers == [archive.uiviewController])
+    }
+
+    @Test func 쌓인화면이있을때_시스템뒤로가기로빠지면_그화면에뒤로를알리는지() {
+        // given
+        let archive = TestScreen()
+        let search = BackAwareScreen()
+        root.show(archive, in: .tab(.archive))
+        root.show(search, in: .stack)
+
+        // when
+        root.archiveNavigation.popViewController(animated: false)
+        root.navigationController(root.archiveNavigation, didShow: archive.uiviewController, animated: false)
+
+        // then
+        #expect(search.controller.systemBackCount == 1)
+    }
+
+    @Test func 쌓인화면이있을때_코드로숨기면_뒤로를알리지않는지() {
+        // given
+        let archive = TestScreen()
+        let search = BackAwareScreen()
+        root.show(archive, in: .tab(.archive))
+        root.show(search, in: .stack)
+
+        // when
+        root.hide(search)
+        root.navigationController(root.archiveNavigation, didShow: archive.uiviewController, animated: false)
+
+        // then
+        #expect(search.controller.systemBackCount == 0)
+    }
+
+    @Test func 쌓인화면이있을때_뒤로가기제스처를_시작할수있는지() throws {
+        // given
+        root.show(TestScreen(), in: .tab(.archive))
+        root.show(TestScreen(), in: .stack)
+        let gesture = try #require(root.archiveNavigation.interactivePopGestureRecognizer)
+
+        // when / then
+        #expect(gesture.isEnabled)
+        #expect(root.gestureRecognizerShouldBegin(gesture))
+    }
+
+    @Test func 아카이브탭첫화면만있을때_뒤로가기제스처를_시작하지않는지() throws {
+        // given
+        root.show(TestScreen(), in: .tab(.archive))
+        let gesture = try #require(root.archiveNavigation.interactivePopGestureRecognizer)
+
+        // when / then
+        #expect(!root.gestureRecognizerShouldBegin(gesture))
     }
 
     @Test func 탭이있을때_모달자리에보이면_손잡이가있는시트로탭컨트롤러위에띄우는지() {

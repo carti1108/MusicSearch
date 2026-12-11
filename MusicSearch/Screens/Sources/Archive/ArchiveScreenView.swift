@@ -80,7 +80,7 @@ public struct ArchiveScreenView: View {
             List {
                 ForEach(state.items) { item in
                     Button { model.send(.itemTapped(id: item.id)) } label: { ArchiveItemRow(item: item) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(DSPressStyle(.highlight))
                         .plainListRow()
                         .swipeActions {
                             Button("삭제", role: .destructive) { model.send(.deleteTapped(id: item.id)) }
@@ -188,7 +188,7 @@ struct ArchiveFilterSheet: View {
                     Button { onChange(filter.togglingGenre(genreID)) } label: {
                         DSChip(genreID, kind: .filter(isSelected: filter.genreIDs.contains(genreID)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(DSPressStyle())
                 }
             }
         }
@@ -206,7 +206,7 @@ struct ArchiveFilterSheet: View {
                     Button { onChange(filter.togglingTag(tag)) } label: {
                         DSChip(tag, kind: .filter(isSelected: filter.tags.contains(tag)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(DSPressStyle())
                 }
             }
         }

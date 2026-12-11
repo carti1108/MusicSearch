@@ -90,7 +90,7 @@ public struct DSChip: View {
                 .frame(width: Self.removeIconSide, height: Self.removeIconSide)
                 .contentShape(Rectangle().inset(by: -hitInset))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DSPressStyle())
         .accessibilityLabel(Self.removeAccessibilityLabel(for: label))
     }
 }

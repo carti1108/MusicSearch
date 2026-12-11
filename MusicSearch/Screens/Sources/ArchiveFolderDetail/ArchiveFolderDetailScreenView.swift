@@ -47,7 +47,7 @@ public struct ArchiveFolderDetailScreenView: View {
         } else if let items = state.items {
             List(items) { item in
                 Button { model.send(.itemTapped(id: item.id)) } label: { ArchiveItemRow(item: item) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(DSPressStyle(.highlight))
                     .plainListRow()
             }
             .listStyle(.plain)

@@ -133,7 +133,7 @@ public struct ArchiveEditorScreenView: View {
                 Button { model.send(.genreAdded(id: genre.id)) } label: {
                     DSChip("+ \(genre.displayName)", kind: .filter(isSelected: false))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(DSPressStyle())
             }
         }
     }
@@ -153,7 +153,7 @@ public struct ArchiveEditorScreenView: View {
                 Button { model.send(.tagAdded(tag.name)) } label: {
                     DSChip("+ \(tag.name)", kind: .filter(isSelected: false))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(DSPressStyle())
                 .accessibilityLabel("\(tag.name) 태그 달기")
             }
         }
