@@ -1,10 +1,11 @@
 import RIBs
 import SharedArchiveDomain
 import SharedCommonDomain
+import SharedSearchDomain
 import SharedCrateDomain
 import SharedFeatureGenreCrateInterface
 
-/// 세부장르 크레이트 목록과 하트로 바로 아카이브(MAP-002). 미리듣기는 오디오 모듈이 생기면 붙인다.
+/// 세부장르 크레이트 목록, 하트로 바로 아카이브, 30초 미리듣기(MAP-002, COM-009).
 final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContract> {
     private let genre: CrateGenre
     private let recordedTracks: Set<RecordedTrack>
@@ -12,6 +13,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
     private let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     private let archiveCalendar: any ArchiveCalendar
+    private let preview: GenreCratePreview
     private weak var listener: (any GenreCrateListener)?
     private var viewState: GenreCrateViewState
     private var hasLoaded = false
@@ -19,6 +21,11 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
     private var savedItemIDs: [String: ArchiveItemID] = [:]
     /// 저장·삭제가 끝나지 않은 곡. 연달아 누른 탭은 무시한다.
     private var pendingTrackIDs: Set<String> = []
+    /// 지금 미리듣기 작업. 새로 재생하거나 멈추면 취소한다.
+    private var playback: Task<Void, Never>?
+    /// 늦게 끝난 주소 찾기가 이후 요청을 덮지 않도록 요청마다 올린다.
+    private var playRequest = 0
+    private var unavailableSequence = 0
 
     init(
         presenter: any GenreCrateViewContract,
@@ -28,6 +35,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
         deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
         archiveCalendar: any ArchiveCalendar,
+        preview: GenreCratePreview,
         listener: any GenreCrateListener
     ) {
         self.genre = genre
@@ -36,6 +44,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
         self.archiveCalendar = archiveCalendar
+        self.preview = preview
         self.listener = listener
         viewState = GenreCrateViewState(genreName: genre.displayName)
         super.init(presenter: presenter)
@@ -45,7 +54,9 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         presenter.onAction = { [weak self] in self?.handle($0) }
     }
 
+    /// 화면을 벗어나면 미리듣기를 멈춘다(MAP-002).
     override func willResignActive() {
+        stopPreview()
         presenter.onAction = nil
     }
 
@@ -57,9 +68,84 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         case .retryTapped:
             if viewState.isRetryAvailable { load() }
         case .closeTapped:
+            stopPreview()
             listener?.didCloseGenreCrate()
         case .likeTapped(let id):
             toggleLike(trackID: id)
+        case .playTapped(let id):
+            if viewState.playingTrackID == id { stopPreview() } else { startPreview(trackID: id) }
+        case .centeredTrackChanged(let id):
+            // 재생 중일 때만 도착한 곡을 이어 재생한다(MAP-002).
+            guard let playing = viewState.playingTrackID, playing != id else { return }
+            startPreview(trackID: id)
+        }
+    }
+
+    // MARK: - 30초 미리듣기
+
+    /// 그 곡만 재생한다. 재생기가 이전 재생을 멈춘다(COM-009-E).
+    private func startPreview(trackID: String) {
+        guard let track = viewState.tracks.first(where: { $0.id == trackID }) else { return }
+        playRequest += 1
+        let request = playRequest
+        playback?.cancel()
+        playback = try? task { [weak self] in
+            guard let self else { return }
+            guard let url = await preview.url(for: track) else {
+                if request == playRequest { previewUnavailable(trackID: trackID) }
+                return
+            }
+            guard request == playRequest, !Task.isCancelled else { return }
+            update {
+                $0.playingTrackID = trackID
+                $0.previewElapsed = 0
+            }
+            for await event in preview.play(url: url, track: track) {
+                guard request == playRequest else { return }
+                if handle(event, trackID: trackID) { return }
+            }
+        }
+    }
+
+    /// 재생이 끝났으면 true.
+    private func handle(_ event: AudioPreviewEvent, trackID: String) -> Bool {
+        switch event {
+        case .progress(let seconds):
+            update { $0.previewElapsed = min(seconds, GenreCrateViewState.previewDuration) }
+            return false
+        case .finished, .interrupted:
+            resetPlayback()
+            return true
+        case .failed:
+            previewUnavailable(trackID: trackID)
+            return true
+        }
+    }
+
+    private func stopPreview() {
+        playRequest += 1
+        playback?.cancel()
+        playback = nil
+        if viewState.playingTrackID != nil { preview.stop() }
+        resetPlayback()
+    }
+
+    /// 주소가 없거나 재생이 끊긴 곡(COM-009-F). 다른 곡이 재생 중이었으면 멈춘다.
+    private func previewUnavailable(trackID: String) {
+        if viewState.playingTrackID != nil, viewState.playingTrackID != trackID { preview.stop() }
+        unavailableSequence += 1
+        let notice = PreviewUnavailableNotice(trackID: trackID, sequence: unavailableSequence)
+        update {
+            $0.playingTrackID = nil
+            $0.previewElapsed = 0
+            $0.previewUnavailable = notice
+        }
+    }
+
+    private func resetPlayback() {
+        update {
+            $0.playingTrackID = nil
+            $0.previewElapsed = 0
         }
     }
 

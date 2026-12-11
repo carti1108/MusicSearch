@@ -21,6 +21,7 @@ func exampleTarget(screen: String, dependencies: [TargetDependency]) -> Target {
         deploymentTargets: ProjectEnvironment.deploymentTarget,
         infoPlist: .extendingDefault(with: [
             "UILaunchScreen": [:],
+            "UIBackgroundModes": ["audio"],
             "UIApplicationSceneManifest": [
                 "UIApplicationSupportsMultipleScenes": false,
                 "UISceneConfigurations": [
@@ -110,9 +111,15 @@ let project = Project(
             .external(name: "SharedFeatureGenreCrate"),
             .external(name: "SharedFeatureGenreCrateTesting"),
             .external(name: "SharedGenreMapDomain"),
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchTesting"),
         ]),
         exampleTarget(screen: "GenreCrate", dependencies: [
+            .project(target: "IOSPlatform", path: "../Platform"),
             .external(name: "SharedCommonDomain"),
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchData"),
+            .external(name: "SharedSearchInfrastructure"),
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
             .external(name: "SharedCrateDomain"),

@@ -32,7 +32,8 @@ public enum IOSAppEnvironment {
             archiveItemIDGenerator: ArchiveItemIDGeneratorImpl(),
             exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),
             checkMusicAuthorizationUseCase: check,
-            authorizeMusicUseCase: SpotifyAuthorizeMusicUseCaseImpl(authService: authService)
+            authorizeMusicUseCase: SpotifyAuthorizeMusicUseCaseImpl(authService: authService),
+            audioPreviewPlayer: AudioPreviewPlayerImpl()
         )
     }
 }

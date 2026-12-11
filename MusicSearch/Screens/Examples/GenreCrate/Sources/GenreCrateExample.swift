@@ -1,3 +1,5 @@
+import Foundation
+import IOSPlatform
 import IOSScreens
 import RIBs
 import SharedArchiveDomain
@@ -9,6 +11,9 @@ import SharedFeatureGenreCrate
 import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreCrateTesting
 import SharedPresentationTesting
+import SharedSearchData
+import SharedSearchDomain
+import SharedSearchInfrastructure
 import UIKit
 
 @MainActor private let example = GenreCrateExample()
@@ -18,12 +23,18 @@ func makeExampleRootViewController() -> UIViewController {
     example.makeRoot()
 }
 
-/// 크레이트 화면을 실제 곡 데이터로 띄운다(MAP-002). 하트·닫기는 메뉴의 마지막 이벤트로 보인다.
+/// 크레이트 화면을 실제 곡 데이터로 띄운다(MAP-002). 미리듣기는 실제 iTunes Search와 AVPlayer로 재생한다(COM-009).
+/// 하트·닫기는 메뉴의 마지막 이벤트로 보인다.
 @MainActor
 final class GenreCrateExample: GenreCrateListener {
     private let parent = TestParentRouter()
     private let archive = InMemoryArchiveRepository()
     private let calendar = FixedOffsetArchiveCalendar(offsetSeconds: 0)
+    private let player = AudioPreviewPlayerImpl()
+    private let findPreviewURL = FindPreviewURLUseCaseImpl(catalog: ITunesMusicCatalog(
+        remote: ITunesRemoteDataSourceImpl(transport: HTTPTransportImpl(baseURL: IOSAppEnvironment.iTunesBaseURL)),
+        deviceRegion: "KR"
+    ))
     private var crate: (any ViewableRouting)?
     private weak var menu: ExampleMenuViewController?
 
@@ -71,7 +82,9 @@ final class GenreCrateExample: GenreCrateListener {
                 repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
             ),
             deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
-            archiveCalendar: calendar
+            archiveCalendar: calendar,
+            findPreviewURLUseCase: findPreviewURL,
+            audioPreviewPlayer: player
         )
         let router = GenreCrateBuilder(dependency: dependency, viewFactory: IOSViewFactory())
             .build(listener: self, genre: GenreCrateExampleData.genre, excluding: [])

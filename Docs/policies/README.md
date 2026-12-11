@@ -61,7 +61,7 @@ flowchart TD
 - [**COM-006**](./COM/COM-006-external-api-timeout-and-retry.md): 외부 API 호출 타임아웃(연결 2초, 응답 3초) 및 재시도 없음 표준
 - [**COM-007**](./COM/COM-007-server-spotify-token-management.md): 서버 Spotify 앱 토큰 관리 (메모리 보관, 만료 60초 전 갱신, 401 시 1회 재발급)
 - [**COM-008**](./COM/COM-008-bff-api-error-response.md): BFF API 에러 응답 규격 (code·message 본문, 400/404/502/500)
-- [**COM-009**](./COM/COM-009-global-audio-preview.md): 전역 음악 미리듣기 및 오디오 세션 정책 (iTunes Search API, 롱프레스 Peek & Play)
+- [**COM-009**](./COM/COM-009-global-audio-preview.md): 전역 음악 미리듣기 및 오디오 세션 정책 (iTunes Search API, 재생 버튼 1탭, 백그라운드 재생)
 
 ### 📌 트랙 검색 (`SRC`)
 - [**SRC-001**](./SRC/SRC-001-search-input-validation.md): 검색어 입력 검증 및 공백 처리

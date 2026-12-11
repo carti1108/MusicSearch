@@ -8,6 +8,8 @@ import SharedFeatureGenreCrate
 import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreCrateTesting
 import SharedPresentationTesting
+import SharedSearchDomain
+import SharedSearchTesting
 import SharedTimeTesting
 import Testing
 
@@ -17,6 +19,13 @@ private let alison = CrateTrack(
 )
 private let machineGun = CrateTrack(id: "t2", title: "Machine Gun", artist: "Slowdive", albumTitle: "Souvlaki")
 private let crate = GenreCrate(genre: shoegaze, tracks: [alison])
+private let twoTrackCrate = GenreCrate(genre: shoegaze, tracks: [alison, machineGun])
+private let alisonPreview = "https://p/alison.m4a"
+private let machineGunPreview = "https://p/machine-gun.m4a"
+private let catalogTracks = [
+    CatalogTrack(id: CatalogID(provider: "itunes", value: "1"), title: "Alison", artist: "Slowdive", previewURL: alisonPreview),
+    CatalogTrack(id: CatalogID(provider: "itunes", value: "2"), title: "Machine Gun", artist: "Slowdive", previewURL: machineGunPreview),
+]
 private let now = Timestamp(secondsSince1970: 1_700_000_000)
 private let calendar = FixedOffsetArchiveCalendar(offsetSeconds: 0, now: now)
 
@@ -37,6 +46,9 @@ final class GenreCrateInteractorTests {
     private let parent = TestParentRouter()
     private let archive = InMemoryArchiveRepository()
     private var saveArchiveItemUseCase: (any SaveArchiveItemUseCase)?
+    private let catalog = FakeMusicCatalog(tracks: .success(catalogTracks))
+    private let player = FakeAudioPreviewPlayer()
+    private var router: (any ViewableRouting)?
 
     private var view: FakeGenreCrateView { views.views[0] }
     private var state: GenreCrateViewState { view.state! }
@@ -49,11 +61,14 @@ final class GenreCrateInteractorTests {
                 repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
             ),
             deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
-            archiveCalendar: calendar
+            archiveCalendar: calendar,
+            findPreviewURLUseCase: FindPreviewURLUseCaseImpl(catalog: catalog),
+            audioPreviewPlayer: player
         )
         let router = GenreCrateBuilder(dependency: dependency, viewFactory: views)
             .build(listener: listener, genre: shoegaze, excluding: recordedTracks)
         parent.attach(router)
+        self.router = router
         await send(.appeared)
     }
 
@@ -219,5 +234,213 @@ final class GenreCrateInteractorTests {
 
         // then
         #expect(listener.closeCount == 1)
+    }
+
+    // MARK: - 30초 미리듣기(COM-009, MAP-002)
+
+    @Test func 곡의재생을누르면_찾은미리듣기주소로재생하고재생중으로그리는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.playTapped(id: "t1"))
+
+        // then
+        #expect(player.playedURLs == [alisonPreview])
+        #expect(state.playingTrackID == "t1")
+    }
+
+    @Test func 재생중인곡일때_재생을다시누르면_멈추고재생중을지우는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        await send(.playTapped(id: "t1"))
+
+        // then
+        #expect(player.stopCount == 1)
+        #expect(state.playingTrackID == nil)
+        #expect(state.previewElapsed == 0)
+    }
+
+    @Test func 재생중일때_진행을알리면_진행시간을그리는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        player.send(.progress(seconds: 12))
+        await runCurrent()
+
+        // then
+        #expect(state.previewElapsed == 12)
+    }
+
+    @Test func 재생중일때_30초가끝나면_재생중을지우고진행시간을처음으로돌리는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+        player.send(.progress(seconds: 29.5))
+        await runCurrent()
+
+        // when
+        player.send(.finished)
+        await runCurrent()
+
+        // then
+        #expect(state.playingTrackID == nil)
+        #expect(state.previewElapsed == 0)
+    }
+
+    @Test func 곡의재생을누르면_잠금화면에보일곡정보를재생기에넘기는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.playTapped(id: "t1"))
+
+        // then
+        #expect(player.playedInfos == [AudioPreviewInfo(title: "Alison", artist: "Slowdive", artworkURL: "https://i/t1.jpg")])
+    }
+
+    @Test func 재생중일때_끼어들기로끊기면_재생중을지우고안내없이진행시간을처음으로돌리는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+        player.send(.progress(seconds: 10))
+        await runCurrent()
+
+        // when
+        player.send(.interrupted)
+        await runCurrent()
+
+        // then
+        #expect(state.playingTrackID == nil)
+        #expect(state.previewElapsed == 0)
+        #expect(state.previewUnavailable == nil)
+    }
+
+    @Test func 재생중일때_다른곡재생을누르면_그곡만재생하는지() async {
+        // given
+        repository.crateResult = .success(twoTrackCrate)
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        await send(.playTapped(id: "t2"))
+
+        // then
+        #expect(player.playedURLs == [alisonPreview, machineGunPreview])
+        #expect(state.playingTrackID == "t2")
+    }
+
+    @Test func 재생중일때_가운데곡이바뀌면_도착한곡을이어재생하는지() async {
+        // given
+        repository.crateResult = .success(twoTrackCrate)
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        await send(.centeredTrackChanged(id: "t2"))
+
+        // then
+        #expect(player.playedURLs == [alisonPreview, machineGunPreview])
+        #expect(state.playingTrackID == "t2")
+    }
+
+    @Test func 재생중이아닐때_가운데곡이바뀌면_재생하지않는지() async {
+        // given
+        repository.crateResult = .success(twoTrackCrate)
+        await open()
+
+        // when
+        await send(.centeredTrackChanged(id: "t2"))
+
+        // then
+        #expect(player.playedURLs.isEmpty)
+        #expect(state.playingTrackID == nil)
+    }
+
+    @Test func 한번재생한곡일때_다시재생하면_주소를다시찾지않는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+        await send(.playTapped(id: "t1"))
+
+        // when
+        await send(.playTapped(id: "t1"))
+
+        // then
+        #expect(catalog.queries == ["Alison Slowdive"])
+        #expect(player.playedURLs == [alisonPreview, alisonPreview])
+    }
+
+    @Test func 미리듣기주소가없는곡일때_재생을누르면_지원하지않는곡알림을그리고재생하지않는지() async {
+        // given
+        catalog.tracksResult = .success([])
+        await open()
+
+        // when
+        await send(.playTapped(id: "t1"))
+
+        // then
+        #expect(player.playedURLs.isEmpty)
+        #expect(state.playingTrackID == nil)
+        #expect(state.previewUnavailable?.trackID == "t1")
+        #expect(GenreCrateViewState.previewUnavailableMessage == "미리듣기를 지원하지 않는 곡입니다")
+    }
+
+    @Test func 지원하지않는곡을알린뒤_다시누르면_알림을새로그리는지() async {
+        // given
+        catalog.tracksResult = .success([])
+        await open()
+        await send(.playTapped(id: "t1"))
+        let first = state.previewUnavailable
+
+        // when
+        await send(.playTapped(id: "t1"))
+
+        // then
+        #expect(state.previewUnavailable != first)
+        #expect(state.previewUnavailable?.trackID == "t1")
+    }
+
+    @Test func 재생중일때_재생이실패하면_지원하지않는곡알림을그리고재생중을지우는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        player.send(.failed)
+        await runCurrent()
+
+        // then
+        #expect(state.playingTrackID == nil)
+        #expect(state.previewUnavailable?.trackID == "t1")
+    }
+
+    @Test func 재생중일때_닫기를누르면_재생을멈추는지() async {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        await send(.closeTapped)
+
+        // then
+        #expect(player.stopCount == 1)
+    }
+
+    @Test func 재생중일때_화면을벗어나면_재생을멈추는지() async throws {
+        // given
+        await open()
+        await send(.playTapped(id: "t1"))
+
+        // when
+        parent.detach(try #require(router))
+
+        // then
+        #expect(player.stopCount == 1)
     }
 }

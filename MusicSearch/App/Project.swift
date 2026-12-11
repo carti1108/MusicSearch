@@ -19,6 +19,7 @@ let project = Project(
                 "SPOTIFY_CLIENT_ID": "$(SPOTIFY_CLIENT_ID)",
                 "SPOTIFY_CLIENT_SECRET": "$(SPOTIFY_CLIENT_SECRET)",
                 "UILaunchStoryboardName": "LaunchScreen",
+                "UIBackgroundModes": ["audio"],
                 "LSApplicationQueriesSchemes": ["spotify"],
                 "CFBundleURLTypes": [
                     [
