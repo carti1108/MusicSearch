@@ -9,6 +9,7 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
     public let suggestGenresUseCase: any SuggestGenresUseCase
     public let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
     public let fetchGenreMapUseCase: any FetchGenreMapUseCase
+    public let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
     public let archiveCalendar: any ArchiveCalendar
 
     public init(
@@ -16,12 +17,14 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
         suggestGenresUseCase: any SuggestGenresUseCase,
         fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase,
         fetchGenreMapUseCase: any FetchGenreMapUseCase,
+        fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase,
         archiveCalendar: any ArchiveCalendar
     ) {
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
         self.suggestGenresUseCase = suggestGenresUseCase
         self.fetchAlbumTracksUseCase = fetchAlbumTracksUseCase
         self.fetchGenreMapUseCase = fetchGenreMapUseCase
+        self.fetchArchiveTagsUseCase = fetchArchiveTagsUseCase
         self.archiveCalendar = archiveCalendar
     }
 }

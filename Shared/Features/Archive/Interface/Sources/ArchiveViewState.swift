@@ -9,6 +9,8 @@ public struct ArchiveViewState: Equatable, Sendable {
     public var topGenreName: String
     /// 필터 칩으로 보일 장르 ID, 이름순.
     public var genreIDs: [String]
+    /// 필터 시트에 보일 태그, 많이 쓴 순(ARC-017-C).
+    public var tags: [String]
     public var filter: ArchiveListFilter
     /// 캐러셀·리스트·앨범 벽(ARC-021).
     public var displayMode: ArchiveDisplayMode
@@ -18,6 +20,7 @@ public struct ArchiveViewState: Equatable, Sendable {
         totalCount: Int = 0,
         topGenreName: String = "없음",
         genreIDs: [String] = [],
+        tags: [String] = [],
         filter: ArchiveListFilter = ArchiveListFilter(),
         displayMode: ArchiveDisplayMode = .carousel
     ) {
@@ -25,6 +28,7 @@ public struct ArchiveViewState: Equatable, Sendable {
         self.totalCount = totalCount
         self.topGenreName = topGenreName
         self.genreIDs = genreIDs
+        self.tags = tags
         self.filter = filter
         self.displayMode = displayMode
     }

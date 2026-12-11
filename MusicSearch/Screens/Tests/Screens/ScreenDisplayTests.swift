@@ -41,8 +41,26 @@ final class ScreenDisplayTests {
         let folders = SmartFolders(releaseYear: [], listenYear: [folder], genre: [genreFolder], rating: [])
 
         // when / then
-        #expect(FolderTab.allCases.map(\.title) == ["발매연도", "청취연도", "장르별", "별점별"])
+        #expect(FolderTab.allCases.map(\.title) == ["발매연도", "청취연도", "장르별", "별점별", "태그별"])
         #expect(FolderTab.genre.folders(in: folders) == [genreFolder])
+    }
+
+    @Test func 태그폴더가있을때_태그탭을고르면_태그폴더를돌려주는지() {
+        // given
+        let tagFolder = FolderItem(title: "#새벽", subtitle: "1 곡", type: .tag("#새벽"))
+        let folders = SmartFolders(releaseYear: [], listenYear: [], genre: [], rating: [], tag: [tagFolder])
+
+        // when / then
+        #expect(FolderTab.tag.folders(in: folders) == [tagFolder])
+    }
+
+    @Test func 태그를고른필터일때_종류나곡전개를바꾸면_태그가그대로인지() {
+        // given
+        let filter = ArchiveListFilter(tags: ["#새벽"])
+
+        // when / then
+        #expect(filter.with(kind: .album).tags == ["#새벽"])
+        #expect(filter.with(progression: .intro, isOn: true).tags == ["#새벽"])
     }
 
     @Test func 필터가있을때_종류를바꾸면_나머지조건은그대로인지() {

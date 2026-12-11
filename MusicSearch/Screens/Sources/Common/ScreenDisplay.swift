@@ -35,6 +35,8 @@ public enum FolderTab: CaseIterable, Hashable, Sendable {
     case listenYear
     case genre
     case rating
+    /// 태그별 폴더(ARC-017-D).
+    case tag
 
     public var title: String {
         switch self {
@@ -42,6 +44,7 @@ public enum FolderTab: CaseIterable, Hashable, Sendable {
         case .listenYear: "청취연도"
         case .genre: "장르별"
         case .rating: "별점별"
+        case .tag: "태그별"
         }
     }
 
@@ -51,6 +54,7 @@ public enum FolderTab: CaseIterable, Hashable, Sendable {
         case .listenYear: folders.listenYear
         case .genre: folders.genre
         case .rating: folders.rating
+        case .tag: folders.tag
         }
     }
 }
@@ -89,14 +93,14 @@ public enum ProgressionPart: CaseIterable, Hashable, Sendable {
 extension ArchiveListFilter {
     public func with(kind: ArchiveFilter) -> ArchiveListFilter {
         ArchiveListFilter(
-            kind: kind, genreIDs: genreIDs, requiresIntroGood: requiresIntroGood,
+            kind: kind, genreIDs: genreIDs, tags: tags, requiresIntroGood: requiresIntroGood,
             requiresGoodUntilMiddle: requiresGoodUntilMiddle, requiresGoodUntilEnd: requiresGoodUntilEnd
         )
     }
 
     public func with(progression part: ProgressionPart, isOn: Bool) -> ArchiveListFilter {
         ArchiveListFilter(
-            kind: kind, genreIDs: genreIDs,
+            kind: kind, genreIDs: genreIDs, tags: tags,
             requiresIntroGood: part == .intro ? isOn : requiresIntroGood,
             requiresGoodUntilMiddle: part == .goodUntilMiddle ? isOn : requiresGoodUntilMiddle,
             requiresGoodUntilEnd: part == .goodUntilEnd ? isOn : requiresGoodUntilEnd

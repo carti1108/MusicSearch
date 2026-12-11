@@ -34,6 +34,30 @@ struct ArchiveListFilterTests {
         #expect(result.map(\.id.rawValue) == ["pop-rock"])
     }
 
+    @Test func 태그를둘골랐을때_적용하면_두태그를대소문자없이모두가진기록만남는지() {
+        // given
+        let tagged = [
+            makeItem(id: "both", tags: ["#새벽", "#Drive"]),
+            makeItem(id: "one", tags: ["#새벽"]),
+        ]
+        let filter = ArchiveListFilter().togglingTag("#새벽").togglingTag("#drive")
+
+        // when
+        let result = filter.apply(to: tagged)
+
+        // then
+        #expect(result.map(\.id.rawValue) == ["both"])
+        #expect(filter.isActive)
+    }
+
+    @Test func 고른태그를다시누르면_선택에서빠지는지() {
+        // given / when
+        let filter = ArchiveListFilter().togglingTag("#새벽").togglingTag("#새벽")
+
+        // then
+        #expect(filter.tags.isEmpty)
+    }
+
     @Test func 고른장르를다시누르면_선택에서빠지는지() {
         // given / when
         let filter = ArchiveListFilter().togglingGenre("pop").togglingGenre("pop")

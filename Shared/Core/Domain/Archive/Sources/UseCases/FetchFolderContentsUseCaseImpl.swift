@@ -30,8 +30,8 @@ public struct FetchFolderContentsUseCaseImpl: FetchFolderContentsUseCase {
             FolderContents(items: items.filter { $0.genreIDs.contains(id) })
         case .rating(let value):
             FolderContents(items: items.filter { Int($0.rating) == value })
-        case .custom:
-            FolderContents(items: items)
+        case .tag(let name):
+            FolderContents(items: items.filter { $0.tags.contains { ArchiveTag.isSame($0, name) } })
         }
     }
 }

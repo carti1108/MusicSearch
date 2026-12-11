@@ -104,6 +104,7 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
             totalCount: overview.totalCount,
             topGenreName: overview.topGenreID ?? Self.noTopGenre,
             genreIDs: overview.genreIDs,
+            tags: ArchiveTag.counts(in: overview.items).map(\.name),
             filter: filter,
             displayMode: displayMode
         )

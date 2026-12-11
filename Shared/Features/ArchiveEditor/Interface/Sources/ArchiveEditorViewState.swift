@@ -7,6 +7,10 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
     public var genres: [ArchiveEditorGenre]
     public var genreQuery: String
     public var genreCandidates: [ArchiveEditorGenre]
+    /// 태그 입력칸(ARC-017-A).
+    public var tagQuery: String
+    /// 다른 기록에 쓴 태그 중 아직 달지 않고 입력이 들어간 것. 많이 쓴 순.
+    public var tagSuggestions: [String]
     /// 고른 앨범의 수록곡 제목. 하이라이트 후보(ARC-019).
     public var albumTrackTitles: [String]
     /// 제목·아티스트가 있어야 켠다(ARC-001).
@@ -23,6 +27,8 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         genres: [ArchiveEditorGenre] = [],
         genreQuery: String = "",
         genreCandidates: [ArchiveEditorGenre] = [],
+        tagQuery: String = "",
+        tagSuggestions: [String] = [],
         albumTrackTitles: [String] = [],
         isSaveEnabled: Bool = false,
         isSaving: Bool = false,
@@ -35,6 +41,8 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         self.genres = genres
         self.genreQuery = genreQuery
         self.genreCandidates = genreCandidates
+        self.tagQuery = tagQuery
+        self.tagSuggestions = tagSuggestions
         self.albumTrackTitles = albumTrackTitles
         self.isSaveEnabled = isSaveEnabled
         self.isSaving = isSaving

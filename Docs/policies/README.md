@@ -121,7 +121,7 @@ flowchart TD
 - [**ARC-014**](./ARC/ARC-014-archive-system-alerts-and-texts.md): 보관함 영역 전체 시스템 얼럿 및 에러 문구 규정
 - [**ARC-015**](./ARC/ARC-015-predefined-genres-metadata-scope.md): 13종 기본 추천 장르 및 곡 메타데이터 범위
 - [**ARC-016**](./ARC/ARC-016-no-collision-one-touch-bookmark.md): 전역 무충돌 원터치 보관 제스처 및 시간차 온보딩 정책 (0.35s 더블탭, 좌측 스와이프)
-- [**ARC-017**](./ARC/ARC-017-custom-tagging-system.md): 자유 커스텀 태그 시스템 및 스마트 폴더 연계 정책 (무제한 해시태그, 가로 태그 바, FolderType.custom)
+- [**ARC-017**](./ARC/ARC-017-custom-tagging-system.md): 자유 커스텀 태그 시스템 및 스마트 폴더 연계 정책 (편집 화면 태그 입력, 필터 시트 AND, 폴더 태그 탭)
 - [**ARC-018**](./ARC/ARC-018-archive-client-server-sync.md): 보관함 클라이언트-서버 동기화 (Local-First, LWW 충돌 해결, Soft Delete)
 - [**ARC-019**](./ARC/ARC-019-album-track-archive-and-anchor.md): 앨범-트랙 연결 아카이빙, 홈 탭 승격 및 Cold Start 직접 심기
 - [**ARC-020**](./ARC/ARC-020-editor-dismiss-confirmation.md): 기록 시트 닫기 확인 (바뀐 내용이 있으면 저장·버리기·계속 편집 확인 창)

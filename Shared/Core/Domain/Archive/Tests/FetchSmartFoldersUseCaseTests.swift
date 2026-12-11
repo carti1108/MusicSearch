@@ -29,6 +29,23 @@ struct FetchSmartFoldersUseCaseTests {
         #expect(smart.listenYear.map(\.subtitle) == ["2 곡", "1 곡"])
     }
 
+    @Test func 태그가다른항목이있을때_스마트폴더를불러오면_태그는많이쓴순이고같으면이름순인지() async throws {
+        // given
+        let items = [
+            makeItem(id: "1", tags: ["#새벽", "#드라이브"]),
+            makeItem(id: "2", tags: ["#새벽"]),
+            makeItem(id: "3", tags: ["#가을"]),
+        ]
+
+        // when
+        let smart = try await useCase(items).execute()
+
+        // then
+        #expect(smart.tag.map(\.title) == ["#새벽", "#가을", "#드라이브"])
+        #expect(smart.tag.map(\.subtitle) == ["2 곡", "1 곡", "1 곡"])
+        #expect(smart.tag.first?.type == .tag("#새벽"))
+    }
+
     @Test func 장르와별점이다른항목이있을때_스마트폴더를불러오면_장르는이름순별점은높은순인지() async throws {
         // given
         let items = [

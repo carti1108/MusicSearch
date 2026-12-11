@@ -30,7 +30,7 @@
 ## 4. Archive (`ARC`)
 - **[OQ-ARC-001] 동일 곡 중복 저장 무제한 허용 ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md))**: 이미 보관함에 존재하는 곡을 다시 추가하더라도 아무런 경고 없이 매번 새 UUID로 중복 저장됨. 다회 청취 기록 목적의 의도된 사양인지, 중복 체크가 필요한지 확인 필요. (※ 서버 동기화 시 복합 식별자 매핑은 [ARC-018](./ARC/ARC-018-archive-client-server-sync.md)에 연계)
 - **[OQ-ARC-002] 트랙 삭제 시 확인 팝업 부재 ([ARC-005](./ARC/ARC-005-swipe-immediate-deletion.md))**: 스와이프 후 삭제 시 확인 얼럿이나 Undo 없이 즉시 로컬 DB에서 삭제되어 오동작 시 복구가 어려움.
-- **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 ([ARC-006](./ARC/ARC-006-smart-folders-classification.md))**: `FolderType.custom` 정의 및 Repository 분기가 존재하나 사용자 수동 폴더 생성 기능이 UI/Reducer에 없음. 스마트 폴더 4종만 지원할지 향후 추가할지 결정 필요.
+- ✅ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 — 해소됨 (2026-12-11, [ARC-017-D](./ARC/ARC-017-custom-tagging-system.md))**: `FolderType.custom`을 태그별 폴더로 바꿈. (기존 내용: `FolderType.custom` 정의 및 Repository 분기가 존재하나 사용자 수동 폴더 생성 기능이 UI/Reducer에 없음. 스마트 폴더 4종만 지원할지 향후 추가할지 결정 필요.)
 - **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건 ([ARC-009](./ARC/ARC-009-multi-genre-filter-and-condition.md))**: 복수 장르 선택 시 `allSatisfy`로 필터링되어 "Pop이면서 동시에 Rock"인 곡만 노출되어 대다수 0건이 됨. 일반적인 다중 필터(OR: Pop 또는 Rock)로 수정할지 확인 필요.
 - **[OQ-ARC-005] 플레이리스트 Export 치명적 오류 무시 버그 ([ARC-013](./ARC/ARC-013-export-progress-cancellation-results.md))**: Spotify 플레이리스트 생성 실패 시 에러가 아닌 "성공: 0곡, 실패: 0곡 완료" 얼럿이 표시되는 버그 존재.
 - **[OQ-ARC-006] Apple Music 연동 범위 ([ARC-011](./ARC/ARC-011-spotify-exclusive-playlist-export.md))**: 외부 플랫폼 연동으로 Apple Music(MusicKit)이 언급되었으나 코드는 Spotify 단독 연동임. 향후 추가 스펙인지 여부 확인 필요.

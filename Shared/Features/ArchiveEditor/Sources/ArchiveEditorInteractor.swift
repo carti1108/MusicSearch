@@ -14,12 +14,15 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     private let suggestGenresUseCase: any SuggestGenresUseCase
     private let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
     private let fetchGenreMapUseCase: any FetchGenreMapUseCase
+    private let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
     private weak var listener: (any ArchiveEditorListener)?
     private var viewState: ArchiveEditorViewState
     /// 시트를 처음 연 상태. 미리 채운 값과 열면서 받은 장르 제안도 여기 들어간다(ARC-020).
     private var initialDraft: ArchiveItemDraft
     private var genreNames: [String: String] = [:]
     private var genreNodes: [GenreMapNode] = []
+    /// 다른 기록에 쓴 태그. 많이 쓴 순.
+    private var knownTags: [String] = []
 
     init(
         presenter: any ArchiveEditorViewContract,
@@ -32,6 +35,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         suggestGenresUseCase = dependency.suggestGenresUseCase
         fetchAlbumTracksUseCase = dependency.fetchAlbumTracksUseCase
         fetchGenreMapUseCase = dependency.fetchGenreMapUseCase
+        fetchArchiveTagsUseCase = dependency.fetchArchiveTagsUseCase
         self.listener = listener
         let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
         let isEditing = draft.editingID != nil
@@ -60,6 +64,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .appeared:
             presenter.render(viewState)
             loadGenreMap()
+            loadTags()
             loadFromSearch()
         case .closeTapped: close()
         case .discardConfirmed: listener?.didCloseArchiveEditor()
@@ -74,6 +79,10 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .genreQueryChanged(let query): searchGenres(query)
         case .genreAdded(let id): addGenres([id])
         case .genreRemoved(let id): editDraft { $0.genreIDs.removeAll { $0 == id } }
+        case .tagQueryChanged(let query): update { $0.tagQuery = query }
+        case .tagSubmitted: addTag(viewState.tagQuery)
+        case .tagAdded(let tag): addTag(tag)
+        case .tagRemoved(let tag): editDraft { $0.tags.removeAll { $0 == tag } }
         case .highlightToggled(let title): toggleHighlight(title)
         case .saveTapped: save()
         case .alertConfirmed: update { $0.alert = nil }
@@ -124,6 +133,32 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         update {
             $0.genreQuery = ""
             $0.genreCandidates = []
+        }
+    }
+
+    // MARK: - 태그(ARC-017-A)
+
+    private func loadTags() {
+        _ = try? task { [weak self] in
+            guard let self else { return }
+            // 실패하면 추천 없이 둔다. 직접 입력은 그대로 된다.
+            guard let counts = try? await fetchArchiveTagsUseCase.execute() else { return }
+            knownTags = counts.map(\.name)
+            update { _ in }
+        }
+    }
+
+    private func addTag(_ raw: String) {
+        editDraft { $0.tags = ArchiveTag.adding(raw, to: $0.tags) }
+        update { $0.tagQuery = "" }
+    }
+
+    /// 아직 달지 않은 태그 중 입력(`#`·공백·대소문자 무시)이 들어간 것.
+    private func tagSuggestions(for state: ArchiveEditorViewState) -> [String] {
+        let needle = state.tagQuery.lowercased().filter { $0 != "#" && !$0.isWhitespace }
+        return knownTags.filter { tag in
+            !state.draft.tags.contains { ArchiveTag.isSame($0, tag) }
+                && (needle.isEmpty || tag.lowercased().contains(needle))
         }
     }
 
@@ -222,6 +257,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     private func update(_ change: (inout ArchiveEditorViewState) -> Void) {
         var next = viewState
         change(&next)
+        next.tagSuggestions = tagSuggestions(for: next)
         guard next != viewState else { return }
         viewState = next
         presenter.render(next)

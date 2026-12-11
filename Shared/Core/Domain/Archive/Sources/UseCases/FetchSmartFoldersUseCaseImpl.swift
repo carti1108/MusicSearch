@@ -21,7 +21,9 @@ public struct FetchSmartFoldersUseCaseImpl: FetchSmartFoldersUseCase {
                 .map { FolderItem(title: $0.key, subtitle: grouping.countText($0.count), type: .genre(id: $0.key)) },
             rating: grouping.grouped(items, keys: { [Int($0.rating)] })
                 .sorted { $0.key > $1.key }
-                .map { FolderItem(title: grouping.stars($0.key), subtitle: grouping.countText($0.count), type: .rating($0.key)) }
+                .map { FolderItem(title: grouping.stars($0.key), subtitle: grouping.countText($0.count), type: .rating($0.key)) },
+            tag: ArchiveTag.counts(in: items)
+                .map { FolderItem(title: $0.name, subtitle: grouping.countText($0.count), type: .tag($0.name)) }
         )
     }
 }
