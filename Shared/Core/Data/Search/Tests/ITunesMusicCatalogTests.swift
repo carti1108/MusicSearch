@@ -78,6 +78,32 @@ struct ITunesMusicCatalogTests {
         )])
     }
 
+    @Test func 커버가100픽셀주소일때_곡과앨범을검색하면_600픽셀커버로돌려주는지() async throws {
+        // given
+        let small = "https://is1-ssl.mzstatic.com/image/thumb/Music/a.jpg/100x100bb.jpg"
+        let large = "https://is1-ssl.mzstatic.com/image/thumb/Music/a.jpg/600x600bb.jpg"
+        let track = ITunesResult(
+            wrapperType: "track", kind: "song", trackId: 1, collectionId: nil, trackName: "Alison", collectionName: nil,
+            artistName: "Slowdive", artworkUrl100: small, previewUrl: nil, releaseDate: nil, primaryGenreName: nil, trackCount: nil
+        )
+        let collection = ITunesResult(
+            wrapperType: "collection", kind: nil, trackId: nil, collectionId: 2, trackName: nil, collectionName: "Souvlaki",
+            artistName: "Slowdive", artworkUrl100: small, previewUrl: nil, releaseDate: nil, primaryGenreName: nil, trackCount: nil
+        )
+
+        // when
+        let catalog = ITunesMusicCatalog(
+            remote: StubITunesRemoteDataSource([.success(ITunesBody(results: [track])), .success(ITunesBody(results: [collection]))]),
+            deviceRegion: "us"
+        )
+        let tracks = try await catalog.searchTracks(matching: "alison")
+        let albums = try await catalog.searchAlbums(matching: "souvlaki")
+
+        // then
+        #expect(tracks.map(\.artworkURL) == [large])
+        #expect(albums.map(\.artworkURL) == [large])
+    }
+
     @Test func 앨범검색결과가있을때_앨범을검색하면_앨범으로돌려주는지() async throws {
         // given
         let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [album(55)]))])

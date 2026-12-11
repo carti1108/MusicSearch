@@ -24,7 +24,7 @@ public struct ITunesResult: Decodable, Sendable {
             artist: artistName,
             albumID: collectionId.map(Self.id),
             albumTitle: collectionName,
-            artworkURL: artworkUrl100,
+            artworkURL: ArtworkURL.highResolution(artworkUrl100),
             previewURL: previewUrl,
             releaseDate: releaseDate.flatMap(CivilDate.init(isoDate:)),
             genreName: primaryGenreName
@@ -38,7 +38,7 @@ public struct ITunesResult: Decodable, Sendable {
             id: Self.id(collectionId),
             title: collectionName,
             artist: artistName,
-            artworkURL: artworkUrl100,
+            artworkURL: ArtworkURL.highResolution(artworkUrl100),
             releaseDate: releaseDate.flatMap(CivilDate.init(isoDate:)),
             genreName: primaryGenreName,
             trackCount: trackCount
