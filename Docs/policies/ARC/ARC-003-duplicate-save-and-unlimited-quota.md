@@ -1,35 +1,41 @@
-# [ARC-003] 트랙 중복 저장 허용 및 보관함 총 용량 무제한
+# [ARC-003] 같은 기록 중복 저장 방지 및 보관함 총 용량 무제한
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 보관함 데이터 저장소 (`ArchiveRepositoryImpl`, `AddArchiveFeature`) | `Features/Archive/Shared/Data` | 2026-12-07 |
+| `확정` | 아카이브 저장 경로 전체(기록 편집 화면, 곡·앨범 검색, 크레이트 하트, 검색 결과 하트) | `Shared/Core/Domain/Archive`, `Shared/Features/ArchiveEditor`, `Shared/Features/Search`, `Shared/Features/GenreCrate` | 2026-12-12 |
 
 ---
 
 ## 1. 정책 개요
-사용자가 이미 보관함에 저장한 곡을 다시 추가하더라도, **동일 곡 여부를 검사하지 않고 항상 새로운 고유 ID(UUID)를 발급하여 저장을 허용**합니다. 또한 로컬 저장소 총 용량 및 곡 수 제한을 두지 않습니다.
+아카이브에는 **같은 곡·앨범을 기록 하나로만** 둡니다. 이미 있는 기록을 다시 저장하려 하면 새 기록을 만들지 않고 **기존 기록을 엽니다**. 다시 들은 기록은 기존 기록의 들은 날·평점·메모를 고쳐 남깁니다. 보관함의 총 용량과 곡 수는 제한하지 않습니다.
 
 ---
 
 ## 2. 상세 규칙 및 기준
-| 정책 항목 | 허용 기준 | 비고 |
+| 정책 항목 | 기준 | 비고 |
 | :--- | :--- | :--- |
-| **중복 곡 저장** | **무제한 허용** | 동일 아티스트/곡명이라도 매번 신규 `UUID`로 SwiftData에 독립 생성 |
+| **[ARC-003-A] 같은 기록** | **종류(곡·앨범) + 제목 + 아티스트**가 같으면 같은 기록이다. 제목·아티스트는 **대소문자와 공백을 무시**하고 비교한다 | 미리듣기 곡 찾기(COM-009-F)와 같은 기준. 곡 "Alison"과 앨범 "Alison"은 다른 기록 |
+| **[ARC-003-B] 검색에서 고를 때** | 곡·앨범 검색 결과 행을 눌렀을 때 같은 기록이 있으면 **새 기록 시트 대신 그 기록의 편집 화면**을 연다 | 없으면 지금처럼 미리 채운 새 기록 시트 |
+| **[ARC-003-C] 저장할 때** | 저장을 누른 순간 **다른 기록과 같은 기록**이 되면(직접 입력, 제목·아티스트를 고친 경우) 저장하지 않고 안내 창을 띄운다. 문구 `이미 아카이브에 있어요`, 버튼 **[기존 기록 열기]**(그 기록 편집 화면으로 바꿈) / **[취소]**(편집 화면에 남음) | 편집 중인 기록 자신과 같은 것은 중복이 아니다 |
+| **[ARC-003-D] 하트(크레이트·검색 결과)** | 이미 같은 기록이 있으면 **처음부터 채운 하트**로 보이고, 누르면 지우지 않고 **그 기록의 편집 화면**을 연다. 이 화면에서 방금 하트로 저장한 기록은 다시 누르면 지운다([MAP-002](../MAP/MAP-002-subgenre-crate-listening-and-archiving.md)). **검색 결과 하트**: 곡·앨범 행 오른쪽의 하트 버튼. 빈 하트를 누르면 기록 시트 없이 바로 저장한다. 제목·아티스트·앨범·커버는 검색 결과 그대로, 세부장르는 장르 제안([REC-001-E](../REC/REC-001-recommendation-engine.md)) 결과, 그 밖의 값은 [ARC-002](./ARC-002-default-metadata-values.md) 기본값 | 제안이 없거나 실패하면 장르 필수([ARC-001](./ARC-001-new-track-input-validation.md))를 지키려고 바로 저장하지 않고 미리 채운 새 기록 시트를 연다. 행 자체를 누르면 B를 따른다. 저장·삭제 실패 시 하트를 그대로 둔다(실패 문구 없음) |
+| **[ARC-003-E] 이미 쌓인 중복 기록** | 그대로 둔다. 같은 기록이 여러 개면 **들은 날이 가장 최근인 기록**을 연다(같으면 먼저 찾은 것) | 합치기 도구는 두지 않는다 |
 | **보관함 총 용량** | **무제한 (No Quota)** | 단말 로컬 저장소 허용 한도까지 제한 없이 영구 보관 |
 
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
-- 중복 트랙 저장 시 경고 알럿이나 중복 안내 팝업을 표시하지 않고 즉시 저장이 완료됩니다.
-- 동일한 곡을 서로 다른 시점(청취일), 다른 평점, 다른 메모로 기록하는 다회 청취 로그 시나리오를 지원합니다.
+- 같은 곡을 다시 기록하려는 모든 경로(검색 고르기, 하트, 직접 입력 저장)는 결국 기존 기록 편집 화면으로 모인다.
+- 기존 기록을 열면 그 기록의 값이 그대로 보이고, 사용자가 들은 날·평점·메모를 고쳐 저장한다.
 
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항**: 없음
+- **예외 사항**: 저장소는 계속 ID 중복만 막는다(`duplicateID`). 같은 기록 검사는 저장 유스케이스와 화면 흐름에서 한다.
 - **연관 정책 / 안건**:
-- [OQ-ARC-001: 동일 곡 중복 저장 허용 검토](../open-questions.md#oq-arc-001-동일-곡-중복-저장-무제한-허용-arc-003)
+- [OQ-ARC-001: 동일 곡 중복 저장 허용 검토](../open-questions.md#oq-arc-001-동일-곡-중복-저장-무제한-허용-arc-003) (해소)
 - [ARC-001: 필수 입력값 유효성 검증](./ARC-001-new-track-input-validation.md)
+- [ARC-002: 기본값](./ARC-002-default-metadata-values.md)
+- [MAP-002: 크레이트 하트](../MAP/MAP-002-subgenre-crate-listening-and-archiving.md)
 
 ---
 
@@ -37,19 +43,22 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- `MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:233-260; MusicSearch/Features/Archive/Shared/Data/Sources/ArchiveRepositoryImpl.swift:125-129`
-- iOS 셸(#43): `MusicSearch/Platform/Sources/Archive/ArchiveRepositoryImpl.swift` (UUID ID, 같은 곡이라도 새 ID면 따로 저장, 같은 ID를 다시 추가하면 `duplicateID`, UUID가 아닌 ID는 `ArchiveStoreError.invalidID`). 개수 제한 없음
+- 같은 기록 열쇠·색인(A, E): `Shared/Core/Domain/Archive/Sources/Entities/ArchiveRecordIndex.swift` (`ArchiveRecordKey`, `ArchiveRecordIndex.existing(_:excluding:)`), `UseCases/FetchArchiveRecordIndexUseCase.swift`
+- 저장할 때(C): `UseCases/SaveArchiveItemUseCaseImpl.swift`가 `ArchiveSaveError.duplicate(기존 기록)`을 던짐 → `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` 안내 창, [기존 기록 열기]는 그 기록 수정으로 바꿈. 문구 `ArchiveEditorAlert.duplicate`
+- 검색(B, D): `Shared/Features/Search/Sources/SearchInteractor.swift` (`select`, `toggleHeart`, `markSavedResults`), 검색 결과 → 기록 값 `Shared/Core/Domain/Search/Sources/Entities/ArchiveItemDraft+Catalog.swift`, 화면 `MusicSearch/Screens/Sources/Search/SearchScreenView.swift` `resultRow`
+- 크레이트(D): `Shared/Features/GenreCrate/Sources/GenreCrateInteractor.swift` (`loadExistingItems`, `existingItems`)
+- 기존 기록 열기 연결: `Shared/App/Sources/Root/RootInteractor.swift` `didSelectExistingRecord`, 저장 뒤 검색 하트 갱신 `RootRouter.refreshAfterSave`
+- iOS 셸(#43): `MusicSearch/Platform/Sources/Archive/ArchiveRepositoryImpl.swift` (UUID ID, 같은 ID를 다시 추가하면 `duplicateID`, UUID가 아닌 ID는 `ArchiveStoreError.invalidID`). 개수 제한 없음
 
 ### 주요 값 및 원문 표현식
-- `중복 저장 무제한 허용, 총 용량 무제한`
+- `이미 아카이브에 있어요`, `기존 기록 열기`, `취소`
 
 ### 검증 방법
+- Shared: `ArchiveRecordIndexTests`(대소문자·공백 무시, 종류 구분, 최근 들은 기록, 자신 제외), `SaveArchiveItemUseCaseTests`(새 기록·수정 중 중복 오류), `ArchiveEditorInteractorTests`(중복 안내, 기존 기록 열기, 취소), `SearchInteractorTests`(고르면 기존 기록, 채운 하트, 바로 저장, 제안 없으면 새 기록, 다시 누르면 삭제, 새로 고침), `GenreCrateInteractorTests`(채운 하트, 기존 기록 열기), `RootRoutingTests`(검색에서 기존 기록 수정 화면, 저장 뒤 검색 하트)
 - `MusicSearch/Platform/Tests/Archive/ArchiveRepositoryImplTests`: 중복 ID, UUID가 아닌 ID, 수정·삭제의 없는 ID
 
-### 비고
-- `open-question OQ-ARC-001 관련 (중복 저장 시 사용자 알림 제공 여부 기획 확인 중)`
-
 ### 변경 이력
+- `2026-12-12 같은 곡 중복 저장 허용 → 같은 기록(종류+제목+아티스트) 하나만 두고 기존 기록 열기로 개정. 검색 결과 하트 바로 저장 추가, OQ-ARC-001 해소 (#71)`
 - `2026-12-07 iOS 셸 SwiftData 저장소 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 </details>
