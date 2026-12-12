@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-10-27 | `Back` (`:domain` 수집·추천, `:infrastructure` iTunes·표 어댑터, `:app`) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md) |
+| `부분 대체됨 (→ ADR-0021, 장르 사전 출처)` | 2026-10-27 | `Back` (`:domain` 수집·추천, `:infrastructure` iTunes·표 어댑터, `:app`) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [WTR-004](../policies/WTR/WTR-004-weather-to-mood-tag-random-mapping.md) |
 
 ---
 
