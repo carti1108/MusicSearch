@@ -34,6 +34,7 @@ final class RootComponent: EmptyComponent,
     let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     let fetchSmartFoldersUseCase: any FetchSmartFoldersUseCase
     let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
+    let fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase
     let fetchFolderContentsUseCase: any FetchFolderContentsUseCase
     let exportPlaylistUseCase: any ExportPlaylistUseCase
     let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
@@ -70,6 +71,7 @@ final class RootComponent: EmptyComponent,
         saveArchiveDisplayModeUseCase = SaveArchiveDisplayModeUseCaseImpl(preference: environment.archiveDisplayPreference)
         fetchSmartFoldersUseCase = FetchSmartFoldersUseCaseImpl(repository: archive, calendar: calendar)
         fetchArchiveTagsUseCase = FetchArchiveTagsUseCaseImpl(repository: archive)
+        fetchArchiveRecordIndexUseCase = FetchArchiveRecordIndexUseCaseImpl(repository: archive)
         fetchFolderContentsUseCase = FetchFolderContentsUseCaseImpl(repository: archive, calendar: calendar)
         exportPlaylistUseCase = environment.exportPlaylistUseCase
         checkMusicAuthorizationUseCase = environment.checkMusicAuthorizationUseCase

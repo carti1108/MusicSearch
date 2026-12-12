@@ -1,3 +1,4 @@
+import SharedArchiveDomain
 import SharedFeatureSearchInterface
 import SharedSearchDomain
 
@@ -7,6 +8,8 @@ public final class FakeSearchListener: SearchListener {
     public private(set) var selectedAlbums: [CatalogAlbum] = []
     public private(set) var manualEntryCount = 0
     public private(set) var closeCount = 0
+    public private(set) var openedItems: [ArchiveItem] = []
+    public private(set) var archiveChangeCount = 0
 
     public init() {}
 
@@ -17,4 +20,8 @@ public final class FakeSearchListener: SearchListener {
     public func didRequestManualEntry() { manualEntryCount += 1 }
 
     public func didCloseSearch() { closeCount += 1 }
+
+    public func didSelectExistingRecord(_ item: ArchiveItem) { openedItems.append(item) }
+
+    public func didChangeArchive() { archiveChangeCount += 1 }
 }

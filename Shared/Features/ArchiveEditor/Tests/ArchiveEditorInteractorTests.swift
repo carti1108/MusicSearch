@@ -33,7 +33,7 @@ private let souvlaki = CatalogAlbum(
 private let shoegazeSuggestion = GenreSuggestion(id: "shoegaze", displayName: "Shoegaze", categoryId: "rock")
 
 private let savedItem = ArchiveItem(
-    id: ArchiveItemID("a1"), kind: .track, title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"],
+    id: ArchiveItemID("a1"), kind: .track, title: "Machine Gun", artist: "Slowdive", genreIDs: ["shoegaze"],
     rating: 4, listenDate: Timestamp(secondsSince1970: 0), platformIDs: ["itunes": "101"]
 )
 
@@ -320,6 +320,53 @@ final class ArchiveEditorInteractorTests {
         #expect(state.alert == .saveFailed)
         #expect(state.isSaving == false)
         #expect(listener.savedItems.isEmpty)
+    }
+
+    private func saveDuplicateOfSavedItem() async {
+        await open()
+        await send(.titleChanged("machine gun"))
+        await send(.artistChanged("Slowdive"))
+        await send(.genreAdded(id: "shoegaze"))
+        await send(.saveTapped)
+    }
+
+    @Test func 같은기록이있는새기록일때_저장하면_중복알럿을띄우고저장하지않는지() async throws {
+        // when
+        await saveDuplicateOfSavedItem()
+
+        // then
+        #expect(state.alert == .duplicate(savedItem))
+        #expect(state.isSaving == false)
+        #expect(listener.savedItems.isEmpty)
+        #expect(try await repository.fetchItems() == [savedItem])
+    }
+
+    @Test func 중복알럿이떠있을때_기존기록열기를누르면_그기록수정화면으로바뀌는지() async {
+        // given
+        await saveDuplicateOfSavedItem()
+
+        // when
+        await send(.alertConfirmed)
+
+        // then
+        #expect(state.alert == nil)
+        #expect(state.screenTitle == "기록 수정")
+        #expect(state.draft.editingID == savedItem.id)
+        #expect(state.draft.rating == 4)
+        #expect(state.hasUnsavedChanges == false)
+    }
+
+    @Test func 중복알럿이떠있을때_취소를누르면_입력한내용을그대로두는지() async {
+        // given
+        await saveDuplicateOfSavedItem()
+
+        // when
+        await send(.alertCancelled)
+
+        // then
+        #expect(state.alert == nil)
+        #expect(state.draft.title == "machine gun")
+        #expect(state.draft.editingID == nil)
     }
 
     @Test func 알럿이떠있을때_확인을누르면_알럿을지우는지() async {

@@ -38,7 +38,7 @@ flowchart TD
 | :---: | :--- | :--- | :--- | :---: |
 | **ARC-001** | 신규 트랙 입력 검증 | 곡명/가수 필수, 장르 ≥ 1개, 메모 ≤ 500자, 이미지 ≤ 5MB | 위반 시 저장 버튼 비활성화 또는 경고 알럿 | [상세보기](./ARC-001-new-track-input-validation.md) |
 | **ARC-002** | 기본 메타데이터 설정 | 기본 평점 3.0점, 기본 앨범유형 '정규', 청취일 현재일시 | 입력 폼 진입 시 자동 세팅 | [상세보기](./ARC-002-default-metadata-values.md) |
-| **ARC-003** | 중복 저장 및 용량 | 동일 곡 중복 저장 허용 (매번 신규 UUID 발급), 용량 무제한 | 중복 경고 없이 즉시 저장 | [상세보기](./ARC-003-duplicate-save-and-unlimited-quota.md) |
+| **ARC-003** | 중복 저장 및 용량 | 같은 기록(종류+제목+아티스트, 대소문자·공백 무시)은 하나만, 용량 무제한 | 검색 고르기·하트·저장 시 기존 기록 열기, 검색 결과 하트 바로 저장 | [상세보기](./ARC-003-duplicate-save-and-unlimited-quota.md) |
 | **ARC-004** | 트랙 수정 모드 처리 | 기존 고유 ID 및 플랫폼 ID 불변 유지, 메타데이터만 갱신 | 외부 음원 검색 버튼 숨김 | [상세보기](./ARC-004-track-edit-mode-handling.md) |
 | **ARC-005** | 스와이프 즉시 삭제 | 확인 알럿 없이 즉시 목록 제거 (낙관적 UI 반영), 풀 스와이프 차단 | 좌측 스와이프 후 [삭제] 탭 | [상세보기](./ARC-005-swipe-immediate-deletion.md) |
 | **ARC-006** | 4대 스마트 폴더 체계 | 수동 폴더 없음. 발매연도/청취연도/장르/별점 실시간 자동 집계 | 서브타이틀 '{count} 곡' 노출 | [상세보기](./ARC-006-smart-folders-classification.md) |
@@ -61,7 +61,7 @@ flowchart TD
 
 ## 3. 검토 중인 안건 (Open Questions)
 보관함 도메인과 관련하여 기획 또는 개발 협의가 진행 중인 항목입니다:
-* ⚠️ **[OQ-ARC-001] 동일 곡 중복 저장 무제한 허용 재검토** ([ARC-003](./ARC-003-duplicate-save-and-unlimited-quota.md) 관련): 다회 청취 기록 목적의 의도된 사양인지, 중복 경고가 필요한지 확인 필요.
+* ✅ **[OQ-ARC-001] 동일 곡 중복 저장 무제한 허용 재검토** ([ARC-003](./ARC-003-duplicate-save-and-unlimited-quota.md)에서 해결): 같은 기록은 하나만 두고 다시 저장하면 기존 기록을 엶 (2026-12-12, #71).
 * ⚠️ **[OQ-ARC-002] 트랙 삭제 시 확인 팝업 부재** ([ARC-005](./ARC-005-swipe-immediate-deletion.md) 관련): 실수 삭제 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토.
 * ✅ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 정리** ([ARC-017](./ARC-017-custom-tagging-system.md)에서 해결): `FolderType.custom`을 태그별 폴더(`FolderType.tag`)로 바꿔 폴더 태그 탭에 씀 (2026-12-11, #69).
 * ⚠️ **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건** ([ARC-009](./ARC-009-multi-genre-filter-and-condition.md) 관련): 복수 선택 시 결과 0건 방지를 위한 합집합(OR) 전환 검토.

@@ -107,7 +107,7 @@ flowchart TD
 ### 📌 보관함 (`ARC`)
 - [**ARC-001**](./ARC/ARC-001-new-track-input-validation.md): 보관함 신규 트랙 필수 입력값 및 유효성 검증 (메모 500자, 이미지 5MB)
 - [**ARC-002**](./ARC/ARC-002-default-metadata-values.md): 신규 트랙 기본 메타데이터 및 기본값 설정 (평점 3.0점)
-- [**ARC-003**](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md): 트랙 중복 저장 허용 및 보관함 총 용량 무제한
+- [**ARC-003**](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md): 같은 기록(종류+제목+아티스트) 하나만 두고 다시 저장하면 기존 기록 열기, 검색 결과 하트 바로 저장, 용량 무제한
 - [**ARC-004**](./ARC/ARC-004-track-edit-mode-handling.md): 트랙 수정(Edit Mode) 처리 정책
 - [**ARC-005**](./ARC/ARC-005-swipe-immediate-deletion.md): 트랙 스와이프 즉시 삭제 및 낙관적 UI 업데이트
 - [**ARC-006**](./ARC/ARC-006-smart-folders-classification.md): 가상 스마트 폴더 4개 분류 체계 (발매연도/청취연도/장르/별점)

@@ -130,6 +130,8 @@ let project = Project(
             .external(name: "SharedSearchDomain"),
             .external(name: "SharedSearchTesting"),
             .external(name: "SharedTimeInfrastructure"),
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
         ]),
     ]
 )

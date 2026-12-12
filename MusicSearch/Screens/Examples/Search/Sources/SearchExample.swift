@@ -1,6 +1,8 @@
 import IOSScreens
 import RIBs
 import RIBsUIKit
+import SharedArchiveDomain
+import SharedArchiveTesting
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
 import SharedFeatureSearchTesting
@@ -20,11 +22,27 @@ func makeExampleRootViewController() -> UIViewController {
 final class SearchExample: SearchListener {
     private let parent = TestParentRouter()
     private let searchCatalog = StubSearchCatalogUseCase()
+    private let archive = InMemoryArchiveRepository()
+    private let calendar = FixedOffsetArchiveCalendar(offsetSeconds: 0)
     private lazy var builder = SearchBuilder(
-        dependency: FakeSearchDependency(searchCatalogUseCase: searchCatalog, sleeper: TaskSleeper()),
+        dependency: FakeSearchDependency(
+            searchCatalogUseCase: searchCatalog,
+            sleeper: TaskSleeper(),
+            fetchArchiveRecordIndexUseCase: FetchArchiveRecordIndexUseCaseImpl(repository: archive),
+            saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
+                repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+            ),
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
+            suggestGenresUseCase: SuggestGenresUseCaseImpl(
+                repository: FakeGenreSuggestionRepository(
+                    suggest: .success([GenreSuggestion(id: "shoegaze", displayName: "Shoegaze", categoryId: "rock")])
+                )
+            ),
+            archiveCalendar: calendar
+        ),
         viewFactory: IOSViewFactory()
     )
-    private var search: (any ViewableRouting)?
+    private var search: (any SearchRouting)?
     private weak var navigation: UINavigationController?
     private weak var menu: ExampleMenuViewController?
 
@@ -53,6 +71,17 @@ final class SearchExample: SearchListener {
 
     func didRequestManualEntry() {
         menu?.log("직접 입력")
+    }
+
+    func didSelectExistingRecord(_ item: ArchiveItem) {
+        menu?.log("기존 기록 열기 · \(item.title)")
+    }
+
+    func didChangeArchive() {
+        Task {
+            let count = (try? await archive.fetchItems().count) ?? 0
+            menu?.log("아카이브 변경 · \(count)건")
+        }
     }
 
     func didCloseSearch() {

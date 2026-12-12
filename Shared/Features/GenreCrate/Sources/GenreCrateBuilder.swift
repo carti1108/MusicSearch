@@ -19,6 +19,7 @@ public final class GenreCrateBuilder: Builder<any GenreCrateDependency>, GenreCr
             fetchGenreCrateUseCase: dependency.fetchGenreCrateUseCase,
             saveArchiveItemUseCase: dependency.saveArchiveItemUseCase,
             deleteArchiveItemUseCase: dependency.deleteArchiveItemUseCase,
+            fetchArchiveRecordIndexUseCase: dependency.fetchArchiveRecordIndexUseCase,
             archiveCalendar: dependency.archiveCalendar,
             preview: GenreCratePreview(
                 findPreviewURLUseCase: dependency.findPreviewURLUseCase, player: dependency.audioPreviewPlayer

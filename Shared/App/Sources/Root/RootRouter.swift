@@ -27,7 +27,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     /// 아래에서 위 순서.
     private var folderDetails: [any ArchiveFolderDetailRouting] = []
     private var editor: (any ViewableRouting)?
-    private var search: (any ViewableRouting)?
+    private var search: (any SearchRouting)?
 
     init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
         self.builders = builders
@@ -127,6 +127,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         folders?.refresh()
         folderDetails.forEach { $0.refresh() }
         genreMap?.refresh()
+        search?.refresh()
     }
 
     private func attach(_ child: any ViewableRouting, in slot: RootSlot) {

@@ -56,6 +56,10 @@ final class GenreCrateExample: GenreCrateListener {
         }
     }
 
+    func didRequestOpenArchiveItem(_ item: ArchiveItem) {
+        menu?.log("기존 기록 열기 · \(item.title)")
+    }
+
     func didCloseGenreCrate() {
         guard let crate else { return }
         self.crate = nil
@@ -82,6 +86,7 @@ final class GenreCrateExample: GenreCrateListener {
                 repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
             ),
             deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
+            fetchArchiveRecordIndexUseCase: FetchArchiveRecordIndexUseCaseImpl(repository: archive),
             archiveCalendar: calendar,
             findPreviewURLUseCase: findPreviewURL,
             audioPreviewPlayer: player

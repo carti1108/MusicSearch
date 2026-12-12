@@ -32,9 +32,12 @@ public struct ArchiveEditorScreenView: View {
             isPresented: Binding(get: { model.state?.alert != nil }, set: { _ in }),
             presenting: model.state?.alert
         ) { alert in
+            if let cancelTitle = alert.cancelTitle {
+                Button(cancelTitle, role: .cancel) { model.send(.alertCancelled) }
+            }
             Button(alert.confirmTitle) { model.send(.alertConfirmed) }
         } message: { alert in
-            Text(alert.message)
+            if !alert.message.isEmpty { Text(alert.message) }
         }
         .confirmationDialog(
             "",

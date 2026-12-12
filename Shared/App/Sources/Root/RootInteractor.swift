@@ -63,6 +63,9 @@ final class RootInteractor: Interactor,
 
     func didRequestManualEntry() { router?.routeToEditor(.new) }
 
+    /// 이미 아카이브에 있는 결과는 그 기록을 연다(ARC-003-B, D).
+    func didSelectExistingRecord(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
+
     func didCloseSearch() { router?.routeAwayFromSearch() }
 
     // MARK: - 기록 화면
@@ -80,6 +83,6 @@ final class RootInteractor: Interactor,
 
     func didRequestEditArchiveItem(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
 
-    /// 크레이트 하트는 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(MAP-002).
+    /// 크레이트·검색 결과 하트는 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(MAP-002, ARC-003-D).
     func didChangeArchive() { router?.refreshAfterSave() }
 }

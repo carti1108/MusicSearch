@@ -1,4 +1,5 @@
 import RIBs
+import SharedArchiveDomain
 import SharedCrateDomain
 import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
@@ -41,6 +42,10 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
 
     func didCloseGenreCrate() {
         router?.routeAwayFromCrate()
+    }
+
+    func didRequestOpenArchiveItem(_ item: ArchiveItem) {
+        listener?.didRequestEditArchiveItem(item)
     }
 
     // MARK: - 화면 동작

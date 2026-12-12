@@ -8,18 +8,22 @@ public struct SearchViewState: Equatable, Sendable {
     public var albums: [CatalogAlbum]
     /// 결과가 없거나 검색이 실패했을 때의 안내 문구(ARC-010).
     public var notice: String?
+    /// 이미 아카이브에 있는 결과. 채운 하트로 그린다(ARC-003-D).
+    public var savedResultIDs: Set<CatalogID>
 
     public init(
         query: String = "",
         isLoading: Bool = false,
         tracks: [CatalogTrack] = [],
         albums: [CatalogAlbum] = [],
-        notice: String? = nil
+        notice: String? = nil,
+        savedResultIDs: Set<CatalogID> = []
     ) {
         self.query = query
         self.isLoading = isLoading
         self.tracks = tracks
         self.albums = albums
         self.notice = notice
+        self.savedResultIDs = savedResultIDs
     }
 }

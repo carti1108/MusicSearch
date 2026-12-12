@@ -30,4 +30,6 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case highlightToggled(title: String)
     case saveTapped
     case alertConfirmed
+    /// 취소 버튼이 있는 알럿(ARC-003-C 중복 안내)에서 취소.
+    case alertCancelled
 }
