@@ -63,28 +63,58 @@ public struct SearchScreenView: View {
     }
 
     private func trackRow(_ track: CatalogTrack) -> some View {
-        Button { model.send(.trackTapped(id: track.id)) } label: {
-            DSTrackRow(
-                title: track.title,
-                subtitle: [track.artist, track.albumTitle].compactMap(\.self).joined(separator: " · "),
-                artwork: .remote(track.artworkURL.flatMap(URL.init(string:))),
-                showsMore: false
-            )
-        }
-        .buttonStyle(DSPressStyle(.highlight))
-        .plainListRow()
+        resultRow(
+            title: track.title,
+            subtitle: [track.artist, track.albumTitle].compactMap(\.self).joined(separator: " · "),
+            artworkURL: track.artworkURL,
+            isSaved: model.state?.savedResultIDs.contains(track.id) == true,
+            onTap: { model.send(.trackTapped(id: track.id)) },
+            onHeart: { model.send(.trackHeartTapped(id: track.id)) }
+        )
     }
 
     private func albumRow(_ album: CatalogAlbum) -> some View {
-        Button { model.send(.albumTapped(id: album.id)) } label: {
-            DSTrackRow(
-                title: album.title,
-                subtitle: "앨범 · \(album.artist)",
-                artwork: .remote(album.artworkURL.flatMap(URL.init(string:))),
-                showsMore: false
-            )
+        resultRow(
+            title: album.title,
+            subtitle: "앨범 · \(album.artist)",
+            artworkURL: album.artworkURL,
+            isSaved: model.state?.savedResultIDs.contains(album.id) == true,
+            onTap: { model.send(.albumTapped(id: album.id)) },
+            onHeart: { model.send(.albumHeartTapped(id: album.id)) }
+        )
+    }
+
+    /// 행을 누르면 기록 화면, 오른쪽 하트는 바로 저장(ARC-003-B, D).
+    private func resultRow(
+        title: String,
+        subtitle: String,
+        artworkURL: String?,
+        isSaved: Bool,
+        onTap: @escaping () -> Void,
+        onHeart: @escaping () -> Void
+    ) -> some View {
+        HStack(spacing: 0) {
+            Button(action: onTap) {
+                DSTrackRow(
+                    title: title,
+                    subtitle: subtitle,
+                    artwork: .remote(artworkURL.flatMap(URL.init(string:))),
+                    showsMore: false
+                )
+            }
+            .buttonStyle(DSPressStyle(.highlight))
+            Button(action: onHeart) {
+                (isSaved ? DSIcon.heartFill : DSIcon.heart).image
+                    .font(.system(size: Self.heartIconSize))
+                    .foregroundStyle(isSaved ? DSColor.accentTint.color : DSColor.textSecondary.color)
+                    .frame(width: Self.heartTapTarget, height: Self.heartTapTarget)
+            }
+            .buttonStyle(DSPressStyle(.grow))
+            .accessibilityLabel(isSaved ? "아카이브에 있음, \(title)" : "아카이브에 담기, \(title)")
         }
-        .buttonStyle(DSPressStyle(.highlight))
         .plainListRow()
     }
+
+    private static let heartIconSize: CGFloat = 20
+    private static let heartTapTarget: CGFloat = 44
 }

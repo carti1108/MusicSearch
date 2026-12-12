@@ -76,6 +76,7 @@ final class GenreMapExample: GenreMapListener {
                             repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
                         ),
                         deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
+                        fetchArchiveRecordIndexUseCase: FetchArchiveRecordIndexUseCaseImpl(repository: archive),
                         archiveCalendar: calendar,
                         findPreviewURLUseCase: FindPreviewURLUseCaseImpl(catalog: FakeMusicCatalog()),
                         audioPreviewPlayer: FakeAudioPreviewPlayer()
