@@ -49,8 +49,6 @@ private struct NoopPlaylistExportService: PlaylistExportService {
 private struct NoopMusicAuthService: MusicAuthService {
     func getAccessToken() -> String? { nil }
     func getValidAccessToken() async throws -> String { "" }
-    func getClientCredentialsToken() async throws -> String { "" }
     func authorize() async throws {}
     func disconnect() {}
-    func fetchUserProfile() async throws -> (name: String, imageURL: URL?) { ("", nil) }
 }

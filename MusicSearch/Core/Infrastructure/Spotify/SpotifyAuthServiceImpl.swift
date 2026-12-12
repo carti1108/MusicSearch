@@ -19,7 +19,6 @@ public final class SpotifyAuthServiceImpl: MusicAuthService {
     private let keyValueStorage: KeyValueStorageService
 
     private let refreshTokenLock = Mutex<Task<String, Error>?>(nil)
-    private let clientTokenLock = Mutex<Task<String, Error>?>(nil)
 
     public init(
         networkManager: NetworkRequesting,
@@ -142,64 +141,5 @@ public final class SpotifyAuthServiceImpl: MusicAuthService {
         _ = self.keychainService.delete(forKey: "SpotifyAccessToken")
         _ = self.keychainService.delete(forKey: "SpotifyRefreshToken")
         self.keyValueStorage.removeObject(forKey: "SpotifyTokenExpiry")
-    }
-
-    // MARK: - Client Credentials Token
-
-    public func getClientCredentialsToken() async throws -> String {
-        let now = Date()
-        if let token = self.keyValueStorage.string(forKey: "SpotifyClientToken"),
-           let expiry = self.keyValueStorage.object(forKey: "SpotifyClientTokenExpiry") as? Date,
-           now < expiry {
-            return token
-        }
-
-        let task: Task<String, Error> = self.clientTokenLock.withLock { current in
-            if let existing = current {
-                return existing
-            }
-            let newTask = Task<String, Error> {
-                defer {
-                    self.clientTokenLock.withLock { $0 = nil }
-                }
-
-                // Re-check cache inside lock to avoid redundant request after another task just completed
-                let now = Date()
-                if let token = self.keyValueStorage.string(forKey: "SpotifyClientToken"),
-                   let expiry = self.keyValueStorage.object(forKey: "SpotifyClientTokenExpiry") as? Date,
-                   now < expiry {
-                    return token
-                }
-
-                let config = DefaultSpotifyAPIConfiguration()
-                let api = SpotifyAPI.clientCredentialsToken(config: config)
-                let response = try await self.networkManager.perform(with: api, as: SpotifyTokenResponse.self)
-
-                self.keyValueStorage.set(response.access_token, forKey: "SpotifyClientToken")
-                self.keyValueStorage.set(now.addingTimeInterval(TimeInterval(response.expires_in - 60)), forKey: "SpotifyClientTokenExpiry")
-
-                return response.access_token
-            }
-            current = newTask
-            return newTask
-        }
-
-        return try await task.value
-    }
-
-    // MARK: - User Profile
-
-    public func fetchUserProfile() async throws -> (name: String, imageURL: URL?) {
-        guard let token = self.getAccessToken() else {
-            throw URLError(.userAuthenticationRequired)
-        }
-
-        let api = SpotifyAPI.me(token: token, config: DefaultSpotifyAPIConfiguration())
-        let response = try await self.networkManager.perform(with: api, as: SpotifyUserProfileResponse.self)
-
-        let name = response.display_name ?? "Spotify User"
-        let imageURL = response.images?.first.flatMap { URL(string: $0.url) }
-
-        return (name: name, imageURL: imageURL)
     }
 }

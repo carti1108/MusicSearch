@@ -7,7 +7,7 @@
 
 ## 1. 표준 플러그인 체계 (carti-marketplace)
 - **적용 플러그인 규격**:
-  - **`ios-architect`**: Tuist Micro-Features 5계층 분리 (`Interface`, `Implementation`, `Testing`, `Tests`, `Example`), Swift 6 Concurrency(Sendable, Actor 격리), RIBs & TCA 통합 아키텍처 준수.
+  - **`ios-architect`**: Tuist Micro-Features 5계층 분리 (`Interface`, `Implementation`, `Testing`, `Tests`, `Example`), Swift 6 Concurrency(Sendable, Actor 격리), RIBs 아키텍처 준수.
   - **`code-reviewer`**: Google 엔지니어링 표준 및 Pn(P1~P5) 태그 기반 코드 리뷰, 동시성 안티패턴 감사.
   - **`qa-tester`**: Modern Swift Testing (`@Suite`, `@Test`, `#expect`) 표준, Given-When-Then 패턴, Mock/Spy 생성.
   - **`tech-writer`**: Mermaid 다이어그램(의존성, 레이어, 시퀀스) 및 모듈 인터페이스 명세화.
@@ -49,7 +49,7 @@ tuist generate   # 프로젝트/워크스페이스 생성
 tuist test       # 전체 테스트 실행
 ```
 
-개별 모듈만 테스트하려면 `tuist test <SchemeName>` (예: `tuist test Archive`).
+개별 모듈만 테스트하려면 `tuist test <SchemeName>` (예: `tuist test IOSScreens`). Shared 패키지는 `cd Shared && swift test`.
 
 ### 테스트 작성 형식
 - 테스트 메서드 안을 `// given`, `// when`, `// then` 주석으로 나누고, 이름은 그 순서대로 `~했을때_~하면_~하는지`로 짓는다. `_`는 given·when·then 경계 두 곳에만 쓰고 각 부분 안의 낱말은 붙여 쓴다 (예: `검색어를입력했을때_500ms가지나면_검색해결과를그리는지`).

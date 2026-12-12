@@ -12,30 +12,12 @@ import PackageDescription
     ])
 
     let lowDeploymentTargetPackageTargets: [String] = [
-        // Kingfisher
-        "Kingfisher",
-        // swift-async-algorithms
-        "AsyncAlgorithms",
-        // swift-collections
-        "ContainersPreview", "DequeModule", "InternalCollectionsUtilities", "OrderedCollections",
-        // swift-concurrency-extras
-        "ConcurrencyExtras",
-        // swift-identified-collections
-        "IdentifiedCollections",
-        // swift-issue-reporting
-        "IssueReporting",
-        // swift-syntax
-        "SwiftBasicFormat", "SwiftCompilerPlugin", "SwiftCompilerPluginMessageHandling", "SwiftDiagnostics",
-        "SwiftIfConfig", "SwiftOperators", "SwiftParser", "SwiftParserDiagnostics", "SwiftSyntax",
-        "SwiftSyntax509", "SwiftSyntax510", "SwiftSyntax600", "SwiftSyntax601", "SwiftSyntax602", "SwiftSyntax603",
-        "SwiftSyntaxBuilder", "SwiftSyntaxMacroExpansion", "SwiftSyntaxMacros", "_SwiftSyntaxCShims"
+        "Kingfisher"
     ]
 
     let packageSettings = PackageSettings(
         productTypes: [
-            "ComposableArchitecture": .framework,
             "Kingfisher": .framework,
-            "CartiRIBsConcurrency": .framework,
             "NetworkLayer": .framework
         ],
         targetSettings: Dictionary(
@@ -48,9 +30,7 @@ let package = Package(
     name: "MusicSearchDependencies",
     dependencies: [
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.0.0"),
-        .package(url: "https://github.com/carti1108/carti-RIBs-Concurrency", branch: "main"),
         .package(url: "https://github.com/carti1108/NetworkLayer.git", branch: "main"),
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture.git", from: "1.10.0"),
         // 플랫폼 공용 패키지(ADR-0016). iOS 셸이 AppRoot와 포트를 쓴다(#43).
         .package(path: "../Shared"),
         // iOS 셸이 RIBsUIKit(WindowViewHost)을 직접 쓴다. 버전은 Shared와 맞춘다.
