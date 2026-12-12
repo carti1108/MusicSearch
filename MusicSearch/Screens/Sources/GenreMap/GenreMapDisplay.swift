@@ -90,6 +90,6 @@ extension MineGenreSheet {
 
 extension UnexploredGenreSheet {
     public var captionText: String {
-        isAdjacent ? "인접 미개척" : "원거리"
+        "인접 미개척"
     }
 }

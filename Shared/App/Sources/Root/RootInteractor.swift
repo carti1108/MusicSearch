@@ -1,6 +1,5 @@
 import RIBs
 import SharedArchiveDomain
-import SharedCrateDomain
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface

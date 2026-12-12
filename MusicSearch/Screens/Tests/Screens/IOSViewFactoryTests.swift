@@ -44,22 +44,6 @@ final class IOSViewFactoryTests {
         #expect(received == [.closeTapped])
     }
 
-    @Test func 지도화면을만들때_크레이트시트를내려닫으면_크레이트닫힘동작을보내는지() throws {
-        // given
-        let view = factory.makeGenreMapView()
-        let screen = try #require(view as? SlotHostedScreen<GenreMapViewState, GenreMapViewAction, GenreMapSlot, GenreMapScreenView>)
-        var received: [GenreMapViewAction] = []
-        view.onAction = { received.append($0) }
-        let crate = TestScreen()
-        view.show(crate, in: .crate)
-
-        // when
-        screen.childDismissedByUser(crate.uiviewController)
-
-        // then
-        #expect(received == [.crateDismissedByUser])
-    }
-
     @Test func 루트화면을만들면_iOS셸인지() {
         #expect(factory.makeRootView() is RootViewController)
     }

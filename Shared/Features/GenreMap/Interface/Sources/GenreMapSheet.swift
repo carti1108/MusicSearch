@@ -6,7 +6,7 @@ public enum GenreMapSheet: Equatable, Sendable {
     case unexplored(UnexploredGenreSheet)
 }
 
-/// 내 영역 세부장르. 저장한 기록 목록과 More.
+/// 내 영역 세부장르. 저장한 기록 목록.
 public struct MineGenreSheet: Equatable, Sendable {
     public let genreID: String
     public let displayName: String
@@ -22,19 +22,16 @@ public struct MineGenreSheet: Equatable, Sendable {
     }
 }
 
-/// 인접 미개척·원거리 세부장르. 인접 근거(인접일 때만)와 들어보기.
+/// 인접 미개척 세부장르. 인접 근거.
 public struct UnexploredGenreSheet: Equatable, Sendable {
     public let genreID: String
     public let displayName: String
-    /// 인접 미개척이면 참, 원거리면 거짓.
-    public let isAdjacent: Bool
     /// 이 장르를 이웃·계보로 가리키는 내 영역 세부장르 이름.
     public let connectedGenreNames: [String]
 
-    public init(genreID: String, displayName: String, isAdjacent: Bool, connectedGenreNames: [String]) {
+    public init(genreID: String, displayName: String, connectedGenreNames: [String]) {
         self.genreID = genreID
         self.displayName = displayName
-        self.isAdjacent = isAdjacent
         self.connectedGenreNames = connectedGenreNames
     }
 }

@@ -1,13 +1,10 @@
 import RIBs
 import SharedArchiveDomain
-import SharedCrateDomain
-import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedGenreMapDomain
 
-/// 2D 장르 맵의 보기 범위, 세부장르 시트, 크레이트 진입(MAP-001, MAP-002).
-final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>, GenreCrateListener {
-    weak var router: (any GenreMapCrateRouting)?
+/// 2D 장르 맵: 내 영역과 인접 미개척만 그리고, 세부장르 시트를 띄운다(MAP-001).
+final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract> {
     private let fetchGenreMapSnapshotUseCase: any FetchGenreMapSnapshotUseCase
     private weak var listener: (any GenreMapListener)?
     private var viewState = GenreMapViewState()
@@ -34,20 +31,6 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
 
     func refresh() { load() }
 
-    // MARK: - GenreCrateListener
-
-    func didChangeArchive() {
-        listener?.didChangeArchive()
-    }
-
-    func didCloseGenreCrate() {
-        router?.routeAwayFromCrate()
-    }
-
-    func didRequestOpenArchiveItem(_ item: ArchiveItem) {
-        listener?.didRequestEditArchiveItem(item)
-    }
-
     // MARK: - 화면 동작
 
     private func handle(_ action: GenreMapViewAction) {
@@ -57,9 +40,6 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
             load()
         case .retryTapped:
             load()
-        case .scopeChanged(let scope):
-            update { $0.scope = scope }
-            applySnapshot()
         case .genreTapped(let id):
             selectedGenreID = id
             applySnapshot()
@@ -69,18 +49,7 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
         case .archiveItemTapped(let id):
             guard case .mine(let sheet) = viewState.sheet, let item = sheet.items.first(where: { $0.id == id }) else { return }
             listener?.didRequestEditArchiveItem(item)
-        case .crateTapped:
-            guard let sheet = viewState.sheet else { return }
-            router?.routeToCrate(genre: sheet.crateGenre, excluding: recordedTracks(for: sheet))
-        case .crateDismissedByUser:
-            router?.routeAwayFromCrate()
         }
-    }
-
-    /// 내 영역 크레이트만 아카이브에 곡으로 기록한 곡을 뺀다. 앨범 기록은 빼지 않는다(MAP-002).
-    private func recordedTracks(for sheet: GenreMapSheet) -> Set<RecordedTrack> {
-        guard case .mine = sheet, let snapshot else { return [] }
-        return Set(snapshot.items.filter { $0.kind == .track }.map { RecordedTrack(title: $0.title, artist: $0.artist) })
     }
 
     // MARK: - 불러오기
@@ -105,10 +74,10 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract>,
         }
     }
 
-    /// 보기 범위와 선택에 맞춰 노드와 시트를 다시 그린다. 범위 밖으로 숨은 장르의 시트는 닫는다.
+    /// 그릴 장르와 선택에 맞춰 노드와 시트를 다시 그린다. 지도에서 사라진 장르의 시트는 닫는다.
     private func applySnapshot() {
         guard let snapshot else { return }
-        let visible = snapshot.tiers.visibleGenres(in: viewState.scope)
+        let visible = snapshot.tiers.visibleGenres
         if let id = selectedGenreID, !visible.contains(where: { $0.node.id == id }) {
             selectedGenreID = nil
         }

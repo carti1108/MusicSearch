@@ -14,12 +14,9 @@ public struct GenreMapTiers: Equatable, Sendable {
         genres.first { $0.node.id == genreID }?.tier
     }
 
-    public func visibleGenres(in scope: MapScope) -> [ClassifiedGenre] {
-        switch scope {
-        case .all:
-            genres
-        case .nearby:
-            genres.filter { $0.tier != .distant }
-        }
+    /// 지도에 그리는 세부장르: 내 영역과 인접 미개척. 아카이브가 비었으면 없다(MAP-001).
+    public var visibleGenres: [ClassifiedGenre] {
+        guard !isArchiveEmpty else { return [] }
+        return genres.filter { $0.tier != .distant }
     }
 }

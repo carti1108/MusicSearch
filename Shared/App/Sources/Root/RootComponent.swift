@@ -4,15 +4,10 @@ import SharedArchiveDomain
 import SharedArchiveInfrastructure
 import SharedBackendInfrastructure
 import SharedCommonDomain
-import SharedCrateData
-import SharedCrateDomain
-import SharedCrateInfrastructure
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
-import SharedFeatureGenreCrate
-import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
@@ -26,7 +21,7 @@ import SharedSearchInfrastructure
 /// 플랫폼 포트로 DataSource → Repository → UseCase를 만들고 모든 화면의 Dependency를 채운다.
 final class RootComponent: EmptyComponent,
     ArchiveDependency, ArchiveFolderDependency, ArchiveFolderDetailDependency, ArchiveEditorDependency,
-    SearchDependency, GenreMapDependency, GenreCrateDependency
+    SearchDependency, GenreMapDependency
 {
     let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
@@ -45,14 +40,11 @@ final class RootComponent: EmptyComponent,
     let searchCatalogUseCase: any SearchCatalogUseCase
     let fetchGenreMapUseCase: any FetchGenreMapUseCase
     let fetchGenreMapSnapshotUseCase: any FetchGenreMapSnapshotUseCase
-    let fetchGenreCrateUseCase: any FetchGenreCrateUseCase
     let archiveCalendar: any ArchiveCalendar
     let findPreviewURLUseCase: any FindPreviewURLUseCase
     let audioPreviewPlayer: any AudioPreviewPlayer
     let sleeper: any Sleeper
-    private let viewFactory: any SearchViewFactory & GenreCrateViewFactory
-
-    init(environment: AppEnvironment, viewFactory: any SearchViewFactory & GenreCrateViewFactory) {
+    init(environment: AppEnvironment) {
         let archive = environment.archiveRepository
         let calendar = environment.archiveCalendar
         let backend = BackendClient(transport: environment.backendTransport)
@@ -88,18 +80,10 @@ final class RootComponent: EmptyComponent,
         fetchGenreMapSnapshotUseCase = FetchGenreMapSnapshotUseCaseImpl(
             fetchGenreMapUseCase: fetchGenreMap, archiveRepository: archive, classifyGenreMapUseCase: ClassifyGenreMapUseCaseImpl()
         )
-        fetchGenreCrateUseCase = FetchGenreCrateUseCaseImpl(
-            repository: CrateRepositoryImpl(remote: CrateRemoteDataSourceImpl(client: backend)),
-            musicAppPreference: environment.musicAppPreference
-        )
         archiveCalendar = calendar
         findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: catalog)
         audioPreviewPlayer = environment.audioPreviewPlayer
         sleeper = environment.sleeper
-        self.viewFactory = viewFactory
         super.init()
     }
-
-    /// 장르 맵이 띄우는 자식 크레이트 화면.
-    var genreCrateBuilder: any GenreCrateBuildable { GenreCrateBuilder(dependency: self, viewFactory: viewFactory) }
 }

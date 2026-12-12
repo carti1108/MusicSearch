@@ -6,8 +6,7 @@ public struct GenreMapViewState: Equatable, Sendable {
     /// 정책에 문구가 없다(open-questions OQ-MAP-001).
     public static let loadFailedMessage = "지도를 불러오지 못했습니다."
 
-    public var scope: MapScope
-    /// 보기 범위에 드는 세부장르, 지도 노드 순서.
+    /// 지도에 그리는 세부장르(내 영역과 인접 미개척), 지도 노드 순서.
     public var genres: [ClassifiedGenre]
     public var guide: String?
     public var isLoading: Bool
@@ -17,7 +16,6 @@ public struct GenreMapViewState: Equatable, Sendable {
     public var focusGenreID: String?
 
     public init(
-        scope: MapScope = .all,
         genres: [ClassifiedGenre] = [],
         guide: String? = nil,
         isLoading: Bool = false,
@@ -25,7 +23,6 @@ public struct GenreMapViewState: Equatable, Sendable {
         sheet: GenreMapSheet? = nil,
         focusGenreID: String? = nil
     ) {
-        self.scope = scope
         self.genres = genres
         self.guide = guide
         self.isLoading = isLoading

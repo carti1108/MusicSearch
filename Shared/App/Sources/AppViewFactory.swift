@@ -3,7 +3,6 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
-import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
 
@@ -12,7 +11,7 @@ import SharedFeatureSearchInterface
 @MainActor
 public protocol AppViewFactory:
     ArchiveViewFactory, ArchiveFolderViewFactory, ArchiveFolderDetailViewFactory, ArchiveEditorViewFactory,
-    SearchViewFactory, GenreMapViewFactory, GenreCrateViewFactory
+    SearchViewFactory, GenreMapViewFactory
 {
     associatedtype RootView: RootViewControllable
     func makeRootView() -> RootView
