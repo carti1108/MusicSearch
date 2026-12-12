@@ -12,6 +12,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
     private let fetchGenreCrateUseCase: any FetchGenreCrateUseCase
     private let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+    private let fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase
     private let archiveCalendar: any ArchiveCalendar
     private let preview: GenreCratePreview
     private weak var listener: (any GenreCrateListener)?
@@ -19,6 +20,8 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
     private var hasLoaded = false
     /// 이 화면에서 하트로 저장한 곡 ID → 저장된 기록 ID. 다시 누르면 이 기록을 지운다.
     private var savedItemIDs: [String: ArchiveItemID] = [:]
+    /// 열기 전부터 아카이브에 있던 곡 ID → 그 기록. 하트를 누르면 이 기록을 연다(ARC-003-D).
+    private var existingItems: [String: ArchiveItem] = [:]
     /// 저장·삭제가 끝나지 않은 곡. 연달아 누른 탭은 무시한다.
     private var pendingTrackIDs: Set<String> = []
     /// 지금 미리듣기 작업. 새로 재생하거나 멈추면 취소한다.
@@ -34,6 +37,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         fetchGenreCrateUseCase: any FetchGenreCrateUseCase,
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
         deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
+        fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase,
         archiveCalendar: any ArchiveCalendar,
         preview: GenreCratePreview,
         listener: any GenreCrateListener
@@ -43,6 +47,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         self.fetchGenreCrateUseCase = fetchGenreCrateUseCase
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
+        self.fetchArchiveRecordIndexUseCase = fetchArchiveRecordIndexUseCase
         self.archiveCalendar = archiveCalendar
         self.preview = preview
         self.listener = listener
@@ -152,6 +157,10 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
     private func toggleLike(trackID: String) {
         guard !pendingTrackIDs.contains(trackID),
               let track = viewState.tracks.first(where: { $0.id == trackID }) else { return }
+        if let existing = existingItems[trackID] {
+            listener?.didRequestOpenArchiveItem(existing)
+            return
+        }
         pendingTrackIDs.insert(trackID)
         let savedID = savedItemIDs[trackID]
         _ = try? task { [weak self] in
@@ -167,7 +176,16 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
 
     /// 실패하면 하트를 그대로 둔다. 실패 문구는 정책에 없다.
     private func like(_ track: CrateTrack) async {
-        guard let item = try? await saveArchiveItemUseCase.execute(draft(for: track)) else { return }
+        let item: ArchiveItem
+        do {
+            item = try await saveArchiveItemUseCase.execute(draft(for: track))
+        } catch ArchiveSaveError.duplicate(let existing) {
+            markExisting([track.id: existing])
+            listener?.didRequestOpenArchiveItem(existing)
+            return
+        } catch {
+            return
+        }
         savedItemIDs[track.id] = item.id
         update { $0.likedTrackIDs.insert(track.id) }
         listener?.didChangeArchive()
@@ -192,6 +210,21 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
         return draft
     }
 
+    /// 색인을 못 읽으면 빈 하트로 둔다. 하트를 누르면 저장 단계에서 다시 가린다(ARC-003-C).
+    private func loadExistingItems(of tracks: [CrateTrack]) async {
+        guard let index = try? await fetchArchiveRecordIndexUseCase.execute() else { return }
+        var found: [String: ArchiveItem] = [:]
+        for track in tracks {
+            found[track.id] = index.existing(ArchiveRecordKey(kind: .track, title: track.title, artist: track.artist))
+        }
+        markExisting(found)
+    }
+
+    private func markExisting(_ items: [String: ArchiveItem]) {
+        existingItems.merge(items) { _, new in new }
+        update { $0.likedTrackIDs.formUnion(items.keys) }
+    }
+
     private func load() {
         hasLoaded = true
         update {
@@ -204,6 +237,7 @@ final class GenreCrateInteractor: PresentableInteractor<any GenreCrateViewContra
             do throws(BackendError) {
                 let crate = try await fetchGenreCrateUseCase.execute(genreID: genre.id)
                 let tracks = crate.tracks.filter { !recordedTracks.contains($0.recorded) }
+                await loadExistingItems(of: tracks)
                 update {
                     $0.isLoading = false
                     $0.tracks = tracks

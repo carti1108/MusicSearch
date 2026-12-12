@@ -9,14 +9,21 @@ public final class SearchBuilder: Builder<any SearchDependency>, SearchBuildable
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any SearchListener) -> any ViewableRouting {
+    public func build(listener: any SearchListener) -> any SearchRouting {
         let view = viewFactory.makeSearchView()
         let interactor = SearchInteractor(
             presenter: view,
             searchCatalogUseCase: dependency.searchCatalogUseCase,
             sleeper: dependency.sleeper,
+            archive: SearchArchiveActions(
+                fetchRecordIndex: dependency.fetchArchiveRecordIndexUseCase,
+                save: dependency.saveArchiveItemUseCase,
+                delete: dependency.deleteArchiveItemUseCase,
+                suggestGenres: dependency.suggestGenresUseCase,
+                calendar: dependency.archiveCalendar
+            ),
             listener: listener
         )
-        return ViewableRouter<SearchInteractor, any SearchViewContract>(interactor: interactor, viewController: view)
+        return SearchRouter(interactor: interactor, viewController: view)
     }
 }

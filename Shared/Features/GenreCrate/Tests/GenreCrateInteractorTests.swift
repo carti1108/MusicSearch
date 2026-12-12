@@ -61,6 +61,7 @@ final class GenreCrateInteractorTests {
                 repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
             ),
             deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
+            fetchArchiveRecordIndexUseCase: FetchArchiveRecordIndexUseCaseImpl(repository: archive),
             archiveCalendar: calendar,
             findPreviewURLUseCase: FindPreviewURLUseCaseImpl(catalog: catalog),
             audioPreviewPlayer: player
@@ -178,6 +179,33 @@ final class GenreCrateInteractorTests {
         #expect(try await archive.fetchItems().isEmpty)
         #expect(state.likedTrackIDs.isEmpty)
         #expect(listener.archiveChangeCount == 2)
+    }
+
+    @Test func 아카이브에같은곡이있을때_크레이트를열면_그곡하트를채우는지() async throws {
+        // given
+        try await archive.add(makeItem(id: "a1", title: "alison", artist: "Slowdive"))
+
+        // when
+        await open()
+
+        // then
+        #expect(state.likedTrackIDs == ["t1"])
+    }
+
+    @Test func 아카이브에같은곡이있을때_하트를누르면_지우지않고기존기록을열어달라고알리는지() async throws {
+        // given
+        let existing = makeItem(id: "a1", title: "Alison", artist: "Slowdive")
+        try await archive.add(existing)
+        await open()
+
+        // when
+        await send(.likeTapped(id: "t1"))
+
+        // then
+        #expect(listener.openedItems == [existing])
+        #expect(try await archive.fetchItems() == [existing])
+        #expect(state.likedTrackIDs == ["t1"])
+        #expect(listener.archiveChangeCount == 0)
     }
 
     @Test func 저장이실패할때_하트를누르면_하트를채우지않고리스너에알리지않는지() async {

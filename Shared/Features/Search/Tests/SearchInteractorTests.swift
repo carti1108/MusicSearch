@@ -1,4 +1,7 @@
 import RIBs
+import SharedArchiveDomain
+import SharedArchiveTesting
+import SharedCommonDomain
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
 import SharedFeatureSearchTesting
@@ -12,6 +15,9 @@ private let track = CatalogTrack(id: CatalogID(provider: "fake", value: "t1"), t
 private let album = CatalogAlbum(id: CatalogID(provider: "fake", value: "a1"), title: "Souvlaki", artist: "Slowdive")
 private let found = CatalogSearchResult(tracks: [track], albums: [album])
 private let emptyNotice = "검색 결과가 없습니다."
+private let now = Timestamp(secondsSince1970: 1_700_000_000)
+private let calendar = FixedOffsetArchiveCalendar(offsetSeconds: 0, now: now)
+private let shoegazeSuggestion = GenreSuggestion(id: "shoegaze", displayName: "Shoegaze", categoryId: "rock")
 
 /// 외부 곡·앨범 검색 화면(ARC-010).
 @MainActor
@@ -21,15 +27,37 @@ final class SearchInteractorTests {
     private let views = FakeSearchViewFactory()
     private let listener = FakeSearchListener()
     private let parent = TestParentRouter()
-    private let router: any ViewableRouting
+    private let archive = InMemoryArchiveRepository()
+    private let suggestions = FakeGenreSuggestionRepository(suggest: .success([shoegazeSuggestion]))
+    private let router: any SearchRouting
 
     init() {
-        let dependency = FakeSearchDependency(searchCatalogUseCase: useCase, sleeper: sleeper)
+        let dependency = FakeSearchDependency(
+            searchCatalogUseCase: useCase,
+            sleeper: sleeper,
+            fetchArchiveRecordIndexUseCase: FetchArchiveRecordIndexUseCaseImpl(repository: archive),
+            saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
+                repository: archive, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+            ),
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: archive),
+            suggestGenresUseCase: SuggestGenresUseCaseImpl(repository: suggestions),
+            archiveCalendar: calendar
+        )
         router = SearchBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
         parent.attach(router)
     }
 
     private var view: FakeSearchView { views.views[0] }
+
+    private func send(_ action: SearchViewAction) async {
+        view.onAction?(action)
+        await runCurrent()
+    }
+
+    private func showResults() async {
+        await type("slowdive")
+        await sleeper.advance(by: .milliseconds(500))
+    }
 
     private func type(_ query: String) async {
         view.onAction?(.queryChanged(query))
@@ -143,12 +171,119 @@ final class SearchInteractorTests {
         await sleeper.advance(by: .milliseconds(500))
 
         // when
-        view.onAction?(.trackTapped(id: track.id))
-        view.onAction?(.albumTapped(id: album.id))
+        await send(.trackTapped(id: track.id))
+        await send(.albumTapped(id: album.id))
 
         // then
         #expect(listener.selectedTracks == [track])
         #expect(listener.selectedAlbums == [album])
+    }
+
+    @Test func 같은기록이있을때_곡을고르면_기존기록을열어달라고알리는지() async throws {
+        // given
+        let existing = makeItem(id: "a1", title: "alison", artist: "Slowdive")
+        try await archive.add(existing)
+        await showResults()
+
+        // when
+        await send(.trackTapped(id: track.id))
+
+        // then
+        #expect(listener.openedItems == [existing])
+        #expect(listener.selectedTracks.isEmpty)
+    }
+
+    @Test func 같은기록이있을때_검색결과가오면_그결과하트를채우는지() async throws {
+        // given
+        try await archive.add(makeItem(id: "a1", kind: .album, title: "Souvlaki", artist: "Slowdive"))
+
+        // when
+        await showResults()
+
+        // then
+        #expect(view.state?.savedResultIDs == [album.id])
+    }
+
+    @Test func 빈하트일때_누르면_제안장르와기본값으로바로저장하는지() async throws {
+        // given
+        await showResults()
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        let saved = try #require(try await archive.fetchItems().first)
+        #expect(saved.kind == .track)
+        #expect(saved.title == "Alison")
+        #expect(saved.genreIDs == ["shoegaze"])
+        #expect(saved.rating == ArchiveItemDraft.defaultRating)
+        #expect(saved.listenDate == now)
+    }
+
+    @Test func 빈하트일때_누르면_하트를채우고아카이브가바뀌었다고알리는지() async {
+        // given
+        await showResults()
+
+        // when
+        await send(.albumHeartTapped(id: album.id))
+
+        // then
+        #expect(view.state?.savedResultIDs == [album.id])
+        #expect(listener.archiveChangeCount == 1)
+    }
+
+    @Test func 장르제안이없을때_하트를누르면_저장하지않고새기록화면을여는지() async throws {
+        // given
+        suggestions.suggestResult = .success([])
+        await showResults()
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        #expect(try await archive.fetchItems().isEmpty)
+        #expect(listener.selectedTracks == [track])
+    }
+
+    @Test func 이화면에서하트로저장했을때_다시누르면_기록을지우고하트를비우는지() async throws {
+        // given
+        await showResults()
+        await send(.trackHeartTapped(id: track.id))
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        #expect(try await archive.fetchItems().isEmpty)
+        #expect(view.state?.savedResultIDs == [])
+        #expect(listener.archiveChangeCount == 2)
+    }
+
+    @Test func 이미있던기록일때_하트를누르면_지우지않고기존기록을열어달라고알리는지() async throws {
+        // given
+        let existing = makeItem(id: "a1", title: "Alison", artist: "Slowdive")
+        try await archive.add(existing)
+        await showResults()
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        #expect(listener.openedItems == [existing])
+        #expect(try await archive.fetchItems() == [existing])
+    }
+
+    @Test func 검색결과가보일때_아카이브가바뀌어새로고치면_하트를다시그리는지() async throws {
+        // given
+        await showResults()
+        try await archive.add(makeItem(id: "a1", title: "Alison", artist: "Slowdive"))
+
+        // when
+        router.refresh()
+        await runCurrent()
+
+        // then
+        #expect(view.state?.savedResultIDs == [track.id])
     }
 
     @Test func 직접입력을누르면_리스너에빈기록을요청하는지() {

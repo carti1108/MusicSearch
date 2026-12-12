@@ -13,6 +13,7 @@ import SharedFeatureSearchInterface
 import SharedGenreMapDomain
 import SharedNetworkInfrastructure
 import SharedNetworkTesting
+import SharedSearchDomain
 import SharedTimeTesting
 import Testing
 
@@ -136,6 +137,44 @@ final class RootRoutingTests {
         #expect(root.children(in: .modal).count == 1)
         #expect(editorState?.draft.title == "Alison")
         #expect(editorState?.draft.artist == "Slowdive")
+    }
+
+    private func searchAlison() async -> CatalogTrack? {
+        await archive(.addTapped)
+        await search(.queryChanged("alison"))
+        await sleeper.advance(by: .milliseconds(500))
+        await runCurrent()
+        return factory.searches.views.last?.state?.tracks.first
+    }
+
+    @Test func 검색화면에서_이미기록한곡을고르면_그기록수정화면을여는지() async throws {
+        // given
+        let saved = makeItem(id: "saved", title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"])
+        await start(items: [saved], iTunes: [response(200, songJSON), response(200, songJSON)])
+        let track = try #require(await searchAlison())
+
+        // when
+        await search(.trackTapped(id: track.id))
+        await editor(.appeared)
+
+        // then
+        #expect(editorState?.screenTitle == "기록 수정")
+        #expect(editorState?.draft.editingID == saved.id)
+    }
+
+    @Test func 검색에서연새기록을저장하면_그검색결과하트를채우는지() async throws {
+        // given
+        await start(items: [], iTunes: [response(200, songJSON), response(200, songJSON)])
+        let track = try #require(await searchAlison())
+        await search(.trackTapped(id: track.id))
+        await editor(.appeared)
+        await editor(.genreAdded(id: "shoegaze"))
+
+        // when
+        await editor(.saveTapped)
+
+        // then
+        #expect(factory.searches.views.last?.state?.savedResultIDs == [track.id])
     }
 
     @Test func 검색에서연기록을저장하면_기록화면만내리고검색화면은남는지() async {

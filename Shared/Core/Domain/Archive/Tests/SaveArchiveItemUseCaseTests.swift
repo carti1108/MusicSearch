@@ -26,6 +26,38 @@ struct SaveArchiveItemUseCaseTests {
         #expect(try await repository.fetchItems() == [saved])
     }
 
+    @Test func 같은기록이있을때_새로저장하면_기존기록과함께중복오류를내는지() async throws {
+        // given
+        let existing = makeItem(id: "a1", title: "Alison", artist: "Slowdive")
+        let repository = InMemoryArchiveRepository(items: [existing])
+        let useCase = SaveArchiveItemUseCaseImpl(
+            repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+        )
+        var draft = ArchiveItemDraft.new(listenDate: Timestamp(secondsSince1970: 0))
+        draft.title = "alison"
+        draft.artist = "Slowdive"
+        draft.genreIDs = ["shoegaze"]
+
+        // when / then
+        await #expect(throws: ArchiveSaveError.duplicate(existing)) { try await useCase.execute(draft) }
+        #expect(try await repository.fetchItems() == [existing])
+    }
+
+    @Test func 수정해서다른기록과같아졌을때_저장하면_중복오류를내는지() async throws {
+        // given
+        let other = makeItem(id: "a1", title: "Alison", artist: "Slowdive")
+        let editing = makeItem(id: "a2", title: "Machine Gun", artist: "Slowdive")
+        let repository = InMemoryArchiveRepository(items: [other, editing])
+        let useCase = SaveArchiveItemUseCaseImpl(
+            repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+        )
+        var draft = ArchiveItemDraft(editing: editing, calendar: calendar)
+        draft.title = "Alison"
+
+        // when / then
+        await #expect(throws: ArchiveSaveError.duplicate(other)) { try await useCase.execute(draft) }
+    }
+
     @Test func 수정중인기록일때_저장하면_같은ID로덮어쓰는지() async throws {
         // given
         let original = ArchiveItem(

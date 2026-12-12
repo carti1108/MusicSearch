@@ -9,6 +9,7 @@ public final class FakeGenreCrateDependency: GenreCrateDependency {
     public let fetchGenreCrateUseCase: any FetchGenreCrateUseCase
     public let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     public let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+    public let fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase
     public let archiveCalendar: any ArchiveCalendar
     public let findPreviewURLUseCase: any FindPreviewURLUseCase
     public let audioPreviewPlayer: any AudioPreviewPlayer
@@ -17,6 +18,7 @@ public final class FakeGenreCrateDependency: GenreCrateDependency {
         fetchGenreCrateUseCase: any FetchGenreCrateUseCase,
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
         deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
+        fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase,
         archiveCalendar: any ArchiveCalendar,
         findPreviewURLUseCase: any FindPreviewURLUseCase,
         audioPreviewPlayer: any AudioPreviewPlayer
@@ -24,6 +26,7 @@ public final class FakeGenreCrateDependency: GenreCrateDependency {
         self.fetchGenreCrateUseCase = fetchGenreCrateUseCase
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
+        self.fetchArchiveRecordIndexUseCase = fetchArchiveRecordIndexUseCase
         self.archiveCalendar = archiveCalendar
         self.findPreviewURLUseCase = findPreviewURLUseCase
         self.audioPreviewPlayer = audioPreviewPlayer

@@ -5,6 +5,8 @@ import SharedCommonDomain
 public func makeItem(
     id: String,
     kind: ArchiveKind = .track,
+    title: String? = nil,
+    artist: String = "artist",
     genreIDs: [String] = ["dream-pop"],
     tags: [String] = [],
     rating: Double = 3,
@@ -16,8 +18,8 @@ public func makeItem(
     ArchiveItem(
         id: ArchiveItemID(id),
         kind: kind,
-        title: "title-\(id)",
-        artist: "artist",
+        title: title ?? "title-\(id)",
+        artist: artist,
         genreIDs: genreIDs,
         tags: tags,
         rating: rating,

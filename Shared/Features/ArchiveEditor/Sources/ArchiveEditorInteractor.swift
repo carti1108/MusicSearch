@@ -15,6 +15,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     private let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
     private let fetchGenreMapUseCase: any FetchGenreMapUseCase
     private let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
+    private let archiveCalendar: any ArchiveCalendar
     private weak var listener: (any ArchiveEditorListener)?
     private var viewState: ArchiveEditorViewState
     /// 시트를 처음 연 상태. 미리 채운 값과 열면서 받은 장르 제안도 여기 들어간다(ARC-020).
@@ -36,6 +37,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         fetchAlbumTracksUseCase = dependency.fetchAlbumTracksUseCase
         fetchGenreMapUseCase = dependency.fetchGenreMapUseCase
         fetchArchiveTagsUseCase = dependency.fetchArchiveTagsUseCase
+        archiveCalendar = dependency.archiveCalendar
         self.listener = listener
         let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
         let isEditing = draft.editingID != nil
@@ -85,7 +87,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .tagRemoved(let tag): editDraft { $0.tags.removeAll { $0 == tag } }
         case .highlightToggled(let title): toggleHighlight(title)
         case .saveTapped: save()
-        case .alertConfirmed: update { $0.alert = nil }
+        case .alertConfirmed: confirmAlert()
+        case .alertCancelled: update { $0.alert = nil }
         }
     }
 
@@ -225,12 +228,36 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
             do {
                 let item = try await saveArchiveItemUseCase.execute(draft)
                 listener?.didSaveArchiveItem(item)
+            } catch ArchiveSaveError.duplicate(let existing) {
+                update {
+                    $0.isSaving = false
+                    $0.alert = .duplicate(existing)
+                }
             } catch {
                 update {
                     $0.isSaving = false
                     $0.alert = .saveFailed
                 }
             }
+        }
+    }
+
+    /// 중복 안내에서 확인을 누르면 기존 기록 수정으로 바꾼다(ARC-003-C). 다른 알럿은 닫기만 한다.
+    private func confirmAlert() {
+        guard case .duplicate(let existing) = viewState.alert else {
+            update { $0.alert = nil }
+            return
+        }
+        let draft = ArchiveItemDraft.starting(.edit(existing), calendar: archiveCalendar)
+        initialDraft = draft
+        update {
+            $0.alert = nil
+            $0.screenTitle = Self.editTitle
+            $0.draft = draft
+            $0.genres = draft.genreIDs.map { ArchiveEditorGenre(id: $0, displayName: genreNames[$0] ?? $0) }
+            $0.albumTrackTitles = []
+            $0.isSaveEnabled = draft.canSave
+            $0.hasUnsavedChanges = false
         }
     }
 

@@ -11,6 +11,8 @@ public protocol GenreCrateDependency: Dependency {
     var saveArchiveItemUseCase: any SaveArchiveItemUseCase { get }
     /// 하트를 다시 누르면 방금 저장한 기록을 지운다(MAP-002).
     var deleteArchiveItemUseCase: any DeleteArchiveItemUseCase { get }
+    /// 이미 아카이브에 있는 곡은 처음부터 채운 하트로 보인다(ARC-003-D).
+    var fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase { get }
     var archiveCalendar: any ArchiveCalendar { get }
     /// 크레이트 곡에는 iTunes ID가 없어 제목·아티스트로 미리듣기 주소를 찾는다(COM-009-H).
     var findPreviewURLUseCase: any FindPreviewURLUseCase { get }
