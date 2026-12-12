@@ -2,9 +2,6 @@ import RIBs
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
-import SharedCrateDomain
-import SharedFeatureGenreCrateInterface
-import SharedFeatureGenreCrateTesting
 import SharedFeatureGenreMap
 import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
@@ -35,14 +32,11 @@ private let recentItem = ArchiveItem(
     rating: 4, listenDate: utc(2026, 1, 1)
 )
 
-private let shoegazeCrateTrack = CrateTrack(id: "t1", title: "Polaroid", artist: "Lush")
-
-/// 장르 맵(MAP-001)과 크레이트 진입(MAP-002).
+/// 장르 맵(MAP-001).
 @MainActor
 final class GenreMapInteractorTests {
     private let mapRepository = FakeGenreMapRepository(genreMap: .success(nodes))
     private var archive = InMemoryArchiveRepository(items: [topRatedItem, recentItem])
-    private let crateBuilder = FakeGenreCrateBuilder()
     private let views = FakeGenreMapViewFactory()
     private let listener = FakeGenreMapListener()
     private let parent = TestParentRouter()
@@ -57,7 +51,7 @@ final class GenreMapInteractorTests {
             archiveRepository: archive,
             classifyGenreMapUseCase: ClassifyGenreMapUseCaseImpl()
         )
-        let dependency = FakeGenreMapDependency(fetchGenreMapSnapshotUseCase: useCase, genreCrateBuilder: crateBuilder)
+        let dependency = FakeGenreMapDependency(fetchGenreMapSnapshotUseCase: useCase)
         let router = GenreMapBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
         parent.attach(router)
         self.router = router
@@ -69,13 +63,12 @@ final class GenreMapInteractorTests {
         await runCurrent()
     }
 
-    @Test func 아카이브가있을때_화면이나타나면_전체맵의모든장르와위계를그리고안내는숨기는지() async {
+    @Test func 아카이브가있을때_화면이나타나면_내영역과인접장르만그리고안내는숨기는지() async {
         // given / when
         await open()
 
         // then
-        #expect(state.scope == .all)
-        #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop", "jazz"])
+        #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop"])
         #expect(state.genres[1].tier == .mine(itemCount: 2))
         #expect(state.guide == nil)
         #expect(state.isLoading == false)
@@ -111,28 +104,15 @@ final class GenreMapInteractorTests {
         #expect(state.guide == "첫 곡·앨범을 아카이브해 내 취향 좌표를 찍어보세요")
     }
 
-    @Test func 전체맵일때_내주변만으로바꾸면_원거리장르를숨기는지() async {
+    @Test func 아카이브가비었을때_화면이나타나면_장르를하나도그리지않는지() async {
         // given
-        await open()
+        archive = InMemoryArchiveRepository()
 
         // when
-        await send(.scopeChanged(.nearby))
-
-        // then
-        #expect(state.scope == .nearby)
-        #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop"])
-    }
-
-    @Test func 원거리장르시트가열려있을때_내주변만으로바꾸면_시트를닫는지() async {
-        // given
         await open()
-        await send(.genreTapped(id: "jazz"))
-
-        // when
-        await send(.scopeChanged(.nearby))
 
         // then
-        #expect(state.sheet == nil)
+        #expect(state.genres.isEmpty)
     }
 
     @Test func 내영역장르를탭하면_저장한기록을최근순으로그린시트인지() async {
@@ -157,11 +137,11 @@ final class GenreMapInteractorTests {
 
         // then
         #expect(state.sheet == .unexplored(UnexploredGenreSheet(
-            genreID: "dream-pop", displayName: "Dream Pop", isAdjacent: true, connectedGenreNames: ["Shoegaze"]
+            genreID: "dream-pop", displayName: "Dream Pop", connectedGenreNames: ["Shoegaze"]
         )))
     }
 
-    @Test func 원거리장르를탭하면_인접근거없는미개척시트를그리는지() async {
+    @Test func 지도에없는원거리장르를탭하면_시트를띄우지않는지() async {
         // given
         await open()
 
@@ -169,9 +149,7 @@ final class GenreMapInteractorTests {
         await send(.genreTapped(id: "jazz"))
 
         // then
-        #expect(state.sheet == .unexplored(UnexploredGenreSheet(
-            genreID: "jazz", displayName: "Jazz", isAdjacent: false, connectedGenreNames: []
-        )))
+        #expect(state.sheet == nil)
     }
 
     @Test func 시트가열려있을때_닫으면_시트를지우는지() async {
@@ -196,95 +174,6 @@ final class GenreMapInteractorTests {
 
         // then
         #expect(listener.editRequestedItems == [topRatedItem])
-    }
-
-    @Test func 미개척시트일때_크레이트열기를누르면_그세부장르크레이트를crate슬롯에붙이는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "dream-pop"))
-
-        // when
-        await send(.crateTapped)
-
-        // then
-        #expect(crateBuilder.genres == [CrateGenre(id: "dream-pop", displayName: "Dream Pop")])
-        #expect(view.shown.map(\.slot) == [.crate])
-    }
-
-    @Test func 내영역시트일때_더들어보기를누르면_그세부장르크레이트를crate슬롯에붙이는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "shoegaze"))
-
-        // when
-        await send(.crateTapped)
-
-        // then
-        #expect(crateBuilder.genres == [CrateGenre(id: "shoegaze", displayName: "Shoegaze")])
-        #expect(view.shown.map(\.slot) == [.crate])
-    }
-
-    @Test func 내영역시트일때_More를누르면_곡으로기록한곡만크레이트에서빼도록넘기는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "shoegaze"))
-
-        // when
-        await send(.crateTapped)
-
-        // then
-        #expect(crateBuilder.excludedTracks == [[RecordedTrack(title: "Alison", artist: "Slowdive")]])
-    }
-
-    @Test func 미개척시트일때_들어보기를누르면_뺄곡없이크레이트를여는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "dream-pop"))
-
-        // when
-        await send(.crateTapped)
-
-        // then
-        #expect(crateBuilder.excludedTracks == [[]])
-    }
-
-    @Test func 크레이트가열려있을때_사용자가닫으면_슬롯에서떼는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "dream-pop"))
-        await send(.crateTapped)
-
-        // when
-        await send(.crateDismissedByUser)
-
-        // then
-        #expect(view.shown.isEmpty)
-    }
-
-    @Test func 크레이트가열려있을때_크레이트가닫기를알리면_슬롯에서떼는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "dream-pop"))
-        await send(.crateTapped)
-
-        // when
-        crateBuilder.listeners[0].didCloseGenreCrate()
-
-        // then
-        #expect(view.shown.isEmpty)
-    }
-
-    @Test func 크레이트가열려있을때_크레이트에서아카이브가바뀌면_리스너에알리는지() async {
-        // given
-        await open()
-        await send(.genreTapped(id: "dream-pop"))
-        await send(.crateTapped)
-
-        // when
-        crateBuilder.listeners[0].didChangeArchive()
-
-        // then
-        #expect(listener.archiveChangeCount == 1)
     }
 
     @Test func 미개척시트가열린채기록이저장됐을때_다시나타나면_시트가내영역으로바뀌는지() async throws {
@@ -347,6 +236,6 @@ final class GenreMapInteractorTests {
 
         // then
         #expect(state.errorMessage == nil)
-        #expect(state.genres.count == 4)
+        #expect(state.genres.count == 3)
     }
 }

@@ -42,9 +42,7 @@ public final class IOSViewFactory: AppViewFactory {
     }
 
     public func makeGenreMapView() -> any GenreMapViewContract {
-        SlotHostedScreen(childDismissedAction: { (_: GenreMapSlot) in .crateDismissedByUser }) {
-            GenreMapScreenView(model: $0)
-        }
+        HostedScreen { GenreMapScreenView(model: $0) }
     }
 
     public func makeGenreCrateView() -> any GenreCrateViewContract {

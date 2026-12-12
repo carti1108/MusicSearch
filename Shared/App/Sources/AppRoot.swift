@@ -14,7 +14,7 @@ public final class AppRoot<Factory: AppViewFactory> {
     private let router: RootRouter<Factory.RootView>
 
     public init(viewFactory: Factory, environment: AppEnvironment) {
-        let component = RootComponent(environment: environment, viewFactory: viewFactory)
+        let component = RootComponent(environment: environment)
         router = RootRouter(
             interactor: RootInteractor(),
             viewController: viewFactory.makeRootView(),

@@ -39,7 +39,7 @@ flowchart TD
 | 접두어 | 도메인명 | 대상 모듈 | 정책 수 | 핵심 기능 요약 | 도메인 가이드 (Hub) |
 | :---: | :--- | :--- | :---: | :--- | :---: |
 | **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **19건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
-| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **2건** | EverySound식 2D 공간 타이포그래피 장르 맵(3단계 위계), 세부장르 크레이트 30초 청음·편입 | [**MAP 가이드 ➔**](./MAP/README.md) |
+| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **2건** | EverySound식 2D 공간 타이포그래피 장르 맵(내 영역 + 인접) | [**MAP 가이드 ➔**](./MAP/README.md) |
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
 | **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 10건 / 폐기 2건** | 0.5초 디바운스, iTunes 단일 출처(ADR-0018), 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
@@ -129,7 +129,7 @@ flowchart TD
 
 ### 📌 취향 지도 (`MAP`)
 - [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)
-- [**MAP-002**](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md): 세부장르 크레이트(Crate) 30초 청음(`COM-009`), 외부 앱 연결(`SET-002`) 및 아카이브 편입
+- [**MAP-002**](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md): ~~세부장르 크레이트(Crate) 30초 청음 및 아카이브 편입~~ (폐기 2026-12-12)
 
 ### 📌 음악 디깅 (`DIG`)
 - [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): 시드 트랙 기반 연쇄 유사 음악 탐색

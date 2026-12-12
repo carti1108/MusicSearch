@@ -2,8 +2,8 @@ import MSDesignSystem
 import SharedFeatureGenreMapInterface
 import SwiftUI
 
-/// 세부장르를 누르면 뜨는 하단 시트(MAP-001). 내 영역은 저장한 기록 목록(누르면 수정 화면)과 More,
-/// 인접 미개척은 연결된 내 장르와 들어보기, 원거리는 들어보기만.
+/// 세부장르를 누르면 뜨는 하단 시트(MAP-001). 내 영역은 저장한 기록 목록(누르면 수정 화면),
+/// 인접 미개척은 연결된 내 장르.
 struct GenreMapSheetView: View {
     let sheet: GenreMapSheet
     let send: (GenreMapViewAction) -> Void
@@ -18,7 +18,6 @@ struct GenreMapSheetView: View {
                 case .mine(let mine): mineContent(mine)
                 case .unexplored(let unexplored): unexploredContent(unexplored)
                 }
-                crateButton
             }
             .padding([.horizontal, .bottom], DSSpacing.lg)
             .padding(.top, DSSpacing.sm)
@@ -63,19 +62,6 @@ struct GenreMapSheetView: View {
             }
             .opacity(isScrolledUnderHeader ? 1 : 0)
             .allowsHitTesting(false)
-    }
-
-    /// 시트 내용 맨 아래에 둔다. 기록 목록을 끝까지 올리면 보인다. 내 영역은 More, 미개척은 들어보기.
-    private var crateButton: some View {
-        DSButton(crateButtonTitle) { send(.crateTapped) }
-            .frame(maxWidth: .infinity)
-    }
-
-    private var crateButtonTitle: String {
-        switch sheet {
-        case .mine: "More"
-        case .unexplored: "들어보기"
-        }
     }
 
     @ViewBuilder

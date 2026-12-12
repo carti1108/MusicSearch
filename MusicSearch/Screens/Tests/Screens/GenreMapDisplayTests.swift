@@ -96,12 +96,7 @@ final class GenreMapDisplayTests {
     }
 
     @Test func 인접미개척시트일때_설명은_인접미개척인지() {
-        let sheet = UnexploredGenreSheet(genreID: "slowcore", displayName: "Slowcore", isAdjacent: true, connectedGenreNames: [])
+        let sheet = UnexploredGenreSheet(genreID: "slowcore", displayName: "Slowcore", connectedGenreNames: [])
         #expect(sheet.captionText == "인접 미개척")
-    }
-
-    @Test func 원거리시트일때_설명은_원거리인지() {
-        let sheet = UnexploredGenreSheet(genreID: "trap", displayName: "Trap", isAdjacent: false, connectedGenreNames: [])
-        #expect(sheet.captionText == "원거리")
     }
 }

@@ -16,6 +16,6 @@ public final class GenreMapBuilder: Builder<any GenreMapDependency>, GenreMapBui
             fetchGenreMapSnapshotUseCase: dependency.fetchGenreMapSnapshotUseCase,
             listener: listener
         )
-        return GenreMapRouter(interactor: interactor, viewController: view, genreCrateBuilder: dependency.genreCrateBuilder)
+        return GenreMapRouter(interactor: interactor, viewController: view)
     }
 }

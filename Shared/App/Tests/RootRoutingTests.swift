@@ -7,7 +7,6 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
-import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
 import SharedGenreMapDomain
@@ -24,12 +23,6 @@ private let songJSON = """
  {"wrapperType":"track","kind":"song","trackId":101,"collectionId":55,"trackName":"Alison","artistName":"Slowdive",
   "collectionName":"Souvlaki","artworkUrl100":"https://a/100.jpg","releaseDate":"1993-06-01T07:00:00Z"}
 ]}
-"""
-
-private let crateJSON = """
-{"genre":{"id":"dream-pop","displayName":"Dream Pop"},
-"albums":[{"id":"al1","title":"Loveless","artist":"My Bloody Valentine","imageUrl":"https://i/al1.jpg"}],
-"tracks":[{"id":"t1","title":"Polaroid","artist":"Lush","imageUrl":"https://i/t1.jpg","albumTitle":"Spooky"}]}
 """
 
 /// Root 조립: 탭, 아카이브 화면 쌓기, 기록 모달, 장르 맵 연결(ARC-004, ARC-007, MAP-001, MAP-002).
@@ -82,11 +75,6 @@ final class RootRoutingTests {
 
     private func genreMap(_ action: GenreMapViewAction) async {
         factory.genreMaps.views[0].onAction?(action)
-        await runCurrent()
-    }
-
-    private func crate(_ action: GenreCrateViewAction) async {
-        factory.crates.views.last?.onAction?(action)
         await runCurrent()
     }
 
@@ -350,23 +338,6 @@ final class RootRoutingTests {
         // then
         #expect(root.children(in: .modal).count == 1)
         #expect(editorState?.draft.editingID == alison.id)
-    }
-
-    @Test func 크레이트에서곡에하트를누르면_기록화면없이저장하고장르맵이그세부장르를내영역으로바꾸는지() async {
-        // given: 장르 맵 요청은 실패해 내장 노드로, 크레이트 요청은 응답으로
-        await start(items: [], backend: [.failure(.unreachable), response(200, crateJSON)])
-        await genreMap(.appeared)
-        await genreMap(.genreTapped(id: "dream-pop"))
-        await genreMap(.crateTapped)
-        await crate(.appeared)
-
-        // when
-        await crate(.likeTapped(id: "t1"))
-
-        // then
-        let tier = factory.genreMaps.views[0].state?.genres.first { $0.node.id == "dream-pop" }?.tier
-        #expect(tier == .mine(itemCount: 1))
-        #expect(factory.editors.views.isEmpty)
     }
 
     @Test func 폴더위에기록화면이열려있을때_뒤로가기를누르면_기록화면부터닫는지() async {
