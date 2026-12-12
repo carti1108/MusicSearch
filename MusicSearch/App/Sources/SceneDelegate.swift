@@ -17,7 +17,6 @@ import SwiftData
 import UIKit
 
 /// 앱 진입점. Shared `AppRoot`를 iOS 화면 팩토리와 iOS 포트로 시작한다(#43).
-/// 옛 `RootBuilder`·`AppComponent`는 더 이상 쓰지 않고 #46에서 지운다.
 @MainActor
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 

@@ -50,10 +50,7 @@ let project = Project(
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
             sources: ["Util/**"],
-            dependencies: [
-                .target(name: "MSDesignSystem"),
-                .external(name: "Kingfisher")
-            ],
+            dependencies: [],
             settings: ProjectEnvironment.projectSettings
         ),
         .target(
@@ -65,9 +62,7 @@ let project = Project(
             infoPlist: .default,
             sources: [
                 "Domain/Entities/**",
-                "Domain/Interfaces/**",
-                "Domain/UseCases/**",
-                "Domain/Util/**"
+                "Domain/Interfaces/**"
             ],
             dependencies: [
                 .target(name: "MSUtil")

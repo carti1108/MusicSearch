@@ -138,10 +138,8 @@ private final class FakeMusicAuthService: MusicAuthService, @unchecked Sendable 
 
     func getAccessToken() -> String? { token }
     func getValidAccessToken() async throws -> String { try token.orThrow() }
-    func getClientCredentialsToken() async throws -> String { "" }
     func authorize() async throws { authorizeCount += 1 }
     func disconnect() {}
-    func fetchUserProfile() async throws -> (name: String, imageURL: URL?) { ("", nil) }
 }
 
 private final class FakePlaylistExportService: PlaylistExportService, @unchecked Sendable {

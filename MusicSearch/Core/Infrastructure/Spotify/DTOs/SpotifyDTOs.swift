@@ -63,32 +63,6 @@ public struct SpotifyTrackDTO: Decodable, Sendable {
 	public let external_urls: SpotifyExternalURLs?
 }
 
-import MSDomain
-
-extension SpotifyTrackDTO {
-	public func toDomain() -> Track {
-		let artistName = self.artists.map { $0.name }.joined(separator: ", ")
-		let imageString = self.album?.images?.first?.url
-		let imageURL = imageString.flatMap { URL(string: $0) }
-		let thumbnailString = self.album?.images?.last?.url
-		let thumbnailURL = thumbnailString.flatMap { URL(string: $0) }
-
-		let parsedReleaseDate = ReleaseDateParser.parse(self.album?.release_date)
-
-		return Track(
-			id: self.id,
-			mbid: nil,
-			title: self.name,
-			artist: artistName,
-			imageURL: imageURL,
-			thumbnailURL: thumbnailURL,
-			albumTitle: self.album?.name,
-			albumType: self.album?.album_type,
-			releaseDate: parsedReleaseDate
-		)
-	}
-}
-
 public struct SpotifyExternalURLs: Decodable, Sendable {
 	public let spotify: String
 }
