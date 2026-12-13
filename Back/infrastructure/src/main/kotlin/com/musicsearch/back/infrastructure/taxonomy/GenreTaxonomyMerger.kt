@@ -22,6 +22,7 @@ data class GenreTaxonomyReport(
     val uncategorized: List<String>,
     val droppedCycleLinks: List<String>,
     val unresolvedReferences: List<String>,
+    val excluded: List<String> = emptyList(),
 )
 
 /**
@@ -43,8 +44,10 @@ data class GenreTaxonomyReport(
 object GenreTaxonomyMerger {
 
     fun merge(input: GenreTaxonomySources): GenreTaxonomyMerge {
-        val dictionary = Dictionary.from(input.legacy, input.musicBrainz)
-        val overrides = resolveOverrides(input.overrides, dictionary, input.legacy.categories.toSet())
+        val excluded = resolveExcluded(input)
+        val dictionary = Dictionary.from(input.legacy, input.musicBrainz.filter { it.name.trim().lowercase(Locale.ROOT) !in excluded })
+        val categoryList = (input.legacy.categories + input.overrides.categories).distinct()
+        val overrides = resolveOverrides(input.overrides, dictionary, categoryList.toSet())
         val links = Links(dictionary)
         links.addMusicBrainz(input.musicBrainzRelations)
         links.addWikipedia(input.wikipedia)
@@ -65,8 +68,19 @@ object GenreTaxonomyMerger {
                 else -> "musicbrainz"
             }
         }
-        val table = buildTable(input.legacy, dictionary, links, categorized, sources)
-        return GenreTaxonomyMerge(table, report(dictionary, links, categorized, sources, categories))
+        val table = buildTable(input.legacy, dictionary, links, categorized, sources).copy(categories = categoryList)
+        val report = report(dictionary, links, categorized, sources, categories).copy(excluded = excluded.sorted())
+        return GenreTaxonomyMerge(table, report)
+    }
+
+    /** 뺄 장르는 MusicBrainz에만 있는 장르여야 한다. 기존 사전 장르나 없는 이름이면 [IllegalStateException] */
+    private fun resolveExcluded(input: GenreTaxonomySources): Set<String> {
+        val musicBrainzNames = input.musicBrainz.map { it.name.trim().lowercase(Locale.ROOT) }.toSet()
+        val legacyIds = input.legacy.genreToCategory.keys.map(GenreId::of).toSet()
+        return input.overrides.excluded.map { it.trim().lowercase(Locale.ROOT) }.onEach { name ->
+            check(name in musicBrainzNames) { "overrides: MusicBrainz에 없는 제외 장르 $name" }
+            check(GenreId.of(name) !in legacyIds) { "overrides: 기존 사전 장르는 뺄 수 없음 $name" }
+        }.toSet()
     }
 
     private fun resolveOverrides(

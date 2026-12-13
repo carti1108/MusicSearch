@@ -1,5 +1,7 @@
 package com.musicsearch.back.infrastructure.taxonomy
 
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter
+import com.fasterxml.jackson.core.util.Separators
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
@@ -33,6 +35,11 @@ object GenreTaxonomyImport {
     private val mapper = jacksonObjectMapper()
         .enable(SerializationFeature.INDENT_OUTPUT)
         .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+
+    /** 손으로 쓴 기존 파일처럼 `"키": 값`으로 쓴다 (Jackson 기본은 `"키" : 값`) */
+    private val writer = mapper.writer(
+        DefaultPrettyPrinter(Separators.createDefaultInstance().withObjectFieldValueSpacing(Separators.Spacing.AFTER)),
+    )
 
     fun fetch(dataDir: Path, fetcher: GenreSourceFetcher = GenreSourceFetcher()) {
         Files.createDirectories(dataDir)
@@ -91,7 +98,7 @@ object GenreTaxonomyImport {
     private inline fun <reified T> read(path: Path): T = mapper.readValue(path.toFile())
 
     private fun write(path: Path, value: Any) {
-        Files.writeString(path, mapper.writeValueAsString(value) + "\n")
+        Files.writeString(path, writer.writeValueAsString(value) + "\n")
     }
 
     const val LEGACY_FILE = "legacy.json"

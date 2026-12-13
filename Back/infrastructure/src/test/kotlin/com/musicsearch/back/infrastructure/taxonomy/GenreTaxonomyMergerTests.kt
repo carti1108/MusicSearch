@@ -5,6 +5,7 @@ import com.musicsearch.back.infrastructure.table.GenreTaxonomyTable.Relation
 import com.musicsearch.back.infrastructure.taxonomy.WikidataGenreLink.Kind
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -355,6 +356,61 @@ class GenreTaxonomyMergerTests {
         assertEquals("ai", merged.table.sources["gagaku"])
         assertEquals(listOf("rock"), merged.table.relations.getValue("gagaku").relatedIds)
         assertTrue(merged.report.uncategorized.isEmpty())
+    }
+
+    @Test
+    fun `보정파일에새대분류가있을때_병합하면_대분류목록에더하고장르에쓸수있는지`() {
+        // given
+        val input = sources(
+            legacy = legacy("pop" to "pop"),
+            musicBrainz = listOf(MusicBrainzGenre("mb-p", "pop"), MusicBrainzGenre("mb-g", "griot")),
+            overrides = GenreTaxonomyOverrides(
+                categories = listOf("world"),
+                genres = mapOf("griot" to GenreTaxonomyOverrides.Override(category = "world")),
+            ),
+        )
+
+        // when
+        val merged = GenreTaxonomyMerger.merge(input)
+
+        // then
+        assertEquals("world", merged.table.categories.last())
+        assertEquals("world", merged.table.genreToCategory["griot"])
+    }
+
+    @Test
+    fun `보정파일에뺄장르가있을때_병합하면_사전과연결에서빼고리포트에남기는지`() {
+        // given
+        val input = sources(
+            legacy = legacy("pop" to "pop"),
+            musicBrainz = listOf(MusicBrainzGenre("mb-p", "pop"), MusicBrainzGenre("mb-a", "asmr"), MusicBrainzGenre("mb-x", "whisper pop")),
+            musicBrainzRelations = listOf(
+                MusicBrainzGenreRelation("mb-a", "mb-x", "subgenre", "subgenres"),
+                MusicBrainzGenreRelation("mb-p", "mb-x", "subgenre", "subgenres"),
+            ),
+            overrides = GenreTaxonomyOverrides(excluded = listOf("asmr")),
+        )
+
+        // when
+        val merged = GenreTaxonomyMerger.merge(input)
+
+        // then
+        assertNull(merged.table.genreToCategory["asmr"])
+        assertEquals(listOf("pop"), merged.table.relations.getValue("whisper pop").parentIds)
+        assertEquals(listOf("asmr"), merged.report.excluded)
+    }
+
+    @Test
+    fun `보정파일의뺄장르가기존사전장르일때_병합하면_실패하는지`() {
+        // given
+        val input = sources(
+            legacy = legacy("pop" to "pop"),
+            musicBrainz = listOf(MusicBrainzGenre("mb-p", "pop")),
+            overrides = GenreTaxonomyOverrides(excluded = listOf("pop")),
+        )
+
+        // when / then
+        assertFailsWith<IllegalStateException> { GenreTaxonomyMerger.merge(input) }
     }
 
     @Test
