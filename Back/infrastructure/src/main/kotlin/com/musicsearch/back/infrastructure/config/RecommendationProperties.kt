@@ -29,6 +29,7 @@ class RecommendationProperties(
         val taxonomy: String = "classpath:recommendation/genre-taxonomy.json",
         val seedArtists: String = "classpath:recommendation/seed-artists.json",
         val trackGenres: String = "classpath:recommendation/track-genres.json",
+        val layout: String = "classpath:recommendation/genre-layout.json",
     )
 
     /**
