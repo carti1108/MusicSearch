@@ -21,11 +21,13 @@ data class WikidataGenreLink(val fromMbid: String, val toMbid: String, val kind:
  *
  * `category`는 다른 출처보다 우선하고, `parents`·`related`는 다른 출처의 연결에 더한다.
  * `categories`는 기존 대분류 뒤에 더할 대분류, `excluded`는 사전에서 뺄 음악 아닌 MusicBrainz 장르 이름이다 (REC-001).
+ * `merged`는 기존 장르 이름 → 같은 뜻의 장르 이름이고, 기존 장르는 대상 장르의 별칭이 된다 (REC-001).
  */
 data class GenreTaxonomyOverrides(
     val genres: Map<String, Override> = emptyMap(),
     val categories: List<String> = emptyList(),
     val excluded: List<String> = emptyList(),
+    val merged: Map<String, String> = emptyMap(),
 ) {
     data class Override(
         val category: String? = null,

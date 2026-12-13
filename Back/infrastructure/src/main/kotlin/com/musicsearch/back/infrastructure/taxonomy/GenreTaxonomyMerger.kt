@@ -23,12 +23,14 @@ data class GenreTaxonomyReport(
     val droppedCycleLinks: List<String>,
     val unresolvedReferences: List<String>,
     val excluded: List<String> = emptyList(),
+    val merged: Map<String, String> = emptyMap(),
 )
 
 /**
  * 기존 사전 + MusicBrainz 장르 + Wikidata 관계 + 보정 파일을 장르 사전 하나로 합친다 (ADR-0021, REC-001 3절 장르 사전).
  *
  * - 장르: 기존 이름은 그대로 둔다. MusicBrainz 이름이 같은 id면 같은 장르, 철자만 다르면(기호·공백 무시) 기존 장르의 별칭이다.
+ *   보정 파일 `merged`에 적힌 기존 장르는 같은 뜻의 장르에 합쳐 그 장르의 별칭이 된다.
  * - 상위 장르(속한 장르 + 뿌리 장르): MusicBrainz 하위 장르·융합 → Wikipedia 정보 상자 → 기존 →
  *   Wikidata P279(아직 상위 장르가 없을 때만) → 보정 순으로 붙이고, 순환이 생기는 연결은 버린다.
  *   Wikidata에서 온 상위 장르가 다른 상위 장르를 거쳐 닿는 먼 조상이면 지운다 (ADR-0022).
@@ -46,6 +48,7 @@ object GenreTaxonomyMerger {
     fun merge(input: GenreTaxonomySources): GenreTaxonomyMerge {
         val excluded = resolveExcluded(input)
         val dictionary = Dictionary.from(input.legacy, input.musicBrainz.filter { it.name.trim().lowercase(Locale.ROOT) !in excluded })
+            .merging(input.overrides.merged)
         val categoryList = (input.legacy.categories + input.overrides.categories).distinct()
         val overrides = resolveOverrides(input.overrides, dictionary, categoryList.toSet())
         val links = Links(dictionary)
@@ -69,7 +72,8 @@ object GenreTaxonomyMerger {
             }
         }
         val table = buildTable(input.legacy, dictionary, links, categorized, sources).copy(categories = categoryList)
-        val report = report(dictionary, links, categorized, sources, categories).copy(excluded = excluded.sorted())
+        val report = report(dictionary, links, categorized, sources, categories)
+            .copy(excluded = excluded.sorted(), merged = input.overrides.merged.toSortedMap())
         return GenreTaxonomyMerge(table, report)
     }
 
@@ -164,6 +168,31 @@ object GenreTaxonomyMerger {
         val ids: List<String> = primaryName.keys.sorted()
 
         fun resolve(name: String): String? = GenreId.of(name).takeIf { it in primaryName } ?: byAliasKey[aliasKey(name)]
+
+        /**
+         * 기존 장르를 같은 뜻의 장르에 합친다. 합친 장르의 이름·별칭은 대상 장르의 별칭이 되고, 그 이름으로 찾으면 대상 장르가 나온다.
+         * 합칠 장르가 기존 사전 장르가 아니거나, 대상이 사전에 없거나, 대상도 합쳐지는 장르면 [IllegalStateException]
+         */
+        fun merging(merged: Map<String, String>): Dictionary {
+            if (merged.isEmpty()) return this
+            val moves = merged.entries.associate { (source, target) ->
+                val from = GenreId.of(source)
+                check(from in legacyCategory) { "overrides: 기존 사전 장르만 합칠 수 있음 $source" }
+                val to = checkNotNull(resolve(target)) { "overrides: 사전에 없는 합칠 대상 $target ($source)" }
+                from to to
+            }
+            moves.forEach { (from, to) -> check(to != from && to !in moves) { "overrides: 합칠 대상도 합쳐지는 장르 ${primaryName[to]}" } }
+            val movedAliases = moves.entries.groupBy({ it.value }) { (from, _) -> aliases[from].orEmpty() + primaryName.getValue(from) }
+                .mapValues { (_, names) -> names.flatten().toSet() }
+            return Dictionary(
+                primaryName = primaryName - moves.keys,
+                legacyCategory = legacyCategory - moves.keys,
+                aliases = (aliases - moves.keys) + movedAliases.mapValues { (to, names) -> aliases[to].orEmpty() + names },
+                mbidToId = mbidToId.mapValues { (_, id) -> moves[id] ?: id },
+                legacyMatched = legacyMatched - moves.keys,
+                byAliasKey = byAliasKey.mapValues { (_, id) -> moves[id] ?: id },
+            )
+        }
 
         companion object {
             private val nonWord = Regex("[^\\p{L}\\p{N}]")
