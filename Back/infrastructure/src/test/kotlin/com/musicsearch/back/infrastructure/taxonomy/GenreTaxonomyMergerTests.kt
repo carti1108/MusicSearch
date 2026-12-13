@@ -414,6 +414,53 @@ class GenreTaxonomyMergerTests {
     }
 
     @Test
+    fun `보정파일에합칠기존장르가있을때_병합하면_대상장르의별칭이되고연결을넘기는지`() {
+        // given
+        val input = sources(
+            legacy = legacy(
+                "rock" to "rock", "hip-hop/rap" to "rock",
+                relations = mapOf("hip-hop/rap" to Relation(parentIds = listOf("rock"))),
+            ),
+            musicBrainz = listOf(MusicBrainzGenre("mb-r", "rock"), MusicBrainzGenre("mb-h", "hip hop")),
+            overrides = GenreTaxonomyOverrides(merged = mapOf("hip-hop/rap" to "hip hop")),
+        )
+
+        // when
+        val merged = GenreTaxonomyMerger.merge(input)
+
+        // then
+        assertNull(merged.table.genreToCategory["hip-hop/rap"])
+        assertEquals(listOf("hip-hop/rap"), merged.table.aliases["hip hop"])
+        assertEquals(listOf("rock"), merged.table.relations.getValue("hip hop").parentIds)
+        assertEquals(mapOf("hip-hop/rap" to "hip hop"), merged.report.merged)
+    }
+
+    @Test
+    fun `보정파일의합칠장르가기존사전장르가아닐때_병합하면_실패하는지`() {
+        // given
+        val input = sources(
+            legacy = legacy("rock" to "rock"),
+            musicBrainz = listOf(MusicBrainzGenre("mb-r", "rock"), MusicBrainzGenre("mb-k", "krautrock")),
+            overrides = GenreTaxonomyOverrides(merged = mapOf("krautrock" to "rock")),
+        )
+
+        // when / then
+        assertFailsWith<IllegalStateException> { GenreTaxonomyMerger.merge(input) }
+    }
+
+    @Test
+    fun `보정파일의합칠대상이사전에없을때_병합하면_실패하는지`() {
+        // given
+        val input = sources(
+            legacy = legacy("rock" to "rock", "prog rock" to "rock"),
+            overrides = GenreTaxonomyOverrides(merged = mapOf("prog rock" to "progressive rock")),
+        )
+
+        // when / then
+        assertFailsWith<IllegalStateException> { GenreTaxonomyMerger.merge(input) }
+    }
+
+    @Test
     fun `보정파일에사전에없는장르가있을때_병합하면_실패하는지`() {
         // given
         val input = sources(
