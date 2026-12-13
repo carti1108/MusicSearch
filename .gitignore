@@ -85,3 +85,4 @@ build_temp/
 
 # Superpowers brainstorming companion
 .superpowers/
+Back/data/genre-taxonomy/draft-taxonomy.json
