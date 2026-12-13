@@ -1,6 +1,7 @@
 package com.musicsearch.back.domain.recommendation
 
 import java.util.Locale
+import kotlin.math.ln
 
 /** 세부장르 id 규칙 (REC-001-A, MAP-001). 소문자, 앞뒤 공백 제거, 안쪽 공백은 하이픈. 크레이트 URL 경로에 그대로 쓴다 */
 object GenreId {
@@ -35,6 +36,7 @@ class GenreGraph(nodes: List<GenreNode>) {
 
     private val byId: Map<String, GenreNode>
     private val direct: Map<String, Set<String>>
+    private val parentWeight: Map<String, Double>
 
     init {
         val duplicated = nodes.groupBy { it.id }.filterValues { it.size > 1 }.keys
@@ -54,6 +56,9 @@ class GenreGraph(nodes: List<GenreNode>) {
             (n.parentIds + n.relatedIds).forEach { other -> both.getValue(n.id) += other; both.getValue(other) += n.id }
         }
         direct = both
+
+        val childCount = this.nodes.flatMap { it.parentIds }.groupingBy { it }.eachCount()
+        parentWeight = childCount.mapValues { (_, count) -> 1 - ln(count.toDouble()) / ln(this.nodes.size.toDouble()) }
     }
 
     fun find(id: String): GenreNode? = byId[id]
@@ -76,16 +81,26 @@ class GenreGraph(nodes: List<GenreNode>) {
         return cyclic.sorted()
     }
 
-    /** 두 세부장르의 그래프 점수: 직접 연결 [DIRECT], 부모 공유 [SIBLING], 대분류만 같음 [SAME_CATEGORY], 그 밖 0 */
+    /**
+     * 두 세부장르의 그래프 점수 (REC-001-B): 직접 연결 [DIRECT], 그 밖에는 부모 공유 점수와
+     * (대분류가 같으면) [SAME_CATEGORY] 중 큰 값, 둘 다 없으면 0.
+     *
+     * 부모 공유 = [SIBLING] × min(1, 공유한 부모 가중치 합 ÷ 둘 중 적은 부모 수).
+     * 부모 가중치 = 1 − ln(하위 장르 수) ÷ ln(사전 장르 수)라 하위 장르가 많은 부모일수록 작다.
+     */
     fun graphScore(a: String, b: String): Double {
+        if (b in direct.getValue(a)) return DIRECT
         val left = byId.getValue(a)
         val right = byId.getValue(b)
-        return when {
-            b in direct.getValue(a) -> DIRECT
-            left.parentIds.any(right.parentIds::contains) -> SIBLING
-            left.categoryId == right.categoryId -> SAME_CATEGORY
-            else -> 0.0
-        }
+        val sameCategory = if (left.categoryId == right.categoryId) SAME_CATEGORY else 0.0
+        return maxOf(siblingScore(left, right), sameCategory)
+    }
+
+    private fun siblingScore(left: GenreNode, right: GenreNode): Double {
+        val shared = left.parentIds.intersect(right.parentIds)
+        if (shared.isEmpty()) return 0.0
+        val weight = shared.sumOf(parentWeight::getValue)
+        return SIBLING * minOf(1.0, weight / minOf(left.parentIds.size, right.parentIds.size))
     }
 
     companion object {

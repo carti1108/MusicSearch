@@ -26,9 +26,11 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-// 장르 사전 가져오기 도구 (ADR-0021). 손으로 실행한다: 받기(fetchGenreSources) → 만들기(buildGenreTaxonomy)
+// 장르 사전 가져오기 도구 (ADR-0021). 손으로 실행한다: 받기(fetchGenreSources) → 만들기(buildGenreTaxonomy) → 지도 좌표(buildGenreLayout, ADR-0023)
 val genreDataDir = rootProject.layout.projectDirectory.dir("data/genre-taxonomy").asFile.path
 val genreTaxonomyFile = rootProject.layout.projectDirectory.file("app/src/main/resources/recommendation/genre-taxonomy.json").asFile.path
+val genreSeedArtistsFile = rootProject.layout.projectDirectory.file("app/src/main/resources/recommendation/seed-artists.json").asFile.path
+val genreLayoutFile = rootProject.layout.projectDirectory.file("app/src/main/resources/recommendation/genre-layout.json").asFile.path
 val genreImportMain = "com.musicsearch.back.infrastructure.taxonomy.GenreTaxonomyImportKt"
 
 tasks.register<JavaExec>("fetchGenreSources") {
@@ -45,6 +47,14 @@ tasks.register<JavaExec>("buildGenreTaxonomy") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set(genreImportMain)
     args("build", genreDataDir, genreTaxonomyFile)
+}
+tasks.register<JavaExec>("buildGenreLayout") {
+    group = "genre taxonomy"
+    description = "장르 사전과 가수 사전으로 지도 좌표(t-SNE)를 계산해 genre-layout.json을 만든다 (ADR-0023)"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set(genreImportMain)
+    maxHeapSize = "2g"
+    args("layout", genreTaxonomyFile, genreSeedArtistsFile, genreLayoutFile)
 }
 
 tasks.register<JavaExec>("fetchMusicBrainzRelations") {

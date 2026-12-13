@@ -5,8 +5,11 @@ import com.fasterxml.jackson.core.util.Separators
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
+import com.musicsearch.back.domain.recommendation.GenreMapCalculator
 import com.musicsearch.back.infrastructure.table.FileGenreTaxonomy
+import com.musicsearch.back.infrastructure.table.GenreLayoutTable
 import com.musicsearch.back.infrastructure.table.GenreTaxonomyTable
+import com.musicsearch.back.infrastructure.table.SeedArtistsTable
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.exists
@@ -20,6 +23,8 @@ import kotlin.io.path.exists
  * - `build <dataDir> <taxonomyPath>`: 저장 파일 + `legacy.json` + `overrides.json`을 합쳐 `report.json`을 쓰고,
  *   검토용으로 대분류가 정해진 장르만 담은 `draft-taxonomy.json`(커밋하지 않음)을 쓰고,
  *   미배정 장르가 없을 때만 장르 사전을 검증해 `taxonomyPath`에 쓴다
+ * - `layout <taxonomyPath> <seedArtistsPath> <layoutPath>`: 장르 사전과 가수 사전으로 지도 좌표(t-SNE)를 계산해
+ *   `layoutPath`에 쓴다 (ADR-0023). 장르 사전이나 가수 사전을 바꾸면 다시 실행한다
  */
 fun main(args: Array<String>) {
     when (args.getOrNull(0)) {
@@ -27,7 +32,11 @@ fun main(args: Array<String>) {
         "fetch-dump" -> GenreTaxonomyImport.fetchDump(Path.of(args[1]))
         "fetch-wikipedia" -> GenreTaxonomyImport.fetchWikipedia(Path.of(args[1]))
         "build" -> GenreTaxonomyImport.build(Path.of(args[1]), Path.of(args[2]))
-        else -> error("사용법: fetch <dataDir> | fetch-dump <dataDir> | fetch-wikipedia <dataDir> | build <dataDir> <taxonomyPath>")
+        "layout" -> GenreTaxonomyImport.layout(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]))
+        else -> error(
+            "사용법: fetch <dataDir> | fetch-dump <dataDir> | fetch-wikipedia <dataDir> | build <dataDir> <taxonomyPath>" +
+                " | layout <taxonomyPath> <seedArtistsPath> <layoutPath>",
+        )
     }
 }
 
@@ -40,6 +49,15 @@ object GenreTaxonomyImport {
     private val writer = mapper.writer(
         DefaultPrettyPrinter(Separators.createDefaultInstance().withObjectFieldValueSpacing(Separators.Spacing.AFTER)),
     )
+
+    fun layout(taxonomyPath: Path, seedArtistsPath: Path, layoutPath: Path) {
+        val taxonomy = read<GenreTaxonomyTable>(taxonomyPath)
+        val artists = read<SeedArtistsTable>(seedArtistsPath).toRegistry(taxonomy)
+        val started = System.nanoTime()
+        val layout = GenreMapCalculator().layout(taxonomy.toGenreGraph(), artists)
+        write(layoutPath, GenreLayoutTable.from(layout))
+        println("지도 좌표 ${layout.coordinates.size}개 저장 (${(System.nanoTime() - started) / 1_000_000_000}초): $layoutPath")
+    }
 
     fun fetch(dataDir: Path, fetcher: GenreSourceFetcher = GenreSourceFetcher()) {
         Files.createDirectories(dataDir)

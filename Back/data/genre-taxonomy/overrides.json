@@ -83,6 +83,9 @@
     "batucada": {
       "category": "latin"
     },
+    "beat music": {
+      "category": "rock"
+    },
     "beatboxing": {
       "category": "hiphop"
     },
@@ -154,6 +157,9 @@
     },
     "chazzanut": {
       "category": "religious"
+    },
+    "children's music": {
+      "category": "pop"
     },
     "christmas music": {
       "category": "pop"
@@ -746,7 +752,9 @@
   },
   "merged": {
     "alternative": "alternative rock",
+    "beat": "beat music",
     "bossanova": "bossa nova",
+    "children's": "children's music",
     "club/dance": "dance",
     "conscious": "conscious hip hop",
     "contemporary": "contemporary classical",

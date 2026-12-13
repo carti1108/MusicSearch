@@ -13,6 +13,7 @@ import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
 import com.musicsearch.back.domain.recommendation.CosineGenreSimilarity
 import com.musicsearch.back.domain.recommendation.GenreGraph
 import com.musicsearch.back.domain.recommendation.GenreMap
+import com.musicsearch.back.domain.recommendation.GenreLayout
 import com.musicsearch.back.domain.recommendation.GenreMapCalculator
 import com.musicsearch.back.domain.recommendation.GetGenreMapUseCase
 import com.musicsearch.back.domain.recommendation.GenreTaxonomy
@@ -30,6 +31,7 @@ import com.musicsearch.back.infrastructure.catalog.SqliteTrackCatalog
 import com.musicsearch.back.infrastructure.config.RecommendationProperties
 import com.musicsearch.back.infrastructure.table.FileGenreOverrides
 import com.musicsearch.back.infrastructure.table.FileGenreTaxonomy
+import com.musicsearch.back.infrastructure.table.GenreLayoutTable
 import com.musicsearch.back.infrastructure.table.GenreTaxonomyTable
 import com.musicsearch.back.infrastructure.table.SeedArtistsTable
 import com.musicsearch.back.infrastructure.table.TableFiles
@@ -114,9 +116,14 @@ class RecommendationConfiguration(
     @Bean
     fun genreGraph(taxonomy: GenreTaxonomyTable): GenreGraph = taxonomy.toGenreGraph()
 
-    /** 기동 때 한 번 계산한다. 활성 세부장르가 없어도 기동은 성공하고 API가 TRACKS_UNAVAILABLE로 실패한다 */
+    /** 장르 사전 생성 때 계산해 둔 좌표 (ADR-0023). 형식이 틀리면 기동 실패 */
     @Bean
-    fun genreMap(graph: GenreGraph, artists: ArtistProfileRegistry): GenreMap = GenreMapCalculator().calculate(graph, artists)
+    fun genreLayout(): GenreLayout = read(properties.tables.layout, GenreLayoutTable::class.java).toGenreLayout()
+
+    /** 기동 때 한 번 인접 장르를 계산한다. 좌표의 장르 목록이 사전과 다르면 기동 실패 */
+    @Bean
+    fun genreMap(graph: GenreGraph, artists: ArtistProfileRegistry, layout: GenreLayout): GenreMap =
+        GenreMapCalculator().calculate(graph, artists, layout)
 
     @Bean
     fun getGenreMapUseCase(map: GenreMap) = GetGenreMapUseCase(map)

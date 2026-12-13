@@ -27,6 +27,7 @@ class GenreMapCalculatorTests {
         ArtistProfile("성시경", genres = setOf("k-ballad")),
         ArtistProfile("아이유", genres = setOf("k-pop", "k-ballad"), related = setOf("성시경")),
         ArtistProfile("Joy Division", genres = setOf("post-punk")),
+        ArtistProfile("Low", genres = setOf("slowcore", "dream pop")),
     )
 
     private val calculator = GenreMapCalculator()
@@ -38,10 +39,27 @@ class GenreMapCalculatorTests {
     }
 
     @Test
-    fun `가수가 한 명 이상 있는 세부장르만 지도에 오른다`() {
-        val map = calculator.calculate(graph, ArtistProfileRegistry(profiles))
+    fun `가수가없는장르가있을때_지도를계산하면_사전의모든세부장르가오르는지`() {
+        // given: slowcore를 쓰는 가수 Low를 뺀다
+        val withoutSlowcore = ArtistProfileRegistry(profiles.filterNot { it.name == "Low" })
 
-        assertEquals(listOf("dream-pop", "indie-pop", "k-ballad", "k-pop", "post-punk", "shoegaze"), map.nodes.map { it.id })
+        // when
+        val map = calculator.calculate(graph, withoutSlowcore)
+
+        // then
+        assertEquals(listOf("dream-pop", "indie-pop", "k-ballad", "k-pop", "post-punk", "shoegaze", "slowcore"), map.nodes.map { it.id })
+    }
+
+    @Test
+    fun `가수가없는장르일때_지도를계산하면_그래프점수로인접장르를정하는지`() {
+        // given: slowcore를 쓰는 가수 Low를 뺀다
+        val withoutSlowcore = ArtistProfileRegistry(profiles.filterNot { it.name == "Low" })
+
+        // when
+        val map = calculator.calculate(graph, withoutSlowcore)
+
+        // then: slowcore는 dream-pop과 직접 이어진다
+        assertEquals("dream-pop", map.nodes.first { it.id == "slowcore" }.neighborIds.first())
     }
 
     @Test
@@ -90,12 +108,45 @@ class GenreMapCalculatorTests {
     }
 
     @Test
-    fun `가수가 없으면 빈 지도고 하나뿐이면 원점이다`() {
-        assertTrue(calculator.calculate(graph, ArtistProfileRegistry(emptyList())).isEmpty)
+    fun `장르가 없으면 빈 지도고 하나뿐이면 원점이다`() {
+        assertTrue(calculator.calculate(GenreGraph(emptyList()), ArtistProfileRegistry(emptyList())).isEmpty)
 
-        val single = calculator.calculate(graph, ArtistProfileRegistry(listOf(ArtistProfile("Joy Division", genres = setOf("post-punk")))))
+        val single = calculator.calculate(GenreGraph(listOf(GenreNode("post-punk", "post-punk", "rock"))), ArtistProfileRegistry(emptyList()))
         assertEquals(0.0, single.nodes.single().x)
         assertEquals(0.0, single.nodes.single().y)
+    }
+
+    @Test
+    fun `미리계산한좌표를받았을때_지도를계산하면_그좌표를쓰는지`() {
+        // given
+        val artists = ArtistProfileRegistry(profiles)
+        val layout = GenreLayout(graph.nodes.associate { it.id to (0.5 to -0.5) })
+
+        // when
+        val map = calculator.calculate(graph, artists, layout)
+
+        // then
+        assertTrue(map.nodes.all { it.x == 0.5 && it.y == -0.5 })
+        assertEquals("dream-pop", map.nodes.first { it.id == "shoegaze" }.neighborIds.first())
+    }
+
+    @Test
+    fun `좌표의장르목록이사전과다를때_지도를계산하면_실패하는지`() {
+        // given
+        val layout = GenreLayout(mapOf("shoegaze" to (0.0 to 0.0)))
+
+        // when / then
+        assertFailsWith<IllegalStateException> { calculator.calculate(graph, ArtistProfileRegistry(profiles), layout) }
+    }
+
+    @Test
+    fun `좌표를계산하면_사전의모든세부장르좌표를정규화해주는지`() {
+        // when
+        val layout = calculator.layout(graph, ArtistProfileRegistry(profiles))
+
+        // then
+        assertEquals(graph.nodes.map { it.id }.toSet(), layout.coordinates.keys)
+        assertEquals(1.0, layout.coordinates.values.maxOf { maxOf(kotlin.math.abs(it.first), kotlin.math.abs(it.second)) }, 1e-9)
     }
 
     @Test
