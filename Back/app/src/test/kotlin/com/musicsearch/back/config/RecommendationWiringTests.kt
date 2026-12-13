@@ -8,6 +8,8 @@ import com.musicsearch.back.domain.recommendation.GenreMap
 import com.musicsearch.back.domain.recommendation.GetGenreMapUseCase
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
 import com.musicsearch.back.domain.recommendation.SuggestTrackGenresUseCase
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
 import org.junit.jupiter.api.io.TempDir
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.builder.SpringApplicationBuilder
@@ -78,10 +80,11 @@ class RecommendationWiringTests(
         // 실제 사전을 그대로 두고 계보 하나만 사전 밖을 가리키게 한다 (가수 사전 검증은 통과)
         val original = javaClass.getResource("/recommendation/genre-taxonomy.json")!!.readText()
         val broken = dir.resolve("genre-taxonomy.json")
-        Files.writeString(
-            broken,
-            original.replaceFirst(""""relations": {""", """"relations": {"pop": {"parentIds": ["ghost genre"]},"""),
-        )
+        val mapper = ObjectMapper()
+        val taxonomy = mapper.readTree(original) as ObjectNode
+        val pop = taxonomy.withObject("relations").withObject("pop")
+        pop.withArray("parentIds").add("ghost genre")
+        Files.writeString(broken, mapper.writeValueAsString(taxonomy))
 
         val e = assertFailsWith<Exception> {
             SpringApplicationBuilder(MusicSearchBackApplication::class.java)

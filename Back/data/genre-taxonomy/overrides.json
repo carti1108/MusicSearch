@@ -1,3 +1,747 @@
 {
-  "genres" : { }
+  "categories": [
+    "world",
+    "religious"
+  ],
+  "excluded": [
+    "asmr",
+    "audio documentary",
+    "audio drama",
+    "beat poetry",
+    "binaural beats",
+    "broadband noise",
+    "cowboy poetry",
+    "fairy tale",
+    "football chant",
+    "guided meditation",
+    "hopepunk",
+    "interview",
+    "lecture",
+    "non-music",
+    "poetry",
+    "punk poetry",
+    "sermon",
+    "siren jam",
+    "slam poetry",
+    "sound effects",
+    "sound poetry",
+    "speech",
+    "spoken word"
+  ],
+  "genres": {
+    "adhan": {
+      "category": "religious"
+    },
+    "adhunik geet": {
+      "category": "world"
+    },
+    "agbadza": {
+      "category": "world"
+    },
+    "agbekor": {
+      "category": "world"
+    },
+    "ahwash": {
+      "category": "world"
+    },
+    "aleke": {
+      "category": "world"
+    },
+    "algerian chaabi": {
+      "category": "world"
+    },
+    "alloukou": {
+      "category": "world"
+    },
+    "anglican chant": {
+      "category": "religious"
+    },
+    "ashkenazi cantorial music": {
+      "category": "religious"
+    },
+    "assiko": {
+      "category": "world"
+    },
+    "baila": {
+      "category": "world"
+    },
+    "bandari": {
+      "category": "world"
+    },
+    "banga": {
+      "category": "world"
+    },
+    "bantengan": {
+      "category": "world"
+    },
+    "baqashot": {
+      "category": "religious"
+    },
+    "barbershop": {
+      "category": "pop"
+    },
+    "batucada": {
+      "category": "latin"
+    },
+    "beatboxing": {
+      "category": "hiphop"
+    },
+    "bend-skin": {
+      "category": "world"
+    },
+    "benna": {
+      "category": "world"
+    },
+    "beompae": {
+      "category": "religious"
+    },
+    "bhajan": {
+      "category": "religious"
+    },
+    "bhavageethe": {
+      "category": "world"
+    },
+    "bikutsi": {
+      "category": "world"
+    },
+    "bomba del chota": {
+      "category": "latin"
+    },
+    "burmese mono": {
+      "category": "world"
+    },
+    "byzantine chant": {
+      "category": "religious"
+    },
+    "cajun": {
+      "category": "country"
+    },
+    "cakewalk": {
+      "category": "jazz"
+    },
+    "calipso venezolano": {
+      "category": "latin"
+    },
+    "calypso": {
+      "category": "reggae"
+    },
+    "campursari": {
+      "category": "world"
+    },
+    "central asian throat singing": {
+      "category": "world"
+    },
+    "chanchona": {
+      "category": "latin"
+    },
+    "change ringing": {
+      "category": "classical"
+    },
+    "changjak gugak": {
+      "category": "world"
+    },
+    "chanson française": {
+      "category": "pop"
+    },
+    "chanson québécoise": {
+      "category": "pop"
+    },
+    "chanson à texte": {
+      "category": "folk-acoustic"
+    },
+    "chaozhou xianshi": {
+      "category": "world"
+    },
+    "chazzanut": {
+      "category": "religious"
+    },
+    "christmas music": {
+      "category": "pop"
+    },
+    "church music": {
+      "category": "religious"
+    },
+    "chöd": {
+      "category": "religious"
+    },
+    "cilokaq": {
+      "category": "world"
+    },
+    "cải lương": {
+      "category": "world"
+    },
+    "dabke": {
+      "category": "world"
+    },
+    "dhaanto": {
+      "category": "world"
+    },
+    "dhol tasha": {
+      "category": "world"
+    },
+    "dikir barat": {
+      "category": "world"
+    },
+    "djanba": {
+      "category": "world"
+    },
+    "dondang sayang": {
+      "category": "world"
+    },
+    "dongzu dage": {
+      "category": "world"
+    },
+    "estrada": {
+      "category": "pop"
+    },
+    "famo": {
+      "category": "world"
+    },
+    "fantezi": {
+      "category": "world"
+    },
+    "filmi": {
+      "category": "ost"
+    },
+    "foxtrot": {
+      "category": "jazz"
+    },
+    "funaná": {
+      "category": "world"
+    },
+    "fusion gugak": {
+      "category": "world"
+    },
+    "gaana": {
+      "category": "world"
+    },
+    "gambang kromong": {
+      "category": "world"
+    },
+    "garba": {
+      "category": "world"
+    },
+    "ghazal": {
+      "category": "world"
+    },
+    "ginan": {
+      "category": "religious"
+    },
+    "goombay": {
+      "category": "reggae"
+    },
+    "gothic": {
+      "category": "rock"
+    },
+    "griot": {
+      "category": "world"
+    },
+    "guangdong yinyue": {
+      "category": "world"
+    },
+    "guayla": {
+      "category": "world"
+    },
+    "gwo ka": {
+      "category": "world"
+    },
+    "hapa haole": {
+      "category": "pop"
+    },
+    "himene tarava": {
+      "category": "religious"
+    },
+    "hornpipe": {
+      "category": "folk-acoustic"
+    },
+    "huapango": {
+      "category": "latin"
+    },
+    "isicathamiya": {
+      "category": "world"
+    },
+    "islamic religious music": {
+      "category": "religious"
+    },
+    "izlan": {
+      "category": "religious"
+    },
+    "jaipongan": {
+      "category": "world"
+    },
+    "jazz poetry": {
+      "category": "jazz"
+    },
+    "jhumar": {
+      "category": "world"
+    },
+    "jiangnan sizhu": {
+      "category": "world"
+    },
+    "jibonmukhi gaan": {
+      "category": "world"
+    },
+    "joik": {
+      "category": "world"
+    },
+    "jubilee": {
+      "category": "religious"
+    },
+    "junkanoo": {
+      "category": "reggae"
+    },
+    "jácara": {
+      "category": "latin"
+    },
+    "jùjú": {
+      "category": "world"
+    },
+    "kabarett": {
+      "category": "pop"
+    },
+    "kadodi": {
+      "category": "world"
+    },
+    "kadongo kamu": {
+      "category": "world"
+    },
+    "kafi": {
+      "category": "religious"
+    },
+    "kagura": {
+      "category": "religious"
+    },
+    "kai": {
+      "category": "world"
+    },
+    "kakawin": {
+      "category": "world"
+    },
+    "kalattut": {
+      "category": "world"
+    },
+    "kalindula": {
+      "category": "world"
+    },
+    "kaneka": {
+      "category": "world"
+    },
+    "kantan chamorrita": {
+      "category": "world"
+    },
+    "kanto": {
+      "category": "world"
+    },
+    "kantruem": {
+      "category": "world"
+    },
+    "kasékò": {
+      "category": "world"
+    },
+    "kecak": {
+      "category": "world"
+    },
+    "keroncong": {
+      "category": "world"
+    },
+    "ketuk tilu": {
+      "category": "world"
+    },
+    "kidumbak": {
+      "category": "world"
+    },
+    "kliningan": {
+      "category": "world"
+    },
+    "kontakion": {
+      "category": "religious"
+    },
+    "kyivan chant": {
+      "category": "religious"
+    },
+    "langgam jawa": {
+      "category": "world"
+    },
+    "lauda": {
+      "category": "religious"
+    },
+    "lavani": {
+      "category": "world"
+    },
+    "luk krung": {
+      "category": "pop"
+    },
+    "luk thung": {
+      "category": "world"
+    },
+    "maddahi": {
+      "category": "religious"
+    },
+    "maftirim": {
+      "category": "religious"
+    },
+    "malhun": {
+      "category": "world"
+    },
+    "maloya": {
+      "category": "world"
+    },
+    "maloya électronique": {
+      "category": "electronic"
+    },
+    "maloya élektrik": {
+      "category": "world"
+    },
+    "mangambeu": {
+      "category": "world"
+    },
+    "mantra": {
+      "category": "religious"
+    },
+    "mappila": {
+      "category": "world"
+    },
+    "marrabenta": {
+      "category": "world"
+    },
+    "mataali": {
+      "category": "world"
+    },
+    "mazurka": {
+      "category": "classical"
+    },
+    "mbalax": {
+      "category": "world"
+    },
+    "mbolé": {
+      "category": "world"
+    },
+    "mbube": {
+      "category": "world"
+    },
+    "mchiriku": {
+      "category": "world"
+    },
+    "menzuma": {
+      "category": "religious"
+    },
+    "mgodro": {
+      "category": "world"
+    },
+    "mor lam": {
+      "category": "world"
+    },
+    "mor lam sing": {
+      "category": "world"
+    },
+    "morna": {
+      "category": "world"
+    },
+    "moroccan chaabi": {
+      "category": "world"
+    },
+    "mugithi": {
+      "category": "world"
+    },
+    "muzika mizrahit": {
+      "category": "pop"
+    },
+    "muzika yehudit mekorit": {
+      "category": "world"
+    },
+    "muzikat dika'on": {
+      "category": "world"
+    },
+    "música llanera": {
+      "category": "latin"
+    },
+    "nagara naam": {
+      "category": "religious"
+    },
+    "nasheed": {
+      "category": "religious"
+    },
+    "ngâm thơ": {
+      "category": "world"
+    },
+    "nhạc tiền chiến": {
+      "category": "ballad"
+    },
+    "nhạc đỏ": {
+      "category": "world"
+    },
+    "nigun": {
+      "category": "religious"
+    },
+    "njuup": {
+      "category": "world"
+    },
+    "ogene music": {
+      "category": "world"
+    },
+    "omutibo": {
+      "category": "world"
+    },
+    "orkes gambus": {
+      "category": "world"
+    },
+    "pala": {
+      "category": "world"
+    },
+    "palo de mayo": {
+      "category": "latin"
+    },
+    "pimba": {
+      "category": "pop"
+    },
+    "piosenka aktorska": {
+      "category": "pop"
+    },
+    "piyyut": {
+      "category": "religious"
+    },
+    "polifonia occitana": {
+      "category": "world"
+    },
+    "pop raï": {
+      "category": "pop"
+    },
+    "powada": {
+      "category": "world"
+    },
+    "production music": {
+      "category": "ost"
+    },
+    "puirt à beul": {
+      "category": "world"
+    },
+    "punta": {
+      "category": "latin"
+    },
+    "puxa": {
+      "category": "pop"
+    },
+    "qaraami": {
+      "category": "world"
+    },
+    "qasidah modern": {
+      "category": "religious"
+    },
+    "quyi": {
+      "category": "world"
+    },
+    "raqs baladi": {
+      "category": "world"
+    },
+    "raï": {
+      "category": "world"
+    },
+    "russian orthodox liturgical music": {
+      "category": "religious"
+    },
+    "sacred harp": {
+      "category": "religious"
+    },
+    "salegy": {
+      "category": "world"
+    },
+    "samri": {
+      "category": "world"
+    },
+    "sanjuanito": {
+      "category": "latin"
+    },
+    "santé engagé": {
+      "category": "world"
+    },
+    "shaabi": {
+      "category": "world"
+    },
+    "shanto": {
+      "category": "world"
+    },
+    "shidaiqu": {
+      "category": "pop"
+    },
+    "shinkyoku": {
+      "category": "classical"
+    },
+    "shoor": {
+      "category": "world"
+    },
+    "sigidrigi": {
+      "category": "world"
+    },
+    "sikuri": {
+      "category": "latin"
+    },
+    "sizhu music": {
+      "category": "world"
+    },
+    "slack-key guitar": {
+      "category": "folk-acoustic"
+    },
+    "slowed & reverb": {
+      "category": "electronic"
+    },
+    "son de pascua": {
+      "category": "latin"
+    },
+    "song of sana’a": {
+      "category": "world"
+    },
+    "staïfi": {
+      "category": "world"
+    },
+    "steampunk": {
+      "category": "rock"
+    },
+    "sticheron": {
+      "category": "religious"
+    },
+    "stotra": {
+      "category": "religious"
+    },
+    "sungura": {
+      "category": "world"
+    },
+    "séga": {
+      "category": "world"
+    },
+    "séga tambour": {
+      "category": "world"
+    },
+    "taarab": {
+      "category": "world"
+    },
+    "taizé chant": {
+      "category": "religious"
+    },
+    "takamba": {
+      "category": "world"
+    },
+    "tanjidor": {
+      "category": "world"
+    },
+    "taoist ritual music": {
+      "category": "religious"
+    },
+    "tassa": {
+      "category": "world"
+    },
+    "tassu": {
+      "category": "world"
+    },
+    "tibetan buddhist chant": {
+      "category": "religious"
+    },
+    "tiento": {
+      "category": "classical"
+    },
+    "timbila": {
+      "category": "world"
+    },
+    "tivaner inngernerlu": {
+      "category": "world"
+    },
+    "tizita": {
+      "category": "world"
+    },
+    "tonadilla": {
+      "category": "classical"
+    },
+    "toypop": {
+      "category": "pop"
+    },
+    "tradi-moderne congolais": {
+      "category": "world"
+    },
+    "tradi-moderne ivoirien": {
+      "category": "world"
+    },
+    "traditional séga": {
+      "category": "world"
+    },
+    "troparion": {
+      "category": "religious"
+    },
+    "tsapiky": {
+      "category": "world"
+    },
+    "tsonga disco": {
+      "category": "dance"
+    },
+    "tumbélé": {
+      "category": "world"
+    },
+    "tân cổ giao duyên": {
+      "category": "world"
+    },
+    "uaajeerneq": {
+      "category": "world"
+    },
+    "ufie music": {
+      "category": "world"
+    },
+    "vaigat": {
+      "category": "world"
+    },
+    "valaam chant": {
+      "category": "religious"
+    },
+    "vedic chant": {
+      "category": "religious"
+    },
+    "vietnamese bolero": {
+      "category": "ballad"
+    },
+    "villancico": {
+      "category": "classical"
+    },
+    "vude": {
+      "category": "world"
+    },
+    "waila": {
+      "category": "country"
+    },
+    "waka": {
+      "category": "world"
+    },
+    "wassoulou": {
+      "category": "world"
+    },
+    "west coast swing": {
+      "category": "blues"
+    },
+    "whistling": {
+      "category": "folk-acoustic"
+    },
+    "yu-mex": {
+      "category": "pop"
+    },
+    "zema": {
+      "category": "world"
+    },
+    "zemirot": {
+      "category": "religious"
+    },
+    "ziglibithy": {
+      "category": "world"
+    },
+    "zikiri": {
+      "category": "religious"
+    },
+    "znamenny chant": {
+      "category": "religious"
+    },
+    "zohioliin duu": {
+      "category": "world"
+    },
+    "zouglou": {
+      "category": "world"
+    },
+    "ʻōteʻa": {
+      "category": "world"
+    }
+  }
 }
