@@ -27,7 +27,7 @@ data class GenreNode(
  * 순수 다계층 장르 그래프 (REC-001-A, ADR-0014). 무드는 쓰지 않는다.
  *
  * 만들 때 검증하고 어기면 [IllegalStateException]이라 서버 기동이 실패한다:
- * id 중복 없음, `parentIds`·`relatedIds`는 사전에 있는 id, 자기 자신을 가리키지 않음.
+ * id 중복 없음, `parentIds`·`relatedIds`는 사전에 있는 id, 자기 자신을 가리키지 않음, 상위 장르(`parentIds`) 순환 없음.
  */
 class GenreGraph(nodes: List<GenreNode>) {
     /** id 순. 좌표 계산의 결정성이 이 순서에 기댄다 */
@@ -45,6 +45,8 @@ class GenreGraph(nodes: List<GenreNode>) {
         check(unknown.isEmpty()) { "장르 그래프: 사전에 없는 장르 $unknown" }
         val selfLinked = this.nodes.filter { it.id in it.parentIds || it.id in it.relatedIds }.map { it.id }
         check(selfLinked.isEmpty()) { "장르 그래프: 자기 자신을 가리킴 $selfLinked" }
+        val cyclic = parentCycleMembers()
+        check(cyclic.isEmpty()) { "장르 그래프: 상위 장르 순환 $cyclic" }
 
         // 계보와 인접 모두 한쪽만 적어도 양쪽으로 본다
         val both = this.nodes.associate { it.id to mutableSetOf<String>() }
@@ -55,6 +57,24 @@ class GenreGraph(nodes: List<GenreNode>) {
     }
 
     fun find(id: String): GenreNode? = byId[id]
+
+    /** 상위 장르를 따라가다 자기에게 돌아오는 노드 id (색칠 DFS) */
+    private fun parentCycleMembers(): List<String> {
+        val done = mutableSetOf<String>()
+        val onPath = mutableSetOf<String>()
+        val cyclic = mutableSetOf<String>()
+        fun visit(id: String) {
+            if (id in done) return
+            onPath += id
+            byId.getValue(id).parentIds.forEach { parent ->
+                if (parent in onPath) cyclic += parent else visit(parent)
+            }
+            onPath -= id
+            done += id
+        }
+        nodes.forEach { visit(it.id) }
+        return cyclic.sorted()
+    }
 
     /** 두 세부장르의 그래프 점수: 직접 연결 [DIRECT], 부모 공유 [SIBLING], 대분류만 같음 [SAME_CATEGORY], 그 밖 0 */
     fun graphScore(a: String, b: String): Double {

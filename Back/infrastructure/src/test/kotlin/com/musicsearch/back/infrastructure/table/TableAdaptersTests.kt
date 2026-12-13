@@ -88,6 +88,44 @@ class TableAdaptersTests {
         }
     }
 
+    @Test
+    fun `별칭이있을때_대분류를물으면_본래장르의대분류를주는지`() {
+        // given
+        val table = GenreTaxonomyTable(
+            categories = listOf("electronic"),
+            genreToCategory = mapOf("drum & bass" to "electronic"),
+            aliases = mapOf("drum & bass" to listOf("Drum and Bass")),
+        )
+
+        // when
+        val category = FileGenreTaxonomy(table).categoryOf("drum and bass")
+
+        // then
+        assertEquals("electronic", category)
+    }
+
+    @Test
+    fun `허용되지않은출처가있을때_읽으면_실패하는지`() {
+        // given
+        val table = GenreTaxonomyTable(categories = listOf("rock"), genreToCategory = mapOf("rock" to "rock"), sources = mapOf("rock" to "discogs"))
+
+        // when / then
+        assertFailsWith<IllegalStateException> { table.toGenreGraph() }
+    }
+
+    @Test
+    fun `별칭이다른장르id와겹칠때_읽으면_실패하는지`() {
+        // given
+        val table = GenreTaxonomyTable(
+            categories = listOf("rock"),
+            genreToCategory = mapOf("rock" to "rock", "hard rock" to "rock"),
+            aliases = mapOf("rock" to listOf("Hard Rock")),
+        )
+
+        // when / then
+        assertFailsWith<IllegalStateException> { table.toGenreGraph() }
+    }
+
     // --- 파일 읽기 ---
 
     @Test

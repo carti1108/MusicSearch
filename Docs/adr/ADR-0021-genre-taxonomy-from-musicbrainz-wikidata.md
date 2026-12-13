@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-12-12 | `Back` (장르 사전 `genre-taxonomy.json`, 가져오기 도구) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [ARC-015](../policies/ARC/ARC-015-predefined-genres-metadata-scope.md), [MAP-001](../policies/MAP/MAP-001-2d-spatial-genre-map.md) |
+| `부분 대체됨 (→ ADR-0022, 장르 관계 출처)` | 2026-12-12 | `Back` (장르 사전 `genre-taxonomy.json`, 가져오기 도구) | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [ARC-015](../policies/ARC/ARC-015-predefined-genres-metadata-scope.md), [MAP-001](../policies/MAP/MAP-001-2d-spatial-genre-map.md) |
 
 ---
 

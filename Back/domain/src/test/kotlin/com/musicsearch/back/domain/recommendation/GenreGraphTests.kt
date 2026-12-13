@@ -72,4 +72,17 @@ class GenreGraphTests {
             GenreGraph(listOf(GenreNode("pop", "pop", "pop"), GenreNode("pop", "Pop", "pop")))
         }
     }
+
+    @Test
+    fun `상위장르가순환할때_그래프를만들면_실패하는지`() {
+        // given
+        val nodes = listOf(
+            GenreNode("a", "a", "rock", parentIds = setOf("b")),
+            GenreNode("b", "b", "rock", parentIds = setOf("c")),
+            GenreNode("c", "c", "rock", parentIds = setOf("a")),
+        )
+
+        // when / then
+        assertFailsWith<IllegalStateException> { GenreGraph(nodes) }
+    }
 }
