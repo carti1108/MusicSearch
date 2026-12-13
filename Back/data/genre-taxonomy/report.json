@@ -24,13 +24,13 @@
     "latin": 210,
     "metal": 69,
     "ost": 27,
-    "pop": 133,
+    "pop": 134,
     "reggae": 25,
-    "religious": 45,
+    "religious": 42,
     "rnb": 18,
     "rock": 149,
     "soul-funk": 47,
-    "world": 138
+    "world": 140
   },
   "legacyMatchedMusicBrainz": 294,
   "legacyOnly": [ "abstract", "acoustic", "adult contemporary", "alternative", "anime", "anison", "banda", "bass music", "beat", "bossanova", "brass & military", "chamber music", "chanson", "children's", "chillhop", "choral", "christian", "club/dance", "college rock", "conscious", "contemporary", "corridos tumbados", "darkwave", "drum n bass", "experimental pop", "film score", "folk, world, & country", "funk / soul", "fusion", "future jazz", "gangsta", "hardcore", "hip-hop/rap", "idm/experimental", "idol", "impressionist", "indie", "japanese pop", "k-ballad", "k-drama ost", "k-folk", "k-hip hop", "k-indie", "k-r&b", "k-rock", "kayokyoku", "korean hip hop", "korean indie", "korean ost", "korean pop", "korean r&b", "latin trap", "lo-fi indie", "meditation", "modal", "musical theatre", "musicals", "música mexicana", "neo-classical", "neoclassical", "novelty", "original score", "p.funk", "piano", "pop latino", "pop/rock", "power ballad", "prog rock", "prog-rock/art rock", "r&b/soul", "rap", "regional mexican", "rhythm & blues", "rnb/swing", "rock & roll", "romantic", "sadcore", "score", "show tunes", "singer/songwriter", "sleep", "soundtrack", "stage & screen", "theme", "thrash", "thug rap", "tv soundtrack", "underground rap", "urbano latino", "video game", "video game music", "vocal", "vocaloid" ],
