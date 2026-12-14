@@ -17,13 +17,16 @@ object TableFiles {
     private val loader = DefaultResourceLoader()
 
     fun <T> read(location: String, type: Class<T>, objectMapper: ObjectMapper): T = try {
-        val bytes = if (location.startsWith(CLASSPATH_PREFIX)) {
-            loader.getResource(location).inputStream.use { it.readBytes() }
-        } else {
-            Files.readAllBytes(Path.of(location))
-        }
+        val bytes = readBytes(location)
         objectMapper.copy().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).readValue(bytes, type)
     } catch (e: Exception) {
         throw IllegalStateException("추천 표 파일을 읽을 수 없음: $location (${e.message})", e)
+    }
+
+    /** 표 파일 내용 그대로. 읽기 실패는 [java.io.IOException] */
+    fun readBytes(location: String): ByteArray = if (location.startsWith(CLASSPATH_PREFIX)) {
+        loader.getResource(location).inputStream.use { it.readBytes() }
+    } else {
+        Files.readAllBytes(Path.of(location))
     }
 }

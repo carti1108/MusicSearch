@@ -55,7 +55,8 @@ object GenreTaxonomyImport {
         val artists = read<SeedArtistsTable>(seedArtistsPath).toRegistry(taxonomy)
         val started = System.nanoTime()
         val layout = GenreMapCalculator().layout(taxonomy.toGenreGraph(), artists)
-        write(layoutPath, GenreLayoutTable.from(layout))
+        val inputHash = GenreLayoutTable.inputHash(Files.readAllBytes(taxonomyPath), Files.readAllBytes(seedArtistsPath))
+        write(layoutPath, GenreLayoutTable.from(layout, inputHash))
         println("지도 좌표 ${layout.coordinates.size}개 저장 (${(System.nanoTime() - started) / 1_000_000_000}초): $layoutPath")
     }
 

@@ -41,11 +41,14 @@ data class GenreTaxonomyReport(
  * - 출처: 기존이면 `legacy`, 보정이 있으면 `ai`, MusicBrainz 관계가 있으면 `musicbrainz`, Wikipedia 연결이 있으면 `wikipedia`,
  *   Wikidata 연결이 있으면 `wikidata`, 그 밖은 `musicbrainz`.
  *
+ * 보정 파일 `mergedCategories`에 적힌 기존 대분류는 목록에서 빠지고 그 장르들은 대상 대분류로 옮긴다.
+ *
  * 보정 파일이 사전에 없는 장르나 대분류를 가리키면 [IllegalStateException].
  */
 object GenreTaxonomyMerger {
 
-    fun merge(input: GenreTaxonomySources): GenreTaxonomyMerge {
+    fun merge(sources: GenreTaxonomySources): GenreTaxonomyMerge {
+        val input = sources.copy(legacy = mergeCategories(sources.legacy, sources.overrides.mergedCategories))
         val excluded = resolveExcluded(input)
         val dictionary = Dictionary.from(input.legacy, input.musicBrainz.filter { it.name.trim().lowercase(Locale.ROOT) !in excluded })
             .merging(input.overrides.merged)
@@ -75,6 +78,20 @@ object GenreTaxonomyMerger {
         val report = report(dictionary, links, categorized, sources, categories)
             .copy(excluded = excluded.sorted(), merged = input.overrides.merged.toSortedMap())
         return GenreTaxonomyMerge(table, report)
+    }
+
+    /** 없앨 대분류를 목록에서 빼고 그 장르들을 대상 대분류로 옮긴다. 없는 대분류를 가리키면 [IllegalStateException] */
+    private fun mergeCategories(legacy: GenreTaxonomyTable, mergedCategories: Map<String, String>): GenreTaxonomyTable {
+        if (mergedCategories.isEmpty()) return legacy
+        val remaining = legacy.categories - mergedCategories.keys
+        mergedCategories.forEach { (source, target) ->
+            check(source in legacy.categories) { "overrides: 기존 대분류만 합칠 수 있음 $source" }
+            check(target in remaining) { "overrides: 합칠 대상 대분류가 없음 $target ($source)" }
+        }
+        return legacy.copy(
+            categories = remaining,
+            genreToCategory = legacy.genreToCategory.mapValues { (_, category) -> mergedCategories[category] ?: category },
+        )
     }
 
     /** 뺄 장르는 MusicBrainz에만 있는 장르여야 한다. 기존 사전 장르나 없는 이름이면 [IllegalStateException] */

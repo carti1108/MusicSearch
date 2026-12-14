@@ -116,9 +116,15 @@ class RecommendationConfiguration(
     @Bean
     fun genreGraph(taxonomy: GenreTaxonomyTable): GenreGraph = taxonomy.toGenreGraph()
 
-    /** 장르 사전 생성 때 계산해 둔 좌표 (ADR-0023). 형식이 틀리면 기동 실패 */
+    /** 장르 사전 생성 때 계산해 둔 좌표 (ADR-0023). 형식이 틀리거나 장르 사전·가수 사전이 그 뒤 바뀌었으면 기동 실패 */
     @Bean
-    fun genreLayout(): GenreLayout = read(properties.tables.layout, GenreLayoutTable::class.java).toGenreLayout()
+    fun genreLayout(): GenreLayout {
+        val inputHash = GenreLayoutTable.inputHash(
+            TableFiles.readBytes(properties.tables.taxonomy),
+            TableFiles.readBytes(properties.tables.seedArtists),
+        )
+        return read(properties.tables.layout, GenreLayoutTable::class.java).toGenreLayout(inputHash)
+    }
 
     /** 기동 때 한 번 인접 장르를 계산한다. 좌표의 장르 목록이 사전과 다르면 기동 실패 */
     @Bean

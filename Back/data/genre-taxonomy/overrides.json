@@ -197,6 +197,9 @@
     "dongzu dage": {
       "category": "world"
     },
+    "enka": {
+      "category": "ballad"
+    },
     "estrada": {
       "category": "pop"
     },
@@ -271,6 +274,9 @@
     },
     "izlan": {
       "category": "religious"
+    },
+    "j-rock": {
+      "category": "rock"
     },
     "jaipongan": {
       "category": "world"
@@ -374,6 +380,9 @@
     "lavani": {
       "category": "world"
     },
+    "loud kei": {
+      "category": "rock"
+    },
     "luk krung": {
       "category": "pop"
     },
@@ -473,6 +482,9 @@
     "nhạc tiền chiến": {
       "category": "ballad"
     },
+    "nhạc vàng": {
+      "category": "world"
+    },
     "nhạc đỏ": {
       "category": "world"
     },
@@ -491,11 +503,17 @@
     "orkes gambus": {
       "category": "world"
     },
+    "osare kei": {
+      "category": "rock"
+    },
     "pala": {
       "category": "world"
     },
     "palo de mayo": {
       "category": "latin"
+    },
+    "picopop": {
+      "category": "electronic"
     },
     "pimba": {
       "category": "pop"
@@ -590,6 +608,9 @@
     "slowed & reverb": {
       "category": "electronic"
     },
+    "soft visual": {
+      "category": "rock"
+    },
     "son de pascua": {
       "category": "latin"
     },
@@ -637,6 +658,9 @@
     },
     "tassu": {
       "category": "world"
+    },
+    "techno kayō": {
+      "category": "electronic"
     },
     "tibetan buddhist chant": {
       "category": "religious"
@@ -703,6 +727,9 @@
     },
     "villancico": {
       "category": "classical"
+    },
+    "visual kei": {
+      "category": "rock"
     },
     "vude": {
       "category": "world"
@@ -799,5 +826,9 @@
     "thug rap": "gangsta rap",
     "underground rap": "underground hip hop",
     "video game": "video game music"
+  },
+  "mergedCategories": {
+    "jpop": "pop",
+    "kpop": "pop"
   }
 }
