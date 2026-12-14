@@ -3,7 +3,7 @@ import SharedFeatureGenreMapInterface
 import SwiftUI
 
 /// 세부장르를 누르면 뜨는 하단 시트(MAP-001). 내 영역은 저장한 기록 목록(누르면 수정 화면),
-/// 인접 미개척은 연결된 내 장르.
+/// 인접 미개척은 연결된 내 장르, 원거리는 가까운 장르.
 struct GenreMapSheetView: View {
     let sheet: GenreMapSheet
     let send: (GenreMapViewAction) -> Void
@@ -17,6 +17,7 @@ struct GenreMapSheetView: View {
                 switch sheet {
                 case .mine(let mine): mineContent(mine)
                 case .unexplored(let unexplored): unexploredContent(unexplored)
+                case .distant(let distant): distantContent(distant)
                 }
             }
             .padding([.horizontal, .bottom], DSSpacing.lg)
@@ -34,6 +35,7 @@ struct GenreMapSheetView: View {
             switch sheet {
             case .mine(let mine): title(mine.displayName, caption: mine.captionText)
             case .unexplored(let unexplored): title(unexplored.displayName, caption: unexplored.captionText)
+            case .distant(let distant): title(distant.displayName, caption: distant.captionText)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,6 +85,13 @@ struct GenreMapSheetView: View {
         }
     }
 
+    @ViewBuilder
+    private func distantContent(_ distant: DistantGenreSheet) -> some View {
+        if !distant.nearbyGenreNames.isEmpty {
+            section("가까운 장르") { chips(distant.nearbyGenreNames) }
+        }
+    }
+
     private func title(_ name: String, caption: String) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.xxs) {
             Text(name)
@@ -104,9 +113,12 @@ struct GenreMapSheetView: View {
         }
     }
 
+    /// 칩이 많으면 옆으로 민다.
     private func chips(_ names: [String]) -> some View {
-        HStack(spacing: DSSpacing.xs) {
-            ForEach(names, id: \.self) { DSChip($0, kind: .tag) }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: DSSpacing.xs) {
+                ForEach(names, id: \.self) { DSChip($0, kind: .tag) }
+            }
         }
     }
 }

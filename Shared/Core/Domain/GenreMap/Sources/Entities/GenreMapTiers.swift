@@ -1,4 +1,4 @@
-/// 장르 맵 3단계 위계 판정 결과(MAP-001).
+/// 장르 맵 3단계 위계 판정 결과(MAP-001). 지도는 모든 세부장르를 그린다.
 public struct GenreMapTiers: Equatable, Sendable {
     /// 지도 노드 순서를 유지한다.
     public let genres: [ClassifiedGenre]
@@ -12,11 +12,5 @@ public struct GenreMapTiers: Equatable, Sendable {
 
     public func tier(of genreID: String) -> GenreTier? {
         genres.first { $0.node.id == genreID }?.tier
-    }
-
-    /// 지도에 그리는 세부장르: 내 영역과 인접 미개척. 아카이브가 비었으면 없다(MAP-001).
-    public var visibleGenres: [ClassifiedGenre] {
-        guard !isArchiveEmpty else { return [] }
-        return genres.filter { $0.tier != .distant }
     }
 }

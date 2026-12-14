@@ -3,7 +3,7 @@ import SharedFeatureGenreMapInterface
 import SharedGenreMapDomain
 import SwiftUI
 
-/// ③ 2D 장르 맵(MAP-001). 0건 안내, 글자 평면, 세부장르 시트. 늘 전체 맵을 보인다.
+/// ③ 2D 장르 맵(MAP-001). 0건 안내, 모든 세부장르의 점 평면, 세부장르 시트. 늘 전체 맵을 보인다.
 public struct GenreMapScreenView: View {
     let model: ScreenModel<GenreMapViewState, GenreMapViewAction>
     @State private var zoomRequest = GenreMapZoomRequest.none
@@ -45,14 +45,27 @@ public struct GenreMapScreenView: View {
             DSEmptyState(icon: .info, title: message, actionTitle: "다시 시도") { model.send(.retryTapped) }
                 .frame(maxHeight: .infinity)
         } else if let state = model.state, !(state.isLoading && state.genres.isEmpty) {
-            GenreMapCanvas(genres: state.genres, focusGenreID: state.focusGenreID, zoomRequest: zoomRequest) {
-                model.send(.genreTapped(id: $0))
-            }
+            GenreMapCanvas(
+                content: mapContent(state),
+                focusGenreID: state.focusGenreID,
+                zoomRequest: zoomRequest,
+                onTap: { model.send(.genreTapped(id: $0)) },
+                onEmptyTap: { if state.sheet != nil { model.send(.sheetDismissed) } }
+            )
             .ignoresSafeArea(edges: .bottom)
             .overlay(alignment: .bottomTrailing) { zoomButtons }
         } else {
             LoadingScreen()
         }
+    }
+
+    private func mapContent(_ state: GenreMapViewState) -> GenreMapContent {
+        GenreMapContent(
+            genres: state.genres,
+            categoryCenters: state.categoryCenters,
+            connections: state.connections,
+            selectedGenreID: state.sheet?.genreID
+        )
     }
 
     /// 한 손 조작과 VoiceOver를 위한 확대·축소 버튼.
@@ -66,5 +79,15 @@ public struct GenreMapScreenView: View {
             }
         }
         .padding(DSSpacing.md)
+    }
+}
+
+private extension GenreMapSheet {
+    var genreID: String {
+        switch self {
+        case .mine(let sheet): sheet.genreID
+        case .unexplored(let sheet): sheet.genreID
+        case .distant(let sheet): sheet.genreID
+        }
     }
 }

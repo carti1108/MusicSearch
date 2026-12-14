@@ -20,7 +20,7 @@ func makeExampleRootViewController() -> UIViewController {
 }
 
 /// 2D 장르 맵만 띄운다. 지도는 앱 내장 파일, 기록은 `ArchiveItem.mocks`다.
-/// 내 영역과 인접 장르만 그린다(MAP-001). 기록 수정 요청은 메뉴의 마지막 이벤트로 보인다.
+/// 전체 세부장르를 그린다(MAP-001). 기록 수정 요청은 메뉴의 마지막 이벤트로 보인다.
 @MainActor
 final class GenreMapExample: GenreMapListener {
     private enum Case {
@@ -38,6 +38,7 @@ final class GenreMapExample: GenreMapListener {
             .init(title: "지도 열기 · 기록 있음") { [weak self] in self?.open(.archived) },
             .init(title: "지도 열기 · 기록 0건") { [weak self] in self?.open(.emptyArchive) },
             .init(title: "지도 열기 · 불러오기 실패") { [weak self] in self?.open(.loadFailed) },
+            .init(title: "지도 열기 · 다크 모드") { [weak self] in self?.open(.archived, style: .dark) },
         ])
         self.menu = menu
         return menu
@@ -47,7 +48,8 @@ final class GenreMapExample: GenreMapListener {
         menu?.log("기록 수정 · \(item.title)")
     }
 
-    private func open(_ exampleCase: Case) {
+    /// `style`을 주면 기기 모드와 상관없이 그 화면 모드로 띄운다.
+    private func open(_ exampleCase: Case, style: UIUserInterfaceStyle = .unspecified) {
         if let genreMap {
             parent.detach(genreMap)
         }
@@ -61,7 +63,9 @@ final class GenreMapExample: GenreMapListener {
         parent.attach(router)
         genreMap = router
         // 시트로 띄워 아래로 내려 닫는다. 다음에 열 때 이전 RIB을 뗀다.
-        menu?.present(router.viewControllable.uiviewController, animated: true)
+        let controller = router.viewControllable.uiviewController
+        controller.overrideUserInterfaceStyle = style
+        menu?.present(controller, animated: true)
     }
 
     /// 내장 지도로 판정한 결과를 돌려준다. 실패 경우는 오류를 던진다.

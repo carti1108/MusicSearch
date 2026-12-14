@@ -4,6 +4,7 @@ import SharedArchiveDomain
 public enum GenreMapSheet: Equatable, Sendable {
     case mine(MineGenreSheet)
     case unexplored(UnexploredGenreSheet)
+    case distant(DistantGenreSheet)
 }
 
 /// 내 영역 세부장르. 저장한 기록 목록.
@@ -33,5 +34,19 @@ public struct UnexploredGenreSheet: Equatable, Sendable {
         self.genreID = genreID
         self.displayName = displayName
         self.connectedGenreNames = connectedGenreNames
+    }
+}
+
+/// 원거리 세부장르. 가까운 장르(MAP-001).
+public struct DistantGenreSheet: Equatable, Sendable {
+    public let genreID: String
+    public let displayName: String
+    /// 그 장르의 `neighborIds` 이름, 유사도 순.
+    public let nearbyGenreNames: [String]
+
+    public init(genreID: String, displayName: String, nearbyGenreNames: [String]) {
+        self.genreID = genreID
+        self.displayName = displayName
+        self.nearbyGenreNames = nearbyGenreNames
     }
 }

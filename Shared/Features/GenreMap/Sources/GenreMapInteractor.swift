@@ -77,13 +77,15 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract> 
     /// 그릴 장르와 선택에 맞춰 노드와 시트를 다시 그린다. 지도에서 사라진 장르의 시트는 닫는다.
     private func applySnapshot() {
         guard let snapshot else { return }
-        let visible = snapshot.tiers.visibleGenres
-        if let id = selectedGenreID, !visible.contains(where: { $0.node.id == id }) {
+        let tiers = snapshot.tiers
+        if let id = selectedGenreID, !tiers.genres.contains(where: { $0.node.id == id }) {
             selectedGenreID = nil
         }
         let sheet = selectedGenreID.flatMap { GenreMapSheet.make(genreID: $0, snapshot: snapshot) }
         update {
-            $0.genres = visible
+            $0.genres = tiers.genres
+            $0.categoryCenters = tiers.categoryCenters
+            $0.connections = tiers.connections
             $0.guide = snapshot.tiers.isArchiveEmpty ? GenreMapViewState.emptyArchiveGuide : nil
             $0.sheet = sheet
             $0.focusGenreID = snapshot.focusGenreID

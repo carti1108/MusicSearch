@@ -74,28 +74,12 @@ struct ClassifyGenreMapUseCaseTests {
         #expect(result.genres.allSatisfy { $0.tier == .distant })
     }
 
-    @Test func 아카이브0건으로판정하면_전부인접미개척이고isArchiveEmpty인지() {
+    @Test func 아카이브0건으로판정하면_전부원거리이고isArchiveEmpty인지() {
         // when
         let result = useCase.execute(nodes: nodes, items: [])
 
         // then
         #expect(result.isArchiveEmpty)
-        #expect(result.genres.allSatisfy { $0.tier == .adjacentUnexplored(connectedMineIDs: []) })
-    }
-
-    @Test func 한장르에1건으로판정했을때_그릴장르를보면_내영역과인접만인지() {
-        // given
-        let result = useCase.execute(nodes: nodes, items: [makeItem(id: "1", genreIDs: ["shoegaze"])])
-
-        // when / then
-        #expect(result.visibleGenres.map(\.node.id) == ["alt-rock", "shoegaze", "dream-pop"])
-    }
-
-    @Test func 아카이브0건으로판정했을때_그릴장르를보면_하나도없는지() {
-        // given
-        let result = useCase.execute(nodes: nodes, items: [])
-
-        // when / then
-        #expect(result.visibleGenres.isEmpty)
+        #expect(result.genres.allSatisfy { $0.tier == .distant })
     }
 }

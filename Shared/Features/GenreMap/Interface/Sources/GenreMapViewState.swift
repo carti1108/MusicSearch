@@ -6,8 +6,12 @@ public struct GenreMapViewState: Equatable, Sendable {
     /// 정책에 문구가 없다(open-questions OQ-MAP-001).
     public static let loadFailedMessage = "지도를 불러오지 못했습니다."
 
-    /// 지도에 그리는 세부장르(내 영역과 인접 미개척), 지도 노드 순서.
+    /// 지도에 그리는 세부장르(전체), 지도 노드 순서.
     public var genres: [ClassifiedGenre]
+    /// 대분류 이름을 둘 자리(MAP-001).
+    public var categoryCenters: [GenreCategoryCenter]
+    /// 내 영역끼리, 내 영역과 인접 미개척 사이의 연결선(MAP-001).
+    public var connections: [GenreConnection]
     public var guide: String?
     public var isLoading: Bool
     public var errorMessage: String?
@@ -17,6 +21,8 @@ public struct GenreMapViewState: Equatable, Sendable {
 
     public init(
         genres: [ClassifiedGenre] = [],
+        categoryCenters: [GenreCategoryCenter] = [],
+        connections: [GenreConnection] = [],
         guide: String? = nil,
         isLoading: Bool = false,
         errorMessage: String? = nil,
@@ -24,6 +30,8 @@ public struct GenreMapViewState: Equatable, Sendable {
         focusGenreID: String? = nil
     ) {
         self.genres = genres
+        self.categoryCenters = categoryCenters
+        self.connections = connections
         self.guide = guide
         self.isLoading = isLoading
         self.errorMessage = errorMessage
