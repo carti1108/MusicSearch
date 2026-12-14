@@ -6,7 +6,7 @@ public struct ClassifyGenreMapUseCaseImpl: ClassifyGenreMapUseCase {
     public func execute(nodes: [GenreMapNode], items: [ArchiveItem]) -> GenreMapTiers {
         guard !items.isEmpty else {
             return GenreMapTiers(
-                genres: nodes.map { ClassifiedGenre(node: $0, tier: .adjacentUnexplored(connectedMineIDs: [])) },
+                genres: nodes.map { ClassifiedGenre(node: $0, tier: .distant) },
                 isArchiveEmpty: true
             )
         }

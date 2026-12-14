@@ -15,12 +15,12 @@ private func node(_ id: String, _ name: String, parents: [String] = [], neighbor
     GenreMapNode(id: id, displayName: name, categoryId: "rock", x: 0, y: 0, parentIds: parents, neighborIds: neighbors)
 }
 
-/// rock ← shoegaze → dream-pop(이웃), dream-pop도 rock 계보. jazz는 연결 없음.
+/// rock ← shoegaze → dream-pop(이웃), dream-pop도 rock 계보. jazz는 내 영역과 연결 없음(jazz의 이웃은 rock).
 private let nodes = [
     node("rock", "Rock"),
     node("shoegaze", "Shoegaze", parents: ["rock"], neighbors: ["dream-pop"]),
     node("dream-pop", "Dream Pop", parents: ["rock"]),
-    node("jazz", "Jazz"),
+    node("jazz", "Jazz", neighbors: ["rock"]),
 ]
 
 private let topRatedItem = ArchiveItem(
@@ -63,12 +63,12 @@ final class GenreMapInteractorTests {
         await runCurrent()
     }
 
-    @Test func 아카이브가있을때_화면이나타나면_내영역과인접장르만그리고안내는숨기는지() async {
+    @Test func 아카이브가있을때_화면이나타나면_모든장르를그리고안내는숨기는지() async {
         // given / when
         await open()
 
         // then
-        #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop"])
+        #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop", "jazz"])
         #expect(state.genres[1].tier == .mine(itemCount: 2))
         #expect(state.guide == nil)
         #expect(state.isLoading == false)
@@ -104,7 +104,7 @@ final class GenreMapInteractorTests {
         #expect(state.guide == "첫 곡·앨범을 아카이브해 내 취향 좌표를 찍어보세요")
     }
 
-    @Test func 아카이브가비었을때_화면이나타나면_장르를하나도그리지않는지() async {
+    @Test func 아카이브가비었을때_화면이나타나면_모든장르를원거리로그리는지() async {
         // given
         archive = InMemoryArchiveRepository()
 
@@ -112,7 +112,8 @@ final class GenreMapInteractorTests {
         await open()
 
         // then
-        #expect(state.genres.isEmpty)
+        #expect(state.genres.map(\.node.id) == ["rock", "shoegaze", "dream-pop", "jazz"])
+        #expect(state.genres.allSatisfy { $0.tier == .distant })
     }
 
     @Test func 내영역장르를탭하면_저장한기록을최근순으로그린시트인지() async {
@@ -141,7 +142,7 @@ final class GenreMapInteractorTests {
         )))
     }
 
-    @Test func 지도에없는원거리장르를탭하면_시트를띄우지않는지() async {
+    @Test func 원거리장르를탭하면_가까운장르시트를그리는지() async {
         // given
         await open()
 
@@ -149,7 +150,19 @@ final class GenreMapInteractorTests {
         await send(.genreTapped(id: "jazz"))
 
         // then
-        #expect(state.sheet == nil)
+        #expect(state.sheet == .distant(DistantGenreSheet(genreID: "jazz", displayName: "Jazz", nearbyGenreNames: ["Rock"])))
+    }
+
+    @Test func 아카이브가있을때_화면이나타나면_대분류이름자리와내영역연결선을그리는지() async {
+        // when
+        await open()
+
+        // then
+        #expect(state.categoryCenters == [GenreCategoryCenter(categoryID: "rock", x: 0, y: 0)])
+        #expect(state.connections == [
+            GenreConnection(fromID: "shoegaze", toID: "dream-pop"),
+            GenreConnection(fromID: "shoegaze", toID: "rock"),
+        ])
     }
 
     @Test func 시트가열려있을때_닫으면_시트를지우는지() async {
@@ -236,6 +249,6 @@ final class GenreMapInteractorTests {
 
         // then
         #expect(state.errorMessage == nil)
-        #expect(state.genres.count == 3)
+        #expect(state.genres.count == 4)
     }
 }

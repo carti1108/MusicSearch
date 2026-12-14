@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import MSDesignSystem
 import SharedFeatureGenreMapInterface
 import SharedGenreMapDomain
@@ -35,6 +36,17 @@ public enum GenreLabelStyle: Equatable, Sendable {
         }
     }
 
+    /// 점 반지름(화면 pt). 확대해도 그대로다.
+    var dotRadius: CGFloat {
+        switch self {
+        case .mineLarge: 8
+        case .mineMedium: 6
+        case .mineSmall: 4.5
+        case .adjacent: 3
+        case .distant: 1.5
+        }
+    }
+
     var color: DSColorToken {
         switch self {
         case .mineSmall, .mineMedium, .mineLarge: DSColor.textPrimary
@@ -44,41 +56,98 @@ public enum GenreLabelStyle: Equatable, Sendable {
     }
 }
 
-/// 세부장르 글자를 놓는 정사각 평면(MAP-001).
+/// 세부장르 점과 글자를 놓는 정사각 평면(MAP-001).
 public enum GenreMapPlane {
-    public static let side: CGFloat = 1600
-    public static let minimumZoom: CGFloat = 0.4
-    public static let maximumZoom: CGFloat = 3
-    /// 평면 가장자리에서 글자 중심까지 비워 두는 거리.
-    public static let edgeMargin: CGFloat = 80
+    public static let side: CGFloat = 2600
+    public static let minimumZoom: CGFloat = 0.2
+    public static let maximumZoom: CGFloat = 8
+    /// 평면 가장자리에서 점까지 비워 두는 거리. 덩어리 바깥으로 밀어 볼 빈 곳을 남긴다(MAP-001).
+    public static let edgeMargin: CGFloat = 580
+    /// 점 대신 이름을 그리기 시작하는 배율(MAP-001).
+    public static let nameMinimumZoom: CGFloat = 2
+    /// 대분류 이름이 사라지는 배율(MAP-001).
+    public static let categoryNameMaximumZoom: CGFloat = 1.5
+    /// 탭한 곳에서 장르를 고르는 반경, 화면 pt(MAP-001).
+    public static let tapRadius: CGFloat = 22
 
     public static var center: CGPoint {
         CGPoint(x: side / 2, y: side / 2)
     }
 
-    /// 서버 좌표를 x·y 각각 순위로 바꿔 평면 전체에 고르게 편 자리(장르 ID → 글자 중심).
-    /// 좌우·위아래 순서는 지키고(위가 +y), 장르 덩어리 사이의 빈 공간은 없앤다. 같은 값은 같은 자리다.
-    public static func spreadPositions(of genres: [ClassifiedGenre]) -> [String: CGPoint] {
-        let xs = rankFractions(genres.map(\.node.x))
-        let ys = rankFractions(genres.map(\.node.y))
+    /// 서버 좌표(-1~1)를 비율 그대로 평면 자리로 바꾼다. 위가 +y다.
+    public static func position(x: Double, y: Double) -> CGPoint {
         let span = side - edgeMargin * 2
-        var positions: [String: CGPoint] = [:]
-        for (index, genre) in genres.enumerated() {
-            positions[genre.node.id] = CGPoint(x: edgeMargin + span * xs[index], y: edgeMargin + span * (1 - ys[index]))
-        }
-        return positions
+        return CGPoint(x: edgeMargin + span * CGFloat(x + 1) / 2, y: edgeMargin + span * CGFloat(1 - y) / 2)
     }
 
-    /// 값마다 0~1 순위 비율. 같은 값은 순위 평균을 쓰고, 값이 하나면 0.5.
-    private static func rankFractions(_ values: [Double]) -> [CGFloat] {
-        guard values.count > 1 else { return values.map { _ in 0.5 } }
-        let sorted = values.sorted()
-        let last = CGFloat(values.count - 1)
-        return values.map { value in
-            let first = sorted.firstIndex(of: value) ?? 0
-            let lastIndex = sorted.lastIndex(of: value) ?? first
-            return CGFloat(first + lastIndex) / 2 / last
+    /// 이 배율부터 점 없이 이름만 그린다.
+    public static func showsNames(zoom: CGFloat) -> Bool {
+        zoom >= nameMinimumZoom
+    }
+
+    public static func showsCategoryNames(zoom: CGFloat) -> Bool {
+        zoom < categoryNameMaximumZoom
+    }
+}
+
+/// 탭한 곳에서 장르 고르기(MAP-001).
+enum GenreMapHitTest {
+    /// `radius` 안에서 가장 가까운 점의 id. 없으면 nil. 거리가 같으면 앞의 것.
+    static func nearest(to point: CGPoint, in points: [(id: String, point: CGPoint)], radius: CGFloat) -> String? {
+        var best: (id: String, distance: CGFloat)?
+        for candidate in points {
+            let distance = hypot(candidate.point.x - point.x, candidate.point.y - point.y)
+            guard distance <= radius, distance < (best?.distance ?? .infinity) else { continue }
+            best = (candidate.id, distance)
         }
+        return best?.id
+    }
+}
+
+/// 겹친 이름 중 남길 순서(MAP-001). 내 영역(기록 많은 순) > 인접 미개척 > 원거리, 같으면 지도 순서.
+enum GenreLabelPriority {
+    static func ordered(_ genres: [ClassifiedGenre]) -> [ClassifiedGenre] {
+        genres.enumerated()
+            .sorted { lhs, rhs in
+                let (left, right) = (rank(lhs.element.tier), rank(rhs.element.tier))
+                return left != right ? left < right : lhs.offset < rhs.offset
+            }
+            .map(\.element)
+    }
+
+    /// 작을수록 먼저. 내 영역은 기록이 많을수록 앞선다.
+    private static func rank(_ tier: GenreTier) -> Int {
+        switch tier {
+        case .mine(let count): -count
+        case .adjacentUnexplored: 1
+        case .distant: 2
+        }
+    }
+}
+
+/// 이름 고르기(MAP-001). 앞에서부터 이미 자리 잡은 글자와 겹치지 않는 이름만 남긴다.
+enum GenreLabelCulling {
+    static func visible(_ candidates: [(id: String, frame: CGRect)], avoiding occupied: [CGRect]) -> [String] {
+        var taken = occupied
+        var shown: [String] = []
+        for candidate in candidates where !taken.contains(where: { $0.intersects(candidate.frame) }) {
+            taken.append(candidate.frame)
+            shown.append(candidate.id)
+        }
+        return shown
+    }
+}
+
+/// 대분류 이름이 자리 잡는 순서(MAP-001). 하위 장르가 많은 대분류부터, 같으면 지도 순서다.
+enum GenreCategoryOrder {
+    static func byMemberCount(_ centers: [GenreCategoryCenter], memberCategoryIDs: [String]) -> [GenreCategoryCenter] {
+        let counts = memberCategoryIDs.reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
+        return centers.enumerated()
+            .sorted { lhs, rhs in
+                let (left, right) = (counts[lhs.element.categoryID, default: 0], counts[rhs.element.categoryID, default: 0])
+                return left != right ? left > right : lhs.offset < rhs.offset
+            }
+            .map(\.element)
     }
 }
 
@@ -91,5 +160,11 @@ extension MineGenreSheet {
 extension UnexploredGenreSheet {
     public var captionText: String {
         "인접 미개척"
+    }
+}
+
+extension DistantGenreSheet {
+    public var captionText: String {
+        "미개척"
     }
 }

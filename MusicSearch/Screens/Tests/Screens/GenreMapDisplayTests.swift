@@ -4,13 +4,7 @@ import MSDesignSystem
 import SharedFeatureGenreMapInterface
 import SharedGenreMapDomain
 import Testing
-
-private func genre(_ id: String, x: Double, y: Double) -> ClassifiedGenre {
-    ClassifiedGenre(
-        node: GenreMapNode(id: id, displayName: id, categoryId: "rock", x: x, y: y, parentIds: [], neighborIds: []),
-        tier: .distant
-    )
-}
+import UIKit
 
 /// 장르 맵 글자 위계·평면 좌표·시트 문구(MAP-001).
 final class GenreMapDisplayTests {
@@ -42,41 +36,133 @@ final class GenreMapDisplayTests {
         #expect(GenreLabelStyle(tier: .distant) == .distant)
     }
 
-    @Test func 세장르가한쪽에몰려있을때_펴면_순서를지키며평면양끝까지고르게놓는지() {
-        // given
-        let genres = [genre("a", x: -0.5, y: 0.9), genre("b", x: 0.9, y: -0.5), genre("c", x: 0.1, y: 0.8)]
-
+    @Test func 서버좌표일때_평면자리를구하면_비율그대로놓고위가플러스y인지() {
         // when
-        let positions = GenreMapPlane.spreadPositions(of: genres)
+        let topLeft = GenreMapPlane.position(x: -1, y: 1)
+        let bottomRight = GenreMapPlane.position(x: 1, y: -1)
+        let middle = GenreMapPlane.position(x: 0.5, y: 0)
 
         // then
         let low = GenreMapPlane.edgeMargin
         let high = GenreMapPlane.side - GenreMapPlane.edgeMargin
-        #expect(positions["a"] == CGPoint(x: low, y: low))
-        #expect(positions["b"] == CGPoint(x: high, y: high))
-        #expect(positions["c"] == CGPoint(x: GenreMapPlane.side / 2, y: GenreMapPlane.side / 2))
+        #expect(topLeft == CGPoint(x: low, y: low))
+        #expect(bottomRight == CGPoint(x: high, y: high))
+        #expect(middle == CGPoint(x: low + (high - low) * 0.75, y: GenreMapPlane.side / 2))
     }
 
-    @Test func 좌표가같은장르가있을때_펴면_같은자리에놓는지() {
-        // given
-        let genres = [genre("a", x: 0, y: 0), genre("b", x: 0, y: 0), genre("c", x: 1, y: 1)]
-
-        // when
-        let positions = GenreMapPlane.spreadPositions(of: genres)
-
-        // then
-        #expect(positions["a"] == positions["b"])
+    @Test func 확대배율일때_이름은2배부터점대신보이고대분류이름은1점5배미만에서만보이는지() {
+        // when / then
+        #expect(GenreMapPlane.showsNames(zoom: 1.99) == false)
+        #expect(GenreMapPlane.showsNames(zoom: 2))
+        #expect(GenreMapPlane.showsCategoryNames(zoom: 1.49))
+        #expect(GenreMapPlane.showsCategoryNames(zoom: 1.5) == false)
     }
 
-    @Test func 장르가하나일때_펴면_평면가운데인지() {
-        // given
-        let genres = [genre("a", x: 0.7, y: -0.3)]
-
+    @Test func 위계별점일때_내영역큰단계부터원거리까지작아지는지() {
         // when
-        let positions = GenreMapPlane.spreadPositions(of: genres)
+        let radii = [GenreLabelStyle.mineLarge, .mineMedium, .mineSmall, .adjacent, .distant].map(\.dotRadius)
 
         // then
-        #expect(positions["a"] == CGPoint(x: GenreMapPlane.side / 2, y: GenreMapPlane.side / 2))
+        #expect(radii == radii.sorted(by: >))
+        #expect(Set(radii).count == radii.count)
+    }
+
+    @Test func 탭한곳근처에장르가있을때_고르면_반경안에서가장가까운장르인지() {
+        // given
+        let points = [("a", CGPoint(x: 0, y: 0)), ("b", CGPoint(x: 10, y: 0)), ("c", CGPoint(x: 100, y: 100))]
+
+        // when
+        let near = GenreMapHitTest.nearest(to: CGPoint(x: 7, y: 0), in: points, radius: 22)
+        let far = GenreMapHitTest.nearest(to: CGPoint(x: 50, y: 50), in: points, radius: 22)
+
+        // then
+        #expect(near == "b")
+        #expect(far == nil)
+    }
+
+    @Test func 원거리이름이겹칠때_고르면_먼저온이름과자리잡은글자와겹치지않는것만남기는지() {
+        // given
+        let occupied = [CGRect(x: 0, y: 0, width: 50, height: 20)]
+        let candidates = [
+            ("a", CGRect(x: 40, y: 0, width: 50, height: 20)),
+            ("b", CGRect(x: 100, y: 0, width: 50, height: 20)),
+            ("c", CGRect(x: 120, y: 10, width: 50, height: 20)),
+            ("d", CGRect(x: 200, y: 0, width: 50, height: 20)),
+        ]
+
+        // when
+        let shown = GenreLabelCulling.visible(candidates, avoiding: occupied)
+
+        // then
+        #expect(shown == ["b", "d"])
+    }
+
+    @Test func 대분류마다장르수가다를때_이름순서를정하면_장르가많은대분류부터이고같으면지도순서인지() {
+        // given
+        let centers = ["jazz", "rock", "pop"].map { GenreCategoryCenter(categoryID: $0, x: 0, y: 0) }
+        let categories = ["jazz", "rock", "rock", "pop", "rock", "pop", "jazz"]
+
+        // when
+        let ordered = GenreCategoryOrder.byMemberCount(centers, memberCategoryIDs: categories)
+
+        // then
+        #expect(ordered.map(\.categoryID) == ["rock", "jazz", "pop"])
+    }
+
+    @Test func 위계가섞여있을때_이름순서를정하면_내영역기록많은순다음인접다음원거리이고같으면지도순서인지() {
+        // given
+        let genres: [ClassifiedGenre] = [
+            ("far", GenreTier.distant), ("near-a", .adjacentUnexplored(connectedMineIDs: ["one"])),
+            ("one", .mine(itemCount: 1)), ("five", .mine(itemCount: 5)), ("near-b", .adjacentUnexplored(connectedMineIDs: ["one"])),
+        ].map { id, tier in
+            ClassifiedGenre(node: GenreMapNode(id: id, displayName: id, categoryId: "rock", x: 0, y: 0, parentIds: [], neighborIds: []), tier: tier)
+        }
+
+        // when
+        let ordered = GenreLabelPriority.ordered(genres)
+
+        // then
+        #expect(ordered.map(\.node.id) == ["five", "one", "near-a", "near-b", "far"])
+    }
+
+    @Test func 다크모드일때_위계별색을풀면_내영역이가장밝고모두연보라톤인지() {
+        // given
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        let tiers: [GenreTier] = [.mine(itemCount: 1), .adjacentUnexplored(connectedMineIDs: ["a"]), .distant]
+
+        // when
+        let colors = tiers.map { GenreMapPalette.color(for: $0).resolvedColor(with: dark) }
+
+        // then
+        let brightness = colors.map(\.hsbBrightness)
+        #expect(brightness == brightness.sorted(by: >))
+        #expect(Set(brightness).count == 3)
+        #expect(colors.allSatisfy { $0.rgb.blue > $0.rgb.red })
+    }
+
+    @Test func 위계별번짐일때_내영역이인접보다넓고진하며원거리는번지지않는지() {
+        // when
+        let mine = GenreMapPalette.halo(for: .mine(itemCount: 1))
+        let adjacent = GenreMapPalette.halo(for: .adjacentUnexplored(connectedMineIDs: ["a"]))
+        let distant = GenreMapPalette.halo(for: .distant)
+
+        // then
+        #expect(distant == nil)
+        #expect((mine?.radiusScale ?? 0) > (adjacent?.radiusScale ?? 0))
+        #expect((mine?.alpha ?? 0) > (adjacent?.alpha ?? 0))
+        #expect((mine?.alpha ?? 1) <= GenreMapPalette.maximumHaloAlpha)
+    }
+
+    @Test func 라이트모드일때_위계별색을풀면_지금흑백토큰과같은지() {
+        // given
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let tiers: [GenreTier] = [.mine(itemCount: 5), .adjacentUnexplored(connectedMineIDs: ["a"]), .distant]
+
+        // when
+        let colors = tiers.map { GenreMapPalette.color(for: $0).resolvedColor(with: light) }
+
+        // then
+        #expect(colors == tiers.map { GenreLabelStyle(tier: $0).color.uiColor.resolvedColor(with: light) })
     }
 
     @Test func 위계별글자일때_내영역은굵고진하며_인접은원거리보다한단계진한지() {
@@ -98,5 +184,25 @@ final class GenreMapDisplayTests {
     @Test func 인접미개척시트일때_설명은_인접미개척인지() {
         let sheet = UnexploredGenreSheet(genreID: "slowcore", displayName: "Slowcore", connectedGenreNames: [])
         #expect(sheet.captionText == "인접 미개척")
+    }
+
+    @Test func 원거리시트일때_설명은_미개척인지() {
+        let sheet = DistantGenreSheet(genreID: "jazz", displayName: "Jazz", nearbyGenreNames: [])
+        #expect(sheet.captionText == "미개척")
+    }
+}
+
+private extension UIColor {
+    var hsbBrightness: CGFloat {
+        var brightness: CGFloat = 0
+        getHue(nil, saturation: nil, brightness: &brightness, alpha: nil)
+        return brightness
+    }
+
+    var rgb: (red: CGFloat, blue: CGFloat) {
+        var red: CGFloat = 0
+        var blue: CGFloat = 0
+        getRed(&red, green: nil, blue: &blue, alpha: nil)
+        return (red, blue)
     }
 }

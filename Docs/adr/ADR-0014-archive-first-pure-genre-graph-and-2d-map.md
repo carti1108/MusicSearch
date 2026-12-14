@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `부분 대체됨 (→ ADR-0023, 2D 좌표 산출 방식)` | 2026-12-03 | `Back`, `Shared`, `iOS` | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [MAP-001](../policies/MAP/MAP-001-2d-spatial-genre-map.md), [MAP-002](../policies/MAP/MAP-002-subgenre-crate-listening-and-archiving.md), [ARC-015](../policies/ARC/ARC-015-predefined-genres-metadata-scope.md) |
+| `부분 대체됨 (→ ADR-0023 2D 좌표 산출, ADR-0024 지도 표현)` | 2026-12-03 | `Back`, `Shared`, `iOS` | [REC-001](../policies/REC/REC-001-recommendation-engine.md), [MAP-001](../policies/MAP/MAP-001-2d-spatial-genre-map.md), [MAP-002](../policies/MAP/MAP-002-subgenre-crate-listening-and-archiving.md), [ARC-015](../policies/ARC/ARC-015-predefined-genres-metadata-scope.md) |
 
 ---
 
