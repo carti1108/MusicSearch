@@ -18,7 +18,7 @@
 | **표시 대상** | 지도는 **장르 사전의 모든 세부장르를 점으로** 그린다. 아카이브가 0건이어도 점과 대분류 이름은 그리고 그 위에 안내를 띄운다 ([ADR-0024](../../adr/ADR-0024-genre-map-full-dot-graph.md)) |
 | **3단계 위계 판정** | 1. **내 영역**: 사용자의 아카이브 항목이 **1건 이상** 속한 세부장르 (건수에 따라 강조)<br>2. **인접 미개척**: 아카이브 **0건**이면서, 내 영역 세부장르의 `neighborIds` 또는 `parentIds`에 직접 연결된 세부장르<br>3. **원거리**: 그 외 모든 세부장르 |
 | **내 영역 글자 크기** | 기록 건수에 따라 **3단계**: 1건 / 2~4건 / 5건 이상. 단계별 실제 크기(pt)는 플랫폼 디자인이 정한다 |
-| **강약** | 점과 글자 모두 **내 영역 > 인접 미개척 > 원거리** 순으로 진하게 그린다. 내 영역 점은 기록 건수 3단계에 맞춰 커지고, 원거리 점은 가장 작고 연하다. 라이트 모드는 흑백(디자인 토큰)으로, **다크 모드는 연보라 톤**(내 영역 #EEEEFF > 인접 미개척 #9C9CC8 > 원거리 #5E5E7A, 연결선도 보라 톤)으로 그린다. 빛 번짐 효과는 쓰지 않는다. 연한 글자도 읽을 수는 있어야 한다 |
+| **강약** | 점과 글자 모두 **내 영역 > 인접 미개척 > 원거리** 순으로 진하게 그린다. 내 영역 점은 기록 건수 3단계에 맞춰 커지고, 원거리 점은 가장 작고 연하다. 라이트 모드는 흑백(디자인 토큰)으로, **다크 모드는 연보라 톤**(내 영역 #EEEEFF > 인접 미개척 #9C9CC8 > 원거리 #5E5E7A, 연결선도 보라 톤)으로 그린다. 다크 모드에서만 2배 미만 점 둘레에 **아주 약한 연보라 번짐**을 준다(내 영역 점 반지름 2.5배까지 20%, 인접 미개척 2배까지 10%, 원거리는 번짐 없음, 최대 20%). 이름 글자에는 번짐을 주지 않는다. 연한 글자도 읽을 수는 있어야 한다 |
 | **점과 이름** | **2배 미만** 확대에서는 점만 그리고 세부장르 이름은 그리지 않는다. **2배 이상**에서는 점 없이 이름만 그 장르 자리에 그린다. 이름이 겹치면 **내 영역(기록 많은 순) > 인접 미개척 > 원거리** 순으로 남기고 나머지는 숨긴다(같으면 지도 순서). 숨긴 이름은 더 확대해 겹치지 않으면 나타난다 |
 | **대분류 이름** | 대분류마다 속한 세부장르 좌표의 x·y **중앙값** 위치에 크고 연한 대분류 이름을 둔다. **1.5배 미만** 확대에서만 보인다. 대분류별 색은 쓰지 않는다 |
 | **연결선** | 내 영역끼리, 내 영역과 인접 미개척 사이의 `neighborIds`·`parentIds` 연결만 연한 선으로 그린다. 세부장르를 탭하면 그 장르의 연결선만 진하게 한다. 원거리 장르끼리의 선은 그리지 않는다 |
@@ -64,7 +64,7 @@
 - `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`: 보기 범위 전환, 0건 안내, 세부장르 탭 시 하단 시트, 화면이 보일 때마다 다시 판정. 시트 내용은 `GenreMapSheet+Snapshot.swift`, 들어보기·More(`crateTapped`, 모든 위계)는 `GenreMapRouter`가 크레이트를 `crate` 슬롯에 붙인다 (#41, #45)
 - `Shared/App/Sources/Root/RootInteractor.swift`: 내 영역 시트에서 고른 기록(`didRequestEditArchiveItem`)은 `routeToEditor(.edit)`로 수정 화면을 연다 (#45)
 - 대분류 이름 자리·연결선(#81): `Shared/Core/Domain/GenreMap/Sources/Entities/GenreMapTiers+Overlay.swift`(`categoryCenters` 중앙값, `connections`), 대분류 이름 표 `GenreCategoryName.swift`. 원거리 시트는 `GenreMapSheet.distant`
-- iOS 지도 화면(#44, #81): `MusicSearch/Screens/Sources/GenreMap/` — `GenreMapScreenView`(0건 안내·실패 다시 시도·세부장르 시트), `GenreMapSheetView`(위계, 저장한 기록 목록, 인접 근거, 원거리 가까운 장르), `GenreMapCanvas`(`UIScrollView` 빈 평면으로 평면 2600pt(장르 바깥 여백 580pt)에서 밀기·확대 0.2~8배, 오므리기·두 번 탭·두 손가락 탭·＋/− 버튼, 처음 위치는 포커스 세부장르), `GenreMapDrawing`(보이는 부분의 점·연결선·글자를 한 번에 그림, 탭은 글자 또는 22pt 안 가장 가까운 점, 내 영역·인접 접근성 요소), `GenreLabelLayout`(겹친 글자 밀어내기), `GenreMapDisplay`(위계별 글자 단계·점 크기·강약, `GenreMapPlane.position` 비율 그대로 자리, 원거리 이름 2배·대분류 이름 1.5배 경계, `GenreLabelCulling` 원거리 이름 겹침 숨기기)
+- iOS 지도 화면(#44, #81): `MusicSearch/Screens/Sources/GenreMap/` — `GenreMapScreenView`(0건 안내·실패 다시 시도·세부장르 시트), `GenreMapSheetView`(위계, 저장한 기록 목록, 인접 근거, 원거리 가까운 장르), `GenreMapCanvas`(`UIScrollView` 빈 평면으로 평면 2600pt(장르 바깥 여백 580pt)에서 밀기·확대 0.2~8배, 오므리기·두 번 탭·두 손가락 탭·＋/− 버튼, 처음 위치는 포커스 세부장르), `GenreMapDrawing`(보이는 부분의 점·연결선·글자를 한 번에 그림, 탭은 글자 또는 22pt 안 가장 가까운 점, 내 영역·인접 접근성 요소), `GenreMapPalette`(라이트 흑백·다크 연보라 색, 다크 점 번짐 세기 `halo`), `GenreMapDisplay`(위계별 글자 단계·점 크기·강약, `GenreMapPlane.position` 비율 그대로 자리, 원거리 이름 2배·대분류 이름 1.5배 경계, `GenreLabelCulling` 원거리 이름 겹침 숨기기)
 - iOS 마지막 캐시(#43): `MusicSearch/Platform/Sources/GenreMap/GenreMapCacheImpl.swift` (Caches 폴더 JSON, 없거나 깨졌으면 캐시 없음)
 - iOS 내장 정적 번들(#44): `MusicSearch/Platform/Resources/genre-map.json`(`GET /api/v1/genres/map` 응답 저장본)을 `BundledGenreMap`이 읽어 `IOSAppEnvironment`가 넘긴다. 없거나 깨졌으면 빈 목록
 
@@ -78,7 +78,6 @@
 - `Shared/Core/Domain/GenreMap/Tests/GenreMapSnapshotTests`: 처음 위치는 기록이 가장 많은 장르, 같으면 최근에 들은 장르, 0건이면 없음. `GenreMapInteractorTests`가 화면 상태로 넘기는지 확인
 - `MusicSearch/Screens/Tests/Screens/GenreMapDisplayTests`: 내영역 글자 단계 경계(1 / 2·4 / 5건)와 크기(17 / 24 / 42pt), 인접·원거리 단계, 위계별 굵기·색 강약, 비율 그대로 자리, 원거리·대분류 이름 배율 경계, 점 크기 순서, 탭 반경 안 가장 가까운 장르, 원거리 이름 겹침 숨기기, 시트 설명 문구
 - `Shared/Core/Domain/GenreMap/Tests/GenreMapTiersTests`: 대분류 이름 자리 중앙값, 내 영역에서 내 영역·인접으로만 한 번씩 잇는 연결선, 대분류 이름 표
-- `MusicSearch/Screens/Tests/Screens/GenreLabelLayoutTests`: 겹친 글자를 떼어 놓고, 겹치지 않은 글자는 그대로, 한 자리에 모인 글자도 모두 풀림
 
 ### 비고
 - `시각 스타일링 세부사항은 Phase 4에서 디자인 시스템 토큰에 맞춰 폴리싱`
@@ -90,7 +89,7 @@
 - `iOS 글자 크기: 내 영역 1건 17pt / 2~4건 24pt / 5건 이상 42pt, 인접 미개척 16pt, 원거리 14pt (GenreMapDisplay, #44). 점 반지름: 내 영역 4.5 / 6 / 8pt, 인접 3pt, 원거리 1.5pt. 점과 이름은 확대해도 화면에서 같은 크기 (#81)`
 
 ### 변경 이력
-- `2026-12-14 전체 세부장르를 점으로 그리고(원거리 숨김 결정 되돌림), 대분류 이름·내 영역 연결선 추가, 좌표는 순위 펴기 대신 서버 좌표 비율 그대로, 원거리 탭 시트, 빈 곳 탭은 시트 닫기, 2배 미만은 점만·2배 이상은 이름만 제자리에(겹치면 위계 순으로 숨김), 고른 장르 테두리, 지도 바깥 여백을 넓히고 0.2배까지 축소, 다크 모드는 연보라 톤 (ADR-0024, #81)`
+- `2026-12-14 전체 세부장르를 점으로 그리고(원거리 숨김 결정 되돌림), 대분류 이름·내 영역 연결선 추가, 좌표는 순위 펴기 대신 서버 좌표 비율 그대로, 원거리 탭 시트, 빈 곳 탭은 시트 닫기, 2배 미만은 점만·2배 이상은 이름만 제자리에(겹치면 위계 순으로 숨김), 고른 장르 테두리, 지도 바깥 여백을 넓히고 0.2배까지 축소, 다크 모드는 연보라 톤에 아주 약한 점 번짐 (ADR-0024, #81)`
 - `2026-12-12 지도는 내 영역과 인접 미개척만 그림(원거리·전체 맵 삭제, 0건이면 안내만), 좌표는 그리는 장르끼리 순위 펴기. 시트의 More·들어보기(크레이트)를 빼고 인접 시트는 연결된 내 장르만 보임. MAP-002 폐기 (#78)`
 - `2026-12-11 시트 헤더(장르 이름·위계) 고정, 내 영역 위계 문구에서 '내 영역' 삭제(`기록 n곡`) (#45)`
 - `2026-12-11 내 영역 버튼 이름을 더 들어보기에서 More로 바꾸고, 목록 맨 아래에 둠(시트 안 스크롤) (#45)`

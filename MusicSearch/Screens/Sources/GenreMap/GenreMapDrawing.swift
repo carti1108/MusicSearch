@@ -200,7 +200,11 @@ final class GenreMapDrawingView: UIView {
 
     /// 원거리부터 그려 내 영역 점이 위에 오게 한다. 고른 장르 점은 테두리로 감싼다.
     private func drawDots(_ scene: GenreMapScene, visible: CGRect, in context: CGContext) {
-        for genre in scene.namePriority.reversed() where visible.contains(genre.point) {
+        let shown = scene.namePriority.reversed().filter { visible.contains($0.point) }
+        if traitCollection.userInterfaceStyle == .dark {
+            drawHalos(shown, in: context)
+        }
+        for genre in shown {
             let center = viewport.screen(genre.point)
             let radius = genre.style.dotRadius
             context.setFillColor(GenreMapPalette.color(for: genre.tier).cgColor)
@@ -211,6 +215,21 @@ final class GenreMapDrawingView: UIView {
                 context.setLineWidth(Self.selectionLineWidth)
                 context.strokeEllipse(in: CGRect(x: center.x - ring, y: center.y - ring, width: ring * 2, height: ring * 2))
             }
+        }
+    }
+
+    /// 다크 모드에서 내 영역·인접 점 둘레에 아주 약한 빛을 번지게 한다(MAP-001).
+    private func drawHalos(_ genres: [GenreMapScene.Genre], in context: CGContext) {
+        let base = GenreMapPalette.haloColor
+        for genre in genres {
+            guard let halo = GenreMapPalette.halo(for: genre.tier) else { continue }
+            let colors = [base.withAlphaComponent(halo.alpha).cgColor, base.withAlphaComponent(0).cgColor] as CFArray
+            guard let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: [0, 1]) else { continue }
+            let center = viewport.screen(genre.point)
+            let radius = genre.style.dotRadius
+            context.drawRadialGradient(
+                gradient, startCenter: center, startRadius: radius, endCenter: center, endRadius: radius * halo.radiusScale, options: []
+            )
         }
     }
 

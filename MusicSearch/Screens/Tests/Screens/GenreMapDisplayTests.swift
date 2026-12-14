@@ -140,6 +140,19 @@ final class GenreMapDisplayTests {
         #expect(colors.allSatisfy { $0.rgb.blue > $0.rgb.red })
     }
 
+    @Test func 위계별번짐일때_내영역이인접보다넓고진하며원거리는번지지않는지() {
+        // when
+        let mine = GenreMapPalette.halo(for: .mine(itemCount: 1))
+        let adjacent = GenreMapPalette.halo(for: .adjacentUnexplored(connectedMineIDs: ["a"]))
+        let distant = GenreMapPalette.halo(for: .distant)
+
+        // then
+        #expect(distant == nil)
+        #expect((mine?.radiusScale ?? 0) > (adjacent?.radiusScale ?? 0))
+        #expect((mine?.alpha ?? 0) > (adjacent?.alpha ?? 0))
+        #expect((mine?.alpha ?? 1) <= GenreMapPalette.maximumHaloAlpha)
+    }
+
     @Test func 라이트모드일때_위계별색을풀면_지금흑백토큰과같은지() {
         // given
         let light = UITraitCollection(userInterfaceStyle: .light)
