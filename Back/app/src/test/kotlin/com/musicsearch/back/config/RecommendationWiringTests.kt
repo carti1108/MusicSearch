@@ -8,6 +8,7 @@ import com.musicsearch.back.domain.recommendation.GenreMap
 import com.musicsearch.back.domain.recommendation.GetGenreMapUseCase
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
 import com.musicsearch.back.domain.recommendation.SuggestTrackGenresUseCase
+import com.musicsearch.back.infrastructure.table.GenreTaxonomyTable
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.junit.jupiter.api.io.TempDir
@@ -73,6 +74,36 @@ class RecommendationWiringTests(
         assertTrue(distance("shoegaze", "dream-pop") < distance("shoegaze", "k-ballad"))
         assertTrue(distance("k-pop", "k-ballad") < distance("k-pop", "post-punk"))
         assertTrue("dream-pop" in byId.getValue("shoegaze").parentIds)
+    }
+
+    @Test
+    fun `실제 사전의 모든 대분류는 장르 맵에 세부장르가 있다`() {
+        val categories = context.getBean(GenreTaxonomyTable::class.java).categories
+        val mapped = context.getBean(GenreMap::class.java).nodes.map { it.categoryId }.toSet()
+
+        assertTrue("rnb" in categories)
+        assertTrue(categories.all { it in mapped }, "지도에 없는 대분류: ${categories - mapped}")
+    }
+
+    @Test
+    fun `좌표를 만든 뒤 가수 사전이 바뀌면 기동에 실패한다`() {
+        // 내용은 같고 끝에 줄바꿈만 더한 가수 사전 (해시만 달라진다)
+        val original = javaClass.getResource("/recommendation/seed-artists.json")!!.readText()
+        val changed = dir.resolve("seed-artists.json")
+        Files.writeString(changed, original + "\n")
+
+        val e = assertFailsWith<Exception> {
+            SpringApplicationBuilder(MusicSearchBackApplication::class.java)
+                .profiles("test")
+                .properties(
+                    "spring.main.web-application-type=none",
+                    "recommendation.tables.seed-artists=$changed",
+                    "recommendation.catalog-path=${dir.resolve("catalog.db")}",
+                )
+                .run()
+                .close()
+        }
+        assertTrue(generateSequence<Throwable>(e) { it.cause }.any { "buildGenreLayout" in it.message.orEmpty() })
     }
 
     @Test

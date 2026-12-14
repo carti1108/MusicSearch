@@ -379,6 +379,40 @@ class GenreTaxonomyMergerTests {
     }
 
     @Test
+    fun `보정파일에합칠대분류가있을때_병합하면_대분류목록에서빼고기존배정을대상대분류로바꾸는지`() {
+        // given
+        val input = sources(
+            legacy = GenreTaxonomyTable(
+                categories = listOf("pop", "jpop", "rock"),
+                genreToCategory = mapOf("pop" to "pop", "j-pop" to "jpop", "j-rock" to "jpop", "rock" to "rock"),
+            ),
+            overrides = GenreTaxonomyOverrides(
+                mergedCategories = mapOf("jpop" to "pop"),
+                genres = mapOf("j-rock" to GenreTaxonomyOverrides.Override(category = "rock")),
+            ),
+        )
+
+        // when
+        val merged = GenreTaxonomyMerger.merge(input)
+
+        // then
+        assertEquals(listOf("pop", "rock"), merged.table.categories)
+        assertEquals(mapOf("j-pop" to "pop", "j-rock" to "rock", "pop" to "pop", "rock" to "rock"), merged.table.genreToCategory)
+    }
+
+    @Test
+    fun `보정파일의합칠대분류가기존대분류가아닐때_병합하면_실패하는지`() {
+        // given
+        val input = sources(
+            legacy = legacy("rock" to "rock"),
+            overrides = GenreTaxonomyOverrides(mergedCategories = mapOf("kpop" to "rock")),
+        )
+
+        // when / then
+        assertFailsWith<IllegalStateException> { GenreTaxonomyMerger.merge(input) }
+    }
+
+    @Test
     fun `보정파일에뺄장르가있을때_병합하면_사전과연결에서빼고리포트에남기는지`() {
         // given
         val input = sources(
