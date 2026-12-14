@@ -23,6 +23,11 @@ public final class SpotifyPlaylistExportService: PlaylistExportService {
         return userProfile.id
     }
 
+    public func getDisplayName(token: String) async throws -> String? {
+        let meApi = SpotifyAPI.me(token: token, config: DefaultSpotifyAPIConfiguration())
+        return try await networkManager.perform(with: meApi, as: SpotifyUserProfileResponse.self).display_name
+    }
+
     public func createPlaylist(userId: String, name: String, token: String) async throws -> String {
         let config = DefaultSpotifyAPIConfiguration()
         let createApi = SpotifyAPI.createPlaylist(userId: userId, name: name, token: token, config: config)

@@ -14,6 +14,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
     /// Shared가 알고 있는 쌓기 순서. 시스템이 뺀 화면을 찾는 데 쓴다.
     private var knownStack: [UIViewController] = []
     private var genreMapController: UIViewController?
+    private var settingsController: UIViewController?
     private var modalControllers: [UIViewController] = []
     private let animated: Bool
     private let modalPresenter: any ModalPresenting
@@ -48,6 +49,10 @@ public final class RootViewController: UITabBarController, RootViewControllable,
             controller.tabBarItem = UITabBarItem(title: "지도", image: UIImage(systemName: "map.fill"), tag: 1)
             genreMapController = controller
             updateTabs()
+        case .tab(.settings):
+            controller.tabBarItem = UITabBarItem(title: "설정", image: UIImage(systemName: "gearshape.fill"), tag: 2)
+            settingsController = controller
+            updateTabs()
         case .stack:
             knownStack.append(controller)
             archiveNavigation.pushViewController(controller, animated: animated)
@@ -71,6 +76,9 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         } else if controller === genreMapController {
             genreMapController = nil
             updateTabs()
+        } else if controller === settingsController {
+            settingsController = nil
+            updateTabs()
         }
     }
 
@@ -92,11 +100,19 @@ public final class RootViewController: UITabBarController, RootViewControllable,
     }
 
     public func select(_ tab: RootTab) {
-        selectedIndex = tab == .archive ? 0 : 1
+        let target: UIViewController? = switch tab {
+        case .archive: archiveNavigation
+        case .genreMap: genreMapController
+        case .settings: settingsController
+        }
+        guard let target, let index = viewControllers?.firstIndex(of: target) else { return }
+        selectedIndex = index
     }
 
+    /// 아카이브 · 지도 · 설정 순서.
     private func updateTabs() {
-        setViewControllers([archiveNavigation] + (genreMapController.map { [$0] } ?? []), animated: false)
+        let tabs = [archiveNavigation, genreMapController, settingsController].compactMap(\.self)
+        setViewControllers(tabs, animated: false)
     }
 
     /// 이미 띄운 모달이 있으면 그 위에 띄운다.

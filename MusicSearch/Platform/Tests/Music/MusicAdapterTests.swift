@@ -36,6 +36,18 @@ final class MusicAppPreferenceImplTests {
         // when / then
         #expect(preference.selectedApp == .spotify)
     }
+
+    @Test func 애플뮤직을고르면_기존설정저장소에애플뮤직을저장하는지() {
+        // given
+        let repository = RecordingMusicAppPreferenceRepository()
+        let preference = MusicAppPreferenceImpl(repository: repository)
+
+        // when
+        preference.select(.appleMusic)
+
+        // then
+        #expect(repository.saved == [.appleMusic])
+    }
 }
 
 /// Spotify 계정 연결 확인·로그인(ARC-011).
@@ -61,6 +73,35 @@ final class MusicAuthorizationTests {
 
         // then
         #expect(auth.authorizeCount == 1)
+    }
+
+    @Test func 연결을해제하면_기존인증서비스로토큰을지우는지() {
+        // given / when
+        SpotifyDisconnectMusicUseCaseImpl(authService: auth).execute()
+
+        // then
+        #expect(auth.disconnectCount == 1)
+    }
+
+    @Test func 토큰이있을때_닉네임을물으면_프로필표시이름을주는지() async throws {
+        // given
+        auth.token = "t"
+        let profile = FakePlaylistExportService()
+        profile.displayName = "carti"
+
+        // when
+        let name = try await SpotifyFetchMusicAccountNameUseCaseImpl(authService: auth, profileService: profile).execute()
+
+        // then
+        #expect(name == "carti")
+    }
+
+    @Test func 토큰이없을때_닉네임을물으면_오류를던지는지() async {
+        // given
+        let useCase = SpotifyFetchMusicAccountNameUseCaseImpl(authService: auth, profileService: FakePlaylistExportService())
+
+        // when / then
+        await #expect(throws: (any Error).self) { try await useCase.execute() }
     }
 }
 
@@ -130,25 +171,35 @@ private struct StubMusicAppPreferenceRepository: MusicAppPreferenceRepository {
     func save(_ app: MSDomain.MusicApp) {}
 }
 
+private final class RecordingMusicAppPreferenceRepository: MusicAppPreferenceRepository, @unchecked Sendable {
+    private(set) var saved: [MSDomain.MusicApp] = []
+    func current() -> MSDomain.MusicApp { .spotify }
+    func save(_ app: MSDomain.MusicApp) { saved.append(app) }
+}
+
 private struct TestError: Error {}
 
 private final class FakeMusicAuthService: MusicAuthService, @unchecked Sendable {
     var token: String?
     private(set) var authorizeCount = 0
+    private(set) var disconnectCount = 0
 
     func getAccessToken() -> String? { token }
     func getValidAccessToken() async throws -> String { try token.orThrow() }
     func authorize() async throws { authorizeCount += 1 }
-    func disconnect() {}
+    func disconnect() { disconnectCount += 1 }
 }
 
 private final class FakePlaylistExportService: PlaylistExportService, @unchecked Sendable {
     var searchResults: [String: String] = [:]
     var createFails = false
+    var displayName: String?
     private(set) var createdPlaylists: [String] = []
     private(set) var addedURIs: [[String]] = []
 
     func getUserProfile(token: String) async throws -> String { "user" }
+
+    func getDisplayName(token: String) async throws -> String? { displayName }
 
     func createPlaylist(userId: String, name: String, token: String) async throws -> String {
         if createFails { throw TestError() }

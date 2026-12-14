@@ -144,6 +144,8 @@ let screens = [
         dependencies: ["SharedArchiveDomain"],
         testDependencies: ["SharedArchiveTesting"]
     ),
+    // 음악 앱 선택(SET-002)과 음악 앱 계정 연결(SET-001). 고른 앱 대역은 Crate Testing에 있다.
+    Screen(name: "Settings", area: archive, testDependencies: ["SharedCrateTesting"]),
 ]
 
 let coreTargets: [Target] = [

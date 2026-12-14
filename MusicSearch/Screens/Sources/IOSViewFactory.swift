@@ -6,6 +6,7 @@ import SharedFeatureArchiveInterface
 import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureSettingsInterface
 
 /// Shared 화면 계약마다 iOS 화면을 만든다(#43).
 @MainActor
@@ -39,6 +40,10 @@ public final class IOSViewFactory: AppViewFactory {
 
     public func makeSearchView() -> any SearchViewContract {
         HostedScreen(systemBackAction: .closeTapped) { SearchScreenView(model: $0) }
+    }
+
+    public func makeSettingsView() -> any SettingsViewContract {
+        HostedScreen { SettingsScreenView(model: $0) }
     }
 
     public func makeGenreMapView() -> any GenreMapViewContract {

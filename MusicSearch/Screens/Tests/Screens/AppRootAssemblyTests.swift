@@ -31,6 +31,8 @@ final class AppRootAssemblyTests {
             exportPlaylistUseCase: FakeExportPlaylistUseCase(),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
+            disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),
+            fetchMusicAccountNameUseCase: StubFetchMusicAccountNameUseCase(),
             audioPreviewPlayer: FakeAudioPreviewPlayer(),
             sleeper: ManualSleeper()
         )
@@ -45,7 +47,7 @@ final class AppRootAssemblyTests {
 
         // then
         let shell = try #require(window.rootViewController as? RootViewController)
-        #expect(shell.viewControllers?.count == 2)
+        #expect(shell.viewControllers?.count == 3)
         #expect(shell.selectedIndex == 0)
         #expect(shell.archiveNavigation.viewControllers.count == 1)
         root.stop()

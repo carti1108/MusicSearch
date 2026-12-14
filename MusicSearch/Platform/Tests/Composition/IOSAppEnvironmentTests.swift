@@ -41,6 +41,7 @@ private struct AppleMusicPreferenceRepository: MusicAppPreferenceRepository {
 
 private struct NoopPlaylistExportService: PlaylistExportService {
     func getUserProfile(token: String) async throws -> String { "" }
+    func getDisplayName(token: String) async throws -> String? { nil }
     func createPlaylist(userId: String, name: String, token: String) async throws -> String { "" }
     func searchTrack(title: String, artist: String, token: String) async throws -> String? { nil }
     func addItemsToPlaylist(playlistId: String, uris: [String], token: String) async throws {}

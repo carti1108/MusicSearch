@@ -33,3 +33,35 @@ public final class StubAuthorizeMusicUseCase: AuthorizeMusicUseCase {
         check.isAuthorized = true
     }
 }
+
+/// 연결 확인 대역을 미연결로 바꾼다.
+@MainActor
+public final class StubDisconnectMusicUseCase: DisconnectMusicUseCase {
+    public private(set) var callCount = 0
+    private let check: StubCheckMusicAuthorizationUseCase
+
+    public init(check: StubCheckMusicAuthorizationUseCase) {
+        self.check = check
+    }
+
+    public func execute() {
+        callCount += 1
+        check.isAuthorized = false
+    }
+}
+
+public struct StubAccountNameError: Error, Equatable {
+    public init() {}
+}
+
+/// 정한 닉네임을 돌려주거나 실패를 던진다.
+@MainActor
+public final class StubFetchMusicAccountNameUseCase: FetchMusicAccountNameUseCase {
+    public var result: Result<String?, StubAccountNameError>
+
+    public init(result: Result<String?, StubAccountNameError> = .success(nil)) {
+        self.result = result
+    }
+
+    public func execute() async throws -> String? { try result.get() }
+}

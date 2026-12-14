@@ -1,9 +1,11 @@
 import RIBs
 
-/// 앱의 두 탭.
+/// 앱의 세 탭.
 public enum RootTab: Hashable, Sendable {
     case archive
     case genreMap
+    /// 음악 앱 선택·Spotify 계정(SET-001, SET-002).
+    case settings
 }
 
 /// 루트 뷰에서 자식 화면이 놓이는 자리.

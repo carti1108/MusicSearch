@@ -6,6 +6,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureSettingsInterface
 import SharedSearchDomain
 
 @MainActor
@@ -24,7 +25,8 @@ protocol RootRouting: AnyObject {
 
 /// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002).
 final class RootInteractor: Interactor,
-    ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener
+    ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener,
+    SettingsListener
 {
     weak var router: (any RootRouting)?
 

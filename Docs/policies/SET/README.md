@@ -8,11 +8,11 @@ MusicSearch의 곡을 열 음악 앱 선택과 Spotify 계정 OAuth 연동 및 �
 
 ```mermaid
 flowchart TD
-    A[설정 화면 진입] --> B{Spotify 연동 상태?<br/>SET-001}
-    B -- 미연동 --> C['Spotify 계정 연동' 셀 노출]
+    A[설정 탭 진입] --> B{Spotify 연동 상태?<br/>SET-001}
+    B -- 미연동 --> C['Spotify 연결' 버튼 노출]
     C --> D[탭 시 Spotify OAuth 로그인 웹뷰 오픈]
-    B -- 연동 완료 --> E[프로필 이미지, 닉네임, 'Connected' 녹색 뱃지 노출]
-    E --> F['연동 해제' 버튼 탭]
+    B -- 연동 완료 --> E[닉네임과 '연결됨' 노출<br/>닉네임 조회 실패 시 '연결됨'만]
+    E --> F['연결 해제' 버튼 탭]
     F --> G[확인 팝업 없이 즉시 토큰 파기 & 미연동 복귀]
 ```
 
@@ -22,7 +22,7 @@ flowchart TD
 
 | 정책 ID | 정책명 | 핵심 규칙 및 제약 기준 | 사용자 안내 / 시스템 동작 | 상세 링크 |
 | :---: | :--- | :--- | :--- | :---: |
-| **SET-001** | Spotify 계정 연동/해제 | OAuth 웹뷰 연동, 성공 시 프로필/녹색뱃지 표시, 해제 시 확인 팝업 없이 즉시 토큰 파기 | 'Connected' 녹색 뱃지 | [상세보기](./SET-001-spotify-account-connection.md) |
+| **SET-001** | Spotify 계정 연동/해제 | 설정 탭(세 번째 탭), OAuth 웹뷰 연동, 성공 시 닉네임·'연결됨' 표시, 해제 시 확인 팝업 없이 즉시 토큰 파기 | 닉네임 조회 실패 시 '연결됨'만 | [상세보기](./SET-001-spotify-account-connection.md) |
 | **SET-002** | 곡을 열 음악 앱 선택 | Spotify·Apple Music 중 선택(기본 Spotify), 기기에만 저장, 요청마다 `app`, 로그인 불필요 | 고른 앱의 곡 화면, 없으면 검색 화면 | [상세보기](./SET-002-music-app-selection.md) |
 
 ---

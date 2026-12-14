@@ -6,6 +6,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureSettingsInterface
 
 /// 루트가 붙이는 자식 화면의 Builder.
 @MainActor
@@ -16,9 +17,10 @@ struct RootBuilders {
     let folderDetail: any ArchiveFolderDetailBuildable
     let editor: any ArchiveEditorBuildable
     let search: any SearchBuildable
+    let settings: any SettingsBuildable
 }
 
-/// 두 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면 모달을 붙이고 뗀다.
+/// 세 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면 모달을 붙이고 뗀다.
 final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
     private let builders: RootBuilders
     private var archive: (any ArchiveRouting)?
@@ -28,6 +30,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private var folderDetails: [any ArchiveFolderDetailRouting] = []
     private var editor: (any ViewableRouting)?
     private var search: (any SearchRouting)?
+    private var settings: (any ViewableRouting)?
 
     init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
         self.builders = builders
@@ -64,6 +67,9 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         let genreMap = builders.genreMap.build(listener: interactor)
         attach(genreMap, in: .tab(.genreMap))
         self.genreMap = genreMap
+        let settings = builders.settings.build(listener: interactor)
+        attach(settings, in: .tab(.settings))
+        self.settings = settings
     }
 
     func routeToFolders() {

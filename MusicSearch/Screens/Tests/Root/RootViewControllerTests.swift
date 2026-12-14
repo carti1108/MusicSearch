@@ -52,6 +52,35 @@ final class RootViewControllerTests {
         #expect(root.viewControllers?.last === map.uiviewController)
     }
 
+    @Test func 세탭화면이붙었을때_탭은_아카이브와지도와설정순서인지() {
+        // given
+        let map = TestScreen()
+        let settings = TestScreen()
+
+        // when
+        root.show(settings, in: .tab(.settings))
+        root.show(TestScreen(), in: .tab(.archive))
+        root.show(map, in: .tab(.genreMap))
+
+        // then
+        #expect(root.viewControllers?.count == 3)
+        #expect(root.viewControllers?[1] === map.uiviewController)
+        #expect(root.viewControllers?.last === settings.uiviewController)
+    }
+
+    @Test func 세탭이붙어있을때_설정을고르면_설정탭이선택되는지() {
+        // given
+        root.show(TestScreen(), in: .tab(.archive))
+        root.show(TestScreen(), in: .tab(.genreMap))
+        root.show(TestScreen(), in: .tab(.settings))
+
+        // when
+        root.select(.settings)
+
+        // then
+        #expect(root.selectedIndex == 2)
+    }
+
     @Test func 탭이붙어있을때_지도를고르면_지도탭이선택되는지() {
         // given
         root.show(TestScreen(), in: .tab(.archive))
