@@ -25,6 +25,9 @@ public struct AppEnvironment {
     public let exportPlaylistUseCase: any ExportPlaylistUseCase
     public let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     public let authorizeMusicUseCase: any AuthorizeMusicUseCase
+    /// 설정 화면의 계정 연결 해제와 닉네임(SET-001).
+    public let disconnectMusicUseCase: any DisconnectMusicUseCase
+    public let fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
     /// 30초 미리듣기 재생기(COM-009). 앱 전체가 하나를 같이 쓴다.
     public let audioPreviewPlayer: any AudioPreviewPlayer
     public let sleeper: any Sleeper
@@ -43,6 +46,8 @@ public struct AppEnvironment {
         exportPlaylistUseCase: any ExportPlaylistUseCase,
         checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase,
         authorizeMusicUseCase: any AuthorizeMusicUseCase,
+        disconnectMusicUseCase: any DisconnectMusicUseCase,
+        fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase,
         audioPreviewPlayer: any AudioPreviewPlayer,
         sleeper: any Sleeper = TaskSleeper()
     ) {
@@ -59,6 +64,8 @@ public struct AppEnvironment {
         self.exportPlaylistUseCase = exportPlaylistUseCase
         self.checkMusicAuthorizationUseCase = checkMusicAuthorizationUseCase
         self.authorizeMusicUseCase = authorizeMusicUseCase
+        self.disconnectMusicUseCase = disconnectMusicUseCase
+        self.fetchMusicAccountNameUseCase = fetchMusicAccountNameUseCase
         self.audioPreviewPlayer = audioPreviewPlayer
         self.sleeper = sleeper
     }

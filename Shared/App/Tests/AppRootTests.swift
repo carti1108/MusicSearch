@@ -20,6 +20,19 @@ struct AppRootTests {
         #expect(factory.root.children(in: .tab(.genreMap)).count == 1)
     }
 
+    @Test func 앱을만들었을때_start하면_설정화면을설정탭에붙이는지() {
+        // given
+        let factory = FakeAppViewFactory()
+        let app = AppRoot(viewFactory: factory, environment: makeEnvironment().environment)
+
+        // when
+        app.start(host: FakeHost())
+
+        // then
+        #expect(factory.root.children(in: .tab(.settings)).count == 1)
+        #expect(factory.settings.views.count == 1)
+    }
+
     @Test func 시작한상태일때_stop하면_루트뷰가내려가고비활성화되는지() {
         // given
         let host = FakeHost()

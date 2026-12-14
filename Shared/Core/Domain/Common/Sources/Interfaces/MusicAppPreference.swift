@@ -2,4 +2,6 @@
 @MainActor
 public protocol MusicAppPreference: AnyObject {
     var selectedApp: MusicApp { get }
+    /// 기기에만 저장한다(SET-002).
+    func select(_ app: MusicApp)
 }

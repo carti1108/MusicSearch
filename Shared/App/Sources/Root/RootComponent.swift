@@ -11,6 +11,7 @@ import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
+import SharedFeatureSettingsInterface
 import SharedGenreMapData
 import SharedGenreMapDomain
 import SharedGenreMapInfrastructure
@@ -21,7 +22,7 @@ import SharedSearchInfrastructure
 /// 플랫폼 포트로 DataSource → Repository → UseCase를 만들고 모든 화면의 Dependency를 채운다.
 final class RootComponent: EmptyComponent,
     ArchiveDependency, ArchiveFolderDependency, ArchiveFolderDetailDependency, ArchiveEditorDependency,
-    SearchDependency, GenreMapDependency
+    SearchDependency, GenreMapDependency, SettingsDependency
 {
     let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
@@ -34,6 +35,9 @@ final class RootComponent: EmptyComponent,
     let exportPlaylistUseCase: any ExportPlaylistUseCase
     let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     let authorizeMusicUseCase: any AuthorizeMusicUseCase
+    let disconnectMusicUseCase: any DisconnectMusicUseCase
+    let fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
+    let musicAppPreference: any MusicAppPreference
     let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     let suggestGenresUseCase: any SuggestGenresUseCase
     let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
@@ -68,6 +72,9 @@ final class RootComponent: EmptyComponent,
         exportPlaylistUseCase = environment.exportPlaylistUseCase
         checkMusicAuthorizationUseCase = environment.checkMusicAuthorizationUseCase
         authorizeMusicUseCase = environment.authorizeMusicUseCase
+        disconnectMusicUseCase = environment.disconnectMusicUseCase
+        fetchMusicAccountNameUseCase = environment.fetchMusicAccountNameUseCase
+        musicAppPreference = environment.musicAppPreference
         saveArchiveItemUseCase = SaveArchiveItemUseCaseImpl(
             repository: archive, idGenerator: environment.archiveItemIDGenerator, calendar: calendar
         )

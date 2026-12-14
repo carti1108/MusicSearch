@@ -33,6 +33,10 @@ public enum IOSAppEnvironment {
             exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: SpotifyAuthorizeMusicUseCaseImpl(authService: authService),
+            disconnectMusicUseCase: SpotifyDisconnectMusicUseCaseImpl(authService: authService),
+            fetchMusicAccountNameUseCase: SpotifyFetchMusicAccountNameUseCaseImpl(
+                authService: authService, profileService: playlistExportService
+            ),
             audioPreviewPlayer: AudioPreviewPlayerImpl()
         )
     }

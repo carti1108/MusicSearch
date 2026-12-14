@@ -18,6 +18,8 @@ import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
 import SharedFeatureSearchInterface
 import SharedFeatureSearchTesting
+import SharedFeatureSettingsInterface
+import SharedFeatureSettingsTesting
 import SharedGenreMapDomain
 import SharedGenreMapTesting
 import SharedNetworkInfrastructure
@@ -48,6 +50,7 @@ final class FakeAppViewFactory: AppViewFactory {
     let searches = FakeSearchViewFactory()
     let genreMaps = FakeGenreMapViewFactory()
     let crates = FakeGenreCrateViewFactory()
+    let settings = FakeSettingsViewFactory()
 
     func makeRootView() -> FakeRootView { root }
     func makeArchiveView() -> any ArchiveViewContract { archive.makeArchiveView() }
@@ -57,6 +60,7 @@ final class FakeAppViewFactory: AppViewFactory {
     func makeSearchView() -> any SearchViewContract { searches.makeSearchView() }
     func makeGenreMapView() -> any GenreMapViewContract { genreMaps.makeGenreMapView() }
     func makeGenreCrateView() -> any GenreCrateViewContract { crates.makeGenreCrateView() }
+    func makeSettingsView() -> any SettingsViewContract { settings.makeSettingsView() }
 }
 
 @MainActor
@@ -97,6 +101,8 @@ func makeEnvironment(
         exportPlaylistUseCase: FakeExportPlaylistUseCase(),
         checkMusicAuthorizationUseCase: check,
         authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
+        disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),
+        fetchMusicAccountNameUseCase: StubFetchMusicAccountNameUseCase(),
         audioPreviewPlayer: FakeAudioPreviewPlayer(),
         sleeper: sleeper
     )

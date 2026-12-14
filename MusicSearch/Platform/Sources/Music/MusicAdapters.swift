@@ -17,6 +17,13 @@ public final class MusicAppPreferenceImpl: MusicAppPreference {
         case .appleMusic: .appleMusic
         }
     }
+
+    public func select(_ app: SharedCommonDomain.MusicApp) {
+        switch app {
+        case .spotify: repository.save(.spotify)
+        case .appleMusic: repository.save(.appleMusic)
+        }
+    }
 }
 
 /// Spotify 계정이 연결돼 있는지(ARC-011). 저장된 토큰이 있으면 연결된 것으로 본다.
@@ -44,5 +51,36 @@ public final class SpotifyAuthorizeMusicUseCaseImpl: SharedArchiveDomain.Authori
 
     public func execute() async throws {
         try await authService.authorize()
+    }
+}
+
+/// Spotify 연결 해제(SET-001). 확인 없이 기존 인증 서비스의 토큰을 지운다.
+@MainActor
+public final class SpotifyDisconnectMusicUseCaseImpl: DisconnectMusicUseCase {
+    private let authService: any MusicAuthService
+
+    public init(authService: any MusicAuthService) {
+        self.authService = authService
+    }
+
+    public func execute() {
+        authService.disconnect()
+    }
+}
+
+/// 설정 화면에 보일 Spotify 닉네임(SET-001). `/v1/me`의 `display_name`이다.
+@MainActor
+public final class SpotifyFetchMusicAccountNameUseCaseImpl: FetchMusicAccountNameUseCase {
+    private let authService: any MusicAuthService
+    private let profileService: any PlaylistExportService
+
+    public init(authService: any MusicAuthService, profileService: any PlaylistExportService) {
+        self.authService = authService
+        self.profileService = profileService
+    }
+
+    public func execute() async throws -> String? {
+        let token = try await authService.getValidAccessToken()
+        return try await profileService.getDisplayName(token: token)
     }
 }
