@@ -28,6 +28,8 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case tagRemoved(String)
     /// 앨범 하이라이트 곡을 넣거나 뺀다(ARC-019).
     case highlightToggled(title: String)
+    /// 앨범 발매 형태를 고른다. 고른 형태를 다시 누르면 비운다(ARC-019).
+    case releaseTypeTapped(ReleaseType)
     case saveTapped
     case alertConfirmed
     /// 취소 버튼이 있는 알럿(ARC-003-C 중복 안내)에서 취소.

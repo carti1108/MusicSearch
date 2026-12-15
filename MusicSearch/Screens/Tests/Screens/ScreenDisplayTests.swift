@@ -84,4 +84,31 @@ final class ScreenDisplayTests {
         // then
         #expect(changed == ArchiveListFilter(kind: .track, requiresGoodUntilEnd: true))
     }
+
+    @Test func 형태를고른앨범필터일때_곡전개를바꾸면_고른형태가그대로인지() {
+        // given
+        let filter = ArchiveListFilter(kind: .album, releaseTypes: [.ep])
+
+        // when
+        let changed = filter.with(progression: .intro, isOn: true)
+
+        // then
+        #expect(changed.releaseTypes == [.ep])
+    }
+
+    @Test func 형태를고른앨범필터일때_종류를전체로바꾸면_고른형태를비우는지() {
+        // given
+        let filter = ArchiveListFilter(kind: .album, releaseTypes: [.ep])
+
+        // when
+        let changed = filter.with(kind: .all)
+
+        // then
+        #expect(changed.releaseTypes.isEmpty)
+    }
+
+    @Test func 발매형태일때_이름은_싱글EP정규인지() {
+        // when / then
+        #expect(ReleaseType.allCases.map(\.title) == ["싱글", "EP", "정규"])
+    }
 }

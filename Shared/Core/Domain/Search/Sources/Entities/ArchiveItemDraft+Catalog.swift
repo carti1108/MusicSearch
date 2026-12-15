@@ -6,22 +6,25 @@ extension ArchiveItemDraft {
         kind = .track
         title = track.title
         artist = track.artist
-        albumTitle = track.albumTitle
+        albumTitle = track.albumTitle.map(ReleaseType.removingSuffix(from:))
         artworkURL = track.artworkURL
         releaseDate = track.releaseDate
         platformIDs = [track.id.provider: track.id.value]
         highlightTrackTitles = []
+        releaseType = nil
     }
 
     public mutating func fill(from album: CatalogAlbum) {
         kind = .album
-        title = album.title
+        let name = ReleaseType.removingSuffix(from: album.title)
+        title = name
         artist = album.artist
-        albumTitle = album.title
+        albumTitle = name
         artworkURL = album.artworkURL
         releaseDate = album.releaseDate
         platformIDs = [album.id.provider: album.id.value]
         highlightTrackTitles = []
+        releaseType = ReleaseType.estimated(albumTitle: album.title, trackCount: album.trackCount)
     }
 }
 

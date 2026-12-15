@@ -86,6 +86,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .tagAdded(let tag): addTag(tag)
         case .tagRemoved(let tag): editDraft { $0.tags.removeAll { $0 == tag } }
         case .highlightToggled(let title): toggleHighlight(title)
+        case .releaseTypeTapped(let type): toggleReleaseType(type)
         case .saveTapped: save()
         case .alertConfirmed: confirmAlert()
         case .alertCancelled: update { $0.alert = nil }
@@ -200,6 +201,11 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
             guard let self, let tracks = try? await fetchAlbumTracksUseCase.execute(album: album) else { return }
             update { $0.albumTrackTitles = tracks.map(\.title) }
         }
+    }
+
+    private func toggleReleaseType(_ type: ReleaseType) {
+        guard viewState.draft.kind == .album else { return }
+        editDraft { $0.releaseType = $0.releaseType == type ? nil : type }
     }
 
     private func toggleHighlight(_ title: String) {

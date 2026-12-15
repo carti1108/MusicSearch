@@ -95,6 +95,18 @@ public struct ArchiveEditorScreenView: View {
             field("평점 \(String(format: "%.1f", state.draft.rating))") {
                 DSStarRating(rating: state.draft.rating) { model.send(.ratingChanged($0)) }
             }
+            if state.draft.kind == .album {
+                field("발매 형태") {
+                    HStack(spacing: DSSpacing.xs) {
+                        ForEach(ReleaseType.allCases, id: \.self) { type in
+                            Button { model.send(.releaseTypeTapped(type)) } label: {
+                                DSChip(type.title, kind: .filter(isSelected: state.draft.releaseType == type))
+                            }
+                            .buttonStyle(DSPressStyle())
+                        }
+                    }
+                }
+            }
             if !state.albumTrackTitles.isEmpty {
                 field("하이라이트 수록곡") {
                     ForEach(state.albumTrackTitles, id: \.self) { title in

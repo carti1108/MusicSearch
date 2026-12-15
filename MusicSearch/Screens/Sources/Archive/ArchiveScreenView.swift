@@ -143,7 +143,7 @@ public struct ArchiveScreenView: View {
 
 }
 
-/// ①-1 필터 시트(ARC-009, ARC-017-C): 종류, 세부장르, 태그(장르와 따로), 초기화. 고른 조건은 모두 AND.
+/// ①-1 필터 시트(ARC-009, ARC-017-C): 종류, 발매 형태(앨범일 때, OR), 세부장르, 태그(장르와 따로), 초기화. 형태 말고는 모두 AND.
 struct ArchiveFilterSheet: View {
     let filter: ArchiveListFilter
     let genreIDs: [String]
@@ -156,6 +156,7 @@ struct ArchiveFilterSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
                 kindSection
+                if filter.kind == .album { releaseTypeSection }
                 if !genreIDs.isEmpty { genreSection }
                 if !tags.isEmpty { tagSection }
                 DSButton("초기화", kind: .secondary) { onChange(ArchiveListFilter()) }
@@ -173,6 +174,20 @@ struct ArchiveFilterSheet: View {
                 ForEach(ArchiveFilter.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+        }
+    }
+
+    private var releaseTypeSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.sm) {
+            DSSectionHeader("발매 형태")
+            HStack(spacing: DSSpacing.xs) {
+                ForEach(ReleaseType.allCases, id: \.self) { type in
+                    Button { onChange(filter.togglingReleaseType(type)) } label: {
+                        DSChip(type.title, kind: .filter(isSelected: filter.releaseTypes.contains(type)))
+                    }
+                    .buttonStyle(DSPressStyle())
+                }
+            }
         }
     }
 

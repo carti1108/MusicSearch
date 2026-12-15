@@ -77,4 +77,49 @@ struct ArchiveListFilterTests {
         #expect(result.map(\.id.rawValue) == ["pop-rock"])
         #expect(filter.isActive)
     }
+
+    @Test func 앨범종류에서싱글과EP를골랐을때_적용하면_둘중하나인앨범만남는지() {
+        // given
+        let albums = [
+            album("s", type: "single"), album("e", type: "ep"), album("f", type: "full"), album("none", type: nil),
+        ]
+        let filter = ArchiveListFilter().selectingKind(.album).togglingReleaseType(.single).togglingReleaseType(.ep)
+
+        // when
+        let result = filter.apply(to: albums)
+
+        // then
+        #expect(result.map(\.id.rawValue) == ["s", "e"])
+        #expect(filter.isActive)
+    }
+
+    @Test func 형태를고른앨범필터일때_종류를곡으로바꾸면_고른형태를비우는지() {
+        // given
+        let filter = ArchiveListFilter().selectingKind(.album).togglingReleaseType(.full)
+
+        // when
+        let changed = filter.selectingKind(.track)
+
+        // then
+        #expect(changed.kind == .track)
+        #expect(changed.releaseTypes.isEmpty)
+    }
+
+    @Test func 형태를고른앨범필터일때_장르를고르면_고른형태가남는지() {
+        // given
+        let filter = ArchiveListFilter().selectingKind(.album).togglingReleaseType(.full)
+
+        // when
+        let changed = filter.togglingGenre("rock").togglingTag("#새벽")
+
+        // then
+        #expect(changed.releaseTypes == [.full])
+    }
+
+    private func album(_ id: String, type: String?) -> ArchiveItem {
+        ArchiveItem(
+            id: ArchiveItemID(id), kind: .album, title: id, artist: "a", rating: 3,
+            listenDate: Timestamp(secondsSince1970: 0), albumType: type
+        )
+    }
 }

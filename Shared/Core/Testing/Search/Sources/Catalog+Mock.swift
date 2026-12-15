@@ -30,7 +30,8 @@ extension CatalogAlbum {
         CatalogAlbum(
             id: CatalogID(provider: "itunes", value: "55"), title: "Souvlaki", artist: "Slowdive",
             artworkURL: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c2/a0/a4/c2a0a495-ec33-27f1-c6db-0dff1c3ba15d/dj.pzrqoswp.jpg/600x600bb.jpg",
-            releaseDate: CivilDate(year: 1993, month: 5, day: 17)
+            releaseDate: CivilDate(year: 1993, month: 5, day: 17),
+            trackCount: 10
         ),
     ]
 }
