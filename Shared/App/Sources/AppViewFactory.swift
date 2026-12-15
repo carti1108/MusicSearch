@@ -5,6 +5,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
 
 /// 플랫폼이 구현하는 앱 전체 뷰 팩토리. 화면별 팩토리를 모두 따른다.
@@ -12,7 +13,7 @@ import SharedFeatureSettingsInterface
 @MainActor
 public protocol AppViewFactory:
     ArchiveViewFactory, ArchiveFolderViewFactory, ArchiveFolderDetailViewFactory, ArchiveEditorViewFactory,
-    SearchViewFactory, GenreMapViewFactory, SettingsViewFactory
+    SearchViewFactory, GenreMapViewFactory, SettingsViewFactory, MyChecklistViewFactory
 {
     associatedtype RootView: RootViewControllable
     func makeRootView() -> RootView

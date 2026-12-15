@@ -11,6 +11,8 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
     public var tagQuery: String
     /// 다른 기록에 쓴 태그 중 아직 달지 않고 입력이 들어간 것. 많이 쓴 순.
     public var tagSuggestions: [String]
+    /// 내 체크리스트(ARC-022). 비어 있으면 체크 구역을 숨긴다.
+    public var checklist: Checklist
     /// 고른 앨범의 수록곡 제목. 하이라이트 후보(ARC-019).
     public var albumTrackTitles: [String]
     /// 제목·아티스트가 있어야 켠다(ARC-001).
@@ -29,6 +31,7 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         genreCandidates: [ArchiveEditorGenre] = [],
         tagQuery: String = "",
         tagSuggestions: [String] = [],
+        checklist: Checklist = Checklist(items: []),
         albumTrackTitles: [String] = [],
         isSaveEnabled: Bool = false,
         isSaving: Bool = false,
@@ -43,6 +46,7 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         self.genreCandidates = genreCandidates
         self.tagQuery = tagQuery
         self.tagSuggestions = tagSuggestions
+        self.checklist = checklist
         self.albumTrackTitles = albumTrackTitles
         self.isSaveEnabled = isSaveEnabled
         self.isSaving = isSaving

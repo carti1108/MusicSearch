@@ -43,7 +43,8 @@ enum ArchiveEditorExampleData {
                     genreIDs: ["shoegaze"], tags: ["#새벽", "#드라이브"], rating: 4, listenDate: Timestamp(secondsSince1970: 0)
                 ),
             ])),
-            archiveCalendar: calendar
+            archiveCalendar: calendar,
+            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference())
         )
     }
 

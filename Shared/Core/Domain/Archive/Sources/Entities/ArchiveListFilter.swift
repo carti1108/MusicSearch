@@ -1,4 +1,4 @@
-/// 아카이브 메인 목록 필터. 종류(ARC-019), 발매 형태 합집합(ARC-009), 장르 교집합(ARC-009), 태그 교집합(ARC-017-C), 곡 전개 평가를 함께 적용한다.
+/// 아카이브 메인 목록 필터. 종류(ARC-019), 발매 형태 합집합(ARC-009), 장르 교집합(ARC-009), 태그 교집합(ARC-017-C), 체크 교집합(ARC-022)을 함께 적용한다.
 public struct ArchiveListFilter: Equatable, Sendable {
     public let kind: ArchiveFilter
     /// 종류가 앨범일 때만 쓴다. 고른 형태 중 하나라도 맞는 앨범만 남긴다(OR).
@@ -7,26 +7,21 @@ public struct ArchiveListFilter: Equatable, Sendable {
     public let genreIDs: Set<String>
     /// 고른 태그를 대소문자 없이 모두 가진 항목만 남긴다(AND).
     public let tags: Set<String>
-    public let requiresIntroGood: Bool
-    public let requiresGoodUntilMiddle: Bool
-    public let requiresGoodUntilEnd: Bool
+    /// 고른 체크가 모두 켜진 기록만 남긴다(AND).
+    public let checkIDs: Set<ChecklistItemID>
 
     public init(
         kind: ArchiveFilter = .all,
         releaseTypes: Set<ReleaseType> = [],
         genreIDs: Set<String> = [],
         tags: Set<String> = [],
-        requiresIntroGood: Bool = false,
-        requiresGoodUntilMiddle: Bool = false,
-        requiresGoodUntilEnd: Bool = false
+        checkIDs: Set<ChecklistItemID> = []
     ) {
         self.kind = kind
         self.releaseTypes = releaseTypes
         self.genreIDs = genreIDs
         self.tags = tags
-        self.requiresIntroGood = requiresIntroGood
-        self.requiresGoodUntilMiddle = requiresGoodUntilMiddle
-        self.requiresGoodUntilEnd = requiresGoodUntilEnd
+        self.checkIDs = checkIDs
     }
 
     public var isActive: Bool { self != ArchiveListFilter() }
@@ -51,14 +46,14 @@ public struct ArchiveListFilter: Equatable, Sendable {
         copy(tags: tags.symmetricDifference([tag]))
     }
 
-    /// 곡 전개 평가 조건을 바꾼 새 필터.
-    public func requiring(introGood: Bool? = nil, goodUntilMiddle: Bool? = nil, goodUntilEnd: Bool? = nil) -> ArchiveListFilter {
-        ArchiveListFilter(
-            kind: kind, releaseTypes: releaseTypes, genreIDs: genreIDs, tags: tags,
-            requiresIntroGood: introGood ?? requiresIntroGood,
-            requiresGoodUntilMiddle: goodUntilMiddle ?? requiresGoodUntilMiddle,
-            requiresGoodUntilEnd: goodUntilEnd ?? requiresGoodUntilEnd
-        )
+    /// 체크를 고르거나, 이미 골랐으면 뺀 새 필터.
+    public func togglingCheck(_ id: ChecklistItemID) -> ArchiveListFilter {
+        copy(checkIDs: checkIDs.symmetricDifference([id]))
+    }
+
+    /// 체크리스트에서 지운 항목의 조건을 뺀 새 필터(ARC-022).
+    public func keepingChecks(in checklist: Checklist) -> ArchiveListFilter {
+        copy(checkIDs: checklist.keepingKnown(checkIDs))
     }
 
     public func matches(_ item: ArchiveItem) -> Bool {
@@ -66,9 +61,7 @@ public struct ArchiveListFilter: Equatable, Sendable {
             && (releaseTypes.isEmpty || item.releaseType.map(releaseTypes.contains) == true)
             && genreIDs.allSatisfy(item.genreIDs.contains)
             && tags.allSatisfy { tag in item.tags.contains { ArchiveTag.isSame($0, tag) } }
-            && (!requiresIntroGood || item.progression.isIntroGood)
-            && (!requiresGoodUntilMiddle || item.progression.isGoodUntilMiddle)
-            && (!requiresGoodUntilEnd || item.progression.isGoodUntilEnd)
+            && checkIDs.isSubset(of: item.checkIDs)
     }
 
     public func apply(to items: [ArchiveItem]) -> [ArchiveItem] {
@@ -79,16 +72,15 @@ public struct ArchiveListFilter: Equatable, Sendable {
         kind: ArchiveFilter? = nil,
         releaseTypes: Set<ReleaseType>? = nil,
         genreIDs: Set<String>? = nil,
-        tags: Set<String>? = nil
+        tags: Set<String>? = nil,
+        checkIDs: Set<ChecklistItemID>? = nil
     ) -> ArchiveListFilter {
         ArchiveListFilter(
             kind: kind ?? self.kind,
             releaseTypes: releaseTypes ?? self.releaseTypes,
             genreIDs: genreIDs ?? self.genreIDs,
             tags: tags ?? self.tags,
-            requiresIntroGood: requiresIntroGood,
-            requiresGoodUntilMiddle: requiresGoodUntilMiddle,
-            requiresGoodUntilEnd: requiresGoodUntilEnd
+            checkIDs: checkIDs ?? self.checkIDs
         )
     }
 }

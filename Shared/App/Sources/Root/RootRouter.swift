@@ -5,6 +5,7 @@ import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
 import SharedFeatureSettingsInterface
 
@@ -18,6 +19,7 @@ struct RootBuilders {
     let editor: any ArchiveEditorBuildable
     let search: any SearchBuildable
     let settings: any SettingsBuildable
+    let checklist: any MyChecklistBuildable
 }
 
 /// 세 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면 모달을 붙이고 뗀다.
@@ -31,6 +33,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private var editor: (any ViewableRouting)?
     private var search: (any SearchRouting)?
     private var settings: (any ViewableRouting)?
+    private var checklist: (any ViewableRouting)?
 
     init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
         self.builders = builders
@@ -38,8 +41,12 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         interactor.router = self
     }
 
-    /// 기록 화면 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
+    /// 체크리스트 → 기록 화면 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
     override func handleBackPress() -> Bool {
+        if checklist != nil {
+            routeAwayFromMyChecklist()
+            return true
+        }
         if editor != nil {
             routeAwayFromEditor()
             return true
@@ -124,6 +131,20 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         guard let child = editor else { return }
         detach(child)
         editor = nil
+    }
+
+    /// 설정 탭 위에 내 체크리스트(ARC-022)를 시트로 띄운다. 이미 있으면 새로 열지 않는다.
+    func routeToMyChecklist() {
+        guard checklist == nil else { return }
+        let child = builders.checklist.build(listener: interactor)
+        attach(child, in: .modal)
+        checklist = child
+    }
+
+    func routeAwayFromMyChecklist() {
+        guard let child = checklist else { return }
+        detach(child)
+        checklist = nil
     }
 
     /// 아카이브 탭으로 바꾸고, 쌓인 화면을 내린 뒤 그 장르로 거른다(MAP-001).

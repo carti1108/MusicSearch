@@ -15,7 +15,7 @@ struct ArchiveItemTests {
         #expect(item.albumID == nil)
         #expect(item.highlightTrackTitles.isEmpty)
         #expect(item.tags.isEmpty)
-        #expect(item.progression == TrackProgression())
+        #expect(item.checkIDs.isEmpty)
     }
 
     @Test func 기존ArchivedTrack필드로만들면_모두담는지() {
@@ -26,7 +26,7 @@ struct ArchiveItemTests {
             listenDate: Timestamp(secondsSince1970: 100), releaseDate: Timestamp(secondsSince1970: 50),
             platformIDs: ["spotify": "abc"], coverImage: [0xFF, 0xD8], label: "Label",
             albumTitle: "Album", distributor: "Dist", albumType: "정규",
-            progression: TrackProgression(isIntroGood: true, isGoodUntilMiddle: true, isGoodUntilEnd: false)
+            checkIDs: [.intro, .untilOneMinute]
         )
 
         // then
@@ -37,7 +37,7 @@ struct ArchiveItemTests {
         #expect(item.distributor == "Dist")
         #expect(item.albumType == "정규")
         #expect(item.releaseDate == Timestamp(secondsSince1970: 50))
-        #expect(item.progression.isIntroGood && item.progression.isGoodUntilMiddle && !item.progression.isGoodUntilEnd)
+        #expect(item.checkIDs == [.intro, .untilOneMinute])
     }
 
     @Test func 앨범에연결된곡과아닌곡이섞여있을때_앨범의곡을찾으면_연결된곡만돌려주는지() {

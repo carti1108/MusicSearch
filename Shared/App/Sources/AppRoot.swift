@@ -4,6 +4,7 @@ import SharedFeatureArchiveEditor
 import SharedFeatureArchiveFolder
 import SharedFeatureArchiveFolderDetail
 import SharedFeatureGenreMap
+import SharedFeatureMyChecklist
 import SharedFeatureSearch
 import SharedFeatureSettings
 
@@ -26,7 +27,8 @@ public final class AppRoot<Factory: AppViewFactory> {
                 folderDetail: ArchiveFolderDetailBuilder(dependency: component, viewFactory: viewFactory),
                 editor: ArchiveEditorBuilder(dependency: component, viewFactory: viewFactory),
                 search: SearchBuilder(dependency: component, viewFactory: viewFactory),
-                settings: SettingsBuilder(dependency: component, viewFactory: viewFactory)
+                settings: SettingsBuilder(dependency: component, viewFactory: viewFactory),
+                checklist: MyChecklistBuilder(dependency: component, viewFactory: viewFactory)
             )
         )
     }

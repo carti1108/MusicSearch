@@ -21,6 +21,8 @@ final class ArchiveInteractorTests {
     private let parent = TestParentRouter()
     private var router: (any ArchiveRouting)?
     private var displayPreference = StubArchiveDisplayPreference()
+    /// 기본은 빈 체크리스트. 체크 테스트만 목록을 넣는다(ARC-022).
+    private let checklistPreference = StubChecklistPreference(storedChecklist: Checklist(items: []))
 
     private var view: FakeArchiveView { views.views[0] }
 
@@ -34,7 +36,8 @@ final class ArchiveInteractorTests {
             fetchArchiveOverviewUseCase: FetchArchiveOverviewUseCaseImpl(repository: repository),
             deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: deleteRepository ?? repository),
             fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: displayPreference),
-            saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: displayPreference)
+            saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: displayPreference),
+            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: checklistPreference)
         )
         let router = ArchiveBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
         parent.attach(router)
@@ -248,5 +251,34 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(view.state?.items.map(\.id.rawValue) == ["2"])
+    }
+
+    @Test func 체크리스트가있을때_화면이나타나면_필터시트에그리는지() async {
+        // given
+        checklistPreference.store(.standard)
+        attach()
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.checklist == .standard)
+    }
+
+    @Test func 체크조건이걸린채항목을지웠을때_다시나타나면_지운체크조건만빠지는지() async {
+        // given
+        checklistPreference.store(.standard)
+        attach()
+        await appear()
+        view.onAction?(.filterChanged(ArchiveListFilter(checkIDs: [.intro, .untilEnd])))
+        await runCurrent()
+        checklistPreference.store(Checklist.standard.removing(.intro))
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.filter == ArchiveListFilter(checkIDs: [.untilEnd]))
+        #expect(view.state?.checklist.items.map(\.id) == [.untilOneMinute, .untilEnd])
     }
 }

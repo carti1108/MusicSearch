@@ -60,56 +60,9 @@ public enum FolderTab: CaseIterable, Hashable, Sendable {
     }
 }
 
-/// 곡 전개 평가 3요소(ARC-002). 화면 입력은 보류(2026-12-10)라 지금은 필터 조건·테스트만 쓴다.
-public enum ProgressionPart: CaseIterable, Hashable, Sendable {
-    case intro
-    case goodUntilMiddle
-    case goodUntilEnd
-
-    public var title: String {
-        switch self {
-        case .intro: "인트로가 좋음"
-        case .goodUntilMiddle: "중반까지 좋음"
-        case .goodUntilEnd: "끝까지 좋음"
-        }
-    }
-
-    func isOn(in progression: TrackProgression) -> Bool {
-        switch self {
-        case .intro: progression.isIntroGood
-        case .goodUntilMiddle: progression.isGoodUntilMiddle
-        case .goodUntilEnd: progression.isGoodUntilEnd
-        }
-    }
-
-    func setting(_ isOn: Bool, in progression: TrackProgression) -> TrackProgression {
-        TrackProgression(
-            isIntroGood: self == .intro ? isOn : progression.isIntroGood,
-            isGoodUntilMiddle: self == .goodUntilMiddle ? isOn : progression.isGoodUntilMiddle,
-            isGoodUntilEnd: self == .goodUntilEnd ? isOn : progression.isGoodUntilEnd
-        )
-    }
-}
-
 extension ArchiveListFilter {
     public func with(kind: ArchiveFilter) -> ArchiveListFilter {
         selectingKind(kind)
-    }
-
-    public func with(progression part: ProgressionPart, isOn: Bool) -> ArchiveListFilter {
-        switch part {
-        case .intro: requiring(introGood: isOn)
-        case .goodUntilMiddle: requiring(goodUntilMiddle: isOn)
-        case .goodUntilEnd: requiring(goodUntilEnd: isOn)
-        }
-    }
-
-    func requires(_ part: ProgressionPart) -> Bool {
-        switch part {
-        case .intro: requiresIntroGood
-        case .goodUntilMiddle: requiresGoodUntilMiddle
-        case .goodUntilEnd: requiresGoodUntilEnd
-        }
     }
 }
 

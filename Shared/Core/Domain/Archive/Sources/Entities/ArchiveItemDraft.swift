@@ -29,7 +29,8 @@ public struct ArchiveItemDraft: Equatable, Sendable {
     public var distributor: String?
     /// 앨범일 때만 저장한다(ARC-019). 기본값은 없다(ARC-002).
     public var releaseType: ReleaseType?
-    public var progression: TrackProgression
+    /// 켠 체크 항목(ARC-022). 새 기록은 비어 있다(ARC-002).
+    public var checkIDs: Set<ChecklistItemID>
 
     /// 새 기록. ARC-002 기본값으로 채운다.
     public static func new(listenDate: Timestamp) -> ArchiveItemDraft {
@@ -55,7 +56,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         albumTitle = item.albumTitle
         distributor = item.distributor
         releaseType = item.releaseType
-        progression = item.progression
+        checkIDs = item.checkIDs
     }
 
     private init(editingID: ArchiveItemID?, kind: ArchiveKind, listenDate: Timestamp) {
@@ -78,7 +79,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         albumTitle = nil
         distributor = nil
         releaseType = nil
-        progression = TrackProgression()
+        checkIDs = []
     }
 
     /// 제목과 아티스트가 공백 제외 1자 이상이어야 저장 버튼을 켠다(ARC-001).
@@ -105,7 +106,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
             memo: memo.isEmpty ? nil : memo, listenDate: listenDate, releaseDate: releaseDate.map(calendar.startOfDay),
             albumID: albumID, highlightTrackTitles: highlightTrackTitles, platformIDs: platformIDs,
             artworkURL: artworkURL, coverImage: coverImage, label: label, albumTitle: albumTitle,
-            distributor: distributor, albumType: kind == .album ? releaseType?.rawValue : nil, progression: progression
+            distributor: distributor, albumType: kind == .album ? releaseType?.rawValue : nil, checkIDs: checkIDs
         )
     }
 

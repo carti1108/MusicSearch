@@ -47,7 +47,9 @@ public struct ArchiveScreenView: View {
         .onAppear { model.send(.appeared) }
         .sheet(isPresented: $isFilterSheetPresented) {
             if let state = model.state {
-                ArchiveFilterSheet(filter: state.filter, genreIDs: state.genreIDs, tags: state.tags) { model.send(.filterChanged($0)) }
+                ArchiveFilterSheet(filter: state.filter, genreIDs: state.genreIDs, tags: state.tags, checklist: state.checklist) {
+                    model.send(.filterChanged($0))
+                }
                     .presentationDetents([.medium, .large])
             }
         }
@@ -143,11 +145,12 @@ public struct ArchiveScreenView: View {
 
 }
 
-/// ①-1 필터 시트(ARC-009, ARC-017-C): 종류, 발매 형태(앨범일 때, OR), 세부장르, 태그(장르와 따로), 초기화. 형태 말고는 모두 AND.
+/// ①-1 필터 시트(ARC-009, ARC-017-C, ARC-022): 종류, 발매 형태(앨범일 때, OR), 세부장르, 태그(장르와 따로), 체크, 초기화. 형태 말고는 모두 AND.
 struct ArchiveFilterSheet: View {
     let filter: ArchiveListFilter
     let genreIDs: [String]
     let tags: [String]
+    let checklist: Checklist
     let onChange: (ArchiveListFilter) -> Void
 
     private static let genreChipMinWidth: CGFloat = 96
@@ -159,6 +162,7 @@ struct ArchiveFilterSheet: View {
                 if filter.kind == .album { releaseTypeSection }
                 if !genreIDs.isEmpty { genreSection }
                 if !tags.isEmpty { tagSection }
+                if !checklist.items.isEmpty { checkSection }
                 DSButton("초기화", kind: .secondary) { onChange(ArchiveListFilter()) }
                     .disabled(!filter.isActive)
             }
@@ -220,6 +224,25 @@ struct ArchiveFilterSheet: View {
                 ForEach(tags, id: \.self) { tag in
                     Button { onChange(filter.togglingTag(tag)) } label: {
                         DSChip(tag, kind: .filter(isSelected: filter.tags.contains(tag)))
+                    }
+                    .buttonStyle(DSPressStyle())
+                }
+            }
+        }
+    }
+
+    /// 고른 체크가 모두 켜진 기록만 남긴다(ARC-022).
+    private var checkSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.sm) {
+            DSSectionHeader("체크")
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: Self.genreChipMinWidth), spacing: DSSpacing.xs, alignment: .leading)],
+                alignment: .leading,
+                spacing: DSSpacing.xs
+            ) {
+                ForEach(checklist.items) { item in
+                    Button { onChange(filter.togglingCheck(item.id)) } label: {
+                        DSChip(item.name, kind: .filter(isSelected: filter.checkIDs.contains(item.id)))
                     }
                     .buttonStyle(DSPressStyle())
                 }

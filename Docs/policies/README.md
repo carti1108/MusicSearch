@@ -126,6 +126,7 @@ flowchart TD
 - [**ARC-019**](./ARC/ARC-019-album-track-archive-and-anchor.md): 앨범-트랙 연결 아카이빙, 홈 탭 승격 및 Cold Start 직접 심기
 - [**ARC-020**](./ARC/ARC-020-editor-dismiss-confirmation.md): 기록 시트 닫기 확인 (바뀐 내용이 있으면 저장·버리기·계속 편집 확인 창)
 - [**ARC-021**](./ARC/ARC-021-archive-home-display-mode.md): 아카이브 홈 보기 방식 (캐러셀·리스트·앨범 벽, 기기에 저장)
+- [**ARC-022**](./ARC/ARC-022-my-checklist.md): 내 체크리스트 (설정 탭에서 관리하는 사용자 체크 항목, 필터 AND)
 
 ### 📌 취향 지도 (`MAP`)
 - [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)

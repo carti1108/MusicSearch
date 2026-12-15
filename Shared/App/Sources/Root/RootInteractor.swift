@@ -6,6 +6,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
 import SharedSearchDomain
 
@@ -21,12 +22,14 @@ protocol RootRouting: AnyObject {
     func routeToEditor(_ start: ArchiveEditorStart)
     func routeAwayFromEditor()
     func refreshAfterSave()
+    func routeToMyChecklist()
+    func routeAwayFromMyChecklist()
 }
 
 /// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002).
 final class RootInteractor: Interactor,
     ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener,
-    SettingsListener
+    SettingsListener, MyChecklistListener
 {
     weak var router: (any RootRouting)?
 
@@ -86,4 +89,10 @@ final class RootInteractor: Interactor,
 
     /// 크레이트·검색 결과 하트는 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(MAP-002, ARC-003-D).
     func didChangeArchive() { router?.refreshAfterSave() }
+
+    // MARK: - 설정
+
+    func didTapMyChecklist() { router?.routeToMyChecklist() }
+
+    func didCloseMyChecklist() { router?.routeAwayFromMyChecklist() }
 }

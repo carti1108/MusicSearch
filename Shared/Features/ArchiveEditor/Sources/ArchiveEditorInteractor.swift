@@ -46,6 +46,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
             screenTitle: isEditing ? Self.editTitle : Self.newTitle,
             draft: draft,
             genres: draft.genreIDs.map { ArchiveEditorGenre(id: $0, displayName: $0) },
+            checklist: dependency.fetchChecklistUseCase.execute(),
             isSaveEnabled: draft.canSave
         )
         super.init(presenter: presenter)
@@ -75,7 +76,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .artistChanged(let text): editDraft { $0.artist = text }
         case .memoChanged(let text): editDraft { $0.memo = text }
         case .ratingChanged(let value): editDraft { $0.setRating(value) }
-        case .progressionChanged(let value): editDraft { $0.progression = value }
+        case .checkToggled(let id): toggleCheck(id)
         case .listenDateChanged(let value): editDraft { $0.listenDate = value }
         case .releaseDateChanged(let value): editDraft { $0.releaseDate = value }
         case .genreQueryChanged(let query): searchGenres(query)
@@ -91,6 +92,14 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .alertConfirmed: confirmAlert()
         case .alertCancelled: update { $0.alert = nil }
         }
+    }
+
+    // MARK: - 체크(ARC-022)
+
+    /// 목록에 있는 항목만 켜고 끈다.
+    private func toggleCheck(_ id: ChecklistItemID) {
+        guard viewState.checklist.items.contains(where: { $0.id == id }) else { return }
+        editDraft { $0.checkIDs.formSymmetricDifference([id]) }
     }
 
     // MARK: - 닫기(ARC-020)

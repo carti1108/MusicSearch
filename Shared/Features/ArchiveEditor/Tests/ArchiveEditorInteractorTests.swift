@@ -51,6 +51,11 @@ final class ArchiveEditorInteractorTests {
         makeItem(id: "t1", tags: ["#새벽", "#드라이브"]),
         makeItem(id: "t2", tags: ["#새벽"]),
     ])
+    /// 내 체크리스트(ARC-022). 기본 항목에서 `1분까지`를 지우고 하나를 더한 목록.
+    private let checklist = Checklist(items: [
+        ChecklistItem(id: .intro, name: "인트로"),
+        ChecklistItem(id: ChecklistItemID("pop"), name: "팝적인 사운드"),
+    ])
     private let views = FakeArchiveEditorViewFactory()
     private let listener = FakeArchiveEditorListener()
     private let parent = TestParentRouter()
@@ -70,7 +75,8 @@ final class ArchiveEditorInteractorTests {
                 repository: FakeGenreMapRepository(genreMap: .success(genreNodes)), cache: InMemoryGenreMapCache(), bundledNodes: []
             ),
             fetchArchiveTagsUseCase: FetchArchiveTagsUseCaseImpl(repository: tagRepository),
-            archiveCalendar: calendar
+            archiveCalendar: calendar,
+            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference(storedChecklist: checklist))
         )
         let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, start: start)
         parent.attach(router)
@@ -281,6 +287,63 @@ final class ArchiveEditorInteractorTests {
 
         // then
         #expect(state.draft.releaseType == nil)
+    }
+
+    @Test func 체크리스트가있을때_화면이나타나면_체크항목을그리는지() async {
+        // given / when
+        await open()
+
+        // then
+        #expect(state.checklist == checklist)
+    }
+
+    @Test func 새기록에서_체크를누르면_켜지는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.checkToggled(ChecklistItemID("pop")))
+
+        // then
+        #expect(state.draft.checkIDs == [ChecklistItemID("pop")])
+        #expect(state.hasUnsavedChanges)
+    }
+
+    @Test func 켠체크를_다시누르면_꺼지는지() async {
+        // given
+        await open()
+        await send(.checkToggled(.intro))
+
+        // when
+        await send(.checkToggled(.intro))
+
+        // then
+        #expect(state.draft.checkIDs.isEmpty)
+    }
+
+    @Test func 목록에없는체크를_누르면_켜지지않는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.checkToggled(.untilOneMinute))
+
+        // then
+        #expect(state.draft.checkIDs.isEmpty)
+    }
+
+    @Test func 체크를켜고저장하면_체크가함께저장되는지() async {
+        // given
+        await open()
+        await fillValidTrack()
+        await send(.checkToggled(.intro))
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        let saved = try? await repository.fetchItems().first { $0.title == "Alison" }
+        #expect(saved?.checkIDs == [.intro])
     }
 
     @Test func 곡기록에서_형태를누르면_정하지않는지() async {

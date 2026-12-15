@@ -1,3 +1,5 @@
-/// 설정은 탭 첫 화면이라 부모에게 알릴 일이 아직 없다.
 @MainActor
-public protocol SettingsListener: AnyObject {}
+public protocol SettingsListener: AnyObject {
+    /// 내 체크리스트(ARC-022)를 연다.
+    func didTapMyChecklist()
+}

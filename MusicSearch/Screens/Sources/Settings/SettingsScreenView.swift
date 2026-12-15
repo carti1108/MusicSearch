@@ -3,7 +3,7 @@ import SharedCommonDomain
 import SharedFeatureSettingsInterface
 import SwiftUI
 
-/// 설정 탭. 곡을 열 음악 앱(SET-002)과 Spotify 계정 연결(SET-001).
+/// 설정 탭. 내 체크리스트(ARC-022), 곡을 열 음악 앱(SET-002), Spotify 계정 연결(SET-001).
 public struct SettingsScreenView: View {
     let model: ScreenModel<SettingsViewState, SettingsViewAction>
 
@@ -12,6 +12,7 @@ public struct SettingsScreenView: View {
             ScreenHeader(title: "설정")
             if let state = model.state {
                 List {
+                    archiveSection
                     musicAppSection(state.selectedApp)
                     accountSection(state.account)
                 }
@@ -23,6 +24,24 @@ public struct SettingsScreenView: View {
         }
         .background(DSColor.backgroundBase.color)
         .onAppear { model.send(.appeared) }
+    }
+
+    private var archiveSection: some View {
+        Section {
+            Button { model.send(.checklistTapped) } label: {
+                HStack {
+                    Text("내 체크리스트").dsTypography(DSTypography.bodyMd)
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(DSColor.textSecondary.color)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(DSColor.textPrimary.color)
+            .listRowBackground(DSColor.surfaceRaised.color)
+        } header: {
+            DSSectionHeader("기록")
+        }
     }
 
     private func musicAppSection(_ selected: MusicApp) -> some View {

@@ -5,6 +5,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
 import SharedFeatureSettingsInterface
 
@@ -44,6 +45,13 @@ public final class IOSViewFactory: AppViewFactory {
 
     public func makeSettingsView() -> any SettingsViewContract {
         HostedScreen { SettingsScreenView(model: $0) }
+    }
+
+    /// 바꿀 때마다 저장하므로 쓸어내리기를 막지 않는다(ARC-022).
+    public func makeMyChecklistView() -> any MyChecklistViewContract {
+        SheetHostedScreen(dismissAttemptAction: .closeTapped, blocksDismiss: { (_: MyChecklistViewState) in false }) {
+            MyChecklistScreenView(model: $0)
+        }
     }
 
     public func makeGenreMapView() -> any GenreMapViewContract {

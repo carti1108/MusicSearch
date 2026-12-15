@@ -17,6 +17,7 @@ public final class ArchiveBuilder: Builder<any ArchiveDependency>, ArchiveBuilda
             deleteArchiveItemUseCase: dependency.deleteArchiveItemUseCase,
             fetchArchiveDisplayModeUseCase: dependency.fetchArchiveDisplayModeUseCase,
             saveArchiveDisplayModeUseCase: dependency.saveArchiveDisplayModeUseCase,
+            fetchChecklistUseCase: dependency.fetchChecklistUseCase,
             listener: listener
         )
         return ArchiveRouter(interactor: interactor, viewController: view)

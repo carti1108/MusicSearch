@@ -11,4 +11,5 @@ public protocol ArchiveEditorDependency: Dependency {
     var fetchGenreMapUseCase: any FetchGenreMapUseCase { get }
     var fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase { get }
     var archiveCalendar: any ArchiveCalendar { get }
+    var fetchChecklistUseCase: any FetchChecklistUseCase { get }
 }

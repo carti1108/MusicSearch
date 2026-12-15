@@ -3,7 +3,7 @@ import SharedArchiveDomain
 import SharedCommonDomain
 import SharedFeatureSettingsInterface
 
-/// 음악 앱 선택(SET-002)과 음악 앱 계정 연결·해제(SET-001).
+/// 음악 앱 선택(SET-002), 음악 앱 계정 연결·해제(SET-001), 내 체크리스트 열기(ARC-022).
 final class SettingsInteractor: PresentableInteractor<any SettingsViewContract> {
     private let dependency: any SettingsDependency
     private weak var listener: (any SettingsListener)?
@@ -38,6 +38,8 @@ final class SettingsInteractor: PresentableInteractor<any SettingsViewContract> 
         case .disconnectTapped:
             dependency.disconnectMusicUseCase.execute()
             update { $0.account = .disconnected }
+        case .checklistTapped:
+            listener?.didTapMyChecklist()
         }
     }
 
