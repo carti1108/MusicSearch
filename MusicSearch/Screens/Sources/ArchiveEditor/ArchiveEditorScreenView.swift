@@ -53,19 +53,6 @@ public struct ArchiveEditorScreenView: View {
         } message: { _ in
             Text(ArchiveEditorDismissConfirmation.message)
         }
-        .confirmationDialog(
-            "",
-            isPresented: Binding(
-                get: { model.state?.isDeleteConfirming == true },
-                set: { if !$0 { model.send(.deleteCancelled) } }
-            ),
-            titleVisibility: .hidden
-        ) {
-            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) { model.send(.deleteConfirmed) }
-            Button(ArchiveEditorDisplay.cancelTitle, role: .cancel) { model.send(.deleteCancelled) }
-        } message: {
-            Text(ArchiveEditorDisplay.deleteMessage)
-        }
     }
 
     /// 시스템 툴바의 닫기·저장. 저장 중에는 저장 자리에 진행 표시를 둔다.
@@ -153,12 +140,37 @@ public struct ArchiveEditorScreenView: View {
                     .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.md))
             }
             if state.canDelete {
-                DSButton(ArchiveEditorDisplay.deleteTitle, kind: .destructive) { model.send(.deleteTapped) }
+                deleteButton(isConfirming: state.isDeleteConfirming)
                     .padding(.top, DSSpacing.lg)
             }
         }
         .dsTypography(DSTypography.bodyLg)
         .foregroundStyle(DSColor.textPrimary.color)
+    }
+
+    /// 수정 모드 맨 아래 빨간 글자 버튼(ARC-004). 확인 창은 이 버튼 옆에 뜬다.
+    private func deleteButton(isConfirming: Bool) -> some View {
+        Button(role: .destructive) { model.send(.deleteTapped) } label: {
+            Text(ArchiveEditorDisplay.deleteTitle)
+                .dsTypography(DSTypography.bodyLg)
+                .foregroundStyle(DSColor.statusError.color)
+                .frame(maxWidth: .infinity, minHeight: DSSize.touchTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressStyle(.highlight))
+        .confirmationDialog(
+            "",
+            isPresented: Binding(
+                get: { isConfirming },
+                set: { if !$0 { model.send(.deleteCancelled) } }
+            ),
+            titleVisibility: .hidden
+        ) {
+            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) { model.send(.deleteConfirmed) }
+            Button(ArchiveEditorDisplay.cancelTitle, role: .cancel) { model.send(.deleteCancelled) }
+        } message: {
+            Text(ArchiveEditorDisplay.deleteMessage)
+        }
     }
 
     /// 선택된 세부장르 칩과 직접 추가(결정 3: 서버 제안은 미리 선택된 칩으로 들어온다).
