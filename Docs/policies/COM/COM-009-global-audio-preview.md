@@ -32,8 +32,8 @@
 3. **[COM-009-G] 무음 모드 소리 출력**:
    - 기기가 물리적 무음 스위치(Silent Mode) 상태여도 음악 탐색 앱의 사용성을 보장하기 위해 `AVAudioSession.Category.playback` 모드를 엄격히 준수합니다.
 4. **[COM-009-H] 미리듣기 URL 출처**:
-   - iTunes Search 결과([ADR-0018](../../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md))에 들어 있는 `previewUrl`을 추가 호출 없이 바로 사용합니다.
-   - iTunes ID가 없는 항목(디깅 결과, 기존 아카이브 항목 등)만 `title + artist`로 iTunes Search를 1회 조회해 URL을 얻습니다.
+   - 앱 안 검색 결과는 Spotify([ADR-0025](../../adr/ADR-0025-spotify-search-via-backend-until-release.md))라 미리듣기 URL이 없습니다. 재생을 누를 때 `title + artist`로 iTunes Search를 1회 조회해 URL을 얻습니다.
+   - 기존 아카이브 항목 등 다른 출처의 항목도 같은 방식으로 얻습니다.
 5. **[COM-009-I] 다른 앱 오디오 복귀**:
    - 미리듣기가 정지·종료·실패하면 오디오 세션을 비활성화하면서 다른 앱에 알려(`notifyOthersOnDeactivation`), 사용자가 듣던 다른 앱 음악이 다시 재생되게 합니다.
 6. **[COM-009-J] 백그라운드 재생**:
@@ -91,6 +91,7 @@ sequenceDiagram
 
 ### 변경 이력
 - `2026-12-11 롱프레스 Peek & Play(COM-009-A)와 학습 툴팁(COM-009-D) 폐기, 재생 버튼 1탭으로만 재생. 다른 앱 오디오 복귀(COM-009-I), 백그라운드 재생·잠금화면 표시(COM-009-J), 끼어들기 정지(COM-009-K) 추가 (#45)`
+- `2026-12-15 검색 결과가 Spotify(ADR-0025)라 미리듣기는 재생할 때 iTunes Search로 1회 조회 (COM-009-H)`
 - `2026-12-04 차트 폐기(ADR-0014)로 COM-009-B·C 삭제, 툴팁 위치를 검색·크레이트로 변경, 미리듣기 URL 출처(COM-009-H) 추가, 없는 구현 근거 코드 정정 (ADR-0018)`
 - `2026-10-24 토스트 노출 시간 1.5초→2.5초, 리스트 썸네일 표기 48pt (디자인 시스템 기준, 이전 후 적용)`
 </details>

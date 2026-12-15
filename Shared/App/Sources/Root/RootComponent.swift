@@ -56,7 +56,11 @@ final class RootComponent: EmptyComponent,
         let archive = environment.archiveRepository
         let calendar = environment.archiveCalendar
         let backend = BackendClient(transport: environment.backendTransport)
-        let catalog = ITunesMusicCatalog(
+        // 검색·앨범 수록곡은 백엔드를 거친 Spotify, 미리듣기 주소는 iTunes에서 따로 찾는다(ADR-0025, COM-009-H).
+        let catalog = BackendMusicCatalog(
+            remote: SearchRemoteDataSourceImpl(client: backend), deviceRegion: environment.deviceRegion
+        )
+        let previewCatalog = ITunesMusicCatalog(
             remote: ITunesRemoteDataSourceImpl(transport: environment.iTunesTransport), deviceRegion: environment.deviceRegion
         )
         let fetchGenreMap = FetchGenreMapUseCaseImpl(
@@ -95,7 +99,7 @@ final class RootComponent: EmptyComponent,
             fetchGenreMapUseCase: fetchGenreMap, archiveRepository: archive, classifyGenreMapUseCase: ClassifyGenreMapUseCaseImpl()
         )
         archiveCalendar = calendar
-        findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: catalog)
+        findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: previewCatalog)
         audioPreviewPlayer = environment.audioPreviewPlayer
         sleeper = environment.sleeper
         super.init()

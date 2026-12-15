@@ -10,4 +10,7 @@ enum class SourceKind {
 
     /** 곡 메타데이터 보강 (실패해도 전체 응답은 성공이라 API로 나가지 않는다, WTR-011) */
     METADATA,
+
+    /** 앱의 곡·앨범 검색 (ARC-010, ADR-0025) */
+    SEARCH,
 }

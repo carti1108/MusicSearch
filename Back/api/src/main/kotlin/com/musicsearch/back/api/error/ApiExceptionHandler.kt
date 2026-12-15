@@ -1,5 +1,6 @@
 package com.musicsearch.back.api.error
 
+import com.musicsearch.back.domain.search.InvalidSearchRequestException
 import com.musicsearch.back.domain.common.SourceKind
 import com.musicsearch.back.domain.common.SourceUnavailableException
 import com.musicsearch.back.domain.curation.GenreNotFoundException
@@ -34,6 +35,7 @@ class ApiExceptionHandler {
         InvalidSeedException::class,
         InvalidMusicAppException::class,
         InvalidGenreIdException::class,
+        InvalidSearchRequestException::class,
     )
     fun invalidRequest(e: Exception): ResponseEntity<ErrorBody> = respond(ApiError.INVALID_REQUEST)
 
@@ -53,6 +55,7 @@ class ApiExceptionHandler {
         val error = when (e.kind) {
             SourceKind.TRACKS -> ApiError.TRACKS_UNAVAILABLE
             SourceKind.METADATA -> ApiError.INTERNAL_ERROR
+            SourceKind.SEARCH -> ApiError.SEARCH_UNAVAILABLE
         }
         return respond(error)
     }
@@ -85,5 +88,6 @@ enum class ApiError(val status: HttpStatus, val message: String) {
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 기능을 찾을 수 없습니다."),
     GENRE_NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 장르를 찾을 수 없습니다."),
     TRACKS_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "추천 곡을 불러오지 못했습니다."),
+    SEARCH_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "검색 결과를 불러오지 못했습니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),
 }

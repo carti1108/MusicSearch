@@ -5,6 +5,10 @@
 ---
 
 ## 2026-12-15
+- **`ARC-010` 수정: 외부 곡·앨범 검색 출처를 iTunes에서 백엔드 경유 Spotify로(각 20건, 10건×2페이지), 국가는 Spotify market** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), [ADR-0025](../adr/ADR-0025-spotify-search-via-backend-until-release.md))
+- **`COM-009` 수정: 검색 결과(Spotify)에는 미리듣기가 없어 재생할 때 iTunes Search로 1회 조회** ([COM-009](./COM/COM-009-global-audio-preview.md), ADR-0025)
+- **`COM-008` 수정: `SEARCH_UNAVAILABLE`(502) 추가, 검색 요청 검증 실패는 `INVALID_REQUEST`** ([COM-008](./COM/COM-008-bff-api-error-response.md), ADR-0025)
+- **`OQ-COM-002` 등록: 배포 전 검색·인식을 MusicKit·ShazamKit으로 전환** (#98)
 - **`ARC-023` 제정: 기록 시트·길게 누르기 메뉴에서 고른 음악 앱으로 듣기, ID 없으면 검색 링크** (#77)
 - **`ARC-004` 수정: 수정 모드 시트 맨 아래 기록 삭제(확인 창)** (#77)
 - **`ARC-005` 수정: 길게 누르기 메뉴 순서(듣기 위, 삭제 맨 끝), 시트 삭제만 확인 창** (#77)

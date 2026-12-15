@@ -2,7 +2,7 @@
 
 | 상태 | 결정일 | 대상 모듈 | 관련 정책 |
 | :---: | :---: | :---: | :---: |
-| `승인` | 2026-12-04 | `MusicSearch` (iOS), `Shared/Data` | [ARC-010](../policies/ARC/ARC-010-search-debounce-and-query-limits.md), [COM-005](../policies/COM/COM-005-external-api-credential-hiding.md), [COM-009](../policies/COM/COM-009-global-audio-preview.md) |
+| `대체됨 (→ ADR-0025)` | 2026-12-04 | `MusicSearch` (iOS), `Shared/Data` | [ARC-010](../policies/ARC/ARC-010-search-debounce-and-query-limits.md), [COM-005](../policies/COM/COM-005-external-api-credential-hiding.md), [COM-009](../policies/COM/COM-009-global-audio-preview.md) |
 
 ---
 
