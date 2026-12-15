@@ -16,7 +16,7 @@ flowchart TD
     end
 
     subgraph 탐색및관리["2. 탐색 및 목록 관리"]
-        E --> F[메인 목록 최신순 정렬 & 대시보드<br/>ARC-008]
+        E --> F[메인 목록 최신순 정렬<br/>ARC-008]
         F --> G[다중 장르 필터링<br/>ARC-009, ARC-010]
         F --> H[좌측 스와이프 즉시 삭제<br/>ARC-005]
     end
@@ -43,7 +43,7 @@ flowchart TD
 | **ARC-005** | 스와이프 즉시 삭제 | 확인 알럿 없이 즉시 목록 제거 (낙관적 UI 반영), 풀 스와이프 차단 | 좌측 스와이프 후 [삭제] 탭 | [상세보기](./ARC-005-swipe-immediate-deletion.md) |
 | **ARC-006** | 4대 스마트 폴더 체계 | 수동 폴더 없음. 발매연도/청취연도/장르/별점 실시간 자동 집계 | 서브타이틀 '{count} 곡' 노출 | [상세보기](./ARC-006-smart-folders-classification.md) |
 | **ARC-007** | 연도별 계층 드릴다운 | 발매/청취연도는 연도 → 월('{MM}월') → 주차('{week}주차') 3단계 드릴다운 | 장르/별점은 1단계 즉시 노출 | [상세보기](./ARC-007-year-folder-hierarchical-drilldown.md) |
-| **ARC-008** | 메인 정렬 및 대시보드 | 청취일 최신순 내림차순 고정, 총 곡 수 및 최빈 장르 통계 카드 제공 | '총 {count} 곡', '최빈 장르: {name}' | [상세보기](./ARC-008-main-list-sorting-and-dashboard.md) |
+| **ARC-008** | 보관함 메인 목록 정렬 | 청취일 최신순 고정. 대시보드 카드는 폐지하고 통계 탭으로 옮김(ARC-024) | - | [상세보기](./ARC-008-main-list-sorting-and-dashboard.md) |
 | **ARC-009** | 다중 조건 필터링 | 필터 시트에 종류·세부장르, 복수 장르 선택 시 교집합(AND) 적용 | 필터 해제 시 전체 트랙 노출 | [상세보기](./ARC-009-multi-genre-filter-and-condition.md) |
 | **ARC-010** | 검색 디바운스 규격 | 로컬 보관함 검색 300ms, 외부 Spotify 음원 검색 500ms (20건 제한) | 결과 0건 시 '검색 결과가 없습니다.' | [상세보기](./ARC-010-search-debounce-and-query-limits.md) |
 | **ARC-011** | Spotify 단독 연동 | Spotify Web API 전용 (Apple Music 미지원), 토큰 부재 시 차단 | 'Spotify 연동 필요' 유도 알럿 표시 | [상세보기](./ARC-011-spotify-exclusive-playlist-export.md) |
@@ -58,6 +58,7 @@ flowchart TD
 | **ARC-021** | 아카이브 홈 보기 방식 | 캐러셀(기본)·리스트·앨범 벽, 고른 보기는 기기에 저장 | 보기 메뉴 '캐러셀'·'리스트'·'앨범 벽' | [상세보기](./ARC-021-archive-home-display-mode.md) |
 | **ARC-022** | 내 체크리스트 | 설정 탭에서 체크 항목 추가·이름·순서·삭제(개수 제한 없음, 이름 1~20자), 기본 인트로·1분까지·끝까지, 필터 AND | 삭제 확인 '{이름}' 체크를 지우면 모든 기록에서 이 체크가 사라져요 | [상세보기](./ARC-022-my-checklist.md) |
 | **ARC-023** | 기록에서 음악 앱으로 듣기 | 기록 시트 위쪽·길게 누르기 메뉴에서 고른 앱(SET-002)으로 곡·앨범 열기, ID 없으면 `제목 아티스트` 검색 | `{앱 이름}에서 듣기` | [상세보기](./ARC-023-listen-in-music-app.md) |
+| **ARC-024** | 많이 들은 아티스트 통계 | 통계 탭, 참여 아티스트별 기록 수(곡·앨범, feat.·`, ` 나눔, 대소문자·공백 무시), 기록 수→최근→이름 순, 요약 줄(총 기록·아티스트 수·최빈 장르) | 아티스트 누르면 기록 목록 시트, 0건 '아직 쌓인 통계가 없어요' | [상세보기](./ARC-024-top-artist-stats.md) |
 
 ---
 
@@ -69,3 +70,4 @@ flowchart TD
 * ⚠️ **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건** ([ARC-009](./ARC-009-multi-genre-filter-and-condition.md) 관련): 복수 선택 시 결과 0건 방지를 위한 합집합(OR) 전환 검토.
 * ⚠️ **[OQ-ARC-005] 플레이리스트 Export 오류 무시 버그** ([ARC-013](./ARC-013-export-progress-cancellation-results.md) 관련): 전송 실패 시 성공 0건 완료 알럿이 뜨는 문제 수정 필요.
 * ⚠️ **[OQ-ARC-006] Apple Music 연동 지원 여부** ([ARC-011](./ARC-011-spotify-exclusive-playlist-export.md) 관련): 향후 MusicKit 추가 지원 여부 확인 필요.
+* ⚠️ **[OQ-ARC-007] 이름에 쉼표가 든 아티스트 집계** ([ARC-024](./ARC-024-top-artist-stats.md) 관련): 기록에 아티스트 이름 목록을 저장할지 확인 필요.

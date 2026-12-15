@@ -38,7 +38,7 @@ flowchart TD
 
 | 접두어 | 도메인명 | 대상 모듈 | 정책 수 | 핵심 기능 요약 | 도메인 가이드 (Hub) |
 | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **19건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
+| **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **20건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
 | **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **2건** | EverySound식 2D 공간 타이포그래피 장르 맵(내 영역 + 인접) | [**MAP 가이드 ➔**](./MAP/README.md) |
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
 | **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 10건 / 폐기 2건** | 0.5초 디바운스, 백엔드 경유 Spotify 단일 출처(ADR-0025), 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
@@ -47,7 +47,7 @@ flowchart TD
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **2건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
 | **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **총계** | | | **활성 45건 / 폐기 25건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
+| **총계** | | | **활성 46건 / 폐기 25건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
