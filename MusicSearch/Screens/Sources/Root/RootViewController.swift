@@ -65,6 +65,8 @@ public final class RootViewController: UITabBarController, RootViewControllable,
             // HIG Sheets: 손잡이로 시트임을 보이고 쓸어내려 닫게 둔다. 닫기를 막을지는 각 화면이 정한다(ARC-020).
             controller.sheetPresentationController?.prefersGrabberVisible = true
             modalControllers.append(controller)
+            // 검색창 커서가 남아 있으면 시트가 닫힐 때 키보드가 다시 열린다. 띄우기 전에 내린다.
+            topPresenter.view.endEditing(true)
             modalPresenter.present(controller, from: topPresenter)
         }
     }
