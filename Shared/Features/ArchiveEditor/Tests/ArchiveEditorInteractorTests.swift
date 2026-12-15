@@ -23,6 +23,14 @@ private func node(_ id: String, _ name: String) -> GenreMapNode {
 
 private let genreNodes = [node("shoegaze", "Shoegaze"), node("dream-pop", "Dream Pop"), node("post-rock", "Post-Rock")]
 
+/// 실제 장르 사전처럼 알파벳순으로 둔다. 이름이 같음 → 이름이 검색어로 시작 → 낱말이 검색어로 시작 → 그 밖에 포함 순.
+private let hipHopNodes = [
+    node("abstract-hip-hop", "abstract hip hop"), node("east-coast-hip-hop", "east coast hip hop"),
+    node("hip-hop", "hip-hop"), node("hip-hop-soul", "hip hop soul"), node("korean-hip-hop", "korean hip-hop"),
+    node("trip-hop", "trip hop"), node("chiphop", "chiphop"),
+]
+private let hipHopRanking = ["hip-hop", "hip-hop-soul", "korean-hip-hop", "abstract-hip-hop", "east-coast-hip-hop", "chiphop"]
+
 private let alisonTrack = CatalogTrack(
     id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive",
     albumTitle: "Souvlaki", artworkURL: "https://a/100.jpg", releaseDate: CivilDate(year: 1993, month: 6, day: 1)
@@ -67,7 +75,7 @@ final class ArchiveEditorInteractorTests {
     private var view: FakeArchiveEditorView { views.views[0] }
     private var state: ArchiveEditorViewState { view.state! }
 
-    private func open(_ start: ArchiveEditorStart = .new) async {
+    private func open(_ start: ArchiveEditorStart = .new, genres: [GenreMapNode] = genreNodes) async {
         let dependency = FakeArchiveEditorDependency(
             saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
                 repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
@@ -75,7 +83,7 @@ final class ArchiveEditorInteractorTests {
             suggestGenresUseCase: SuggestGenresUseCaseImpl(repository: suggestions),
             fetchAlbumTracksUseCase: FetchAlbumTracksUseCaseImpl(catalog: catalog),
             fetchGenreMapUseCase: FetchGenreMapUseCaseImpl(
-                repository: FakeGenreMapRepository(genreMap: .success(genreNodes)), cache: InMemoryGenreMapCache(), bundledNodes: []
+                repository: FakeGenreMapRepository(genreMap: .success(genres)), cache: InMemoryGenreMapCache(), bundledNodes: []
             ),
             fetchArchiveTagsUseCase: FetchArchiveTagsUseCaseImpl(repository: tagRepository),
             archiveCalendar: calendar,
@@ -155,6 +163,28 @@ final class ArchiveEditorInteractorTests {
 
         // then
         #expect(state.genreCandidates.map(\.id) == ["dream-pop", "post-rock"])
+    }
+
+    @Test func 힙합장르들이있을때_hiphop을띄어쓰거나붙여입력하면_hiphop장르를맨앞에두는지() async {
+        // given
+        await open(genres: hipHopNodes)
+
+        // when
+        await send(.genreQueryChanged("hip hop"))
+
+        // then
+        #expect(state.genreCandidates.map(\.id) == hipHopRanking)
+    }
+
+    @Test func 힙합장르들이있을때_하이픈을넣어입력하면_띄어쓴것과같은순서인지() async {
+        // given
+        await open(genres: hipHopNodes)
+
+        // when
+        await send(.genreQueryChanged("Hip-Hop"))
+
+        // then
+        #expect(state.genreCandidates.map(\.id) == hipHopRanking)
     }
 
     @Test func 검색어를입력한뒤_후보를고르면_장르칩에넣고검색어와후보를비우는지() async {
