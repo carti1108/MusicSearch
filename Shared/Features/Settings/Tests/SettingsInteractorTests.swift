@@ -164,4 +164,17 @@ final class SettingsInteractorTests {
         #expect(disconnect.callCount == 1)
         #expect(view.state?.account == .disconnected)
     }
+
+    @Test func 내체크리스트를누르면_리스너에알리는지() async {
+        // given
+        build(isAuthorized: false)
+        view.onAction?(.appeared)
+        await runCurrent()
+
+        // when
+        view.onAction?(.checklistTapped)
+
+        // then
+        #expect(listener.checklistTapCount == 1)
+    }
 }

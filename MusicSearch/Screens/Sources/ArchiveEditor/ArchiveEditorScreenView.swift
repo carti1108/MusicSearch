@@ -95,6 +95,9 @@ public struct ArchiveEditorScreenView: View {
             field("평점 \(String(format: "%.1f", state.draft.rating))") {
                 DSStarRating(rating: state.draft.rating) { model.send(.ratingChanged($0)) }
             }
+            if !state.checklist.items.isEmpty {
+                checks(state)
+            }
             if state.draft.kind == .album {
                 field("발매 형태") {
                     HStack(spacing: DSSpacing.xs) {
@@ -149,6 +152,20 @@ public struct ArchiveEditorScreenView: View {
                     DSChip("+ \(genre.displayName)", kind: .filter(isSelected: false))
                 }
                 .buttonStyle(DSPressStyle())
+            }
+        }
+    }
+
+    /// 내 체크리스트(ARC-022). 누르면 켜고 다시 누르면 끈다. 장르·태그처럼 줄이 차면 다음 줄로 넘어간다.
+    private func checks(_ state: ArchiveEditorViewState) -> some View {
+        field("체크") {
+            FlowChips(items: state.checklist.items) { item in
+                let isOn = state.draft.checkIDs.contains(item.id)
+                Button { model.send(.checkToggled(item.id)) } label: {
+                    DSChip(item.name, kind: .filter(isSelected: isOn))
+                }
+                .buttonStyle(DSPressStyle())
+                .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
     }

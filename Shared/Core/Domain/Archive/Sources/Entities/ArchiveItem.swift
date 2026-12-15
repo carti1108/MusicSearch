@@ -27,7 +27,8 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
     public let albumTitle: String?
     public let distributor: String?
     public let albumType: String?
-    public let progression: TrackProgression
+    /// 켠 체크 항목(ARC-022). 지운 항목의 ID가 남아 있을 수 있고, 목록에 없는 ID는 무시한다.
+    public let checkIDs: Set<ChecklistItemID>
 
     public init(
         id: ArchiveItemID,
@@ -49,7 +50,7 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         albumTitle: String? = nil,
         distributor: String? = nil,
         albumType: String? = nil,
-        progression: TrackProgression = TrackProgression()
+        checkIDs: Set<ChecklistItemID> = []
     ) {
         self.id = id
         self.kind = kind
@@ -70,7 +71,7 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         self.albumTitle = albumTitle
         self.distributor = distributor
         self.albumType = albumType
-        self.progression = progression
+        self.checkIDs = checkIDs
     }
 }
 

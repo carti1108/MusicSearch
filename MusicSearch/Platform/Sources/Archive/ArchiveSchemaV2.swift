@@ -49,14 +49,3 @@ public enum ArchiveSchemaV2: VersionedSchema {
         }
     }
 }
-
-/// V1 → V2는 속성 추가뿐이라 가벼운 이전 한 단계다.
-public enum ArchiveMigrationPlan: SchemaMigrationPlan {
-    public static var schemas: [any VersionedSchema.Type] { [ArchiveSchemaV1.self, ArchiveSchemaV2.self] }
-    public static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: ArchiveSchemaV1.self, toVersion: ArchiveSchemaV2.self)]
-    }
-}
-
-/// 지금 쓰는 저장 구조.
-public typealias ArchiveRecord = ArchiveSchemaV2.SDArchivedTrack

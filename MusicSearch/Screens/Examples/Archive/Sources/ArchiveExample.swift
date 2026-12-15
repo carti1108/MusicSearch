@@ -47,7 +47,8 @@ final class ArchiveExample: NSObject, ArchiveListener, UINavigationControllerDel
                 fetchArchiveOverviewUseCase: FetchArchiveOverviewUseCaseImpl(repository: repository),
                 deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository),
                 fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: preference),
-                saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: preference)
+                saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: preference),
+                fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference())
             ),
             viewFactory: IOSViewFactory()
         ).build(listener: self)

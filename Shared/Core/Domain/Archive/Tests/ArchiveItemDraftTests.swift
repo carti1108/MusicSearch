@@ -16,7 +16,7 @@ struct ArchiveItemDraftTests {
         #expect(draft.rating == 3.0)
         #expect(draft.releaseType == nil)
         #expect(draft.listenDate == Timestamp(secondsSince1970: 100))
-        #expect(draft.progression == TrackProgression())
+        #expect(draft.checkIDs.isEmpty)
     }
 
     @Test func 저장된항목을수정하면_ID와플랫폼ID와태그가그대로인지() {

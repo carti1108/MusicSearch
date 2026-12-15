@@ -16,6 +16,8 @@ import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreCrateTesting
 import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
+import SharedFeatureMyChecklistInterface
+import SharedFeatureMyChecklistTesting
 import SharedFeatureSearchInterface
 import SharedFeatureSearchTesting
 import SharedFeatureSettingsInterface
@@ -51,6 +53,7 @@ final class FakeAppViewFactory: AppViewFactory {
     let genreMaps = FakeGenreMapViewFactory()
     let crates = FakeGenreCrateViewFactory()
     let settings = FakeSettingsViewFactory()
+    let checklists = FakeMyChecklistViewFactory()
 
     func makeRootView() -> FakeRootView { root }
     func makeArchiveView() -> any ArchiveViewContract { archive.makeArchiveView() }
@@ -61,6 +64,7 @@ final class FakeAppViewFactory: AppViewFactory {
     func makeGenreMapView() -> any GenreMapViewContract { genreMaps.makeGenreMapView() }
     func makeGenreCrateView() -> any GenreCrateViewContract { crates.makeGenreCrateView() }
     func makeSettingsView() -> any SettingsViewContract { settings.makeSettingsView() }
+    func makeMyChecklistView() -> any MyChecklistViewContract { checklists.makeMyChecklistView() }
 }
 
 @MainActor
@@ -96,6 +100,7 @@ func makeEnvironment(
         bundledGenreMapNodes: bundledNodes,
         musicAppPreference: StubMusicAppPreference(),
         archiveDisplayPreference: StubArchiveDisplayPreference(),
+        checklistPreference: StubChecklistPreference(),
         archiveCalendar: FixedOffsetArchiveCalendar(offsetSeconds: 0, now: Timestamp(secondsSince1970: 1_000)),
         archiveItemIDGenerator: SequentialArchiveItemIDGenerator(),
         exportPlaylistUseCase: FakeExportPlaylistUseCase(),

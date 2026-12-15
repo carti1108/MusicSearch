@@ -20,6 +20,7 @@ public struct AppEnvironment {
     public let musicAppPreference: any MusicAppPreference
     /// 아카이브 홈 보기 방식 저장(ARC-021).
     public let archiveDisplayPreference: any ArchiveDisplayPreference
+    public let checklistPreference: any ChecklistPreference
     public let archiveCalendar: any ArchiveCalendar
     public let archiveItemIDGenerator: any ArchiveItemIDGenerator
     public let exportPlaylistUseCase: any ExportPlaylistUseCase
@@ -41,6 +42,7 @@ public struct AppEnvironment {
         bundledGenreMapNodes: [GenreMapNode],
         musicAppPreference: any MusicAppPreference,
         archiveDisplayPreference: any ArchiveDisplayPreference,
+        checklistPreference: any ChecklistPreference,
         archiveCalendar: any ArchiveCalendar,
         archiveItemIDGenerator: any ArchiveItemIDGenerator,
         exportPlaylistUseCase: any ExportPlaylistUseCase,
@@ -59,6 +61,7 @@ public struct AppEnvironment {
         self.bundledGenreMapNodes = bundledGenreMapNodes
         self.musicAppPreference = musicAppPreference
         self.archiveDisplayPreference = archiveDisplayPreference
+        self.checklistPreference = checklistPreference
         self.archiveCalendar = archiveCalendar
         self.archiveItemIDGenerator = archiveItemIDGenerator
         self.exportPlaylistUseCase = exportPlaylistUseCase

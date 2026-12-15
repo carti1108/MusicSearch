@@ -28,6 +28,7 @@ public enum IOSAppEnvironment {
             bundledGenreMapNodes: BundledGenreMap.nodes(),
             musicAppPreference: MusicAppPreferenceImpl(repository: musicAppPreferenceRepository),
             archiveDisplayPreference: ArchiveDisplayPreferenceImpl(),
+            checklistPreference: ChecklistPreferenceImpl(),
             archiveCalendar: ArchiveCalendarImpl(),
             archiveItemIDGenerator: ArchiveItemIDGeneratorImpl(),
             exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),

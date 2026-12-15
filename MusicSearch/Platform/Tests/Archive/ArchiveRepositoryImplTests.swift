@@ -32,7 +32,7 @@ private func makeItem(
         albumTitle: "Souvlaki",
         distributor: "Sony",
         albumType: "album",
-        progression: TrackProgression(isIntroGood: true, isGoodUntilMiddle: false, isGoodUntilEnd: true)
+        checkIDs: [.intro, .untilEnd]
     )
 }
 

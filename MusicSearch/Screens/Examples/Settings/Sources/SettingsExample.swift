@@ -47,6 +47,10 @@ final class SettingsExample: NSObject, SettingsListener, UINavigationControllerD
         menu?.log("뒤로 · 고른 앱 \(preference.selectedApp.apiValue)")
     }
 
+    func didTapMyChecklist() {
+        menu?.log("내 체크리스트 누름 (앱에서는 시트로 열림)")
+    }
+
     private func open(
         isConnected: Bool,
         name: Result<String?, StubAccountNameError> = .success("carti"),

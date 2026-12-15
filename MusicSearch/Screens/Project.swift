@@ -125,6 +125,10 @@ let project = Project(
             .external(name: "SharedArchiveTesting"),
             .external(name: "SharedCrateTesting"),
         ]),
+        exampleTarget(screen: "MyChecklist", dependencies: [
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+        ]),
         exampleTarget(screen: "Search", dependencies: [
             .external(name: "SharedCommonDomain"),
             .external(name: "SharedSearchDomain"),

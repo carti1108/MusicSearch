@@ -13,7 +13,8 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case artistChanged(String)
     case memoChanged(String)
     case ratingChanged(Double)
-    case progressionChanged(TrackProgression)
+    /// 내 체크리스트 칩. 누르면 켜고 다시 누르면 끈다(ARC-022).
+    case checkToggled(ChecklistItemID)
     case listenDateChanged(Timestamp)
     case releaseDateChanged(CivilDate?)
     case genreQueryChanged(String)

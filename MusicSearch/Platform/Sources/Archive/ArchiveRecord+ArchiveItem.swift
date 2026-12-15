@@ -25,11 +25,7 @@ extension ArchiveRecord {
             albumTitle: albumTitle,
             distributor: distributor,
             albumType: albumType,
-            progression: TrackProgression(
-                isIntroGood: isIntroGood,
-                isGoodUntilMiddle: isGoodUntilMiddle,
-                isGoodUntilEnd: isGoodUntilEnd
-            )
+            checkIDs: Set(checkIDs.map { ChecklistItemID($0) })
         )
     }
 
@@ -53,9 +49,7 @@ extension ArchiveRecord {
         albumTitle = item.albumTitle
         distributor = item.distributor
         albumType = item.albumType
-        isIntroGood = item.progression.isIntroGood
-        isGoodUntilMiddle = item.progression.isGoodUntilMiddle
-        isGoodUntilEnd = item.progression.isGoodUntilEnd
+        checkIDs = item.checkIDs.map(\.rawValue).sorted()
     }
 }
 

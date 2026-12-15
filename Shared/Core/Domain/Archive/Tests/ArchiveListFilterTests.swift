@@ -6,7 +6,7 @@ import Testing
 private func item(_ id: String, kind: ArchiveKind = .track, genreIDs: [String], intro: Bool = false) -> ArchiveItem {
     ArchiveItem(
         id: ArchiveItemID(id), kind: kind, title: id, artist: "a", genreIDs: genreIDs, rating: 3,
-        listenDate: Timestamp(secondsSince1970: 0), progression: TrackProgression(isIntroGood: intro)
+        listenDate: Timestamp(secondsSince1970: 0), checkIDs: intro ? [.intro] : []
     )
 }
 
@@ -68,7 +68,7 @@ struct ArchiveListFilterTests {
 
     @Test func 도입부평가와종류필터를켰을때_적용하면_둘다만족하는항목만남는지() {
         // given
-        let filter = ArchiveListFilter(kind: .track, requiresIntroGood: true)
+        let filter = ArchiveListFilter(kind: .track, checkIDs: [.intro])
 
         // when
         let result = filter.apply(to: items)
@@ -114,6 +114,52 @@ struct ArchiveListFilterTests {
 
         // then
         #expect(changed.releaseTypes == [.full])
+    }
+
+    @Test func 체크를둘골랐을때_적용하면_둘다켜진기록만남는지() {
+        // given
+        let checked = [
+            makeItem(id: "both", checkIDs: [.intro, .untilEnd]),
+            makeItem(id: "one", checkIDs: [.intro]),
+        ]
+        let filter = ArchiveListFilter().togglingCheck(.intro).togglingCheck(.untilEnd)
+
+        // when
+        let result = filter.apply(to: checked)
+
+        // then
+        #expect(result.map(\.id.rawValue) == ["both"])
+    }
+
+    @Test func 고른체크를다시누르면_선택에서빠지는지() {
+        // given / when
+        let filter = ArchiveListFilter().togglingCheck(.intro).togglingCheck(.intro)
+
+        // then
+        #expect(filter.checkIDs.isEmpty)
+        #expect(filter.isActive == false)
+    }
+
+    @Test func 지운항목의체크가걸려있을때_목록으로거르면_그체크만빠지는지() {
+        // given
+        let filter = ArchiveListFilter(genreIDs: ["pop"], checkIDs: [.intro, ChecklistItemID("deleted")])
+
+        // when
+        let result = filter.keepingChecks(in: .standard)
+
+        // then
+        #expect(result == ArchiveListFilter(genreIDs: ["pop"], checkIDs: [.intro]))
+    }
+
+    @Test func 체크를고른필터일때_종류를바꾸면_고른체크가남는지() {
+        // given
+        let filter = ArchiveListFilter().togglingCheck(.intro)
+
+        // when
+        let result = filter.selectingKind(.album).togglingGenre("pop").togglingTag("#새벽").togglingReleaseType(.ep)
+
+        // then
+        #expect(result.checkIDs == [.intro])
     }
 
     private func album(_ id: String, type: String?) -> ArchiveItem {

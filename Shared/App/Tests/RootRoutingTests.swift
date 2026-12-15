@@ -367,4 +367,45 @@ final class RootRoutingTests {
         #expect(handled == true)
         #expect(root.children(in: .stack).isEmpty)
     }
+
+    @Test func 설정에서_내체크리스트를누르면_체크리스트화면을모달로여는지() async {
+        // given
+        await start()
+
+        // when
+        factory.settings.views[0].onAction?(.checklistTapped)
+        await runCurrent()
+
+        // then
+        #expect(factory.checklists.views.count == 1)
+        #expect(root.children(in: .modal).count == 1)
+    }
+
+    @Test func 체크리스트화면이열려있을때_완료를누르면_모달을내리는지() async {
+        // given
+        await start()
+        factory.settings.views[0].onAction?(.checklistTapped)
+        await runCurrent()
+
+        // when
+        factory.checklists.views[0].onAction?(.closeTapped)
+        await runCurrent()
+
+        // then
+        #expect(root.children(in: .modal).isEmpty)
+    }
+
+    @Test func 체크리스트화면이열려있을때_뒤로가기를누르면_모달을내리는지() async {
+        // given
+        await start()
+        factory.settings.views[0].onAction?(.checklistTapped)
+        await runCurrent()
+
+        // when
+        let handled = app?.handleBackPress()
+
+        // then
+        #expect(handled == true)
+        #expect(root.children(in: .modal).isEmpty)
+    }
 }

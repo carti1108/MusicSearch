@@ -11,6 +11,7 @@ import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
+import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
 import SharedGenreMapData
 import SharedGenreMapDomain
@@ -22,12 +23,15 @@ import SharedSearchInfrastructure
 /// 플랫폼 포트로 DataSource → Repository → UseCase를 만들고 모든 화면의 Dependency를 채운다.
 final class RootComponent: EmptyComponent,
     ArchiveDependency, ArchiveFolderDependency, ArchiveFolderDetailDependency, ArchiveEditorDependency,
-    SearchDependency, GenreMapDependency, SettingsDependency
+    SearchDependency, GenreMapDependency, SettingsDependency, MyChecklistDependency
 {
     let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     let fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase
     let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
+    let fetchChecklistUseCase: any FetchChecklistUseCase
+    let saveChecklistUseCase: any SaveChecklistUseCase
+    let archiveItemIDGenerator: any ArchiveItemIDGenerator
     let fetchSmartFoldersUseCase: any FetchSmartFoldersUseCase
     let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
     let fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase
@@ -65,6 +69,9 @@ final class RootComponent: EmptyComponent,
         deleteArchiveItemUseCase = DeleteArchiveItemUseCaseImpl(repository: archive)
         fetchArchiveDisplayModeUseCase = FetchArchiveDisplayModeUseCaseImpl(preference: environment.archiveDisplayPreference)
         saveArchiveDisplayModeUseCase = SaveArchiveDisplayModeUseCaseImpl(preference: environment.archiveDisplayPreference)
+        fetchChecklistUseCase = FetchChecklistUseCaseImpl(preference: environment.checklistPreference)
+        saveChecklistUseCase = SaveChecklistUseCaseImpl(preference: environment.checklistPreference)
+        archiveItemIDGenerator = environment.archiveItemIDGenerator
         fetchSmartFoldersUseCase = FetchSmartFoldersUseCaseImpl(repository: archive, calendar: calendar)
         fetchArchiveTagsUseCase = FetchArchiveTagsUseCaseImpl(repository: archive)
         fetchArchiveRecordIndexUseCase = FetchArchiveRecordIndexUseCaseImpl(repository: archive)

@@ -7,4 +7,5 @@ public protocol ArchiveDependency: Dependency {
     var deleteArchiveItemUseCase: any DeleteArchiveItemUseCase { get }
     var fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase { get }
     var saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase { get }
+    var fetchChecklistUseCase: any FetchChecklistUseCase { get }
 }

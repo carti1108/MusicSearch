@@ -37,7 +37,7 @@ private extension ArchiveItem {
             memo: memo, listenDate: listenDate, releaseDate: releaseDate, albumID: albumID,
             highlightTrackTitles: highlightTrackTitles, platformIDs: platformIDs, artworkURL: artworkURL,
             coverImage: coverImage, label: label, albumTitle: albumTitle, distributor: distributor,
-            albumType: albumType, progression: progression
+            albumType: albumType, checkIDs: checkIDs
         )
     }
 }

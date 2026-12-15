@@ -54,43 +54,43 @@ final class ScreenDisplayTests {
         #expect(FolderTab.tag.folders(in: folders) == [tagFolder])
     }
 
-    @Test func 태그를고른필터일때_종류나곡전개를바꾸면_태그가그대로인지() {
+    @Test func 태그를고른필터일때_종류나체크를바꾸면_태그가그대로인지() {
         // given
         let filter = ArchiveListFilter(tags: ["#새벽"])
 
         // when / then
         #expect(filter.with(kind: .album).tags == ["#새벽"])
-        #expect(filter.with(progression: .intro, isOn: true).tags == ["#새벽"])
+        #expect(filter.togglingCheck(.intro).tags == ["#새벽"])
     }
 
     @Test func 필터가있을때_종류를바꾸면_나머지조건은그대로인지() {
         // given
-        let filter = ArchiveListFilter(genreIDs: ["shoegaze"], requiresIntroGood: true)
+        let filter = ArchiveListFilter(genreIDs: ["shoegaze"], checkIDs: [.intro])
 
         // when
         let changed = filter.with(kind: .album)
 
         // then
-        #expect(changed == ArchiveListFilter(kind: .album, genreIDs: ["shoegaze"], requiresIntroGood: true))
+        #expect(changed == ArchiveListFilter(kind: .album, genreIDs: ["shoegaze"], checkIDs: [.intro]))
     }
 
-    @Test func 필터가있을때_곡전개조건을켜면_그조건만바뀌는지() {
+    @Test func 필터가있을때_체크조건을켜면_그조건만바뀌는지() {
         // given
         let filter = ArchiveListFilter(kind: .track)
 
         // when
-        let changed = filter.with(progression: .goodUntilEnd, isOn: true)
+        let changed = filter.togglingCheck(.untilEnd)
 
         // then
-        #expect(changed == ArchiveListFilter(kind: .track, requiresGoodUntilEnd: true))
+        #expect(changed == ArchiveListFilter(kind: .track, checkIDs: [.untilEnd]))
     }
 
-    @Test func 형태를고른앨범필터일때_곡전개를바꾸면_고른형태가그대로인지() {
+    @Test func 형태를고른앨범필터일때_체크를바꾸면_고른형태가그대로인지() {
         // given
         let filter = ArchiveListFilter(kind: .album, releaseTypes: [.ep])
 
         // when
-        let changed = filter.with(progression: .intro, isOn: true)
+        let changed = filter.togglingCheck(.intro)
 
         // then
         #expect(changed.releaseTypes == [.ep])
