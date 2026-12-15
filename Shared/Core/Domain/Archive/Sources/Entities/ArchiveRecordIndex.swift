@@ -6,7 +6,7 @@ public struct ArchiveRecordKey: Hashable, Sendable {
 
     public init(kind: ArchiveKind, title: String, artist: String) {
         self.kind = kind
-        self.title = Self.normalized(title)
+        self.title = Self.normalized(kind == .album ? ReleaseType.removingSuffix(from: title) : title)
         self.artist = Self.normalized(artist)
     }
 

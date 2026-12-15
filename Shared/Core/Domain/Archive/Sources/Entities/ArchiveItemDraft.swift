@@ -4,7 +4,6 @@ import SharedCommonDomain
 /// 수정할 때 화면이 다루지 않는 값(태그, 연결 앨범, 플랫폼 ID, 커버)은 그대로 들고 있다가 저장한다.
 public struct ArchiveItemDraft: Equatable, Sendable {
     public static let defaultRating = 3.0
-    public static let defaultAlbumType = "정규"
     public static let memoLimit = 500
     public static let ratingRange = 0.0...5.0
     public static let ratingStep = 0.5
@@ -28,7 +27,8 @@ public struct ArchiveItemDraft: Equatable, Sendable {
     public var label: String
     public var albumTitle: String?
     public var distributor: String?
-    public var albumType: String?
+    /// 앨범일 때만 저장한다(ARC-019). 기본값은 없다(ARC-002).
+    public var releaseType: ReleaseType?
     public var progression: TrackProgression
 
     /// 새 기록. ARC-002 기본값으로 채운다.
@@ -54,7 +54,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         label = item.label
         albumTitle = item.albumTitle
         distributor = item.distributor
-        albumType = item.albumType
+        releaseType = item.releaseType
         progression = item.progression
     }
 
@@ -77,7 +77,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         label = ""
         albumTitle = nil
         distributor = nil
-        albumType = Self.defaultAlbumType
+        releaseType = nil
         progression = TrackProgression()
     }
 
@@ -105,7 +105,7 @@ public struct ArchiveItemDraft: Equatable, Sendable {
             memo: memo.isEmpty ? nil : memo, listenDate: listenDate, releaseDate: releaseDate.map(calendar.startOfDay),
             albumID: albumID, highlightTrackTitles: highlightTrackTitles, platformIDs: platformIDs,
             artworkURL: artworkURL, coverImage: coverImage, label: label, albumTitle: albumTitle,
-            distributor: distributor, albumType: albumType, progression: progression
+            distributor: distributor, albumType: kind == .album ? releaseType?.rawValue : nil, progression: progression
         )
     }
 

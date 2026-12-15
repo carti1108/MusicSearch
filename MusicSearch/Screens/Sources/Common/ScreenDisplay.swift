@@ -93,19 +93,15 @@ public enum ProgressionPart: CaseIterable, Hashable, Sendable {
 
 extension ArchiveListFilter {
     public func with(kind: ArchiveFilter) -> ArchiveListFilter {
-        ArchiveListFilter(
-            kind: kind, genreIDs: genreIDs, tags: tags, requiresIntroGood: requiresIntroGood,
-            requiresGoodUntilMiddle: requiresGoodUntilMiddle, requiresGoodUntilEnd: requiresGoodUntilEnd
-        )
+        selectingKind(kind)
     }
 
     public func with(progression part: ProgressionPart, isOn: Bool) -> ArchiveListFilter {
-        ArchiveListFilter(
-            kind: kind, genreIDs: genreIDs, tags: tags,
-            requiresIntroGood: part == .intro ? isOn : requiresIntroGood,
-            requiresGoodUntilMiddle: part == .goodUntilMiddle ? isOn : requiresGoodUntilMiddle,
-            requiresGoodUntilEnd: part == .goodUntilEnd ? isOn : requiresGoodUntilEnd
-        )
+        switch part {
+        case .intro: requiring(introGood: isOn)
+        case .goodUntilMiddle: requiring(goodUntilMiddle: isOn)
+        case .goodUntilEnd: requiring(goodUntilEnd: isOn)
+        }
     }
 
     func requires(_ part: ProgressionPart) -> Bool {
@@ -132,5 +128,15 @@ extension Timestamp {
 
     init(date: Date) {
         self.init(secondsSince1970: date.timeIntervalSince1970)
+    }
+}
+
+extension ReleaseType {
+    public var title: String {
+        switch self {
+        case .single: "싱글"
+        case .ep: "EP"
+        case .full: "정규"
+        }
     }
 }

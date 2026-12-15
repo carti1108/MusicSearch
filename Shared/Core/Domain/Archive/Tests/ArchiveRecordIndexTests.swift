@@ -3,6 +3,26 @@ import SharedArchiveTesting
 import Testing
 
 struct ArchiveRecordIndexTests {
+    @Test func 접미사가붙은앨범이저장돼있을때_접미사없는이름으로찾으면_그기록인지() {
+        // given
+        let saved = makeItem(id: "a", kind: .album, title: "Alison - Single", artist: "Slowdive")
+        let index = ArchiveRecordIndex(items: [saved])
+
+        // when
+        let found = index.existing(ArchiveRecordKey(kind: .album, title: "Alison", artist: "Slowdive"))
+
+        // then
+        #expect(found == saved)
+    }
+
+    @Test func 접미사가붙은곡일때_열쇠를만들면_접미사를떼지않는지() {
+        // when / then
+        #expect(
+            ArchiveRecordKey(kind: .track, title: "Alison - Single", artist: "a")
+                != ArchiveRecordKey(kind: .track, title: "Alison", artist: "a")
+        )
+    }
+
     @Test func 대소문자와공백만다른기록이있을때_찾으면_그기록인지() {
         // given
         let saved = makeItem(id: "a", kind: .track, title: "Alison", artist: "Slowdive")

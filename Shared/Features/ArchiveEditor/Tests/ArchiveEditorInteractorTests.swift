@@ -260,6 +260,40 @@ final class ArchiveEditorInteractorTests {
         #expect(state.draft.highlightTrackTitles == [])
     }
 
+    @Test func 앨범을고른뒤_형태를누르면_그형태로정하는지() async {
+        // given
+        await open(.searchedAlbum(souvlaki))
+
+        // when
+        await send(.releaseTypeTapped(.ep))
+
+        // then
+        #expect(state.draft.releaseType == .ep)
+    }
+
+    @Test func 형태를고른앨범에서_같은형태를다시누르면_형태를비우는지() async {
+        // given
+        await open(.searchedAlbum(souvlaki))
+        await send(.releaseTypeTapped(.ep))
+
+        // when
+        await send(.releaseTypeTapped(.ep))
+
+        // then
+        #expect(state.draft.releaseType == nil)
+    }
+
+    @Test func 곡기록에서_형태를누르면_정하지않는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.releaseTypeTapped(.single))
+
+        // then
+        #expect(state.draft.releaseType == nil)
+    }
+
     @Test func 장르없이_저장하면_입력오류알럿을띄우고저장하지않는지() async throws {
         // given
         await open()

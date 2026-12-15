@@ -14,7 +14,7 @@ struct ArchiveItemDraftTests {
         #expect(draft.editingID == nil)
         #expect(draft.kind == .track)
         #expect(draft.rating == 3.0)
-        #expect(draft.albumType == "정규")
+        #expect(draft.releaseType == nil)
         #expect(draft.listenDate == Timestamp(secondsSince1970: 100))
         #expect(draft.progression == TrackProgression())
     }
@@ -118,5 +118,34 @@ struct ArchiveItemDraftTests {
 
         // then
         #expect(item.memo == nil)
+    }
+
+    @Test func 형태가저장된앨범을수정할때_항목으로만들면_형태를저장값으로되돌리는지() {
+        // given
+        let album = ArchiveItem(
+            id: ArchiveItemID("a1"), kind: .album, title: "Dream", artist: "a", rating: 3,
+            listenDate: Timestamp(secondsSince1970: 0), albumType: "ep"
+        )
+        var draft = ArchiveItemDraft(editing: album, calendar: calendar)
+
+        // when
+        draft.releaseType = .single
+        let item = draft.item(id: album.id, calendar: calendar)
+
+        // then
+        #expect(item.albumType == "single")
+        #expect(item.releaseType == .single)
+    }
+
+    @Test func 형태를고른곡기록일때_항목으로만들면_형태를저장하지않는지() {
+        // given
+        var draft = ArchiveItemDraft.new(listenDate: Timestamp(secondsSince1970: 0))
+        draft.releaseType = .full
+
+        // when
+        let item = draft.item(id: ArchiveItemID("t1"), calendar: calendar)
+
+        // then
+        #expect(item.albumType == nil)
     }
 }
