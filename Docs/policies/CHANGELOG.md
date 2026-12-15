@@ -16,6 +16,7 @@
 - **`ARC-006` 수정: 폴더 상세에 아티스트 폴더 추가(통계 탭 전용)** ([ARC-006](./ARC/ARC-006-smart-folders-classification.md), #82)
 - **`OQ-ARC-007` 등록: 이름에 쉼표가 든 아티스트가 통계에서 둘로 나뉨**
 - **`MAP-001` 수정: 다크 모드 연보라 톤 폐지, 두 모드 모두 토큰 글자 단계 + 탭한 연결선·선택 테두리·점 번짐만 포인트 색(Visor Bronze)** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), ADR-0024)
+- **`COM-009` 수정: 기록 시트 30초 미리듣기 버튼(COM-009-L)·벗어나면 정지(COM-009-M) 추가, 실패 흔들림 제외, 아티스트 첫 이름만 비교** ([COM-009](./COM/COM-009-global-audio-preview.md), #101)
 - **`REC-001-D` 폐기: MAP-002 폐기에 따라 크레이트 API와 코드 삭제** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`COM-008` 수정: `GENRE_NOT_FOUND` 폐기, 크레이트 항목 제외** ([COM-008](./COM/COM-008-bff-api-error-response.md))
 - **`ARC-003`·`ARC-020`·`COM-005`·`COM-009` 수정: 적용 범위·문구에서 크레이트 제외, COM-005 BFF 경로에 곡 검색 추가** (ADR-0025)

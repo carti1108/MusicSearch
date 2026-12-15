@@ -30,6 +30,8 @@ private let hipHopNodes = [
 ]
 private let hipHopRanking = ["hip-hop", "hip-hop-soul", "korean-hip-hop", "abstract-hip-hop", "east-coast-hip-hop", "chiphop"]
 
+private let machineGunPreview = "https://p/mg.m4a"
+
 private let alisonTrack = CatalogTrack(
     id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive",
     albumTitle: "Souvlaki", artworkURL: "https://a/100.jpg", releaseDate: CivilDate(year: 1993, month: 6, day: 1)
@@ -54,6 +56,11 @@ final class ArchiveEditorInteractorTests {
         CatalogTrack(id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive"),
         CatalogTrack(id: CatalogID(provider: "itunes", value: "102"), title: "Machine Gun", artist: "Slowdive"),
     ]))
+    /// 미리듣기 주소를 찾는 iTunes 검색(COM-009-H).
+    private var previewCatalog = FakeMusicCatalog(tracks: .success([
+        CatalogTrack(id: CatalogID(provider: "itunes", value: "102"), title: "Machine Gun", artist: "Slowdive", previewURL: machineGunPreview),
+    ]))
+    private let player = FakeAudioPreviewPlayer()
     /// 다른 기록에 이미 쓴 태그(ARC-017-A). 저장 확인용 `repository`와 따로 둔다.
     private let tagRepository = InMemoryArchiveRepository(items: [
         makeItem(id: "t1", tags: ["#새벽", "#드라이브"]),
@@ -88,7 +95,9 @@ final class ArchiveEditorInteractorTests {
             archiveCalendar: calendar,
             fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference(storedChecklist: checklist)),
             musicAppPreference: musicApps,
-            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository)
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository),
+            findPreviewURLUseCase: FindPreviewURLUseCaseImpl(catalog: previewCatalog),
+            audioPreviewPlayer: player
         )
         let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, start: start)
         parent.attach(router)
@@ -777,4 +786,100 @@ final class ArchiveEditorInteractorTests {
         #expect(state.isDeleteConfirming == false)
         #expect(listener.deletedIDs.isEmpty)
     }
+
+    // MARK: - 30초 미리듣기(COM-009)
+
+    @Test func 곡기록을열었을때_미리듣기를누르면_제목과아티스트로찾은주소를재생하는지() async {
+        // given
+        await open(.edit(savedItem))
+
+        // when
+        await send(.previewTapped)
+
+        // then
+        #expect(previewCatalog.queries == ["Machine Gun Slowdive"])
+        #expect(player.playedURLs == [machineGunPreview])
+        #expect(player.playedInfos == [AudioPreviewInfo(title: "Machine Gun", artist: "Slowdive", artworkURL: nil)])
+        #expect(state.preview == .playing(elapsed: 0))
+    }
+
+    @Test func 재생중일때_진행이오면_지난시간을보이는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.previewTapped)
+
+        // when
+        player.send(.progress(seconds: 12.4))
+        await runCurrent()
+
+        // then
+        #expect(state.preview == .playing(elapsed: 12.4))
+    }
+
+    @Test func 재생중일때_다시누르면_멈추고처음상태로돌아가는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.previewTapped)
+
+        // when
+        await send(.previewTapped)
+
+        // then
+        #expect(player.stopCount == 1)
+        #expect(state.preview == .idle)
+    }
+
+    @Test func 재생중일때_끝까지듣거나끊기면_처음상태로돌아가는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.previewTapped)
+
+        // when
+        player.send(.finished)
+        await runCurrent()
+
+        // then
+        #expect(state.preview == .idle)
+    }
+
+    @Test func 미리듣기주소가없을때_누르면_재생하지않고안내를올리는지() async {
+        // given
+        previewCatalog = FakeMusicCatalog(tracks: .success([]))
+        await open(.edit(savedItem))
+
+        // when
+        await send(.previewTapped)
+        await send(.previewTapped)
+
+        // then
+        #expect(player.playedURLs.isEmpty)
+        #expect(state.preview == .idle)
+        #expect(state.previewUnavailableCount == 2)
+        #expect(ArchiveEditorViewState.previewUnavailableMessage == "미리듣기를 지원하지 않는 곡입니다")
+    }
+
+    @Test func 재생중일때_시트가닫히면_재생을멈추는지() async throws {
+        // given
+        await open(.edit(savedItem))
+        await send(.previewTapped)
+
+        // when
+        parent.detach(try #require(router))
+
+        // then
+        #expect(player.stopCount == 1)
+    }
+
+    @Test func 앨범기록이거나아티스트가비었을때_미리듣기를보이지않고눌러도재생하지않는지() async {
+        // given
+        await open(.searchedAlbum(souvlaki))
+
+        // when
+        await send(.previewTapped)
+
+        // then
+        #expect(state.canPreview == false)
+        #expect(player.playedURLs.isEmpty)
+    }
+
 }

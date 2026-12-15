@@ -1,5 +1,6 @@
 import RIBs
 import SharedArchiveDomain
+import SharedCommonDomain
 import SharedFeatureArchiveEditorInterface
 import SharedGenreMapDomain
 import SharedSearchDomain
@@ -25,6 +26,10 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     private var genreNodes: [GenreMapNode] = []
     /// 다른 기록에 쓴 태그. 많이 쓴 순.
     private var knownTags: [String] = []
+    private let previewSource: ArchiveEditorPreviewSource
+    private var playback: Task<Void, Never>?
+    /// 누를 때마다 늘린다. 늦게 끝난 이전 요청이 상태를 덮지 않게 한다.
+    private var playRequest = 0
 
     init(
         presenter: any ArchiveEditorViewContract,
@@ -40,6 +45,9 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         fetchArchiveTagsUseCase = dependency.fetchArchiveTagsUseCase
         archiveCalendar = dependency.archiveCalendar
         deleteArchiveItemUseCase = dependency.deleteArchiveItemUseCase
+        previewSource = ArchiveEditorPreviewSource(
+            findPreviewURLUseCase: dependency.findPreviewURLUseCase, player: dependency.audioPreviewPlayer
+        )
         self.listener = listener
         let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
         let isEditing = draft.editingID != nil
@@ -59,7 +67,9 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         presenter.onAction = { [weak self] in self?.handle($0) }
     }
 
+    /// 시트를 닫거나 저장·삭제로 내려가면 미리듣기를 멈춘다(COM-009).
     override func willResignActive() {
+        stopPreview()
         presenter.onAction = nil
     }
 
@@ -99,6 +109,65 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .saveTapped: save()
         case .alertConfirmed: confirmAlert()
         case .alertCancelled: update { $0.alert = nil }
+        case .previewTapped: togglePreview()
+        }
+    }
+
+    // MARK: - 30초 미리듣기(COM-009)
+
+    private func togglePreview() {
+        guard viewState.canPreview else { return }
+        if viewState.preview == .idle { startPreview() } else { stopPreview() }
+    }
+
+    private func startPreview() {
+        let draft = viewState.draft
+        playRequest += 1
+        let request = playRequest
+        update { $0.preview = .loading }
+        playback = try? task { [weak self] in
+            guard let self else { return }
+            guard let url = await previewSource.url(for: draft) else {
+                if request == playRequest { previewUnavailable() }
+                return
+            }
+            guard request == playRequest, !Task.isCancelled else { return }
+            update { $0.preview = .playing(elapsed: 0) }
+            for await event in previewSource.play(url: url, draft: draft) {
+                guard request == playRequest else { return }
+                if handle(event) { return }
+            }
+        }
+    }
+
+    /// 재생이 끝났으면 true.
+    private func handle(_ event: AudioPreviewEvent) -> Bool {
+        switch event {
+        case .progress(let seconds):
+            update { $0.preview = .playing(elapsed: min(seconds, ArchiveEditorViewState.previewDuration)) }
+            return false
+        case .finished, .interrupted:
+            update { $0.preview = .idle }
+            return true
+        case .failed:
+            previewUnavailable()
+            return true
+        }
+    }
+
+    private func stopPreview() {
+        playRequest += 1
+        playback?.cancel()
+        playback = nil
+        if case .playing = viewState.preview { previewSource.stop() }
+        update { $0.preview = .idle }
+    }
+
+    /// 주소가 없거나 재생이 끊긴 곡(COM-009-F).
+    private func previewUnavailable() {
+        update {
+            $0.preview = .idle
+            $0.previewUnavailableCount += 1
         }
     }
 

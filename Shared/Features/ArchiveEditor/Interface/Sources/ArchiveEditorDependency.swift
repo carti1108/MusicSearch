@@ -17,4 +17,7 @@ public protocol ArchiveEditorDependency: Dependency {
     var musicAppPreference: any MusicAppPreference { get }
     /// 수정 모드의 기록 삭제(ARC-004).
     var deleteArchiveItemUseCase: any DeleteArchiveItemUseCase { get }
+    /// 30초 미리듣기 주소 찾기와 재생기(COM-009).
+    var findPreviewURLUseCase: any FindPreviewURLUseCase { get }
+    var audioPreviewPlayer: any AudioPreviewPlayer { get }
 }

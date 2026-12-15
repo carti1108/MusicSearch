@@ -16,6 +16,7 @@
 | 규격 ID | UI 대상 | 규칙 및 동작 기준 | 시각 및 햅틱 피드백 |
 | :--- | :--- | :--- | :--- |
 | ~~**[COM-009-A]**~~ *(폐기)* | ~~앨범 커버 / 셀 전역~~ | ~~Peek & Play: 롱프레스(0.25초 이상) 시 재생, 손을 떼면 페이드아웃 정지~~ → 2026-12-11 폐기. 미리듣기는 각 화면의 **재생 버튼 1탭**으로만 시작·정지한다 | — |
+| **[COM-009-L]** | 기록 시트 재생 버튼 | 곡 기록이고 제목·아티스트가 모두 있을 때 `듣기` 버튼 아래에 `30초 미리듣기` 버튼을 둔다(새 기록·수정 공통). 앨범 기록에는 두지 않는다. 주소를 찾는 동안 `불러오는 중`(눌리지 않음), 재생 중에는 `정지`와 `지난 / -남은` 시간(예: `0:12 / -0:18`)을 보인다. 길게 누르기 메뉴에는 두지 않는다 | 실패 시 COM-009-F |
 | ~~**[COM-009-D]**~~ *(폐기)* | ~~학습 툴팁 가이드~~ | ~~`🎧 꾹 눌러서 30초 미리듣기` 툴팁 1회 노출~~ → 2026-12-11 폐기. 가르칠 제스처(COM-009-A)가 없어졌다 | — |
 
 ---
@@ -26,21 +27,23 @@
    - 앱 내에서는 항상 단 하나의 트랙만 재생됩니다. 새 곡을 재생하면 이전 재생은 즉시 정지 및 캐시 자원이 해제됩니다.
 2. **[COM-009-F] 음원 미지원 예외 피드백**:
    - iTunes Search 결과 30초 미리듣기 URL이 존재하지 않거나 음원 서비스 제외 곡인 경우:
-     - 앨범 커버 또는 카드가 좌우로 가볍게 흔들리는 **도리도리(Shake) 애니메이션** 적용
-     - `UINotificationFeedbackGenerator(.warning)` 경고 햅틱 제공
+     - 경고 햅틱 제공 (SwiftUI `sensoryFeedback(.warning)`)
      - 하단 미니 캡슐 토스트: `미리듣기를 지원하지 않는 곡입니다` (2.5초간 노출, 액션 없는 토스트 기본값 `DSToastItem`)
 3. **[COM-009-G] 무음 모드 소리 출력**:
    - 기기가 물리적 무음 스위치(Silent Mode) 상태여도 음악 탐색 앱의 사용성을 보장하기 위해 `AVAudioSession.Category.playback` 모드를 엄격히 준수합니다.
 4. **[COM-009-H] 미리듣기 URL 출처**:
    - 앱 안 검색 결과는 Spotify([ADR-0025](../../adr/ADR-0025-spotify-search-via-backend-until-release.md))라 미리듣기 URL이 없습니다. 재생을 누를 때 `title + artist`로 iTunes Search를 1회 조회해 URL을 얻습니다.
    - 기존 아카이브 항목 등 다른 출처의 항목도 같은 방식으로 얻습니다.
+   - 다른 곡을 틀지 않도록 iTunes 결과 중 제목과 아티스트가 같은 곡만 씁니다(대소문자 무시). 아티스트는 쉼표 앞 **첫 이름만** 비교합니다(Spotify 기록은 `Daft Punk, Pharrell Williams`처럼 여러 명을 잇습니다). 조회도 제목 + 첫 아티스트로 합니다.
 5. **[COM-009-I] 다른 앱 오디오 복귀**:
    - 미리듣기가 정지·종료·실패하면 오디오 세션을 비활성화하면서 다른 앱에 알려(`notifyOthersOnDeactivation`), 사용자가 듣던 다른 앱 음악이 다시 재생되게 합니다.
 6. **[COM-009-J] 백그라운드 재생**:
    - 미리듣기 중 앱을 벗어나도(홈 화면, 외부 앱 열기, 화면 잠금) 30초가 끝날 때까지 계속 재생합니다.
    - 재생 중에는 잠금화면·제어 센터에 곡 제목, 아티스트, 커버, 진행 시간을 보입니다. 정지하면 지웁니다.
    - 잠금화면·제어 센터·이어폰의 일시정지(재생/일시정지 토글 포함)는 **정지**로 처리하고 진행 바를 처음으로 돌립니다. 미리듣기에는 일시정지 상태가 없습니다.
-7. **[COM-009-K] 끼어들기 정지**:
+7. **[COM-009-M] 화면을 벗어나면 정지**:
+   - 기록 시트를 닫거나 저장·삭제로 내려가면 미리듣기를 멈춥니다.
+8. **[COM-009-K] 끼어들기 정지**:
    - 전화, Siri, 다른 앱 재생 등으로 오디오가 끊기면 정지로 처리하고 진행 바를 처음으로 돌립니다. 끼어들기가 끝나도 자동으로 다시 재생하지 않습니다.
 
 ---
@@ -57,7 +60,10 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 예정, Phase 3) 이전에 적혀 있던 `iTunesSearchAPIClient.swift`, `AudioPreviewService.swift`, `PreviewTooltipView.swift`, `ShakeAnimation.swift`는 현재 저장소에 없습니다.
+- 재생기: `MusicSearch/Platform/Sources/Audio/AudioPreviewPlayerImpl.swift` (포트 `Shared/Core/Domain/Common/Sources/Interfaces/Services/AudioPreviewPlayer.swift`)
+- 주소 찾기: `Shared/Core/Domain/Search/Sources/UseCases/FindPreviewURLUseCaseImpl.swift` (COM-009-H)
+- 기록 시트: `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`, `ArchiveEditorPreviewSource.swift`, `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift`, `ArchiveEditorPreviewDisplay.swift` (COM-009-L·M·F)
+- 검증: `FindPreviewURLUseCaseTests`, `ArchiveEditorInteractorTests`(30초 미리듣기), `ArchiveEditorPreviewDisplayTests`
 
 ### 시퀀스 다이어그램
 ```mermaid
@@ -90,6 +96,7 @@ sequenceDiagram
 - `토스트 노출 시간과 썸네일 크기는 디자인 시스템 이전 계획에서 DSToast·DSTrackRow로 바꿀 때 적용한다.`
 
 ### 변경 이력
+- `2026-12-15 기록 시트 재생 버튼(COM-009-L), 화면을 벗어나면 정지(COM-009-M) 추가. 실패 표시에서 흔들림 애니메이션 제외, 아티스트는 첫 이름만 비교(COM-009-H). 구현 근거 코드 갱신 (#101)`
 - `2026-12-15 크레이트 삭제로 적용 범위에서 세부장르 크레이트 제외 (재생 규칙과 코드는 유지)`
 - `2026-12-11 롱프레스 Peek & Play(COM-009-A)와 학습 툴팁(COM-009-D) 폐기, 재생 버튼 1탭으로만 재생. 다른 앱 오디오 복귀(COM-009-I), 백그라운드 재생·잠금화면 표시(COM-009-J), 끼어들기 정지(COM-009-K) 추가 (#45)`
 - `2026-12-15 검색 결과가 Spotify(ADR-0025)라 미리듣기는 재생할 때 iTunes Search로 1회 조회 (COM-009-H)`

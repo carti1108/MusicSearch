@@ -15,6 +15,8 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
     public let fetchChecklistUseCase: any FetchChecklistUseCase
     public let musicAppPreference: any MusicAppPreference
     public let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+    public let findPreviewURLUseCase: any FindPreviewURLUseCase
+    public let audioPreviewPlayer: any AudioPreviewPlayer
 
     public init(
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
@@ -25,7 +27,9 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
         archiveCalendar: any ArchiveCalendar,
         fetchChecklistUseCase: any FetchChecklistUseCase,
         musicAppPreference: any MusicAppPreference,
-        deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
+        deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
+        findPreviewURLUseCase: any FindPreviewURLUseCase,
+        audioPreviewPlayer: any AudioPreviewPlayer
     ) {
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
         self.suggestGenresUseCase = suggestGenresUseCase
@@ -36,5 +40,7 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
         self.fetchChecklistUseCase = fetchChecklistUseCase
         self.musicAppPreference = musicAppPreference
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
+        self.findPreviewURLUseCase = findPreviewURLUseCase
+        self.audioPreviewPlayer = audioPreviewPlayer
     }
 }

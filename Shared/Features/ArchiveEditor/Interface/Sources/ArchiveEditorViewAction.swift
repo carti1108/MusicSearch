@@ -41,4 +41,6 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case alertConfirmed
     /// 취소 버튼이 있는 알럿(ARC-003-C 중복 안내)에서 취소.
     case alertCancelled
+    /// 30초 미리듣기를 시작하거나 멈춘다(COM-009).
+    case previewTapped
 }
