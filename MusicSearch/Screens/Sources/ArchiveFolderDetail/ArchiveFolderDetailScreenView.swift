@@ -6,10 +6,15 @@ import SwiftUI
 /// ①-3 폴더 상세(ARC-007, ARC-011~014). 하위 폴더 또는 항목 목록, Spotify 내보내기.
 public struct ArchiveFolderDetailScreenView: View {
     let model: ScreenModel<ArchiveFolderDetailViewState, ArchiveFolderDetailViewAction>
+    /// 시트로 띄우면 왼쪽 버튼이 닫기다(ARC-024).
+    var isSheet = false
 
     public var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: model.state?.title ?? "", leading: .back { model.send(.closeTapped) }) {
+            ScreenHeader(
+                title: model.state?.title ?? "",
+                leading: isSheet ? .close { model.send(.closeTapped) } : .back { model.send(.closeTapped) }
+            ) {
                 if let items = model.state?.items, !items.isEmpty {
                     DSButton("내보내기", kind: .secondary) { model.send(.exportTapped) }
                 }

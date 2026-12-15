@@ -5,6 +5,11 @@
 ---
 
 ## 2026-12-15
+- **`ARC-003` 수정: 곡은 앨범 이름까지 같아야 같은 기록(다른 앨범·라이브 앨범의 같은 제목 곡은 따로 기록)** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md))
+- **`ARC-024` 제정: 통계 탭에서 많이 들은 아티스트(참여 아티스트별, 곡·앨범 모두), 누르면 기록 목록 시트** ([ARC-024](./ARC/ARC-024-top-artist-stats.md), #82)
+- **`ARC-008` 수정: 아카이브 홈 대시보드 카드 폐지, 총 기록 수·최빈 장르는 통계 탭 요약 줄로** ([ARC-008](./ARC/ARC-008-main-list-sorting-and-dashboard.md), #82)
+- **`ARC-006` 수정: 폴더 상세에 아티스트 폴더 추가(통계 탭 전용)** ([ARC-006](./ARC/ARC-006-smart-folders-classification.md), #82)
+- **`OQ-ARC-007` 등록: 이름에 쉼표가 든 아티스트가 통계에서 둘로 나뉨**
 - **`MAP-001` 수정: 다크 모드 연보라 톤 폐지, 두 모드 모두 토큰 글자 단계 + 탭한 연결선·선택 테두리·점 번짐만 포인트 색(Visor Bronze)** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), ADR-0024)
 - **`REC-001-D` 폐기: MAP-002 폐기에 따라 크레이트 API와 코드 삭제** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`COM-008` 수정: `GENRE_NOT_FOUND` 폐기, 크레이트 항목 제외** ([COM-008](./COM/COM-008-bff-api-error-response.md))

@@ -14,6 +14,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
     /// Shared가 알고 있는 쌓기 순서. 시스템이 뺀 화면을 찾는 데 쓴다.
     private var knownStack: [UIViewController] = []
     private var genreMapController: UIViewController?
+    private var statsController: UIViewController?
     private var settingsController: UIViewController?
     private var modalControllers: [UIViewController] = []
     private let animated: Bool
@@ -49,8 +50,12 @@ public final class RootViewController: UITabBarController, RootViewControllable,
             controller.tabBarItem = UITabBarItem(title: "지도", image: UIImage(systemName: "map.fill"), tag: 1)
             genreMapController = controller
             updateTabs()
+        case .tab(.stats):
+            controller.tabBarItem = UITabBarItem(title: "통계", image: UIImage(systemName: "chart.bar.fill"), tag: 2)
+            statsController = controller
+            updateTabs()
         case .tab(.settings):
-            controller.tabBarItem = UITabBarItem(title: "설정", image: UIImage(systemName: "gearshape.fill"), tag: 2)
+            controller.tabBarItem = UITabBarItem(title: "설정", image: UIImage(systemName: "gearshape.fill"), tag: 3)
             settingsController = controller
             updateTabs()
         case .stack:
@@ -60,6 +65,8 @@ public final class RootViewController: UITabBarController, RootViewControllable,
             // HIG Sheets: 손잡이로 시트임을 보이고 쓸어내려 닫게 둔다. 닫기를 막을지는 각 화면이 정한다(ARC-020).
             controller.sheetPresentationController?.prefersGrabberVisible = true
             modalControllers.append(controller)
+            // 검색창 커서가 남아 있으면 시트가 닫힐 때 키보드가 다시 열린다. 띄우기 전에 내린다.
+            topPresenter.view.endEditing(true)
             modalPresenter.present(controller, from: topPresenter)
         }
     }
@@ -75,6 +82,9 @@ public final class RootViewController: UITabBarController, RootViewControllable,
             archiveNavigation.setViewControllers(remaining, animated: animated)
         } else if controller === genreMapController {
             genreMapController = nil
+            updateTabs()
+        } else if controller === statsController {
+            statsController = nil
             updateTabs()
         } else if controller === settingsController {
             settingsController = nil
@@ -103,6 +113,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         let target: UIViewController? = switch tab {
         case .archive: archiveNavigation
         case .genreMap: genreMapController
+        case .stats: statsController
         case .settings: settingsController
         }
         guard let target, let index = viewControllers?.firstIndex(of: target) else { return }
@@ -111,7 +122,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
 
     /// 아카이브 · 지도 · 설정 순서.
     private func updateTabs() {
-        let tabs = [archiveNavigation, genreMapController, settingsController].compactMap(\.self)
+        let tabs = [archiveNavigation, genreMapController, statsController, settingsController].compactMap(\.self)
         setViewControllers(tabs, animated: false)
     }
 

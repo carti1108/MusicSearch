@@ -32,6 +32,8 @@ public struct FetchFolderContentsUseCaseImpl: FetchFolderContentsUseCase {
             FolderContents(items: items.filter { Int($0.rating) == value })
         case .tag(let name):
             FolderContents(items: items.filter { $0.tags.contains { ArchiveTag.isSame($0, name) } })
+        case .artist(let key):
+            FolderContents(items: ArchiveOverview(items: items.filter { ArtistName.keys(of: $0).contains(key) }).items)
         }
     }
 }

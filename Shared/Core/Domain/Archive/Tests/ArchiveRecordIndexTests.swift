@@ -85,4 +85,70 @@ struct FetchArchiveRecordIndexUseCaseTests {
         // then
         #expect(index.existing(ArchiveRecordKey(item: saved)) == saved)
     }
+
+    @Test func 같은제목곡이다른앨범에만있을때_찾으면_없는지() {
+        // given
+        let saved = makeTrack(id: "a", album: "Souvlaki")
+        let index = ArchiveRecordIndex(items: [saved])
+
+        // when
+        let found = index.existing(ArchiveRecordKey(kind: .track, title: "Alison", artist: "Slowdive", albumTitle: "Live at Roundhouse"))
+
+        // then
+        #expect(found == nil)
+    }
+
+    @Test func 앨범이름이대소문자와공백만다를때_찾으면_그기록인지() {
+        // given
+        let saved = makeTrack(id: "a", album: "Souvlaki")
+        let index = ArchiveRecordIndex(items: [saved])
+
+        // when
+        let found = index.existing(ArchiveRecordKey(kind: .track, title: "Alison", artist: "Slowdive", albumTitle: " SOUV laki"))
+
+        // then
+        #expect(found == saved)
+    }
+
+    @Test func 앨범이름없는곡만있을때_앨범이름을넣어찾으면_없는지() {
+        // given
+        let index = ArchiveRecordIndex(items: [makeTrack(id: "a", album: nil)])
+
+        // when
+        let found = index.existing(ArchiveRecordKey(kind: .track, title: "Alison", artist: "Slowdive", albumTitle: "Souvlaki"))
+
+        // then
+        #expect(found == nil)
+    }
+
+    @Test func 앨범이름없는곡이있을때_앨범이름없이찾으면_그기록인지() {
+        // given
+        let saved = makeTrack(id: "a", album: "")
+        let index = ArchiveRecordIndex(items: [saved])
+
+        // when
+        let found = index.existing(ArchiveRecordKey(kind: .track, title: "Alison", artist: "Slowdive"))
+
+        // then
+        #expect(found == saved)
+    }
+
+    @Test func 접미사붙은앨범에실린곡이있을때_접미사없는앨범이름으로찾으면_그기록인지() {
+        // given
+        let saved = makeTrack(id: "a", album: "Alison - Single")
+        let index = ArchiveRecordIndex(items: [saved])
+
+        // when
+        let found = index.existing(ArchiveRecordKey(kind: .track, title: "Alison", artist: "Slowdive", albumTitle: "Alison"))
+
+        // then
+        #expect(found == saved)
+    }
+
+    private func makeTrack(id: String, album: String?) -> ArchiveItem {
+        ArchiveItem(
+            id: ArchiveItemID(id), kind: .track, title: "Alison", artist: "Slowdive",
+            rating: 3, listenDate: utc(2026, 1, 1), albumTitle: album
+        )
+    }
 }

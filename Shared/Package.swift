@@ -141,6 +141,8 @@ let screens = [
     Screen(name: "Settings", area: archive),
     // 내 체크리스트(ARC-022). 설정 탭에서 시트로 연다.
     Screen(name: "MyChecklist", area: archive),
+    // 많이 들은 아티스트 통계(ARC-024). 하단 통계 탭.
+    Screen(name: "Stats", area: archive),
 ]
 
 let coreTargets: [Target] = [

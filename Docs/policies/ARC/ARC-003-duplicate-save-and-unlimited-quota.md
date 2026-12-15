@@ -14,7 +14,7 @@
 ## 2. 상세 규칙 및 기준
 | 정책 항목 | 기준 | 비고 |
 | :--- | :--- | :--- |
-| **[ARC-003-A] 같은 기록** | **종류(곡·앨범) + 제목 + 아티스트**가 같으면 같은 기록이다. 제목·아티스트는 **대소문자와 공백을 무시**하고 비교한다. 앨범은 제목 끝의 ` - Single`, ` - EP`도 떼고 비교한다([ARC-019](./ARC-019-album-track-archive-and-anchor.md)) | 미리듣기 곡 찾기(COM-009-F)와 같은 기준. 곡 "Alison"과 앨범 "Alison"은 다른 기록 |
+| **[ARC-003-A] 같은 기록** | **종류(곡·앨범) + 제목 + 아티스트**가 같으면 같은 기록이다. **곡은 앨범 이름까지** 같아야 같은 기록이다. 제목·아티스트·앨범 이름은 **대소문자와 공백을 무시**하고 비교한다. 앨범 이름 없이 남긴 곡은 앨범 이름이 없는 곡끼리만 같은 기록이다. 앨범은 제목 끝의 ` - Single`, ` - EP`도 떼고 비교한다([ARC-019](./ARC-019-album-track-archive-and-anchor.md)) | 같은 제목의 곡이라도 다른 앨범·라이브 앨범에 실린 곡은 다른 기록. 곡 "Alison"과 앨범 "Alison"은 다른 기록. 미리듣기 곡 찾기(COM-009-H)는 이 기준과 별개로 제목·아티스트로 찾는다 |
 | **[ARC-003-B] 검색에서 고를 때** | 곡·앨범 검색 결과 행을 눌렀을 때 같은 기록이 있으면 **새 기록 시트 대신 그 기록의 편집 화면**을 연다 | 없으면 지금처럼 미리 채운 새 기록 시트 |
 | **[ARC-003-C] 저장할 때** | 저장을 누른 순간 **다른 기록과 같은 기록**이 되면(직접 입력, 제목·아티스트를 고친 경우) 저장하지 않고 안내 창을 띄운다. 문구 `이미 아카이브에 있어요`, 버튼 **[기존 기록 열기]**(그 기록 편집 화면으로 바꿈) / **[취소]**(편집 화면에 남음) | 편집 중인 기록 자신과 같은 것은 중복이 아니다 |
 | **[ARC-003-D] 하트(검색 결과)** | 이미 같은 기록이 있으면 **처음부터 채운 하트**로 보이고, 누르면 지우지 않고 **그 기록의 편집 화면**을 연다. 이 화면에서 방금 하트로 저장한 기록은 다시 누르면 지운다. **검색 결과 하트**: 곡·앨범 행 오른쪽의 하트 버튼. 빈 하트를 누르면 기록 시트 없이 바로 저장한다. 제목·아티스트·앨범·커버는 검색 결과 그대로, 세부장르는 장르 제안([REC-001-E](../REC/REC-001-recommendation-engine.md)) 결과, 그 밖의 값은 [ARC-002](./ARC-002-default-metadata-values.md) 기본값 | 제안이 없거나 실패하면 장르 필수([ARC-001](./ARC-001-new-track-input-validation.md))를 지키려고 바로 저장하지 않고 미리 채운 새 기록 시트를 연다. 행 자체를 누르면 B를 따른다. 저장·삭제 실패 시 하트를 그대로 둔다(실패 문구 없음) |
@@ -47,7 +47,7 @@
 - 검색(B, D): `Shared/Features/Search/Sources/SearchInteractor.swift` (`select`, `toggleHeart`, `markSavedResults`), 검색 결과 → 기록 값 `Shared/Core/Domain/Search/Sources/Entities/ArchiveItemDraft+Catalog.swift`, 화면 `MusicSearch/Screens/Sources/Search/SearchScreenView.swift` `resultRow`
 - 기존 기록 열기 연결: `Shared/App/Sources/Root/RootInteractor.swift` `didSelectExistingRecord`, 저장 뒤 검색 하트 갱신 `RootRouter.refreshAfterSave`
 - iOS 셸(#43): `MusicSearch/Platform/Sources/Archive/ArchiveRepositoryImpl.swift` (UUID ID, 같은 ID를 다시 추가하면 `duplicateID`, UUID가 아닌 ID는 `ArchiveStoreError.invalidID`). 개수 제한 없음
-- 앨범 제목 접미사 떼기(#80): `ArchiveRecordIndex.swift`의 `ArchiveRecordKey.init`
+- 앨범 제목 접미사 떼기(#80), 곡의 앨범 이름 비교: `ArchiveRecordIndex.swift`의 `ArchiveRecordKey.init`, 검색 결과 곡의 앨범 이름 `ArchiveItemDraft+Catalog.swift` `ArchiveRecordKey(track:)`
 
 ### 주요 값 및 원문 표현식
 - `이미 아카이브에 있어요`, `기존 기록 열기`, `취소`
@@ -55,9 +55,10 @@
 ### 검증 방법
 - Shared: `ArchiveRecordIndexTests`(대소문자·공백 무시, 종류 구분, 최근 들은 기록, 자신 제외), `SaveArchiveItemUseCaseTests`(새 기록·수정 중 중복 오류), `ArchiveEditorInteractorTests`(중복 안내, 기존 기록 열기, 취소), `SearchInteractorTests`(고르면 기존 기록, 채운 하트, 바로 저장, 제안 없으면 새 기록, 다시 누르면 삭제, 새로 고침), `RootRoutingTests`(검색에서 기존 기록 수정 화면, 저장 뒤 검색 하트)
 - `MusicSearch/Platform/Tests/Archive/ArchiveRepositoryImplTests`: 중복 ID, UUID가 아닌 ID, 수정·삭제의 없는 ID
-- `ArchiveRecordIndexTests`: 접미사가 붙은 앨범을 접미사 없는 이름으로 찾음, 곡은 떼지 않음 (#80)
+- `ArchiveRecordIndexTests`: 접미사가 붙은 앨범을 접미사 없는 이름으로 찾음, 곡은 떼지 않음 (#80). 곡은 앨범 이름이 다르면 다른 기록, 앨범 이름 대소문자·공백 무시
 
 ### 변경 이력
+- `2026-12-15 곡의 같은 기록 판단에 앨범 이름 추가: 다른 앨범·라이브 앨범의 같은 제목 곡은 다른 기록. 미리듣기 기준 비고를 COM-009-H로 바로잡음`
 - `2026-12-15 크레이트 삭제로 적용 범위·ARC-003-D에서 크레이트 하트 제외, 검색 결과 하트만 남김`
 - `2026-12-15 같은 기록 비교에서 앨범 제목 끝의 ' - Single', ' - EP'를 뗌 (#80)`
 - `2026-12-12 같은 곡 중복 저장 허용 → 같은 기록(종류+제목+아티스트) 하나만 두고 기존 기록 열기로 개정. 검색 결과 하트 바로 저장 추가, OQ-ARC-001 해소 (#71)`

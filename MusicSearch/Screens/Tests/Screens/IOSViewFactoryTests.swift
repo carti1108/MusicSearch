@@ -1,6 +1,8 @@
 import IOSScreens
 import RIBs
 import RIBsUIKit
+import SharedArchiveDomain
+import SharedArchiveTesting
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
@@ -23,10 +25,10 @@ final class IOSViewFactoryTests {
         let screen = try #require(view as? HostedScreen<ArchiveViewState, ArchiveViewAction, ArchiveScreenView>)
 
         // when
-        view.render(ArchiveViewState(totalCount: 3))
+        view.render(ArchiveViewState(items: [makeItem(id: "a")]))
 
         // then
-        #expect(screen.model.state?.totalCount == 3)
+        #expect(screen.model.state?.items.map(\.id) == [ArchiveItemID("a")])
     }
 
     @Test func 기록화면을만들때_사용자가시트를쓸어내리면_닫기동작을보내는지() throws {

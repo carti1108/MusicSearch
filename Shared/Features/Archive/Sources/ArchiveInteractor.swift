@@ -5,7 +5,6 @@ import SharedFeatureArchiveInterface
 
 final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
     /// 기록이 없을 때 최빈 장르 문구(ARC-008).
-    static let noTopGenre = "없음"
 
     private let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
@@ -119,8 +118,6 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
     private func render() {
         let next = ArchiveViewState(
             items: filter.apply(to: overview.items),
-            totalCount: overview.totalCount,
-            topGenreName: overview.topGenreID ?? Self.noTopGenre,
             genreIDs: overview.genreIDs,
             tags: ArchiveTag.counts(in: overview.items).map(\.name),
             filter: filter,

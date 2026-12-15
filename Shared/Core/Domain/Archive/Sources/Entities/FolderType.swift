@@ -10,4 +10,6 @@ public enum FolderType: Hashable, Sendable {
     case listenWeek(year: Int, month: Int, week: Int)
     case genre(id: String)
     case rating(Int)
+    /// 아티스트 폴더(ARC-024). 통계 탭에서만 연다. `key`는 `ArtistName.key`.
+    case artist(key: String)
 }

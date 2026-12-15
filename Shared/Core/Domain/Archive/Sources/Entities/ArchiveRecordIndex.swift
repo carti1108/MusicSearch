@@ -1,17 +1,20 @@
-/// 같은 기록을 가리는 열쇠(ARC-003-A). 종류 + 제목 + 아티스트, 제목·아티스트는 대소문자와 공백을 무시한다.
+/// 같은 기록을 가리는 열쇠(ARC-003-A). 종류 + 제목 + 아티스트, 곡은 앨범 이름까지. 대소문자와 공백을 무시한다.
 public struct ArchiveRecordKey: Hashable, Sendable {
     public let kind: ArchiveKind
     public let title: String
     public let artist: String
+    /// 곡만 쓴다. 앨범 이름이 없으면 빈 문자열이라 앨범 이름 없는 곡끼리만 같다.
+    public let albumTitle: String
 
-    public init(kind: ArchiveKind, title: String, artist: String) {
+    public init(kind: ArchiveKind, title: String, artist: String, albumTitle: String? = nil) {
         self.kind = kind
         self.title = Self.normalized(kind == .album ? ReleaseType.removingSuffix(from: title) : title)
         self.artist = Self.normalized(artist)
+        self.albumTitle = kind == .album ? "" : Self.normalized(ReleaseType.removingSuffix(from: albumTitle ?? ""))
     }
 
     public init(item: ArchiveItem) {
-        self.init(kind: item.kind, title: item.title, artist: item.artist)
+        self.init(kind: item.kind, title: item.title, artist: item.artist, albumTitle: item.albumTitle)
     }
 
     private static func normalized(_ text: String) -> String {

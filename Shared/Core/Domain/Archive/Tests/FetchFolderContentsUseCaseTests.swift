@@ -89,4 +89,19 @@ struct FetchFolderContentsUseCaseTests {
         #expect(try await useCase(items).execute(folder: .genre(id: "shoegaze")).items?.map(\.id.rawValue) == ["1"])
         #expect(try await useCase(items).execute(folder: .rating(4)).items?.map(\.id.rawValue) == ["1", "2"])
     }
+
+    @Test func 아티스트기록이여럿있을때_아티스트폴더를열면_참여한기록만최신순으로돌려주는지() async throws {
+        // given
+        let items = [
+            makeItem(id: "1", artist: "the beatles", listenDate: utc(2026, 1, 1)),
+            makeItem(id: "2", artist: "Billy Preston feat. The Beatles", listenDate: utc(2026, 3, 1)),
+            makeItem(id: "3", artist: "Oasis", listenDate: utc(2026, 2, 1)),
+        ]
+
+        // when
+        let contents = try await useCase(items).execute(folder: .artist(key: ArtistName.key("The Beatles")))
+
+        // then
+        #expect(contents.items?.map(\.id.rawValue) == ["2", "1"])
+    }
 }

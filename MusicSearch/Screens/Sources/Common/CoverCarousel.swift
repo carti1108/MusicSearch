@@ -25,6 +25,8 @@ struct CoverCarousel<Item: Identifiable & Equatable, Card: View>: UIViewRepresen
             frame: .zero, collectionViewLayout: Self.makeLayout(context.coordinator, cardSize: cardSize)
         )
         collectionView.backgroundColor = .clear
+        // 가로 넘기기는 섹션 안 스크롤이 맡는다. 바깥 세로 스크롤은 막는다.
+        collectionView.isScrollEnabled = false
         collectionView.delegate = context.coordinator
         context.coordinator.attach(to: collectionView)
         return collectionView

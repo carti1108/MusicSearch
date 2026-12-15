@@ -8,6 +8,7 @@ import SharedFeatureGenreMapInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
 import SharedFeatureSettingsInterface
+import SharedFeatureStatsInterface
 
 /// 루트가 붙이는 자식 화면의 Builder.
 @MainActor
@@ -20,9 +21,10 @@ struct RootBuilders {
     let search: any SearchBuildable
     let settings: any SettingsBuildable
     let checklist: any MyChecklistBuildable
+    let stats: any StatsBuildable
 }
 
-/// 세 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면 모달을 붙이고 뗀다.
+/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면·아티스트 기록 목록 모달을 붙이고 뗀다.
 final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
     private let builders: RootBuilders
     private var archive: (any ArchiveRouting)?
@@ -34,6 +36,9 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private var search: (any SearchRouting)?
     private var settings: (any ViewableRouting)?
     private var checklist: (any ViewableRouting)?
+    private var stats: (any StatsRouting)?
+    /// 통계 탭에서 연 아티스트 기록 목록 시트(ARC-024).
+    private var artistFolder: (any ArchiveFolderDetailRouting)?
 
     init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
         self.builders = builders
@@ -41,7 +46,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         interactor.router = self
     }
 
-    /// 체크리스트 → 기록 화면 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
+    /// 체크리스트 → 기록 화면 → 아티스트 기록 목록 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
     override func handleBackPress() -> Bool {
         if checklist != nil {
             routeAwayFromMyChecklist()
@@ -49,6 +54,10 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         }
         if editor != nil {
             routeAwayFromEditor()
+            return true
+        }
+        if artistFolder != nil {
+            routeAwayFromTopFolderDetail()
             return true
         }
         if search != nil {
@@ -74,6 +83,9 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         let genreMap = builders.genreMap.build(listener: interactor)
         attach(genreMap, in: .tab(.genreMap))
         self.genreMap = genreMap
+        let stats = builders.stats.build(listener: interactor)
+        attach(stats, in: .tab(.stats))
+        self.stats = stats
         let settings = builders.settings.build(listener: interactor)
         attach(settings, in: .tab(.settings))
         self.settings = settings
@@ -100,9 +112,27 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         folderDetails.append(child)
     }
 
+    /// 아티스트 기록 목록 시트가 열려 있으면 그것부터 닫는다. 시트가 맨 위라 닫기는 시트에서 왔다.
     func routeAwayFromTopFolderDetail() {
+        if let child = artistFolder {
+            detach(child)
+            artistFolder = nil
+            return
+        }
         guard let child = folderDetails.popLast() else { return }
         detach(child)
+    }
+
+    /// 통계 탭에서 아티스트 기록 목록을 시트로 연다(ARC-024). 이미 있으면 새로 열지 않는다.
+    func routeToArtistFolder(_ folder: FolderItem) {
+        guard artistFolder == nil else { return }
+        let child = builders.folderDetail.build(listener: interactor, folder: folder, presentation: .sheet)
+        attach(child, in: .modal)
+        artistFolder = child
+    }
+
+    func selectArchiveTab() {
+        viewController.select(.archive)
     }
 
     /// 곡·앨범 검색을 아카이브 탭 위에 쌓는다. 이미 있으면 새로 쌓지 않는다.
@@ -153,6 +183,8 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         archive?.refresh()
         folders?.refresh()
         folderDetails.forEach { $0.refresh() }
+        artistFolder?.refresh()
+        stats?.refresh()
         genreMap?.refresh()
         search?.refresh()
     }

@@ -47,4 +47,13 @@ struct ArchiveItemDraftCatalogTests {
         #expect(draft.releaseType == nil)
         #expect(draft.albumTitle == "Alison")
     }
+
+    @Test func 앨범이다른같은제목곡일때_검색결과열쇠는_다른기록인지() {
+        // given
+        let studio = CatalogTrack(id: CatalogID(provider: "spotify", value: "1"), title: "Alison", artist: "Slowdive", albumTitle: "Souvlaki")
+        let live = CatalogTrack(id: CatalogID(provider: "spotify", value: "2"), title: "Alison", artist: "Slowdive", albumTitle: "Live")
+
+        // when / then
+        #expect(ArchiveRecordKey(track: studio) != ArchiveRecordKey(track: live))
+    }
 }

@@ -38,7 +38,7 @@ final class AppRootAssemblyTests {
         )
     }
 
-    @Test func 앱을시작하면_창에아카이브와지도탭을붙이고아카이브를보이는지() throws {
+    @Test func 앱을시작하면_창에네탭을붙이고아카이브를보이는지() throws {
         // given
         let root = AppRoot(viewFactory: IOSViewFactory(), environment: makeEnvironment())
 
@@ -47,7 +47,7 @@ final class AppRootAssemblyTests {
 
         // then
         let shell = try #require(window.rootViewController as? RootViewController)
-        #expect(shell.viewControllers?.count == 3)
+        #expect(shell.viewControllers?.count == 4)
         #expect(shell.selectedIndex == 0)
         #expect(shell.archiveNavigation.viewControllers.count == 1)
         root.stop()
