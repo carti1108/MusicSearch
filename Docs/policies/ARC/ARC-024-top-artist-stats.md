@@ -49,14 +49,21 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- 구현 후 채운다.
+- 참여 아티스트 나누기·같은 아티스트 판단: `Shared/Core/Domain/Archive/Sources/Entities/ArtistName.swift`
+- 집계·순위·요약: `Shared/Core/Domain/Archive/Sources/Entities/ArtistStats.swift`, `UseCases/FetchArtistStatsUseCase.swift`
+- 아티스트 폴더: `FolderType.artist(key:)`, `FetchFolderContentsUseCaseImpl`
+- 화면 상태·누르기: `Shared/Features/Stats/Sources/StatsInteractor.swift`
+- 탭·시트 연결: `Shared/App/Sources/Root/RootRouter.swift`(`routeToArtistFolder`, `refreshAfterSave`)
+- iOS 글자·비율·화면: `MusicSearch/Screens/Sources/Stats/StatsDisplay.swift`, `StatsScreenView.swift`, `Root/RootViewController.swift`
 
 ### 주요 값 및 원문 표현식
 - `통계`, `많이 들은 아티스트`, `아직 쌓인 통계가 없어요`, `아카이브로 이동`, `이 아티스트 기록 보기`, `{n}곡 · 전체 기록의 {p}%`
 - 나누는 표기: `feat.`·`ft.`·`featuring`, `, `
 
 ### 검증 방법
-- 구현 후 채운다.
+- `cd Shared && swift test --filter 'ArtistNameTests|FetchArtistStatsUseCaseTests|FetchFolderContentsUseCaseTests|StatsInteractorTests|StatsRoutingTests'`
+- `IOSScreensTests/StatsDisplayTests` (스킴 `IOSScreens`)
+- 눈으로: `SharedFeatureStatsExample` 앱의 여러 아티스트·1명·빈 기록 메뉴
 
 ### 변경 이력
 - `2026-12-15 제정: 통계 탭 신설, 참여 아티스트별 기록 수 집계(곡·앨범 모두), 1위 카드 + 비율 막대 목록, 아티스트 누르면 기록 목록 시트, 대시보드 수치를 요약 줄로 옮김 (#82)`

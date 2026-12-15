@@ -58,8 +58,6 @@ public struct ArchiveScreenView: View {
 
     @ViewBuilder
     private func content(_ state: ArchiveViewState) -> some View {
-        dashboard(state)
-            .padding(.bottom, DSSpacing.sm)
         if state.items.isEmpty {
             // 기록이 없으면 비워 둔다. 추가는 ＋ 버튼.
             Spacer()
@@ -130,25 +128,6 @@ public struct ArchiveScreenView: View {
             DSColor.backgroundBase.color.ignoresSafeArea()
         }
     }
-
-    private func dashboard(_ state: ArchiveViewState) -> some View {
-        HStack(spacing: DSSpacing.sm) {
-            dashboardCard(label: "총 기록", value: "\(state.totalCount)곡")
-            dashboardCard(label: "가장 많은 장르", value: state.topGenreName)
-        }
-        .padding(.horizontal, DSSpacing.md)
-    }
-
-    private func dashboardCard(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xxs) {
-            Text(label).dsTypography(DSTypography.labelMd).foregroundStyle(DSColor.textSecondary.color)
-            Text(value).dsTypography(DSTypography.titleMd).foregroundStyle(DSColor.textPrimary.color).lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(DSSpacing.md)
-        .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.lg))
-    }
-
 }
 
 /// ①-1 필터 시트(ARC-009, ARC-017-C, ARC-022): 종류, 발매 형태(앨범일 때, OR), 세부장르, 태그(장르와 따로), 체크, 초기화. 형태 말고는 모두 AND.

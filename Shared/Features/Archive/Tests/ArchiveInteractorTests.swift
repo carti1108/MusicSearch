@@ -65,7 +65,6 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(view.state?.items.first == added)
-        #expect(view.state?.totalCount == 4)
     }
 
     @Test func 화면을그린뒤_장르필터를적용하면_그장르만으로거른목록과필터를그리는지() async {
@@ -82,7 +81,7 @@ final class ArchiveInteractorTests {
         #expect(view.state?.filter == ArchiveListFilter(genreIDs: ["dream-pop"]))
     }
 
-    @Test func 항목이있을때_화면이나타나면_최신순목록과대시보드를그리는지() async {
+    @Test func 항목이있을때_화면이나타나면_최신순목록을그리는지() async {
         // given
         attach()
 
@@ -91,12 +90,12 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(view.state == ArchiveViewState(
-            items: [new, album, old], totalCount: 3, topGenreName: "shoegaze",
+            items: [new, album, old],
             genreIDs: ["ambient", "dream-pop", "shoegaze"]
         ))
     }
 
-    @Test func 항목이없을때_화면이나타나면_최빈장르를없음으로그리는지() async {
+    @Test func 항목이없을때_화면이나타나면_빈목록을그리는지() async {
         // given
         attach(repository: InMemoryArchiveRepository())
 
@@ -104,10 +103,10 @@ final class ArchiveInteractorTests {
         await appear()
 
         // then
-        #expect(view.state == ArchiveViewState(items: [], totalCount: 0, topGenreName: "없음"))
+        #expect(view.state == ArchiveViewState(items: []))
     }
 
-    @Test func 목록이보일때_항목을삭제하면_저장이끝나기전에목록과대시보드에서빼는지() async throws {
+    @Test func 목록이보일때_항목을삭제하면_저장이끝나기전에목록에서빼는지() async throws {
         // given
         attach()
         await appear()
@@ -117,7 +116,7 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(view.state == ArchiveViewState(
-            items: [new, album], totalCount: 2, topGenreName: "ambient",
+            items: [new, album],
             genreIDs: ["ambient", "dream-pop", "shoegaze"]
         ))
         await runCurrent()
@@ -135,10 +134,9 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(view.state?.items == [new, album, old])
-        #expect(view.state?.totalCount == 3)
     }
 
-    @Test func 목록이보일때_필터를바꾸면_조건에맞는항목만그리고대시보드는그대로인지() async {
+    @Test func 목록이보일때_필터를바꾸면_조건에맞는항목만그리는지() async {
         // given
         attach()
         await appear()
@@ -148,7 +146,6 @@ final class ArchiveInteractorTests {
 
         // then
         #expect(view.state?.items == [new, old])
-        #expect(view.state?.totalCount == 3)
         #expect(view.state?.filter == ArchiveListFilter(kind: .track, genreIDs: ["shoegaze"]))
     }
 
