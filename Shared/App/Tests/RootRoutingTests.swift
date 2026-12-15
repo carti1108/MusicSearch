@@ -18,11 +18,11 @@ import Testing
 
 private let alison = makeItem(id: "alison", genreIDs: ["shoegaze"], listenDate: utc(2026, 4, 1))
 
+/// 곡·앨범 검색이 같은 응답을 받아도 읽히도록 두 키를 함께 둔다(ADR-0025 백엔드 검색).
 private let songJSON = """
-{"resultCount":1,"results":[
- {"wrapperType":"track","kind":"song","trackId":101,"collectionId":55,"trackName":"Alison","artistName":"Slowdive",
-  "collectionName":"Souvlaki","artworkUrl100":"https://a/100.jpg","releaseDate":"1993-06-01T07:00:00Z"}
-]}
+{"tracks":[{"id":"101","title":"Alison","artist":"Slowdive","albumId":"55","albumTitle":"Souvlaki",
+  "artworkUrl":"https://a/640.jpg","releaseDate":"1993-05-17"}],
+ "albums":[]}
 """
 
 /// Root 조립: 탭, 아카이브 화면 쌓기, 기록 모달, 장르 맵 연결(ARC-004, ARC-007, MAP-001, MAP-002).
@@ -110,7 +110,7 @@ final class RootRoutingTests {
 
     @Test func 검색화면에서_곡을고르면_그곡으로채운기록화면을모달로여는지() async {
         // given
-        await start(iTunes: [response(200, songJSON), response(200, songJSON)])
+        await start(backend: [response(200, songJSON), response(200, songJSON)])
         await archive(.addTapped)
         await search(.queryChanged("alison"))
         await sleeper.advance(by: .milliseconds(500))
@@ -138,7 +138,7 @@ final class RootRoutingTests {
     @Test func 검색화면에서_이미기록한곡을고르면_그기록수정화면을여는지() async throws {
         // given
         let saved = makeItem(id: "saved", title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"])
-        await start(items: [saved], iTunes: [response(200, songJSON), response(200, songJSON)])
+        await start(items: [saved], backend: [response(200, songJSON), response(200, songJSON)])
         let track = try #require(await searchAlison())
 
         // when
@@ -152,7 +152,7 @@ final class RootRoutingTests {
 
     @Test func 검색에서연새기록을저장하면_그검색결과하트를채우는지() async throws {
         // given
-        await start(items: [], iTunes: [response(200, songJSON), response(200, songJSON)])
+        await start(items: [], backend: [response(200, songJSON), response(200, songJSON)])
         let track = try #require(await searchAlison())
         await search(.trackTapped(id: track.id))
         await editor(.appeared)

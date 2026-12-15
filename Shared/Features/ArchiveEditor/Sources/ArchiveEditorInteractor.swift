@@ -136,10 +136,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     }
 
     private func searchGenres(_ query: String) {
-        let needle = query.lowercased().filter { !$0.isWhitespace }
-        let selected = Set(viewState.draft.genreIDs)
-        let candidates = needle.isEmpty ? [] : genreNodes
-            .filter { !selected.contains($0.id) && $0.displayName.lowercased().filter { !$0.isWhitespace }.contains(needle) }
+        let candidates = GenreSearchRanking
+            .candidates(for: query, in: genreNodes, excluding: Set(viewState.draft.genreIDs))
             .map { ArchiveEditorGenre(id: $0.id, displayName: $0.displayName) }
         update {
             $0.genreQuery = query

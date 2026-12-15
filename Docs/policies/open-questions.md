@@ -44,6 +44,7 @@
 
 ## 6. Common (`COM`)
 - **[OQ-COM-001] 클라이언트 잔존 자격증명 ([COM-005](./COM/COM-005-external-api-credential-hiding.md))**: Last.fm 키는 [ADR-0018](../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md)에 따라 앱에서 제거하고, 외부 곡·앨범 검색은 키가 필요 없는 iTunes Search로 바뀜. 고른 음악 앱 링크 보강과 Spotify 플레이리스트 내보내기 경로에 `SPOTIFY_CLIENT_*`가 남아 있음. 이 경로의 BFF 이관 범위와 시점 결정 필요.
+- **[OQ-COM-002] 배포 전 검색·인식을 Apple로 전환 ([ADR-0025](../adr/ADR-0025-spotify-search-via-backend-until-release.md), [#98](https://github.com/carti1108/MusicSearch/issues/98))**: 곡·앨범 검색은 공개 배포 전까지 백엔드 경유 Spotify 검색을 쓴다(Spotify 개인용 등급: 개인·비상업, 최대 5명). 공개 배포를 준비하며 Apple 개발자 계정을 만들 때 검색을 MusicKit으로, 음악 인식을 ShazamKit(#72)으로 옮기고 백엔드 Spotify 검색·보강과 앱 Spotify 내보내기(#76)를 정리한다. ARC-010·COM-009를 함께 고친다.
 
 ---
 

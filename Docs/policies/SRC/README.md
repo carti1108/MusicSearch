@@ -12,7 +12,7 @@ flowchart TD
         A[사용자 타이핑] --> B{0.5초 디바운스<br/>SRC-002}
         B --> C{공백 제거 후 빈 문자열?<br/>SRC-001}
         C -- Yes --> D[화면 초기화 및 검색 대기]
-        C -- No --> E[iTunes 곡·앨범 검색<br/>SRC-003, ADR-0018]
+        C -- No --> E[Spotify 곡·앨범 검색 (백엔드)<br/>SRC-003, ADR-0025]
     end
 
     subgraph 검색및보강["2. 검색 & 링크 보강"]

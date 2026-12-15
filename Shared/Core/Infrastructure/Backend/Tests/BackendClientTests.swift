@@ -14,6 +14,7 @@ struct BackendClientTests {
         (400, "INVALID_REQUEST", BackendError.invalidRequest(message: "m")),
         (404, "GENRE_NOT_FOUND", BackendError.genreNotFound(message: "m")),
         (502, "TRACKS_UNAVAILABLE", BackendError.tracksUnavailable(message: "m")),
+        (502, "SEARCH_UNAVAILABLE", BackendError.searchUnavailable(message: "m")),
         (500, "INTERNAL_ERROR", BackendError.internalError(message: "m")),
         (404, "NOT_FOUND", BackendError.notFound(message: "m")),
         // HTTP 상태가 아니라 code를 따른다
