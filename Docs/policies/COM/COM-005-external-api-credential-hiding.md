@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | BFF 설정 및 외부 API 어댑터 (`application.yml`, `ExternalApiProperties`) | `MusicSearch-Back` (`:app`, `:infrastructure`) | 2026-12-04 |
+| `확정` | BFF 설정 및 외부 API 어댑터 (`application.yml`, `ExternalApiProperties`) | `MusicSearch-Back` (`:app`, `:infrastructure`) | 2026-12-15 |
 
 ---
 
@@ -26,7 +26,7 @@ Spotify Client Secret을 **BFF 서버의 환경변수로만 보관**하여, 앱 
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
-- 사용자와 iOS 앱은 외부 API 키 없이 BFF(장르 맵·크레이트·장르 제안·디깅)를 호출합니다. iTunes Search는 키가 필요 없어 클라이언트가 직접 호출합니다([ADR-0018](../../adr/ADR-0018-client-itunes-search-and-remove-lastfm.md)).
+- 사용자와 iOS 앱은 외부 API 키 없이 BFF(장르 맵·장르 제안·곡 검색·디깅)를 호출합니다([ADR-0025](../../adr/ADR-0025-spotify-search-via-backend-until-release.md)). iTunes Search는 키가 필요 없어 미리듣기 주소 찾기에만 클라이언트가 직접 호출합니다.
 - 키가 노출되더라도 서버 환경변수만 교체하면 되고 앱 재배포가 필요하지 않습니다.
 
 ---
@@ -59,6 +59,7 @@ Spotify Client Secret을 **BFF 서버의 환경변수로만 보관**하여, 앱 
 - `COM-004의 날씨 추천 경로 토큰 발급 책임은 클라이언트에서 서버로 이동`
 
 ### 변경 이력
+- `2026-12-15 BFF 호출 경로에서 크레이트 제외, 곡 검색 추가(ADR-0025), iTunes Search는 미리듣기 주소 찾기에만 사용`
 - `2026-12-04 Last.fm·OpenWeatherMap 키 항목 삭제, 적용 경로를 현재 BFF(장르 맵·크레이트·장르 제안·디깅) 기준으로 정정, 잔존 자격증명을 Spotify로 한정 (ADR-0018)`
 - `2026-10-16 BFF 도입에 따른 신설`
 - `2026-10-17 구현 근거 코드 기입 (ADR-0002 구조 반영)`

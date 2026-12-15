@@ -5,6 +5,9 @@
 ---
 
 ## 2026-12-15
+- **`REC-001-D` 폐기: MAP-002 폐기에 따라 크레이트 API와 코드 삭제** ([REC-001](./REC/REC-001-recommendation-engine.md))
+- **`COM-008` 수정: `GENRE_NOT_FOUND` 폐기, 크레이트 항목 제외** ([COM-008](./COM/COM-008-bff-api-error-response.md))
+- **`ARC-003`·`ARC-020`·`COM-005`·`COM-009` 수정: 적용 범위·문구에서 크레이트 제외, COM-005 BFF 경로에 곡 검색 추가** (ADR-0025)
 - **`ARC-015` 수정: 기록 시트 장르 검색은 공백·하이픈을 무시하고 같음→시작→낱말 시작→포함 순으로 보임** ([ARC-015](./ARC/ARC-015-predefined-genres-metadata-scope.md))
 - **`ARC-010` 수정: 외부 곡·앨범 검색 출처를 iTunes에서 백엔드 경유 Spotify로(각 20건, 10건×2페이지), 국가는 Spotify market** ([ARC-010](./ARC/ARC-010-search-debounce-and-query-limits.md), [ADR-0025](../adr/ADR-0025-spotify-search-via-backend-until-release.md))
 - **`COM-009` 수정: 검색 결과(Spotify)에는 미리듣기가 없어 재생할 때 iTunes Search로 1회 조회** ([COM-009](./COM/COM-009-global-audio-preview.md), ADR-0025)

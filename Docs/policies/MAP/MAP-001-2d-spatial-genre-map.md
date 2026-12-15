@@ -44,7 +44,7 @@
 ## 4. 예외 및 연관 정책
 - **예외 사항**: 아카이브가 0건인 초기 상태에서는 모든 세부장르를 원거리처럼 연하게 그리고, 그 위에 "첫 곡·앨범을 아카이브해 내 취향 좌표를 찍어보세요" 안내를 노출합니다.
 - **연관 정책 / 안건**:
-  - [REC-001: 순수 장르 그래프·2D 좌표·크레이트 엔진](../REC/REC-001-recommendation-engine.md)
+  - [REC-001: 순수 장르 그래프·2D 좌표 엔진](../REC/REC-001-recommendation-engine.md)
   - [MAP-002: 세부장르 크레이트 청음 및 편입](./MAP-002-subgenre-crate-listening-and-archiving.md) (폐기)
   - [ARC-019: 앨범-트랙 연결 아카이빙](../ARC/ARC-019-album-track-archive-and-anchor.md)
   - [ADR-0014: 아카이브 중심·순수 장르 그래프 및 2D 공간 맵](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)

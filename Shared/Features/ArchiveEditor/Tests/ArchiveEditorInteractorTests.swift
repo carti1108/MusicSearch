@@ -2,7 +2,6 @@ import RIBs
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
-import SharedCrateTesting
 import SharedFeatureArchiveEditor
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveEditorTesting

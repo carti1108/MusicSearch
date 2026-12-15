@@ -12,13 +12,12 @@ private let request = HTTPRequest(method: .get, path: "/api/v1/genres/map")
 struct BackendClientTests {
     @Test(arguments: [
         (400, "INVALID_REQUEST", BackendError.invalidRequest(message: "m")),
-        (404, "GENRE_NOT_FOUND", BackendError.genreNotFound(message: "m")),
         (502, "TRACKS_UNAVAILABLE", BackendError.tracksUnavailable(message: "m")),
         (502, "SEARCH_UNAVAILABLE", BackendError.searchUnavailable(message: "m")),
         (500, "INTERNAL_ERROR", BackendError.internalError(message: "m")),
         (404, "NOT_FOUND", BackendError.notFound(message: "m")),
         // HTTP 상태가 아니라 code를 따른다
-        (500, "GENRE_NOT_FOUND", BackendError.genreNotFound(message: "m")),
+        (500, "NOT_FOUND", BackendError.notFound(message: "m")),
     ])
     func 서버가오류본문을돌려줄때_요청하면_본문의code로오류를나누는지(status: Int, code: String, expected: BackendError) async {
         // given

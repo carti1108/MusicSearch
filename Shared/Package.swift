@@ -112,19 +112,18 @@ let genreMap = Area(
     hasDomainTests: true,
     domainTestDependencies: ["SharedArchiveTesting"]
 )
-let crate = Area(name: "Crate", hasDomainTests: true)
 let search = Area(name: "Search", domainDependencies: ["SharedArchiveDomain"], hasDomainTests: true)
-let areas = [archive, genreMap, crate, search]
+let areas = [archive, genreMap, search]
 
 let screens = [
-    Screen(name: "Archive", area: archive, testDependencies: ["SharedCrateTesting"]),
+    Screen(name: "Archive", area: archive),
     Screen(name: "ArchiveFolder", area: archive),
     Screen(name: "ArchiveFolderDetail", area: archive),
     Screen(
         name: "ArchiveEditor",
         area: archive,
         dependencies: ["SharedSearchDomain", "SharedGenreMapDomain"],
-        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting", "SharedCrateTesting"]
+        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting"]
     ),
     Screen(
         name: "Search",
@@ -133,19 +132,13 @@ let screens = [
         testDependencies: ["SharedArchiveTesting"]
     ),
     Screen(
-        name: "GenreCrate",
-        area: crate,
-        dependencies: ["SharedArchiveDomain", "SharedSearchDomain"],
-        testDependencies: ["SharedArchiveTesting", "SharedSearchTesting"]
-    ),
-    Screen(
         name: "GenreMap",
         area: genreMap,
         dependencies: ["SharedArchiveDomain"],
         testDependencies: ["SharedArchiveTesting"]
     ),
-    // 음악 앱 선택(SET-002)과 음악 앱 계정 연결(SET-001). 고른 앱 대역은 Crate Testing에 있다.
-    Screen(name: "Settings", area: archive, testDependencies: ["SharedCrateTesting"]),
+    // 음악 앱 선택(SET-002)과 음악 앱 계정 연결(SET-001).
+    Screen(name: "Settings", area: archive),
     // 내 체크리스트(ARC-022). 설정 탭에서 시트로 연다.
     Screen(name: "MyChecklist", area: archive),
 ]

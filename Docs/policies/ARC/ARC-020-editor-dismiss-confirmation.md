@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 기록 시트 (`ArchiveEditor`): 새 기록·수정 모두 | `Shared/Features/ArchiveEditor`, `MusicSearch/Screens` | 2026-12-07 |
+| `확정` | 기록 시트 (`ArchiveEditor`): 새 기록·수정 모두 | `Shared/Features/ArchiveEditor`, `MusicSearch/Screens` | 2026-12-15 |
 
 ---
 
@@ -13,7 +13,7 @@
 
 ## 2. 상세 규칙 및 기준
 - **변경 판단 기준**: 시트를 처음 열었을 때의 상태와 비교합니다.
-  - 새 기록은 빈 값입니다. 크레이트·지도에서 미리 채워 열었으면 그 미리 채운 값이 기준입니다.
+  - 새 기록은 빈 값입니다. 지도에서 미리 채워 열었으면 그 미리 채운 값이 기준입니다.
   - 수정은 저장되어 있던 값이 기준입니다.
 - **바뀐 것이 없을 때**: ✕를 누르거나 아래로 쓸어내리면 바로 닫습니다.
 - **바뀐 것이 있을 때**: ✕를 누르거나 쓸어내리면 시트를 닫지 않고 아래쪽 확인 창을 띄웁니다.
@@ -62,5 +62,6 @@
 - 근거: Apple HIG Modality "When necessary, help people avoid data loss by getting confirmation before closing a modal view"
 
 ### 변경 이력
+- `2026-12-15 크레이트 삭제로 미리 채워 여는 경로에서 크레이트 제외`
 - `2026-12-07 신규 제정: 기록 시트 닫기 전 확인 (HIG 점검)`
 </details>

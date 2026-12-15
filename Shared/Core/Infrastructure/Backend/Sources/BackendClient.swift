@@ -33,7 +33,6 @@ public final class BackendClient {
         }
         switch body.code {
         case "INVALID_REQUEST": return .invalidRequest(message: body.message)
-        case "GENRE_NOT_FOUND": return .genreNotFound(message: body.message)
         case "TRACKS_UNAVAILABLE": return .tracksUnavailable(message: body.message)
         case "SEARCH_UNAVAILABLE": return .searchUnavailable(message: body.message)
         case "INTERNAL_ERROR": return .internalError(message: body.message)
