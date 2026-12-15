@@ -9,6 +9,12 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case discardConfirmed
     /// 확인 창의 `계속 편집`.
     case dismissConfirmationCancelled
+    /// 수정 모드 시트 맨 아래 `기록 삭제`. 확인 창을 띄운다(ARC-004).
+    case deleteTapped
+    /// 확인 창의 `기록 삭제`.
+    case deleteConfirmed
+    /// 확인 창의 `취소`.
+    case deleteCancelled
     case titleChanged(String)
     case artistChanged(String)
     case memoChanged(String)

@@ -7,6 +7,7 @@ import SwiftUI
 /// ②-1 기록 시트(ARC-001~004, ARC-015, ARC-019). 입력값은 모두 Shared에 보내고, 다시 그려진 상태를 보인다.
 public struct ArchiveEditorScreenView: View {
     let model: ScreenModel<ArchiveEditorViewState, ArchiveEditorViewAction>
+    @Environment(\.openURL) private var openURL
 
     public var body: some View {
         NavigationStack {
@@ -52,6 +53,19 @@ public struct ArchiveEditorScreenView: View {
         } message: { _ in
             Text(ArchiveEditorDismissConfirmation.message)
         }
+        .confirmationDialog(
+            "",
+            isPresented: Binding(
+                get: { model.state?.isDeleteConfirming == true },
+                set: { if !$0 { model.send(.deleteCancelled) } }
+            ),
+            titleVisibility: .hidden
+        ) {
+            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) { model.send(.deleteConfirmed) }
+            Button(ArchiveEditorDisplay.cancelTitle, role: .cancel) { model.send(.deleteCancelled) }
+        } message: {
+            Text(ArchiveEditorDisplay.deleteMessage)
+        }
     }
 
     /// 시스템 툴바의 닫기·저장. 저장 중에는 저장 자리에 진행 표시를 둔다.
@@ -84,6 +98,9 @@ public struct ArchiveEditorScreenView: View {
 
     private func form(_ state: ArchiveEditorViewState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.lg) {
+            if let url = state.listenLink.flatMap({ URL(string: $0.url) }) {
+                DSButton(MusicAppDisplay.listenTitle(state.musicApp), kind: .secondary) { openURL(url) }
+            }
             field("제목") {
                 TextField("제목", text: binding(state.draft.title) { .titleChanged($0) })
             }
@@ -134,6 +151,10 @@ public struct ArchiveEditorScreenView: View {
                     .frame(minHeight: 100)
                     .scrollContentBackground(.hidden)
                     .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.md))
+            }
+            if state.canDelete {
+                DSButton(ArchiveEditorDisplay.deleteTitle, kind: .destructive) { model.send(.deleteTapped) }
+                    .padding(.top, DSSpacing.lg)
             }
         }
         .dsTypography(DSTypography.bodyLg)

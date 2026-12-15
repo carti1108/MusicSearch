@@ -5,6 +5,7 @@ public enum ArchiveEditorAlert: Equatable, Sendable {
     case genreRequired
     case memoTooLong
     case saveFailed
+    case deleteFailed
     /// 같은 기록이 이미 있다. 확인을 누르면 그 기록을 연다.
     case duplicate(ArchiveItem)
 
@@ -12,6 +13,7 @@ public enum ArchiveEditorAlert: Equatable, Sendable {
         switch self {
         case .genreRequired, .memoTooLong: "입력 오류"
         case .saveFailed: "저장 실패"
+        case .deleteFailed: "삭제 실패"
         case .duplicate: "이미 아카이브에 있어요"
         }
     }
@@ -21,6 +23,7 @@ public enum ArchiveEditorAlert: Equatable, Sendable {
         case .genreRequired: "최소 1개의 장르를 입력해주세요."
         case .memoTooLong: "메모는 500자를 초과할 수 없습니다."
         case .saveFailed: "저장 중 문제가 발생했습니다."
+        case .deleteFailed: "삭제 중 문제가 발생했습니다."
         case .duplicate: ""
         }
     }

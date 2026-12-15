@@ -8,6 +8,7 @@ public struct ArchiveScreenView: View {
     let model: ScreenModel<ArchiveViewState, ArchiveViewAction>
     @State private var isFilterSheetPresented = false
     @State private var centeredItemID: ArchiveItemID?
+    @Environment(\.openURL) private var openURL
 
     /// 디깅 화면과 같은 배경 크로스페이드 시간.
     private static let backdropCrossfadeDuration: TimeInterval = 0.5
@@ -69,9 +70,13 @@ public struct ArchiveScreenView: View {
 
     @ViewBuilder
     private func items(_ state: ArchiveViewState) -> some View {
+        let targets = Dictionary(uniqueKeysWithValues: state.items.map { ($0.id, $0.listenTarget) })
         let actions = ArchiveItemActions(
             select: { model.send(.itemTapped(id: $0)) },
-            delete: { model.send(.deleteTapped(id: $0)) }
+            delete: { model.send(.deleteTapped(id: $0)) },
+            listenTitle: MusicAppDisplay.listenTitle(state.musicApp),
+            listenURL: { id in targets[id].flatMap { MusicAppDisplay.listenURL(state.musicApp, $0) } },
+            open: { openURL($0) }
         )
         switch displayMode {
         case .carousel:
@@ -87,6 +92,7 @@ public struct ArchiveScreenView: View {
                         .swipeActions {
                             Button("삭제", role: .destructive) { model.send(.deleteTapped(id: item.id)) }
                         }
+                        .archiveItemMenu(item.id, actions)
                 }
             }
             .listStyle(.plain)

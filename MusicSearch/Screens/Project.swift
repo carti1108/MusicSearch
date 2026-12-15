@@ -97,10 +97,12 @@ let project = Project(
             .external(name: "SharedGenreMapTesting"),
             .external(name: "SharedSearchDomain"),
             .external(name: "SharedSearchTesting"),
+            .external(name: "SharedCrateTesting"),
         ]),
         exampleTarget(screen: "Archive", dependencies: [
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
+            .external(name: "SharedCrateTesting"),
         ]),
         exampleTarget(screen: "GenreMap", dependencies: [
             .project(target: "IOSPlatform", path: "../Platform"),

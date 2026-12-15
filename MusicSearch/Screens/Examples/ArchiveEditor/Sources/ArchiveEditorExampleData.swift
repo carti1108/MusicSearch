@@ -2,6 +2,7 @@ import Foundation
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
+import SharedCrateTesting
 import SharedFeatureArchiveEditorTesting
 import SharedGenreMapDomain
 import SharedGenreMapTesting
@@ -15,14 +16,18 @@ enum ArchiveEditorExampleData {
     static let searchedAlbum = CatalogAlbum.mocks[0]
     static let savedItem = ArchiveItem.mocks[1]
 
+    /// 메뉴에서 바꾸는 듣기 앱(ARC-023).
+    static let musicApps = StubMusicAppPreference()
+
     static func makeDependency() -> FakeArchiveEditorDependency {
+        let repository = InMemoryArchiveRepository(items: ArchiveItem.mocks)
         let calendar = FixedOffsetArchiveCalendar(
             offsetSeconds: koreaOffsetSeconds,
             now: Timestamp(secondsSince1970: Date().timeIntervalSince1970)
         )
         return FakeArchiveEditorDependency(
             saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
-                repository: InMemoryArchiveRepository(items: ArchiveItem.mocks),
+                repository: repository,
                 idGenerator: SequentialArchiveItemIDGenerator(),
                 calendar: calendar
             ),
@@ -44,7 +49,9 @@ enum ArchiveEditorExampleData {
                 ),
             ])),
             archiveCalendar: calendar,
-            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference())
+            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference()),
+            musicAppPreference: musicApps,
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository)
         )
     }
 

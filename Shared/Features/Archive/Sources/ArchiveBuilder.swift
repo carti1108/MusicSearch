@@ -18,6 +18,7 @@ public final class ArchiveBuilder: Builder<any ArchiveDependency>, ArchiveBuilda
             fetchArchiveDisplayModeUseCase: dependency.fetchArchiveDisplayModeUseCase,
             saveArchiveDisplayModeUseCase: dependency.saveArchiveDisplayModeUseCase,
             fetchChecklistUseCase: dependency.fetchChecklistUseCase,
+            musicAppPreference: dependency.musicAppPreference,
             listener: listener
         )
         return ArchiveRouter(interactor: interactor, viewController: view)

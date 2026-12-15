@@ -1,3 +1,4 @@
+import SharedCommonDomain
 import SharedArchiveDomain
 
 public struct ArchiveEditorViewState: Equatable, Sendable {
@@ -22,6 +23,15 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
     /// 처음 연 상태와 입력이 다르다. 뷰는 이 값과 `isSaving`으로 시트 쓸어내리기를 막는다(ARC-020).
     public var hasUnsavedChanges: Bool
     public var dismissConfirmation: ArchiveEditorDismissConfirmation?
+    /// 듣기 버튼이 열 앱(ARC-023).
+    public var musicApp: MusicApp
+    /// 기록 삭제 확인 창(ARC-004).
+    public var isDeleteConfirming: Bool
+
+    /// 고른 앱의 곡·앨범 화면 또는 검색 화면. 제목·아티스트가 모두 비면 없다(ARC-023).
+    public var listenLink: TrackLink? { musicApp.listenLink(for: draft.listenTarget) }
+    /// 저장된 기록을 고칠 때만 지울 수 있다(ARC-004).
+    public var canDelete: Bool { draft.editingID != nil }
 
     public init(
         screenTitle: String,
@@ -37,7 +47,9 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         isSaving: Bool = false,
         alert: ArchiveEditorAlert? = nil,
         hasUnsavedChanges: Bool = false,
-        dismissConfirmation: ArchiveEditorDismissConfirmation? = nil
+        dismissConfirmation: ArchiveEditorDismissConfirmation? = nil,
+        musicApp: MusicApp = .spotify,
+        isDeleteConfirming: Bool = false
     ) {
         self.screenTitle = screenTitle
         self.draft = draft
@@ -53,5 +65,7 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         self.alert = alert
         self.hasUnsavedChanges = hasUnsavedChanges
         self.dismissConfirmation = dismissConfirmation
+        self.musicApp = musicApp
+        self.isDeleteConfirming = isDeleteConfirming
     }
 }

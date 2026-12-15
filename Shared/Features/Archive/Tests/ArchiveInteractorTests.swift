@@ -1,6 +1,7 @@
 import RIBs
 import SharedArchiveDomain
 import SharedArchiveTesting
+import SharedCrateTesting
 import SharedFeatureArchive
 import SharedFeatureArchiveInterface
 import SharedFeatureArchiveTesting
@@ -23,6 +24,8 @@ final class ArchiveInteractorTests {
     private var displayPreference = StubArchiveDisplayPreference()
     /// 기본은 빈 체크리스트. 체크 테스트만 목록을 넣는다(ARC-022).
     private let checklistPreference = StubChecklistPreference(storedChecklist: Checklist(items: []))
+    /// 길게 누르기 메뉴의 듣기가 열 앱(ARC-023).
+    private let musicApps = StubMusicAppPreference()
 
     private var view: FakeArchiveView { views.views[0] }
 
@@ -37,7 +40,8 @@ final class ArchiveInteractorTests {
             deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: deleteRepository ?? repository),
             fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: displayPreference),
             saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: displayPreference),
-            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: checklistPreference)
+            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: checklistPreference),
+            musicAppPreference: musicApps
         )
         let router = ArchiveBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
         parent.attach(router)
@@ -280,5 +284,30 @@ final class ArchiveInteractorTests {
         // then
         #expect(view.state?.filter == ArchiveListFilter(checkIDs: [.untilEnd]))
         #expect(view.state?.checklist.items.map(\.id) == [.untilOneMinute, .untilEnd])
+    }
+
+    @Test func 애플뮤직을골랐을때_화면이나타나면_길게누르기메뉴에쓸앱을그리는지() async {
+        // given
+        musicApps.select(.appleMusic)
+        attach()
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.musicApp == .appleMusic)
+    }
+
+    @Test func 화면을그린뒤설정에서앱을바꿨을때_다시나타나면_바뀐앱을그리는지() async {
+        // given
+        attach()
+        await appear()
+        musicApps.select(.appleMusic)
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.musicApp == .appleMusic)
     }
 }
