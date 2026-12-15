@@ -1,7 +1,6 @@
 /// 백엔드 오류(COM-008). `message`는 서버가 준 한국어 기본 문구다.
 public enum BackendError: Error, Equatable, Sendable {
     case invalidRequest(message: String)
-    case genreNotFound(message: String)
     case tracksUnavailable(message: String)
     /// 곡·앨범 검색 출처 호출 실패(ARC-010, ADR-0025).
     case searchUnavailable(message: String)
@@ -17,7 +16,7 @@ public enum BackendError: Error, Equatable, Sendable {
     public var isServerSideFailure: Bool {
         switch self {
         case .unreachable, .tracksUnavailable, .searchUnavailable, .internalError: true
-        case .invalidRequest, .genreNotFound, .notFound, .cancelled, .malformedResponse: false
+        case .invalidRequest, .notFound, .cancelled, .malformedResponse: false
         }
     }
 }

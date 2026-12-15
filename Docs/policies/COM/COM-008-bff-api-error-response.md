@@ -19,12 +19,12 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 
 | `code` | HTTP | 언제 | 기본 `message` |
 | :--- | :---: | :--- | :--- |
-| `INVALID_REQUEST` | 400 | 디깅 `title`·`artist` 누락, 공백, 200자 초과. `app`이 목록에 없는 값. 크레이트 `genreId`가 공백이거나 100자 초과. 장르 제안 `title`·`artist` 누락·공백·200자 초과, 요청 본문 JSON 형식 오류 검색 `q` 누락·공백·200자 초과, `market`이 두 글자 영문이 아님, 앨범 ID가 영문·숫자가 아님 (ARC-010). | 요청 형식이 올바르지 않습니다. |
+| `INVALID_REQUEST` | 400 | 디깅 `title`·`artist` 누락, 공백, 200자 초과. `app`이 목록에 없는 값. 장르 제안 `title`·`artist` 누락·공백·200자 초과, 요청 본문 JSON 형식 오류 검색 `q` 누락·공백·200자 초과, `market`이 두 글자 영문이 아님, 앨범 ID가 영문·숫자가 아님 (ARC-010). | 요청 형식이 올바르지 않습니다. |
 | ~~`INVALID_COORDINATE`~~ | 400 | **폐기 (2026-12-04, 날씨 API 제거)**. 위경도 범위 밖, NaN·무한대 ([WTR-006](../WTR/WTR-006-cache-policy-and-no-auto-refresh.md)) | 위치 정보가 올바르지 않습니다. |
 | `NOT_FOUND` | 404 | 없는 경로, 지원하지 않는 HTTP 메서드 | 요청한 기능을 찾을 수 없습니다. |
-| `GENRE_NOT_FOUND` | 404 | 크레이트 `genreId`가 장르 사전에 없음 ([REC-001-D](../REC/REC-001-recommendation-engine.md)) | 요청한 장르를 찾을 수 없습니다. |
+| ~~`GENRE_NOT_FOUND`~~ | 404 | **폐기 (2026-12-15, 크레이트 API 삭제)**. 크레이트 `genreId`가 장르 사전에 없음 ([REC-001-D](../REC/REC-001-recommendation-engine.md)) | 요청한 장르를 찾을 수 없습니다. |
 | ~~`WEATHER_UNAVAILABLE`~~ | 502 | **폐기 (2026-12-04, 날씨 API 제거)**. 날씨 조회 실패 ([COM-006](./COM-006-external-api-timeout-and-retry.md)) | 날씨 정보를 불러오지 못했습니다. |
-| `TRACKS_UNAVAILABLE` | 502 | 추천할 곡 없음: 카탈로그 비어 있음, 맞는 곡 0곡, 디깅 시드 장르를 못 찾음, 장르 맵 활성 세부장르 0건, 크레이트 세부장르 곡 0건 ([REC-001](../REC/REC-001-recommendation-engine.md)) | 추천 곡을 불러오지 못했습니다. |
+| `TRACKS_UNAVAILABLE` | 502 | 추천할 곡 없음: 카탈로그 비어 있음, 맞는 곡 0곡, 디깅 시드 장르를 못 찾음, 장르 맵 활성 세부장르 0건 ([REC-001](../REC/REC-001-recommendation-engine.md)) | 추천 곡을 불러오지 못했습니다. |
 | `SEARCH_UNAVAILABLE` | 502 | 앱의 곡·앨범 검색 출처(Spotify) 호출 실패: 응답 오류, 토큰 재발급 후에도 거절, 연결 실패 ([ARC-010](../ARC/ARC-010-search-debounce-and-query-limits.md), ADR-0025) | 검색 결과를 불러오지 못했습니다. |
 | `INTERNAL_ERROR` | 500 | 그 외 예상하지 못한 오류 | 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. |
 
@@ -62,7 +62,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - 클라이언트: `Shared/Core/Domain/Common/Sources/Errors/BackendError.swift`, `Shared/Core/Infrastructure/Backend/Sources/BackendClient.swift` (본문 `code`로 분기, #40)
 
 ### 주요 값 및 원문 표현식
-- `본문 {code, message}, 400 INVALID_REQUEST, 404 NOT_FOUND, 404 GENRE_NOT_FOUND, 502 TRACKS_UNAVAILABLE, 502 SEARCH_UNAVAILABLE, 500 INTERNAL_ERROR`
+- `본문 {code, message}, 400 INVALID_REQUEST, 404 NOT_FOUND, 502 TRACKS_UNAVAILABLE, 502 SEARCH_UNAVAILABLE, 500 INTERNAL_ERROR`
 
 ### 검증 방법
 - `api SimilarTracksApiTests·GenreMapApiTests: 코드별 상태 코드와 본문`
@@ -76,6 +76,7 @@ BFF의 모든 API는 실패할 때 **같은 모양의 본문**으로 응답합�
 - `요청 추적용 ID(requestId) 같은 필드는 현재 범위에서 제외`
 
 ### 변경 이력
+- `2026-12-15 크레이트 API 삭제로 GENRE_NOT_FOUND 폐기, INVALID_REQUEST·TRACKS_UNAVAILABLE에서 크레이트 항목 제외`
 - `2026-12-15 SEARCH_UNAVAILABLE(502) 추가: 앱 곡·앨범 검색(Spotify) 실패, INVALID_REQUEST에 검색어 공백·200자 초과·잘못된 지역·앨범 ID 형식 (ADR-0025)`
 - `2026-12-04 클라이언트 구현 근거 코드 추가: Shared BackendAPIClient (#40)`
 - `2026-12-04 INVALID_REQUEST에 장르 제안 title·artist 누락·공백·200자 초과와 본문 JSON 형식 오류 추가 (#26)`

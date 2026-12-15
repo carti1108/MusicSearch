@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 곡·앨범 검색, 세부장르 크레이트, 음악 디깅, 아카이브 | `Features/Search`, `Features/TasteMap`, `Features/Digging`, `Features/Archive`, `Core/Audio` | 2026-12-11 |
+| `확정` | 곡·앨범 검색, 음악 디깅, 아카이브 | `Features/Search`, `Features/TasteMap`, `Features/Digging`, `Features/Archive`, `Core/Audio` | 2026-12-15 |
 
 ---
 
@@ -90,6 +90,7 @@ sequenceDiagram
 - `토스트 노출 시간과 썸네일 크기는 디자인 시스템 이전 계획에서 DSToast·DSTrackRow로 바꿀 때 적용한다.`
 
 ### 변경 이력
+- `2026-12-15 크레이트 삭제로 적용 범위에서 세부장르 크레이트 제외 (재생 규칙과 코드는 유지)`
 - `2026-12-11 롱프레스 Peek & Play(COM-009-A)와 학습 툴팁(COM-009-D) 폐기, 재생 버튼 1탭으로만 재생. 다른 앱 오디오 복귀(COM-009-I), 백그라운드 재생·잠금화면 표시(COM-009-J), 끼어들기 정지(COM-009-K) 추가 (#45)`
 - `2026-12-15 검색 결과가 Spotify(ADR-0025)라 미리듣기는 재생할 때 iTunes Search로 1회 조회 (COM-009-H)`
 - `2026-12-04 차트 폐기(ADR-0014)로 COM-009-B·C 삭제, 툴팁 위치를 검색·크레이트로 변경, 미리듣기 URL 출처(COM-009-H) 추가, 없는 구현 근거 코드 정정 (ADR-0018)`

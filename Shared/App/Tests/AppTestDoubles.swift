@@ -3,7 +3,6 @@ import SharedAppRoot
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
-import SharedCrateTesting
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveEditorTesting
 import SharedFeatureArchiveFolderDetailInterface
@@ -12,8 +11,6 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveFolderTesting
 import SharedFeatureArchiveInterface
 import SharedFeatureArchiveTesting
-import SharedFeatureGenreCrateInterface
-import SharedFeatureGenreCrateTesting
 import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
 import SharedFeatureMyChecklistInterface
@@ -51,7 +48,6 @@ final class FakeAppViewFactory: AppViewFactory {
     let editors = FakeArchiveEditorViewFactory()
     let searches = FakeSearchViewFactory()
     let genreMaps = FakeGenreMapViewFactory()
-    let crates = FakeGenreCrateViewFactory()
     let settings = FakeSettingsViewFactory()
     let checklists = FakeMyChecklistViewFactory()
 
@@ -62,7 +58,6 @@ final class FakeAppViewFactory: AppViewFactory {
     func makeArchiveEditorView() -> any ArchiveEditorViewContract { editors.makeArchiveEditorView() }
     func makeSearchView() -> any SearchViewContract { searches.makeSearchView() }
     func makeGenreMapView() -> any GenreMapViewContract { genreMaps.makeGenreMapView() }
-    func makeGenreCrateView() -> any GenreCrateViewContract { crates.makeGenreCrateView() }
     func makeSettingsView() -> any SettingsViewContract { settings.makeSettingsView() }
     func makeMyChecklistView() -> any MyChecklistViewContract { checklists.makeMyChecklistView() }
 }

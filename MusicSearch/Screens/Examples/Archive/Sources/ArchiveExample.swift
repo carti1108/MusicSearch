@@ -3,7 +3,6 @@ import RIBs
 import RIBsUIKit
 import SharedArchiveDomain
 import SharedArchiveTesting
-import SharedCrateTesting
 import SharedFeatureArchive
 import SharedFeatureArchiveInterface
 import SharedFeatureArchiveTesting

@@ -1,8 +1,8 @@
-# [REC-001] 자체 순수 장르 그래프 · 2D 좌표 · 크레이트 엔진 (백엔드 내장)
+# [REC-001] 자체 순수 장르 그래프 · 2D 좌표 엔진 (백엔드 내장)
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정 (개정)` | 2D 장르 맵(`GET /api/v1/genres/map`), 세부장르 크레이트(`GET /api/v1/genres/{id}/crate`), 세부장르 제안(`POST /api/v1/genres/suggest`), 시드 디깅 | `Back` (`:domain` 장르 그래프·좌표 엔진, `:infrastructure` 카탈로그·사전 어댑터) | 2026-12-12 |
+| `확정 (개정)` | 2D 장르 맵(`GET /api/v1/genres/map`), 세부장르 제안(`POST /api/v1/genres/suggest`), 시드 디깅 | `Back` (`:domain` 장르 그래프·좌표 엔진, `:infrastructure` 카탈로그·사전 어댑터) | 2026-12-15 |
 
 ---
 
@@ -18,7 +18,7 @@
 | **[REC-001-A]** | **순수 다계층 장르 그래프 (무드 제거)** | `genre-taxonomy.json`은 대분류(`categoryId`)·계보/뿌리(`parentIds`)·명시적 인접/융합(`relatedIds`)을 갖는 유향·무향 그래프로 정의한다. 감정 무드(`genre-mood.json`, `weather-mood.json`) 벡터는 사용하지 않는다 | 주관적 감정 분류를 배제하고 음악적 계통과 장르 계보의 해상도를 극대화 |
 | **[REC-001-B]** | **세부장르 간 유사도 & 2D 좌표 산출** | 두 세부장르 간 유사도는 **장르 그래프 거리(계층·파생·융합)** 와 **`seed-artists.json` 아티스트 공출현(Co-occurrence) · `related` 연결망**의 가중 합으로 계산한다: 유사도 = **0.40** × 그래프 점수(계보·인접 직접 연결 **1.0**, 부모 공유 = **0.6** × min(1, 공유한 부모들의 가중치 합 ÷ 두 장르 중 적은 부모 수), 부모 가중치 = 1 − ln(그 부모의 하위 장르 수) ÷ ln(사전 장르 수), 대분류가 같으면 이 값과 **0.3** 중 큰 값, 대분류만 같음 **0.3**, 그 밖 0) + **0.40** × 공출현(두 장르를 쓰는 가수 집합의 Jaccard) + **0.20** × 연결망(두 장르 가수 중 상대 장르의 다른 가수와 `related`로 이어진 비율). 두 세부장르 중 하나라도 쓰는 가수가 없으면 유사도 = 그래프 점수(가중치 **1.0**)다. 지도에 오르는 세부장르는 **장르 사전의 모든 세부장르**이고, id는 소문자·공백을 하이픈으로 바꾼 이름이다. 2D 좌표 `(x, y)`는 장르 사전을 만들 때 가져오기 도구가 거리 = 1 − 유사도로 **t-SNE**(perplexity **30**, 행마다 가까운 이웃 **91**개에만 이웃 확률, **1,000**회 반복, 고정 시작값)를 돌려 `genre-layout.json`에 저장한다(−1~1 정규화, [ADR-0023](../../adr/ADR-0023-genre-map-layout-tsne-precomputed.md)). 서버는 기동 시 이 파일을 읽고, 파일의 세부장르 목록이 장르 사전과 다르거나, 파일에 적힌 장르 사전·가수 사전 해시(SHA-256)가 현재 파일과 다르면 **서버 기동 실패**. 유사도 상위 **6개** 인접 세부장르(`neighborIds`, 0점 제외)는 서버 기동 시 산출해 좌표와 함께 메모리에 캐싱한다 | 수동 좌표 입력 없이 EverySound식 2D 공간 배치를 자동·결정적으로 생성 |
 | **[REC-001-C]** | **날씨 · 무드 규칙 폐기** | 날씨 추천(`GET /api/v1/curation/weather`)과 무드 규칙 표는 **2026-12-03 폐기** ([ADR-0014](../../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | 상황별 딸깍 추천 제거 |
-| **[REC-001-D]** | **크레이트 선택과 다양성** | 특정 세부장르 크레이트(`GET /api/v1/genres/{genreId}/crate`) 조회 시, 해당 세부장르에 속한 카탈로그 곡·앨범을 인기도 감쇄($\lambda=0.35$, 12주 Apple 차트 + 차트 밖 iTunes 순서 0.6~0.1)로 점수화해 **한 아티스트 최대 2곡**, 최대 **20건** 응답. 0건이면 `TRACKS_UNAVAILABLE`. **곡 소속**: 곡 장르 이름의 id(소문자, 공백→하이픈)가 `genreId`와 같으면 그 세부장르 곡이며 유사도는 1.0. 장르 사전에 없는 `genreId`는 `GENRE_NOT_FOUND`. **대표 앨범**: 크레이트 순서(점수·다양성 규칙 적용)에서 수록곡이 처음 나온 순서대로 겹치지 않는 `albumId` 최대 **10건**, 앨범이 없는 곡은 건너뜀. 앨범 필드는 `id, title, artist, imageUrl`(보강될 때만) | 특정 씬의 대표작과 깊이 있는 숨은 작품을 균형 있게 청음 |
+| ~~**[REC-001-D]**~~ | ~~**크레이트 선택과 다양성**~~ | **폐기 (2026-12-15, MAP-002 폐기에 따라 크레이트 API 삭제)**. 특정 세부장르 크레이트(`GET /api/v1/genres/{genreId}/crate`) 조회 시, 해당 세부장르에 속한 카탈로그 곡·앨범을 인기도 감쇄($\lambda=0.35$, 12주 Apple 차트 + 차트 밖 iTunes 순서 0.6~0.1)로 점수화해 **한 아티스트 최대 2곡**, 최대 **20건** 응답. 0건이면 `TRACKS_UNAVAILABLE`. **곡 소속**: 곡 장르 이름의 id(소문자, 공백→하이픈)가 `genreId`와 같으면 그 세부장르 곡이며 유사도는 1.0. 장르 사전에 없는 `genreId`는 `GENRE_NOT_FOUND`. **대표 앨범**: 크레이트 순서(점수·다양성 규칙 적용)에서 수록곡이 처음 나온 순서대로 겹치지 않는 `albumId` 최대 **10건**, 앨범이 없는 곡은 건너뜀. 앨범 필드는 `id, title, artist, imageUrl`(보강될 때만) | 특정 씬의 대표작과 깊이 있는 숨은 작품을 균형 있게 청음 |
 | **[REC-001-E]** | **세부장르 자동 제안 (`suggest`)** | `POST /api/v1/genres/suggest`는 ① 카탈로그 일치 곡/앨범의 장르 → ② 장르 직접 지정 표(`track-genres.json`) → ③ 가수 사전(`seed-artists.json`)의 `genres` → ④ iTunes Search 실시간 장르 조회(재시도 없음) 순서로 세부장르 ID 목록을 제안한다. **① 카탈로그**는 같은 곡(정규화 키)을 먼저 찾고, 없으면 앨범 제목+가수가 같은 카탈로그 곡들의 장르를 합친다. **단계 넘김**: 각 단계의 장르 중 장르 사전에 있는 세부장르만 남기고, 1개 이상 남은 첫 단계의 결과를 쓴다(0개면 다음 단계). **④ 실패**(타임아웃·HTTP 오류)는 미일치로 보고 200 + 빈 목록. 응답은 `suggestedGenres: [{id, displayName, categoryId}]`(id 순), 어디에도 없으면 빈 목록. `title`·`artist` 공백·200자 초과는 `INVALID_REQUEST` | 아카이브 기록 시 초기 분류 마찰을 줄이되 최종 확정권은 사용자에게 부여 |
 | **[REC-001-F]** | **곡 식별자 및 앱별 보강 계승** | 곡 식별자(ISRC 우선, 정규화 키)와 고른 음악 앱(`SET-002`) 기준 링크·선택적 이미지 보강은 폐기된 `WTR-010`·`WTR-011`의 규칙을 그대로 계승한다 | 기존 iTunes·Spotify 링크/이미지 인프라 무중단 재사용 |
 | **[REC-001-G]** | **시드 디깅 유사도와 시드 해석** | `GET /api/v1/curation/similar`의 유사도 = **0.75** × 장르 벡터 코사인(세부장르 칸 **1.0**, 대분류 칸 **0.5**) + **0.25** × 가수 연결망 점수(한쪽이라도 `related`에 적었으면 **1.0**, 같은 가수 **0.5**, 서로의 `related`에 같은 가수가 있으면 **0.4**, 그 밖이나 시드 가수가 사전에 없으면 **0**). 무드는 쓰지 않는다. 시드 장르는 [REC-001-E]와 같은 ①~④ 순서로 찾고, 못 찾거나 모든 후보 유사도가 0이면 `TRACKS_UNAVAILABLE`. 시드 곡 자신은 제외하고 결과는 [REC-001-D]와 같은 다양성 규칙(아티스트당 2곡, 최대 20곡) | 장르만 보면 엉뚱한 가수가, 연결망만 보면 같은 가수의 다른 스타일 곡이 섞이므로 둘을 함께 |
@@ -72,7 +72,6 @@
 - 카탈로그: `Back/domain/.../catalog/` (`RefreshCatalogUseCase`, `TrackTitleRules`, `CatalogSnapshotReloader`, `GenreOverrides`), 가수 사전 `Back/domain/.../recommendation/ArtistProfileRegistry.kt`
 - 어댑터: `Back/infrastructure/.../catalog/SqliteTrackCatalog.kt`, `table/`, `apple/` / 조립: `Back/app/.../config/RecommendationConfiguration.kt`, `CatalogRefreshScheduler.kt`
 - 2D 장르 맵: `Back/domain/.../recommendation/` (`GenreGraph`, `GenreMapCalculator`, `ClassicalMds`, `GenreMap`), `Back/infrastructure/.../table/FileGenreTaxonomy.kt` (`relations` → 그래프), `Back/api/.../genre/GenreMapController.kt`
-- 크레이트: `Back/domain/.../curation/GetGenreCrateUseCase.kt` (곡 소속·대표 앨범 10건), `Back/api/.../genre/GenreCrateController.kt`
 - 장르 제안: `Back/domain/.../recommendation/SuggestTrackGenresUseCase.kt` (①~④, 단계 넘김), `CatalogSnapshot.findAllByAlbumKey`, `Back/api/.../genre/GenreSuggestController.kt`
 - 표 파일: `Back/app/src/main/resources/recommendation/genre-taxonomy.json` (`relations` 포함), `seed-artists.json`, `track-genres.json`
 
@@ -101,6 +100,7 @@ flowchart LR
 ```
 
 ### 변경 이력
+- `2026-12-15 REC-001-D 폐기: MAP-002 폐기에 따라 크레이트 API(GET /api/v1/genres/{id}/crate)와 코드 삭제, 제목·적용 범위에서 크레이트 제외`
 - `2026-12-14 지역 이름 대분류 kpop·jpop을 pop에 합침(대분류 21개, 소리가 먼 장르는 rock·electronic·ballad·world로), 좌표 파일에 장르 사전·가수 사전 해시를 적고 다르면 기동 실패 (#78)`
 - `2026-12-13 2D 좌표를 서버 기동 시 Classical MDS에서 장르 사전 생성 때 t-SNE로 계산해 genre-layout.json에 저장, 목록이 사전과 다르면 기동 실패 (ADR-0023, #78)`
 - `2026-12-13 그래프 점수의 부모 공유를 고정 0.6에서 부모 가중치(하위 장르가 많을수록 작음)와 공유 비율로 계산, 대분류가 같으면 최소 0.3 (#78)`

@@ -3,7 +3,6 @@ import RIBsUIKit
 import SharedAppRoot
 import SharedArchiveTesting
 import SharedCommonDomain
-import SharedCrateTesting
 import SharedGenreMapTesting
 import SharedNetworkTesting
 import SharedTimeTesting

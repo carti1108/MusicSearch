@@ -4,7 +4,6 @@ import RIBsUIKit
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
-import SharedCrateTesting
 import SharedFeatureSettings
 import SharedFeatureSettingsInterface
 import SharedFeatureSettingsTesting

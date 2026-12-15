@@ -8,7 +8,7 @@ let screensSettings: Settings = .settings(
     configurations: ProjectEnvironment.projectSettings.configurations
 )
 
-let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "GenreCrate", "Settings"]
+let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings"]
 
 /// 화면 하나만 띄우는 Example 앱(µFeature Example). Shared는 멀티플랫폼 패키지라 Example을 iOS 쪽에 둔다(ADR-0019).
 /// 실제 Data·Infrastructure 대신 Shared Testing 대역을 꽂는다.
@@ -84,7 +84,6 @@ let project = Project(
                 .external(name: "SharedArchiveTesting"),
                 .external(name: "SharedNetworkTesting"),
                 .external(name: "SharedGenreMapTesting"),
-                .external(name: "SharedCrateTesting"),
                 .external(name: "SharedTimeTesting"),
             ],
             settings: screensSettings
@@ -97,12 +96,10 @@ let project = Project(
             .external(name: "SharedGenreMapTesting"),
             .external(name: "SharedSearchDomain"),
             .external(name: "SharedSearchTesting"),
-            .external(name: "SharedCrateTesting"),
         ]),
         exampleTarget(screen: "Archive", dependencies: [
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
-            .external(name: "SharedCrateTesting"),
         ]),
         exampleTarget(screen: "GenreMap", dependencies: [
             .project(target: "IOSPlatform", path: "../Platform"),
@@ -110,22 +107,10 @@ let project = Project(
             .external(name: "SharedArchiveTesting"),
             .external(name: "SharedGenreMapDomain"),
         ]),
-        exampleTarget(screen: "GenreCrate", dependencies: [
-            .project(target: "IOSPlatform", path: "../Platform"),
-            .external(name: "SharedCommonDomain"),
-            .external(name: "SharedSearchDomain"),
-            .external(name: "SharedSearchData"),
-            .external(name: "SharedSearchInfrastructure"),
-            .external(name: "SharedArchiveDomain"),
-            .external(name: "SharedArchiveTesting"),
-            .external(name: "SharedCrateDomain"),
-            .external(name: "SharedCrateTesting"),
-        ]),
         exampleTarget(screen: "Settings", dependencies: [
             .external(name: "SharedCommonDomain"),
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
-            .external(name: "SharedCrateTesting"),
         ]),
         exampleTarget(screen: "MyChecklist", dependencies: [
             .external(name: "SharedArchiveDomain"),

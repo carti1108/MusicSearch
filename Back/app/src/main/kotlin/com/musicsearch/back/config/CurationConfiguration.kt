@@ -1,15 +1,9 @@
 package com.musicsearch.back.config
 
 import com.musicsearch.back.domain.curation.FindSimilarTracksUseCase
-import com.musicsearch.back.domain.curation.GenreCrateCache
-import com.musicsearch.back.domain.curation.GetGenreCrateUseCase
 import com.musicsearch.back.domain.curation.SimilarTracksCache
 import com.musicsearch.back.domain.curation.TrackEnrichment
-import com.musicsearch.back.domain.recommendation.CatalogSnapshotHolder
-import com.musicsearch.back.domain.recommendation.GenreGraph
-import com.musicsearch.back.domain.recommendation.RecommendationSettings
 import com.musicsearch.back.domain.recommendation.SimilarTrackRecommender
-import com.musicsearch.back.domain.recommendation.TrackSelector
 import com.musicsearch.back.domain.track.TrackMetadataEnricher
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.annotation.Bean
@@ -36,13 +30,4 @@ class CurationConfiguration {
         cache: SimilarTracksCache,
     ): FindSimilarTracksUseCase = FindSimilarTracksUseCase(recommender, enrichment, cache)
 
-    @Bean
-    fun getGenreCrateUseCase(
-        genres: GenreGraph,
-        snapshots: CatalogSnapshotHolder,
-        selector: TrackSelector,
-        settings: RecommendationSettings,
-        enrichment: TrackEnrichment,
-        cache: GenreCrateCache,
-    ): GetGenreCrateUseCase = GetGenreCrateUseCase(genres, snapshots, selector, settings, enrichment, cache)
 }

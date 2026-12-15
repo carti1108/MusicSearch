@@ -2,7 +2,6 @@ import Foundation
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
-import SharedCrateTesting
 import SharedFeatureArchiveEditorTesting
 import SharedGenreMapDomain
 import SharedGenreMapTesting

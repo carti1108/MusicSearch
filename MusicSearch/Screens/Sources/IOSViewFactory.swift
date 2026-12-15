@@ -3,7 +3,6 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
-import SharedFeatureGenreCrateInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
@@ -56,9 +55,5 @@ public final class IOSViewFactory: AppViewFactory {
 
     public func makeGenreMapView() -> any GenreMapViewContract {
         HostedScreen { GenreMapScreenView(model: $0) }
-    }
-
-    public func makeGenreCrateView() -> any GenreCrateViewContract {
-        HostedScreen { GenreCrateScreenView(model: $0) }
     }
 }
