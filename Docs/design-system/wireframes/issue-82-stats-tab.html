@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MusicSearch Issue #82 — 하단 '통계' 탭 UI 시안 (390×844)</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stage-bg: #0b0b0c;
+    --stage-bar: #141416;
+    --stage-border: #26262a;
+    --stage-text: #ececef;
+    --stage-muted: #8b8b94;
+
+    /* Exact MusicSearch DSColor Dark */
+    --bg: #000000;
+    --surface: #141414;
+    --raised: #202020;
+    --overlay: #2E2E2E;
+    --border-subtle: #2E2E2E;
+    --border: #3C3C3C;
+    --text-1: #FFFFFF;
+    --text-2: #9C9C9C;
+    --text-3: #484848;
+    --accent: #FFFFFF;
+    --on-accent: #000000;
+    --glass-fill: rgba(255, 255, 255, 0.08);
+    --glass-stroke: rgba(255, 255, 255, 0.16);
+    --bar-track: rgba(255, 255, 255, 0.12);
+
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body.light {
+    --stage-bg: #e5e5e7;
+    --stage-bar: #f2f2f4;
+    --stage-border: #d0d0d5;
+    --stage-text: #111113;
+    --stage-muted: #66666d;
+
+    /* Exact MusicSearch DSColor Light */
+    --bg: #F2F2F2;
+    --surface: #EAEAEA;
+    --raised: #E2E2E2;
+    --overlay: #D6D6D6;
+    --border-subtle: #D6D6D6;
+    --border: #C4C4C4;
+    --text-1: #000000;
+    --text-2: #575757;
+    --text-3: #ADADAD;
+    --accent: #000000;
+    --on-accent: #F2F2F2;
+    --glass-fill: rgba(0, 0, 0, 0.04);
+    --glass-stroke: rgba(0, 0, 0, 0.09);
+    --bar-track: rgba(0, 0, 0, 0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--stage-bg);
+    color: var(--stage-text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  /* Control Bar */
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--stage-bar);
+    border-bottom: 1px solid var(--stage-border);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-title {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid var(--stage-border);
+    border-radius: 999px;
+    color: var(--stage-muted);
+  }
+
+  .ctrl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .ctrl-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border: 1px solid var(--stage-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--stage-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover { color: var(--stage-text); border-color: var(--stage-muted); }
+  .ctrl-btn.active { background: var(--stage-text); color: var(--stage-bg); border-color: var(--stage-text); font-weight: 600; }
+
+  /* 3-Phone Comparison Board */
+  .board {
+    max-width: 1340px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(340px, 390px));
+    justify-content: center;
+    gap: 28px;
+  }
+
+  @media (max-width: 1180px) {
+    .board { grid-template-columns: repeat(auto-fit, minmax(340px, 390px)); }
+  }
+
+  .col-head {
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .col-title { font-size: 14px; font-weight: 700; }
+  .col-sub { font-family: var(--mono); font-size: 11px; color: var(--stage-muted); }
+
+  /* iPhone Frame */
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    height: 760px;
+    background: var(--bg);
+    color: var(--text-1);
+    border: 1px solid var(--border);
+    border-radius: 42px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 28px 60px -24px rgba(0,0,0,0.45);
+  }
+
+  .status-bar {
+    height: 44px;
+    padding: 12px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .island { width: 92px; height: 22px; border-radius: 999px; background: #050505; }
+
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* Header */
+  .ms-header {
+    padding: 10px 16px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .ms-title { font-size: 24px; font-weight: 600; letter-spacing: -0.48px; }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-stroke);
+    color: var(--text-1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .feat-toggle {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--raised);
+    color: var(--text-1);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+  }
+
+  /* Option A: Editorial Hairline Summary Strip */
+  .summary-strip {
+    margin: 0 16px 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .sum-cell { display: flex; flex-direction: column; gap: 2px; }
+  .sum-k { font-family: var(--mono); font-size: 10px; color: var(--text-2); }
+  .sum-v { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sec-label {
+    padding: 0 16px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .sec-label span:last-child { font-family: var(--mono); font-size: 11px; }
+
+  /* #1 Hero Card */
+  .hero-artist {
+    margin: 0 16px 12px;
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--raised);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .hero-artist:hover { border-color: var(--text-1); transform: translateY(-1px); }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .hero-rank-num {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1.6px;
+  }
+
+  .hero-art {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-stroke);
+  }
+
+  .hero-name { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 3px; }
+  .hero-stats { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); margin-bottom: 12px; }
+
+  .hero-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Rank List */
+  .rank-list {
+    padding: 0 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rank-row {
+    display: grid;
+    grid-template-columns: 26px 38px 1fr auto;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--surface);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color 0.15s ease;
+  }
+  .rank-row:hover { border-color: var(--border); }
+
+  .r-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-2); }
+  .r-art { width: 38px; height: 38px; border-radius: 10px; }
+  .r-info { min-width: 0; }
+  .r-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; }
+  .r-bar-bg { height: 3px; width: 100%; background: var(--bar-track); border-radius: 999px; overflow: hidden; }
+  .r-bar-fill { height: 100%; background: var(--text-1); border-radius: 999px; }
+  .r-count { font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+
+  /* Option B: Top 3 Visual Cards + List */
+  .b-dash {
+    padding: 0 16px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .b-card {
+    background: var(--raised);
+    border-radius: 16px;
+    padding: 13px 14px;
+  }
+  .b-card-k { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+  .b-card-v { font-size: 16px; font-weight: 700; }
+
+  .top3-rail {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 16px;
+    overflow-x: auto;
+  }
+  .top3-rail::-webkit-scrollbar { display: none; }
+
+  .top3-card {
+    width: 146px;
+    flex-shrink: 0;
+    background: var(--raised);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-1);
+    transition: border-color 0.15s ease;
+  }
+  .top3-card:hover { border-color: var(--text-1); }
+
+  .top3-art {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    position: relative;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: flex-start;
+    padding: 8px;
+  }
+
+  .top3-rank {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+  }
+
+  .top3-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top3-sub { font-family: var(--mono); font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+  /* Phone 3: Artist Detail */
+  .detail-head-card {
+    margin: 0 16px 16px;
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--raised);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .detail-art { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; }
+  .detail-name { font-size: 20px; font-weight: 700; margin-bottom: 3px; }
+  .detail-meta { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+
+  .future-slot {
+    margin: 0 16px 16px;
+    padding: 12px 14px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .detail-records {
+    padding: 0 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rec-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .rec-art { width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0; }
+  .rec-title { font-size: 14px; font-weight: 600; }
+  .rec-meta { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+  /* 4-Tab Bar (아카이브 · 지도 · 취향 · 설정) */
+  .tabbar {
+    height: 66px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    padding-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .tab-item.active { color: var(--text-1); }
+  .tab-icon { font-size: 15px; line-height: 1; }
+
+  /* Empty State */
+  .empty-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px;
+    gap: 10px;
+  }
+  .empty-icon { font-size: 26px; color: var(--text-2); }
+  .empty-title { font-size: 16px; font-weight: 600; }
+  .empty-sub { font-size: 13px; color: var(--text-2); max-width: 230px; line-height: 1.5; }
+  .empty-cta {
+    margin-top: 6px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+  }
+
+  /* Artwork Placeholders */
+  .art-frank { background: linear-gradient(135deg, #2d5a3c, #111c17 65%, #c18f59); }
+  .art-radio { background: linear-gradient(135deg, #2b3a4a, #0e1318 65%, #7c8c9e); }
+  .art-black { background: linear-gradient(135deg, #4b2323, #170b0b 65%, #9e5a49); }
+  .art-daft  { background: linear-gradient(135deg, #3c3a32, #121210 65%, #c5b48b); }
+  .art-nj    { background: linear-gradient(135deg, #2b4464, #121a28 65%, #8cb1d9); }
+  .art-nuja  { background: linear-gradient(135deg, #3f344d, #15111b 65%, #a188b8); }
+
+  .pulse-ring { animation: ringFlash 0.6s ease; }
+  @keyframes ringFlash {
+    0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.45); }
+    100% { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
+  }
+</style>
+</head>
+<body>
+  <header class="controls">
+    <div class="ctrl-title">
+      <span>MusicSearch #82 — 하단 '통계' 탭 신설 UI 시안</span>
+      <span class="ctrl-badge">4탭: 아카이브 · 지도 · 통계 · 설정</span>
+    </div>
+    <div class="ctrl-group">
+      <button class="ctrl-btn active" data-state="full">상태: 일반 (6명)</button>
+      <button class="ctrl-btn" data-state="single">상태: 1명뿐</button>
+      <button class="ctrl-btn" data-state="empty">상태: 0건 (Empty)</button>
+      <span style="width:1px;height:18px;background:var(--stage-border);margin:0 4px;"></span>
+      <button class="ctrl-btn" id="themeBtn">☀ Light 모드로 보기</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <!-- PHONE 1: Taste Tab Option A (Editorial Hero + Bar List) -->
+    <section>
+      <div class="col-head">
+        <span class="col-title">통계 탭 A안 (확정) — 에디토리얼 랭킹형</span>
+        <span class="col-sub">1위 Hero 집중 + 2위~ 비율 바</span>
+      </div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><div class="island"></div><span>5G 100%</span></div>
+        <div class="screen" id="phoneA"></div>
+        <nav class="tabbar">
+          <div class="tab-item"><span class="tab-icon">▣</span><span>아카이브</span></div>
+          <div class="tab-item"><span class="tab-icon">◎</span><span>지도</span></div>
+          <div class="tab-item active"><span class="tab-icon">◈</span><span>통계</span></div>
+          <div class="tab-item"><span class="tab-icon">⚙</span><span>설정</span></div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- PHONE 2: Taste Tab Option B (Summary Cards + Top 3 Cover Rail) -->
+    <section>
+      <div class="col-head">
+        <span class="col-title">통계 탭 B안 — 요약 카드 + Top 3 커버</span>
+        <span class="col-sub">앨범아트 중심 + 아래 전체 순위</span>
+      </div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><div class="island"></div><span>5G 100%</span></div>
+        <div class="screen" id="phoneB"></div>
+        <nav class="tabbar">
+          <div class="tab-item"><span class="tab-icon">▣</span><span>아카이브</span></div>
+          <div class="tab-item"><span class="tab-icon">◎</span><span>지도</span></div>
+          <div class="tab-item active"><span class="tab-icon">◈</span><span>통계</span></div>
+          <div class="tab-item"><span class="tab-icon">⚙</span><span>설정</span></div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- PHONE 3: Shared Artist Drill-Down -->
+    <section>
+      <div class="col-head">
+        <span class="col-title">공통 상세 — 아티스트 클릭 시</span>
+        <span class="col-sub">기록 목록 → 추후 디스코그래피 확장</span>
+      </div>
+      <div class="phone" id="phone3Frame">
+        <div class="status-bar"><span>9:41</span><div class="island"></div><span>5G 100%</span></div>
+        <div class="screen" id="phoneC"></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+const ARTISTS_FULL = [
+  { id: 'frank', name: 'Frank Ocean', count: 14, featExtra: 2, genre: 'Alt R&B · Neo-Soul', art: 'art-frank', tracks: ['Nights', 'Self Control', 'Pink + White', 'Ivy'] },
+  { id: 'radio', name: 'Radiohead', count: 9, featExtra: 0, genre: 'Art Rock · Electronic', art: 'art-radio', tracks: ['Weird Fishes/Arpeggi', 'Reckoner', 'Nude'] },
+  { id: 'black', name: '검정치마', count: 7, featExtra: 1, genre: 'Indie Rock · Dream Pop', art: 'art-black', tracks: ['EVERYTHING', 'Hollywood', '기다린 만큼, 더'] },
+  { id: 'daft', name: 'Daft Punk', count: 5, featExtra: 1, genre: 'French House', art: 'art-daft', tracks: ['Instant Crush', 'Touch', 'Digital Love'] },
+  { id: 'nj', name: 'NewJeans', count: 4, featExtra: 0, genre: 'UK Garage · R&B', art: 'art-nj', tracks: ['Ditto', 'Hype Boy', 'Super Shy'] },
+  { id: 'nuja', name: 'Nujabes', count: 3, featExtra: 0, genre: 'Jazz Hop', art: 'art-nuja', tracks: ['Feather', 'Luv(sic) pt3'] }
+];
+
+let uiState = 'full';
+let includeFeat = false;
+let selectedArtistId = 'frank';
+
+function getArtists() {
+  if (uiState === 'empty') return [];
+  const base = uiState === 'single' ? [ARTISTS_FULL[0]] : ARTISTS_FULL;
+  return base.map(a => ({ ...a, displayCount: a.count + (includeFeat ? a.featExtra : 0) }))
+             .sort((a, b) => b.displayCount - a.displayCount);
+}
+
+function focusPhone3() {
+  const f = document.getElementById('phone3Frame');
+  f.classList.remove('pulse-ring');
+  void f.offsetWidth;
+  f.classList.add('pulse-ring');
+}
+
+function selectArtist(id) {
+  selectedArtistId = id;
+  renderPhoneC();
+  focusPhone3();
+}
+
+function renderEmpty(title) {
+  return `
+    <div class="ms-header"><div class="ms-title">${title}</div></div>
+    <div class="empty-box">
+      <div class="empty-icon">◈</div>
+      <div class="empty-title">아직 쌓인 통계가 없어요</div>
+      <div class="empty-sub">아카이브에 곡이나 앨범을 기록하면 많이 들은 아티스트와 장르 통계가 여기 모여요.</div>
+      <button class="empty-cta">아카이브로 이동</button>
+    </div>
+  `;
+}
+
+function renderPhoneA() {
+  const list = getArtists();
+  const el = document.getElementById('phoneA');
+  if (list.length === 0) { el.innerHTML = renderEmpty('통계'); return; }
+
+  const total = list.reduce((s, a) => s + a.displayCount, 0);
+  const top = list[0];
+  const rest = list.slice(1);
+  const pct = Math.round((top.displayCount / total) * 100);
+
+  el.innerHTML = `
+    <div class="ms-header">
+      <div class="ms-title">통계</div>
+      <button class="feat-toggle" onclick="includeFeat=!includeFeat;renderAll()">
+        ${includeFeat ? 'feat. 포함 ✓' : 'feat. 제외'}
+      </button>
+    </div>
+
+    <div class="summary-strip">
+      <div class="sum-cell"><span class="sum-k">RECORDS</span><span class="sum-v">${total}곡</span></div>
+      <div class="sum-cell"><span class="sum-k">ARTISTS</span><span class="sum-v">${list.length}명</span></div>
+      <div class="sum-cell"><span class="sum-k">TOP GENRE</span><span class="sum-v">Alt R&amp;B</span></div>
+    </div>
+
+    <div class="sec-label"><span>많이 들은 아티스트</span><span>TOP ${list.length}</span></div>
+
+    <div class="hero-artist" onclick="selectArtist('${top.id}')">
+      <div class="hero-top">
+        <div class="hero-rank-num">01</div>
+        <div class="hero-art ${top.art}"></div>
+      </div>
+      <div class="hero-name">${top.name}</div>
+      <div class="hero-stats">${top.displayCount}곡 · 전체 기록의 ${pct}% · ${top.genre}</div>
+      <div class="hero-footer"><span>이 아티스트 기록 보기</span><span>→</span></div>
+    </div>
+
+    ${rest.length > 0 ? `
+      <div class="rank-list">
+        ${rest.map((a, idx) => {
+          const width = Math.max(12, Math.round((a.displayCount / top.displayCount) * 100));
+          return `
+            <div class="rank-row" onclick="selectArtist('${a.id}')">
+              <span class="r-num">${String(idx + 2).padStart(2, '0')}</span>
+              <div class="r-art ${a.art}"></div>
+              <div class="r-info">
+                <div class="r-name">${a.name}</div>
+                <div class="r-bar-bg"><div class="r-bar-fill" style="width:${width}%"></div></div>
+              </div>
+              <span class="r-count">${a.displayCount}곡 ›</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderPhoneB() {
+  const list = getArtists();
+  const el = document.getElementById('phoneB');
+  if (list.length === 0) { el.innerHTML = renderEmpty('통계'); return; }
+
+  const total = list.reduce((s, a) => s + a.displayCount, 0);
+  const top3 = list.slice(0, 3);
+  const rest = list.slice(3);
+  const maxCnt = list[0].displayCount;
+
+  el.innerHTML = `
+    <div class="ms-header">
+      <div class="ms-title">통계</div>
+      <button class="feat-toggle" onclick="includeFeat=!includeFeat;renderAll()">
+        ${includeFeat ? 'feat. 포함 ✓' : 'feat. 제외'}
+      </button>
+    </div>
+
+    <div class="b-dash">
+      <div class="b-card">
+        <div class="b-card-k">가장 많은 장르</div>
+        <div class="b-card-v">Alt R&amp;B</div>
+      </div>
+      <div class="b-card">
+        <div class="b-card-k">집계 기록</div>
+        <div class="b-card-v">${total}곡 · ${list.length}명</div>
+      </div>
+    </div>
+
+    <div class="sec-label"><span>많이 들은 아티스트</span><span>TOP 3</span></div>
+
+    <div class="top3-rail">
+      ${top3.map((a, i) => `
+        <button class="top3-card" onclick="selectArtist('${a.id}')">
+          <div class="top3-art ${a.art}"><span class="top3-rank">0${i + 1}</span></div>
+          <div class="top3-name">${a.name}</div>
+          <div class="top3-sub">${a.displayCount}곡 · ${Math.round((a.displayCount/total)*100)}%</div>
+        </button>
+      `).join('')}
+    </div>
+
+    ${rest.length > 0 ? `
+      <div class="sec-label"><span>전체 순위</span><span>${rest.length + 3}명</span></div>
+      <div class="rank-list">
+        ${rest.map((a, idx) => {
+          const width = Math.max(12, Math.round((a.displayCount / maxCnt) * 100));
+          return `
+            <div class="rank-row" onclick="selectArtist('${a.id}')">
+              <span class="r-num">${String(idx + 4).padStart(2, '0')}</span>
+              <div class="r-art ${a.art}"></div>
+              <div class="r-info">
+                <div class="r-name">${a.name}</div>
+                <div class="r-bar-bg"><div class="r-bar-fill" style="width:${width}%"></div></div>
+              </div>
+              <span class="r-count">${a.displayCount}곡 ›</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderPhoneC() {
+  const list = getArtists();
+  const el = document.getElementById('phoneC');
+  if (list.length === 0) {
+    el.innerHTML = renderEmpty('아티스트 기록');
+    return;
+  }
+
+  const artist = list.find(a => a.id === selectedArtistId) || list[0];
+  el.innerHTML = `
+    <div class="ms-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="icon-btn">‹</span>
+        <div class="ms-title" style="font-size:20px;">${artist.name}</div>
+      </div>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--text-2);">${artist.displayCount}곡</span>
+    </div>
+
+    <div class="detail-head-card">
+      <div class="detail-art ${artist.art}"></div>
+      <div>
+        <div class="detail-name">${artist.name}</div>
+        <div class="detail-meta">${artist.genre}</div>
+        <div class="detail-meta" style="margin-top:3px;">내 아카이브 기록 ${artist.displayCount}건</div>
+      </div>
+    </div>
+
+    <div class="future-slot">
+      NEXT PHASE SLOT — 추후 이 자리에 디스코그래피 타임라인 · 인터뷰 · 방송 링크 섹션이 확장됩니다.
+    </div>
+
+    <div class="sec-label"><span>남긴 기록</span><span>최신순</span></div>
+    <div class="detail-records">
+      ${artist.tracks.map((t, i) => `
+        <div class="rec-row">
+          <div class="rec-art ${artist.art}"></div>
+          <div>
+            <div class="rec-title">${t}</div>
+            <div class="rec-meta">${artist.name} · ★★★★★ · 2026.12.0${9 - i}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderAll() {
+  renderPhoneA();
+  renderPhoneB();
+  renderPhoneC();
+}
+
+document.querySelectorAll('[data-state]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-state]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    uiState = btn.dataset.state;
+    renderAll();
+  });
+});
+
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  themeBtn.textContent = isLight ? '☾ Dark 모드로 보기' : '☀ Light 모드로 보기';
+});
+
+renderAll();
+</script>
+</body>
+</html>
