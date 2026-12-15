@@ -32,6 +32,12 @@ const PRIMITIVE_ADDITIONS = [
   ['color/black-alpha/a04', '#0000000A'], ['color/black-alpha/a06', '#0000000F'], ['color/black-alpha/a08', '#00000014'],
   ['color/black-alpha/a10', '#0000001A'], ['color/black-alpha/a12', '#0000001F'], ['color/black-alpha/a55', '#0000008C'],
   ['color/red/100', '#FFE5E5'], ['color/red/700', '#B3261E'],
+  // Clean-room palette: mist (light), sage (mid grays), carbon (dark), one bronze accent.
+  ['color/mist/50', '#F7FAF8'], ['color/mist/100', '#EEF3F0'], ['color/mist/200', '#E3E8E5'], ['color/mist/300', '#D8DEDA'],
+  ['color/sage/300', '#A9AFAB'], ['color/sage/400', '#9AA19D'], ['color/sage/500', '#989D9A'], ['color/sage/600', '#575E5A'],
+  ['color/carbon/600', '#4A525A'], ['color/carbon/700', '#343B42'], ['color/carbon/800', '#262C32'],
+  ['color/carbon/850', '#1D2227'], ['color/carbon/900', '#15191D'], ['color/carbon/950', '#0D0F12'],
+  ['color/bronze/light', '#8C7A66'], ['color/bronze/dark', '#C1B3A2'],
   ['color/weather/clear-top', '#3399E6'], ['color/weather/clear-bottom', '#1A66CC'],
   ['color/weather/clouds-top', '#667380'], ['color/weather/clouds-bottom', '#33404D'],
   ['color/weather/rain-top', '#334D66'], ['color/weather/rain-bottom', '#1A2633'],
@@ -45,29 +51,29 @@ const REMOVED_VARIABLES = [
   ['primitive', 'color/yellow/500'], ['primitive', 'color/orange/500'],
 ];
 // Every semantic color: [name, dark primitive, light primitive, scopes].
-// Black and white UI; color stays only in artwork, brand, status, trend and weather.
+// Clean-room UI: cool grays plus one bronze accent (accent/tint); other color stays in artwork, brand, status, trend and weather.
 const ALL_SCOPES = ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR'];
 const FILL_SCOPES = ['FRAME_FILL', 'SHAPE_FILL'];
 const TEXT_SCOPES = ['TEXT_FILL', 'SHAPE_FILL'];
 const SEMANTIC_COLORS = [
-  ['color/accent/primary', 'color/gray/1000', 'color/gray/0', ALL_SCOPES],
-  ['color/accent/tint', 'color/gray/1000', 'color/gray/0', ALL_SCOPES],
-  ['color/background/base', 'color/gray/0', 'color/neutral/50', FILL_SCOPES],
-  ['color/surface/base', 'color/neutral/950', 'color/neutral/100', FILL_SCOPES],
-  ['color/surface/raised', 'color/neutral/900', 'color/neutral/150', FILL_SCOPES],
-  ['color/surface/overlay', 'color/neutral/850', 'color/neutral/200', FILL_SCOPES],
-  ['color/border/default', 'color/neutral/800', 'color/neutral/300', ['STROKE_COLOR']],
-  ['color/border/subtle', 'color/neutral/850', 'color/neutral/200', ['STROKE_COLOR']],
-  ['color/text/primary', 'color/gray/1000', 'color/gray/0', TEXT_SCOPES],
-  ['color/text/secondary', 'color/neutral/500', 'color/neutral/600', TEXT_SCOPES],
-  ['color/text/disabled', 'color/neutral/700', 'color/neutral/400', TEXT_SCOPES],
-  ['color/text/onAccent', 'color/gray/0', 'color/neutral/50', TEXT_SCOPES],
+  ['color/accent/primary', 'color/mist/100', 'color/carbon/950', ALL_SCOPES],
+  ['color/accent/tint', 'color/bronze/dark', 'color/bronze/light', ALL_SCOPES],
+  ['color/background/base', 'color/carbon/950', 'color/mist/100', FILL_SCOPES],
+  ['color/surface/base', 'color/carbon/900', 'color/mist/200', FILL_SCOPES],
+  ['color/surface/raised', 'color/carbon/850', 'color/mist/50', FILL_SCOPES],
+  ['color/surface/overlay', 'color/carbon/800', 'color/mist/300', FILL_SCOPES],
+  ['color/border/default', 'color/carbon/700', 'color/sage/500', ['STROKE_COLOR']],
+  ['color/border/subtle', 'color/carbon/800', 'color/mist/300', ['STROKE_COLOR']],
+  ['color/text/primary', 'color/mist/100', 'color/carbon/950', TEXT_SCOPES],
+  ['color/text/secondary', 'color/sage/400', 'color/sage/600', TEXT_SCOPES],
+  ['color/text/disabled', 'color/carbon/600', 'color/sage/300', TEXT_SCOPES],
+  ['color/text/onAccent', 'color/carbon/950', 'color/mist/100', TEXT_SCOPES],
   ['color/card/weak/fill', 'color/white-alpha/a07', 'color/black-alpha/a04', FILL_SCOPES],
   ['color/card/weak/stroke', 'color/white-alpha/a14', 'color/black-alpha/a08', ['STROKE_COLOR']],
   ['color/card/medium/fill', 'color/white-alpha/a12', 'color/black-alpha/a06', FILL_SCOPES],
   ['color/card/medium/stroke', 'color/white-alpha/a30', 'color/black-alpha/a12', ['STROKE_COLOR']],
   ['color/card/shadow', 'color/black-alpha/a20', 'color/black-alpha/a10', ['EFFECT_COLOR']],
-  ['color/tabBar/selected', 'color/gray/1000', 'color/gray/0', TEXT_SCOPES],
+  ['color/tabBar/selected', 'color/mist/100', 'color/carbon/950', TEXT_SCOPES],
   ['color/tabBar/normal', 'color/white-alpha/a60', 'color/black-alpha/a55', TEXT_SCOPES],
   ['color/brand/spotify', 'color/green/spotify', 'color/green/spotify', ALL_SCOPES],
   ['color/status/error', 'color/red/500', 'color/red/700', ALL_SCOPES],

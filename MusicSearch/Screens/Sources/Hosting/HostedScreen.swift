@@ -1,3 +1,4 @@
+import MSDesignSystem
 import RIBs
 import RIBsUIKit
 import SwiftUI
@@ -106,6 +107,6 @@ final class ScreenHostingController<Content: View>: UIHostingController<Content>
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = DSColor.backgroundBase.uiColor
     }
 }

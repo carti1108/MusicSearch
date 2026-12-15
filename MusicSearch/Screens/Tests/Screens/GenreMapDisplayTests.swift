@@ -125,21 +125,6 @@ final class GenreMapDisplayTests {
         #expect(ordered.map(\.node.id) == ["five", "one", "near-a", "near-b", "far"])
     }
 
-    @Test func 다크모드일때_위계별색을풀면_내영역이가장밝고모두연보라톤인지() {
-        // given
-        let dark = UITraitCollection(userInterfaceStyle: .dark)
-        let tiers: [GenreTier] = [.mine(itemCount: 1), .adjacentUnexplored(connectedMineIDs: ["a"]), .distant]
-
-        // when
-        let colors = tiers.map { GenreMapPalette.color(for: $0).resolvedColor(with: dark) }
-
-        // then
-        let brightness = colors.map(\.hsbBrightness)
-        #expect(brightness == brightness.sorted(by: >))
-        #expect(Set(brightness).count == 3)
-        #expect(colors.allSatisfy { $0.rgb.blue > $0.rgb.red })
-    }
-
     @Test func 위계별번짐일때_내영역이인접보다넓고진하며원거리는번지지않는지() {
         // when
         let mine = GenreMapPalette.halo(for: .mine(itemCount: 1))
@@ -153,16 +138,31 @@ final class GenreMapDisplayTests {
         #expect((mine?.alpha ?? 1) <= GenreMapPalette.maximumHaloAlpha)
     }
 
-    @Test func 라이트모드일때_위계별색을풀면_지금흑백토큰과같은지() {
+    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
+    func 화면모드가정해졌을때_위계별색을풀면_두모드모두글자단계토큰과같은지(style: UIUserInterfaceStyle) {
         // given
-        let light = UITraitCollection(userInterfaceStyle: .light)
+        let traits = UITraitCollection(userInterfaceStyle: style)
         let tiers: [GenreTier] = [.mine(itemCount: 5), .adjacentUnexplored(connectedMineIDs: ["a"]), .distant]
 
         // when
-        let colors = tiers.map { GenreMapPalette.color(for: $0).resolvedColor(with: light) }
+        let colors = tiers.map { GenreMapPalette.color(for: $0).resolvedColor(with: traits) }
 
         // then
-        #expect(colors == tiers.map { GenreLabelStyle(tier: $0).color.uiColor.resolvedColor(with: light) })
+        #expect(colors == tiers.map { GenreLabelStyle(tier: $0).color.uiColor.resolvedColor(with: traits) })
+    }
+
+    @Test(arguments: [UIUserInterfaceStyle.light, .dark])
+    func 화면모드가정해졌을때_강조색을풀면_탭한연결선과선택과번짐이포인트색인지(style: UIUserInterfaceStyle) {
+        // given
+        let traits = UITraitCollection(userInterfaceStyle: style)
+        let accent = DSColor.accentTint.uiColor.resolvedColor(with: traits)
+
+        // when
+        let colors = [GenreMapPalette.highlightedLine, GenreMapPalette.selection, GenreMapPalette.haloColor]
+            .map { $0.resolvedColor(with: traits) }
+
+        // then
+        #expect(colors.allSatisfy { $0 == accent })
     }
 
     @Test func 위계별글자일때_내영역은굵고진하며_인접은원거리보다한단계진한지() {
@@ -189,20 +189,5 @@ final class GenreMapDisplayTests {
     @Test func 원거리시트일때_설명은_미개척인지() {
         let sheet = DistantGenreSheet(genreID: "jazz", displayName: "Jazz", nearbyGenreNames: [])
         #expect(sheet.captionText == "미개척")
-    }
-}
-
-private extension UIColor {
-    var hsbBrightness: CGFloat {
-        var brightness: CGFloat = 0
-        getHue(nil, saturation: nil, brightness: &brightness, alpha: nil)
-        return brightness
-    }
-
-    var rgb: (red: CGFloat, blue: CGFloat) {
-        var red: CGFloat = 0
-        var blue: CGFloat = 0
-        getRed(&red, green: nil, blue: &blue, alpha: nil)
-        return (red, blue)
     }
 }
