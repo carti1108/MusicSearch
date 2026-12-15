@@ -5,24 +5,24 @@ import CoreGraphics
 
 public enum DSColor {
     public static let accentPrimary = DSColorToken(
-        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
-        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+        dark: DSColorValue(rgb: 0xEEF3F0, alpha: 1.0),
+        light: DSColorValue(rgb: 0x0D0F12, alpha: 1.0)
     )
     public static let accentTint = DSColorToken(
-        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
-        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+        dark: DSColorValue(rgb: 0xC1B3A2, alpha: 1.0),
+        light: DSColorValue(rgb: 0x8C7A66, alpha: 1.0)
     )
     public static let backgroundBase = DSColorToken(
-        dark: DSColorValue(rgb: 0x000000, alpha: 1.0),
-        light: DSColorValue(rgb: 0xF2F2F2, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x0D0F12, alpha: 1.0),
+        light: DSColorValue(rgb: 0xEEF3F0, alpha: 1.0)
     )
     public static let borderDefault = DSColorToken(
-        dark: DSColorValue(rgb: 0x3C3C3C, alpha: 1.0),
-        light: DSColorValue(rgb: 0xC4C4C4, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x343B42, alpha: 1.0),
+        light: DSColorValue(rgb: 0x989D9A, alpha: 1.0)
     )
     public static let borderSubtle = DSColorToken(
-        dark: DSColorValue(rgb: 0x2E2E2E, alpha: 1.0),
-        light: DSColorValue(rgb: 0xD6D6D6, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x262C32, alpha: 1.0),
+        light: DSColorValue(rgb: 0xD8DEDA, alpha: 1.0)
     )
     public static let brandSpotify = DSColorToken(
         dark: DSColorValue(rgb: 0x1DB954, alpha: 1.0),
@@ -65,40 +65,40 @@ public enum DSColor {
         light: DSColorValue(rgb: 0x30D158, alpha: 1.0)
     )
     public static let surfaceBase = DSColorToken(
-        dark: DSColorValue(rgb: 0x141414, alpha: 1.0),
-        light: DSColorValue(rgb: 0xEAEAEA, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x15191D, alpha: 1.0),
+        light: DSColorValue(rgb: 0xE3E8E5, alpha: 1.0)
     )
     public static let surfaceOverlay = DSColorToken(
-        dark: DSColorValue(rgb: 0x2E2E2E, alpha: 1.0),
-        light: DSColorValue(rgb: 0xD6D6D6, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x262C32, alpha: 1.0),
+        light: DSColorValue(rgb: 0xD8DEDA, alpha: 1.0)
     )
     public static let surfaceRaised = DSColorToken(
-        dark: DSColorValue(rgb: 0x202020, alpha: 1.0),
-        light: DSColorValue(rgb: 0xE2E2E2, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x1D2227, alpha: 1.0),
+        light: DSColorValue(rgb: 0xF7FAF8, alpha: 1.0)
     )
     public static let tabBarNormal = DSColorToken(
         dark: DSColorValue(rgb: 0xFFFFFF, alpha: 0.6),
         light: DSColorValue(rgb: 0x000000, alpha: 0.549)
     )
     public static let tabBarSelected = DSColorToken(
-        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
-        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+        dark: DSColorValue(rgb: 0xEEF3F0, alpha: 1.0),
+        light: DSColorValue(rgb: 0x0D0F12, alpha: 1.0)
     )
     public static let textDisabled = DSColorToken(
-        dark: DSColorValue(rgb: 0x484848, alpha: 1.0),
-        light: DSColorValue(rgb: 0xADADAD, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x4A525A, alpha: 1.0),
+        light: DSColorValue(rgb: 0xA9AFAB, alpha: 1.0)
     )
     public static let textOnAccent = DSColorToken(
-        dark: DSColorValue(rgb: 0x000000, alpha: 1.0),
-        light: DSColorValue(rgb: 0xF2F2F2, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x0D0F12, alpha: 1.0),
+        light: DSColorValue(rgb: 0xEEF3F0, alpha: 1.0)
     )
     public static let textPrimary = DSColorToken(
-        dark: DSColorValue(rgb: 0xFFFFFF, alpha: 1.0),
-        light: DSColorValue(rgb: 0x000000, alpha: 1.0)
+        dark: DSColorValue(rgb: 0xEEF3F0, alpha: 1.0),
+        light: DSColorValue(rgb: 0x0D0F12, alpha: 1.0)
     )
     public static let textSecondary = DSColorToken(
-        dark: DSColorValue(rgb: 0x9C9C9C, alpha: 1.0),
-        light: DSColorValue(rgb: 0x575757, alpha: 1.0)
+        dark: DSColorValue(rgb: 0x9AA19D, alpha: 1.0),
+        light: DSColorValue(rgb: 0x575E5A, alpha: 1.0)
     )
     public static let trendDown = DSColorToken(
         dark: DSColorValue(rgb: 0xFF453A, alpha: 1.0),

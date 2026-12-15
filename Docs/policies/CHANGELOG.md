@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-15
+- **`MAP-001` 수정: 다크 모드 연보라 톤 폐지, 두 모드 모두 토큰 글자 단계 + 탭한 연결선·선택 테두리·점 번짐만 포인트 색(Visor Bronze)** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), ADR-0024)
 - **`REC-001-D` 폐기: MAP-002 폐기에 따라 크레이트 API와 코드 삭제** ([REC-001](./REC/REC-001-recommendation-engine.md))
 - **`COM-008` 수정: `GENRE_NOT_FOUND` 폐기, 크레이트 항목 제외** ([COM-008](./COM/COM-008-bff-api-error-response.md))
 - **`ARC-003`·`ARC-020`·`COM-005`·`COM-009` 수정: 적용 범위·문구에서 크레이트 제외, COM-005 BFF 경로에 곡 검색 추가** (ADR-0025)

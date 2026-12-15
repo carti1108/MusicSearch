@@ -201,9 +201,7 @@ final class GenreMapDrawingView: UIView {
     /// 원거리부터 그려 내 영역 점이 위에 오게 한다. 고른 장르 점은 테두리로 감싼다.
     private func drawDots(_ scene: GenreMapScene, visible: CGRect, in context: CGContext) {
         let shown = scene.namePriority.reversed().filter { visible.contains($0.point) }
-        if traitCollection.userInterfaceStyle == .dark {
-            drawHalos(shown, in: context)
-        }
+        drawHalos(shown, in: context)
         for genre in shown {
             let center = viewport.screen(genre.point)
             let radius = genre.style.dotRadius
@@ -211,14 +209,14 @@ final class GenreMapDrawingView: UIView {
             context.fillEllipse(in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
             if genre.id == scene.selectedGenreID {
                 let ring = radius + Self.selectionPadding.height
-                context.setStrokeColor(DSColor.textPrimary.uiColor.cgColor)
+                context.setStrokeColor(GenreMapPalette.selection.cgColor)
                 context.setLineWidth(Self.selectionLineWidth)
                 context.strokeEllipse(in: CGRect(x: center.x - ring, y: center.y - ring, width: ring * 2, height: ring * 2))
             }
         }
     }
 
-    /// 다크 모드에서 내 영역·인접 점 둘레에 아주 약한 빛을 번지게 한다(MAP-001).
+    /// 내 영역·인접 점 둘레에 아주 약한 포인트 색 빛을 번지게 한다(MAP-001).
     private func drawHalos(_ genres: [GenreMapScene.Genre], in context: CGContext) {
         let base = GenreMapPalette.haloColor
         for genre in genres {
@@ -253,7 +251,7 @@ final class GenreMapDrawingView: UIView {
     private func strokeSelection(around frame: CGRect, in context: CGContext) {
         let box = frame.insetBy(dx: -Self.selectionPadding.width, dy: -Self.selectionPadding.height)
         context.addPath(UIBezierPath(roundedRect: box, cornerRadius: box.height / 2).cgPath)
-        context.setStrokeColor(DSColor.textPrimary.uiColor.cgColor)
+        context.setStrokeColor(GenreMapPalette.selection.cgColor)
         context.setLineWidth(Self.selectionLineWidth)
         context.strokePath()
     }
