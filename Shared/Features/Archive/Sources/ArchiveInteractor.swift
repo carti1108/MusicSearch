@@ -1,5 +1,6 @@
 import RIBs
 import SharedArchiveDomain
+import SharedCommonDomain
 import SharedFeatureArchiveInterface
 
 final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
@@ -10,11 +11,13 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
     private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     private let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     private let fetchChecklistUseCase: any FetchChecklistUseCase
+    private let musicAppPreference: any MusicAppPreference
     private weak var listener: (any ArchiveListener)?
     private var overview = ArchiveOverview(items: [])
     private var filter = ArchiveListFilter()
     private var displayMode: ArchiveDisplayMode
     private var checklist = Checklist(items: [])
+    private var musicApp = MusicApp.spotify
     /// 마지막으로 그린 상태. 처음 불러온 결과는 기본값과 같아도 그린다.
     private var viewState: ArchiveViewState?
 
@@ -25,12 +28,14 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
         fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase,
         saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase,
         fetchChecklistUseCase: any FetchChecklistUseCase,
+        musicAppPreference: any MusicAppPreference,
         listener: any ArchiveListener
     ) {
         self.fetchArchiveOverviewUseCase = fetchArchiveOverviewUseCase
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
         self.saveArchiveDisplayModeUseCase = saveArchiveDisplayModeUseCase
         self.fetchChecklistUseCase = fetchChecklistUseCase
+        self.musicAppPreference = musicAppPreference
         displayMode = fetchArchiveDisplayModeUseCase.execute()
         self.listener = listener
         super.init(presenter: presenter)
@@ -86,6 +91,8 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
 
     private func reload() {
         reloadChecklist()
+        // 설정에서 앱을 바꿨을 수 있어 화면이 보일 때마다 읽는다(ARC-023).
+        musicApp = musicAppPreference.selectedApp
         _ = try? task { [weak self] in
             guard let self else { return }
             // 실패하면 보이던 목록을 그대로 둔다. 다음에 화면이 보일 때 다시 불러온다.
@@ -118,7 +125,8 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
             tags: ArchiveTag.counts(in: overview.items).map(\.name),
             filter: filter,
             checklist: checklist,
-            displayMode: displayMode
+            displayMode: displayMode,
+            musicApp: musicApp
         )
         guard next != viewState else { return }
         viewState = next

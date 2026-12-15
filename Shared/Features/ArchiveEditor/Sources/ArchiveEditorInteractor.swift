@@ -16,6 +16,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     private let fetchGenreMapUseCase: any FetchGenreMapUseCase
     private let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
     private let archiveCalendar: any ArchiveCalendar
+    private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     private weak var listener: (any ArchiveEditorListener)?
     private var viewState: ArchiveEditorViewState
     /// 시트를 처음 연 상태. 미리 채운 값과 열면서 받은 장르 제안도 여기 들어간다(ARC-020).
@@ -38,6 +39,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         fetchGenreMapUseCase = dependency.fetchGenreMapUseCase
         fetchArchiveTagsUseCase = dependency.fetchArchiveTagsUseCase
         archiveCalendar = dependency.archiveCalendar
+        deleteArchiveItemUseCase = dependency.deleteArchiveItemUseCase
         self.listener = listener
         let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
         let isEditing = draft.editingID != nil
@@ -47,7 +49,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
             draft: draft,
             genres: draft.genreIDs.map { ArchiveEditorGenre(id: $0, displayName: $0) },
             checklist: dependency.fetchChecklistUseCase.execute(),
-            isSaveEnabled: draft.canSave
+            isSaveEnabled: draft.canSave,
+            musicApp: dependency.musicAppPreference.selectedApp
         )
         super.init(presenter: presenter)
     }
@@ -71,6 +74,11 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
             loadFromSearch()
         case .closeTapped: close()
         case .discardConfirmed: listener?.didCloseArchiveEditor()
+        case .deleteTapped:
+            guard viewState.canDelete else { return }
+            update { $0.isDeleteConfirming = true }
+        case .deleteConfirmed: delete()
+        case .deleteCancelled: update { $0.isDeleteConfirming = false }
         case .dismissConfirmationCancelled: update { $0.dismissConfirmation = nil }
         case .titleChanged(let text): editDraft { $0.title = text }
         case .artistChanged(let text): editDraft { $0.artist = text }
@@ -223,6 +231,23 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
                 draft.highlightTrackTitles.removeAll { $0 == title }
             } else {
                 draft.highlightTrackTitles.append(title)
+            }
+        }
+    }
+
+    // MARK: - 삭제
+
+    /// 확인 창에서 고른 기록을 지운다. 실패하면 시트를 두고 알린다(ARC-004).
+    private func delete() {
+        update { $0.isDeleteConfirming = false }
+        guard let id = viewState.draft.editingID else { return }
+        _ = try? task { [weak self] in
+            guard let self else { return }
+            do {
+                try await deleteArchiveItemUseCase.execute(id: id)
+                listener?.didDeleteArchiveItem(id)
+            } catch {
+                update { $0.alert = .deleteFailed }
             }
         }
     }

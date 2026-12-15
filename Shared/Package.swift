@@ -117,14 +117,14 @@ let search = Area(name: "Search", domainDependencies: ["SharedArchiveDomain"], h
 let areas = [archive, genreMap, crate, search]
 
 let screens = [
-    Screen(name: "Archive", area: archive),
+    Screen(name: "Archive", area: archive, testDependencies: ["SharedCrateTesting"]),
     Screen(name: "ArchiveFolder", area: archive),
     Screen(name: "ArchiveFolderDetail", area: archive),
     Screen(
         name: "ArchiveEditor",
         area: archive,
         dependencies: ["SharedSearchDomain", "SharedGenreMapDomain"],
-        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting"]
+        testDependencies: ["SharedSearchTesting", "SharedGenreMapTesting", "SharedCrateTesting"]
     ),
     Screen(
         name: "Search",

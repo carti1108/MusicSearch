@@ -2,6 +2,7 @@ import RIBs
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
+import SharedCrateTesting
 import SharedFeatureArchiveEditor
 import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveEditorTesting
@@ -56,6 +57,8 @@ final class ArchiveEditorInteractorTests {
         ChecklistItem(id: .intro, name: "인트로"),
         ChecklistItem(id: ChecklistItemID("pop"), name: "팝적인 사운드"),
     ])
+    /// 설정에서 고른 음악 앱(SET-002).
+    private let musicApps = StubMusicAppPreference()
     private let views = FakeArchiveEditorViewFactory()
     private let listener = FakeArchiveEditorListener()
     private let parent = TestParentRouter()
@@ -76,7 +79,9 @@ final class ArchiveEditorInteractorTests {
             ),
             fetchArchiveTagsUseCase: FetchArchiveTagsUseCaseImpl(repository: tagRepository),
             archiveCalendar: calendar,
-            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference(storedChecklist: checklist))
+            fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference(storedChecklist: checklist)),
+            musicAppPreference: musicApps,
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository)
         )
         let router = ArchiveEditorBuilder(dependency: dependency, viewFactory: views).build(listener: listener, start: start)
         parent.attach(router)
@@ -641,5 +646,106 @@ final class ArchiveEditorInteractorTests {
         // then
         #expect(state.draft.tags.isEmpty)
         #expect(state.tagSuggestions == ["#새벽", "#드라이브"])
+    }
+
+    // MARK: - 듣기(ARC-023)
+
+    @Test func 애플뮤직을고르고아이튠즈ID가있는기록일때_화면이나타나면_곡화면링크를그리는지() async {
+        // given
+        musicApps.select(.appleMusic)
+
+        // when
+        await open(.edit(savedItem))
+
+        // then
+        #expect(state.musicApp == .appleMusic)
+        #expect(state.listenLink == TrackLink(url: "https://music.apple.com/song/101", kind: .track))
+    }
+
+    @Test func 새기록에제목과아티스트를썼을때_고른앱ID가없으면_검색링크를그리는지() async {
+        // given
+        await open()
+
+        // when
+        await fillValidTrack()
+
+        // then
+        #expect(state.listenLink == TrackLink(url: "https://open.spotify.com/search/Alison%20Slowdive", kind: .search))
+    }
+
+    @Test func 제목과아티스트가비었을때_화면이나타나면_듣기링크가없는지() async {
+        // given / when
+        await open()
+
+        // then
+        #expect(state.listenLink == nil)
+    }
+
+    // MARK: - 삭제(ARC-004)
+
+    @Test func 수정중일때_기록삭제를누르면_확인창을띄우는지() async {
+        // given
+        await open(.edit(savedItem))
+
+        // when
+        await send(.deleteTapped)
+
+        // then
+        #expect(state.canDelete)
+        #expect(state.isDeleteConfirming)
+    }
+
+    @Test func 확인창이떠있을때_기록삭제를고르면_지우고리스너에알리는지() async throws {
+        // given
+        await open(.edit(savedItem))
+        await send(.deleteTapped)
+
+        // when
+        await send(.deleteConfirmed)
+
+        // then
+        #expect(try await repository.fetchItems().isEmpty)
+        #expect(listener.deletedIDs == [savedItem.id])
+    }
+
+    @Test func 확인창이떠있을때_취소를고르면_지우지않고확인창을닫는지() async throws {
+        // given
+        await open(.edit(savedItem))
+        await send(.deleteTapped)
+
+        // when
+        await send(.deleteCancelled)
+
+        // then
+        #expect(state.isDeleteConfirming == false)
+        #expect(try await repository.fetchItems() == [savedItem])
+        #expect(listener.deletedIDs.isEmpty)
+    }
+
+    @Test func 새기록일때_기록삭제를누르면_아무것도하지않는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.deleteTapped)
+
+        // then
+        #expect(state.canDelete == false)
+        #expect(state.isDeleteConfirming == false)
+    }
+
+    @Test func 저장소에없는기록일때_기록삭제를고르면_삭제실패알럿을띄우고시트를두는지() async {
+        // given
+        let missing = makeItem(id: "missing")
+        await open(.edit(missing))
+        await send(.deleteTapped)
+
+        // when
+        await send(.deleteConfirmed)
+
+        // then
+        #expect(state.alert == .deleteFailed)
+        #expect(state.isDeleteConfirming == false)
+        #expect(listener.deletedIDs.isEmpty)
     }
 }

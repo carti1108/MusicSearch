@@ -1,4 +1,5 @@
 import SharedArchiveDomain
+import SharedCommonDomain
 
 public struct ArchiveViewState: Equatable, Sendable {
     /// 필터를 적용한 목록, 청취일 최신순(ARC-008).
@@ -16,6 +17,8 @@ public struct ArchiveViewState: Equatable, Sendable {
     public var checklist: Checklist
     /// 캐러셀·리스트·앨범 벽(ARC-021).
     public var displayMode: ArchiveDisplayMode
+    /// 길게 누르기 메뉴의 `{앱 이름}에서 듣기`가 열 앱(ARC-023).
+    public var musicApp: MusicApp
 
     public init(
         items: [ArchiveItem] = [],
@@ -25,7 +28,8 @@ public struct ArchiveViewState: Equatable, Sendable {
         tags: [String] = [],
         filter: ArchiveListFilter = ArchiveListFilter(),
         checklist: Checklist = Checklist(items: []),
-        displayMode: ArchiveDisplayMode = .carousel
+        displayMode: ArchiveDisplayMode = .carousel,
+        musicApp: MusicApp = .spotify
     ) {
         self.items = items
         self.totalCount = totalCount
@@ -35,5 +39,6 @@ public struct ArchiveViewState: Equatable, Sendable {
         self.filter = filter
         self.checklist = checklist
         self.displayMode = displayMode
+        self.musicApp = musicApp
     }
 }

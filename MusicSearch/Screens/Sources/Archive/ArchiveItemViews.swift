@@ -3,19 +3,32 @@ import MSDesignSystem
 import SharedArchiveDomain
 import SwiftUI
 
-/// 보기마다 같은 항목 동작: 탭하면 수정(ARC-004), 길게 누르면 삭제.
+/// 보기마다 같은 항목 동작: 탭하면 수정(ARC-004), 길게 누르면 듣기(ARC-023)·삭제(ARC-005).
 struct ArchiveItemActions {
     let select: (ArchiveItemID) -> Void
     let delete: (ArchiveItemID) -> Void
+    /// `{앱 이름}에서 듣기`.
+    let listenTitle: String
+    /// 고른 앱으로 열 주소. 없으면 메뉴에 듣기를 두지 않는다.
+    let listenURL: (ArchiveItemID) -> URL?
+    let open: (URL) -> Void
 }
 
 extension View {
     func archiveItemActions(_ id: ArchiveItemID, _ actions: ArchiveItemActions) -> some View {
         Button { actions.select(id) } label: { contentShape(Rectangle()) }
             .buttonStyle(DSPressStyle(.subtle))
-            .contextMenu {
-                Button("삭제", systemImage: "trash", role: .destructive) { actions.delete(id) }
+            .archiveItemMenu(id, actions)
+    }
+
+    /// 듣기를 위에, 삭제를 맨 끝에 빨간색으로 둔다(HIG 컨텍스트 메뉴, ARC-005).
+    func archiveItemMenu(_ id: ArchiveItemID, _ actions: ArchiveItemActions) -> some View {
+        contextMenu {
+            if let url = actions.listenURL(id) {
+                Button(actions.listenTitle, systemImage: "play") { actions.open(url) }
             }
+            Button("삭제", systemImage: "trash", role: .destructive) { actions.delete(id) }
+        }
     }
 }
 

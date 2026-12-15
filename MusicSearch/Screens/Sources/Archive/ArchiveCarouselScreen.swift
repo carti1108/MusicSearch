@@ -27,7 +27,7 @@ struct ArchiveCarouselScreen: View {
                     )
                 },
                 onSelect: actions.select,
-                contextMenu: deleteMenu
+                contextMenu: itemMenu
             )
             .frame(height: Self.cardSize.height)
             if let centered {
@@ -39,11 +39,15 @@ struct ArchiveCarouselScreen: View {
 
     private static let cardSize = DSTrackCard.frameSize(layout: .overlay, size: .medium)
 
-    private func deleteMenu(_ id: ArchiveItemID) -> UIMenu? {
-        let delete = actions.delete
-        return UIMenu(children: [
-            UIAction(title: "삭제", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in delete(id) },
-        ])
+    /// 듣기를 위에, 삭제를 맨 끝에 둔다(ARC-005, ARC-023).
+    private func itemMenu(_ id: ArchiveItemID) -> UIMenu? {
+        let actions = actions
+        var children: [UIMenuElement] = []
+        if let url = actions.listenURL(id) {
+            children.append(UIAction(title: actions.listenTitle, image: UIImage(systemName: "play")) { _ in actions.open(url) })
+        }
+        children.append(UIAction(title: "삭제", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in actions.delete(id) })
+        return UIMenu(children: children)
     }
 
     private func detail(_ item: ArchiveItem) -> some View {

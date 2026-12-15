@@ -3,6 +3,7 @@ import RIBs
 import RIBsUIKit
 import SharedArchiveDomain
 import SharedArchiveTesting
+import SharedCrateTesting
 import SharedFeatureArchive
 import SharedFeatureArchiveInterface
 import SharedFeatureArchiveTesting
@@ -48,7 +49,8 @@ final class ArchiveExample: NSObject, ArchiveListener, UINavigationControllerDel
                 deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository),
                 fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: preference),
                 saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: preference),
-                fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference())
+                fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference()),
+                musicAppPreference: StubMusicAppPreference()
             ),
             viewFactory: IOSViewFactory()
         ).build(listener: self)

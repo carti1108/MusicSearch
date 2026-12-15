@@ -83,6 +83,12 @@ final class RootInteractor: Interactor,
 
     func didCloseArchiveEditor() { router?.routeAwayFromEditor() }
 
+    /// 기록 시트에서 지우면 시트를 내리고 기록을 보이는 화면을 다시 불러온다(ARC-004).
+    func didDeleteArchiveItem(_ id: ArchiveItemID) {
+        router?.routeAwayFromEditor()
+        router?.refreshAfterSave()
+    }
+
     // MARK: - 장르 맵
 
     func didRequestEditArchiveItem(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }

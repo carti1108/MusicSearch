@@ -1,4 +1,5 @@
 import SharedArchiveDomain
+import SharedCommonDomain
 import SharedFeatureArchiveInterface
 
 @MainActor
@@ -8,18 +9,21 @@ public final class FakeArchiveDependency: ArchiveDependency {
     public let fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase
     public let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     public let fetchChecklistUseCase: any FetchChecklistUseCase
+    public let musicAppPreference: any MusicAppPreference
 
     public init(
         fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase,
         deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
         fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase,
         saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase,
-        fetchChecklistUseCase: any FetchChecklistUseCase
+        fetchChecklistUseCase: any FetchChecklistUseCase,
+        musicAppPreference: any MusicAppPreference
     ) {
         self.fetchArchiveOverviewUseCase = fetchArchiveOverviewUseCase
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
         self.fetchArchiveDisplayModeUseCase = fetchArchiveDisplayModeUseCase
         self.saveArchiveDisplayModeUseCase = saveArchiveDisplayModeUseCase
         self.fetchChecklistUseCase = fetchChecklistUseCase
+        self.musicAppPreference = musicAppPreference
     }
 }

@@ -127,6 +127,7 @@ flowchart TD
 - [**ARC-020**](./ARC/ARC-020-editor-dismiss-confirmation.md): 기록 시트 닫기 확인 (바뀐 내용이 있으면 저장·버리기·계속 편집 확인 창)
 - [**ARC-021**](./ARC/ARC-021-archive-home-display-mode.md): 아카이브 홈 보기 방식 (캐러셀·리스트·앨범 벽, 기기에 저장)
 - [**ARC-022**](./ARC/ARC-022-my-checklist.md): 내 체크리스트 (설정 탭에서 관리하는 사용자 체크 항목, 필터 AND)
+- [**ARC-023**](./ARC/ARC-023-listen-in-music-app.md): 기록에서 음악 앱으로 듣기 (고른 앱, ID 없으면 검색)
 
 ### 📌 취향 지도 (`MAP`)
 - [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)

@@ -1,4 +1,5 @@
 import SharedArchiveDomain
+import SharedCommonDomain
 import SharedFeatureArchiveEditorInterface
 import SharedGenreMapDomain
 import SharedSearchDomain
@@ -12,6 +13,8 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
     public let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
     public let archiveCalendar: any ArchiveCalendar
     public let fetchChecklistUseCase: any FetchChecklistUseCase
+    public let musicAppPreference: any MusicAppPreference
+    public let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
 
     public init(
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
@@ -20,7 +23,9 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
         fetchGenreMapUseCase: any FetchGenreMapUseCase,
         fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase,
         archiveCalendar: any ArchiveCalendar,
-        fetchChecklistUseCase: any FetchChecklistUseCase
+        fetchChecklistUseCase: any FetchChecklistUseCase,
+        musicAppPreference: any MusicAppPreference,
+        deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     ) {
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
         self.suggestGenresUseCase = suggestGenresUseCase
@@ -29,5 +34,7 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
         self.fetchArchiveTagsUseCase = fetchArchiveTagsUseCase
         self.archiveCalendar = archiveCalendar
         self.fetchChecklistUseCase = fetchChecklistUseCase
+        self.musicAppPreference = musicAppPreference
+        self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
     }
 }
