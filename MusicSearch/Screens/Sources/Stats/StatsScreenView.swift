@@ -25,8 +25,18 @@ public struct StatsScreenView: View {
                 LoadingScreen()
             }
         }
-        .background(DSColor.backgroundBase.color)
+        .background { backdrop }
         .onAppear { model.send(.appeared) }
+    }
+
+    /// 1위의 가장 최근 기록 커버를 흐리게 깐다. 빈 화면·불러오는 중은 기본 배경.
+    @ViewBuilder
+    private var backdrop: some View {
+        if case .ranked(let summary) = model.state, let top = summary.artists.first {
+            DSBlurredBackdrop(.artwork(top.latestItem.artworkSource))
+        } else {
+            DSColor.backgroundBase.color.ignoresSafeArea()
+        }
     }
 }
 
