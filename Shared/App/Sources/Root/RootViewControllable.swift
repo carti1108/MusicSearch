@@ -1,9 +1,11 @@
 import RIBs
 
-/// 앱의 세 탭.
+/// 앱의 네 탭. 순서는 아카이브 · 지도 · 통계 · 설정(ARC-024).
 public enum RootTab: Hashable, Sendable {
     case archive
     case genreMap
+    /// 많이 들은 아티스트(ARC-024).
+    case stats
     /// 음악 앱 선택·Spotify 계정(SET-001, SET-002).
     case settings
 }

@@ -31,8 +31,16 @@ final class StatsInteractorTests {
     }
 
     private func send(_ action: StatsViewAction) async {
+        let rendered = view.states.count
         view.onAction?(action)
-        await runCurrent()
+        await settle(after: rendered)
+    }
+
+    /// 저장소(actor)를 다녀오는 데 걸리는 만큼 기다린다. 새 상태가 그려지면 멈춘다.
+    private func settle(after rendered: Int) async {
+        for _ in 0..<20 where view.states.count == rendered {
+            await runCurrent()
+        }
     }
 
     @Test func 화면을만들면_불러오는중을그리는지() {
@@ -76,8 +84,9 @@ final class StatsInteractorTests {
         try await repository.delete(id: ArchiveItemID("2"))
 
         // when
+        let rendered = view.states.count
         router?.refresh()
-        await runCurrent()
+        await settle(after: rendered)
 
         // then
         guard case .ranked(let summary) = view.state else {

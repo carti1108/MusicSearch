@@ -13,6 +13,7 @@ import SharedFeatureSearch
 import SharedFeatureSearchInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
+import SharedFeatureStatsInterface
 import SharedGenreMapData
 import SharedGenreMapDomain
 import SharedGenreMapInfrastructure
@@ -23,7 +24,7 @@ import SharedSearchInfrastructure
 /// 플랫폼 포트로 DataSource → Repository → UseCase를 만들고 모든 화면의 Dependency를 채운다.
 final class RootComponent: EmptyComponent,
     ArchiveDependency, ArchiveFolderDependency, ArchiveFolderDetailDependency, ArchiveEditorDependency,
-    SearchDependency, GenreMapDependency, SettingsDependency, MyChecklistDependency
+    SearchDependency, GenreMapDependency, SettingsDependency, MyChecklistDependency, StatsDependency
 {
     let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
@@ -36,6 +37,7 @@ final class RootComponent: EmptyComponent,
     let fetchArchiveTagsUseCase: any FetchArchiveTagsUseCase
     let fetchArchiveRecordIndexUseCase: any FetchArchiveRecordIndexUseCase
     let fetchFolderContentsUseCase: any FetchFolderContentsUseCase
+    let fetchArtistStatsUseCase: any FetchArtistStatsUseCase
     let exportPlaylistUseCase: any ExportPlaylistUseCase
     let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     let authorizeMusicUseCase: any AuthorizeMusicUseCase
@@ -80,6 +82,7 @@ final class RootComponent: EmptyComponent,
         fetchArchiveTagsUseCase = FetchArchiveTagsUseCaseImpl(repository: archive)
         fetchArchiveRecordIndexUseCase = FetchArchiveRecordIndexUseCaseImpl(repository: archive)
         fetchFolderContentsUseCase = FetchFolderContentsUseCaseImpl(repository: archive, calendar: calendar)
+        fetchArtistStatsUseCase = FetchArtistStatsUseCaseImpl(repository: archive)
         exportPlaylistUseCase = environment.exportPlaylistUseCase
         checkMusicAuthorizationUseCase = environment.checkMusicAuthorizationUseCase
         authorizeMusicUseCase = environment.authorizeMusicUseCase

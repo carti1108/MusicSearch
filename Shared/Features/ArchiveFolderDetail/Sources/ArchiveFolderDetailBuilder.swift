@@ -10,8 +10,12 @@ public final class ArchiveFolderDetailBuilder: Builder<any ArchiveFolderDetailDe
         super.init(dependency: dependency)
     }
 
-    public func build(listener: any ArchiveFolderDetailListener, folder: FolderItem) -> any ArchiveFolderDetailRouting {
-        let view = viewFactory.makeArchiveFolderDetailView()
+    public func build(
+        listener: any ArchiveFolderDetailListener,
+        folder: FolderItem,
+        presentation: ArchiveFolderDetailPresentation
+    ) -> any ArchiveFolderDetailRouting {
+        let view = viewFactory.makeArchiveFolderDetailView(presentation: presentation)
         let interactor = ArchiveFolderDetailInteractor(
             presenter: view,
             folder: folder,

@@ -19,6 +19,8 @@ import SharedFeatureSearchInterface
 import SharedFeatureSearchTesting
 import SharedFeatureSettingsInterface
 import SharedFeatureSettingsTesting
+import SharedFeatureStatsInterface
+import SharedFeatureStatsTesting
 import SharedGenreMapDomain
 import SharedGenreMapTesting
 import SharedNetworkInfrastructure
@@ -50,16 +52,20 @@ final class FakeAppViewFactory: AppViewFactory {
     let genreMaps = FakeGenreMapViewFactory()
     let settings = FakeSettingsViewFactory()
     let checklists = FakeMyChecklistViewFactory()
+    let stats = FakeStatsViewFactory()
 
     func makeRootView() -> FakeRootView { root }
     func makeArchiveView() -> any ArchiveViewContract { archive.makeArchiveView() }
     func makeArchiveFolderView() -> any ArchiveFolderViewContract { folders.makeArchiveFolderView() }
-    func makeArchiveFolderDetailView() -> any ArchiveFolderDetailViewContract { folderDetails.makeArchiveFolderDetailView() }
+    func makeArchiveFolderDetailView(presentation: ArchiveFolderDetailPresentation) -> any ArchiveFolderDetailViewContract {
+        folderDetails.makeArchiveFolderDetailView(presentation: presentation)
+    }
     func makeArchiveEditorView() -> any ArchiveEditorViewContract { editors.makeArchiveEditorView() }
     func makeSearchView() -> any SearchViewContract { searches.makeSearchView() }
     func makeGenreMapView() -> any GenreMapViewContract { genreMaps.makeGenreMapView() }
     func makeSettingsView() -> any SettingsViewContract { settings.makeSettingsView() }
     func makeMyChecklistView() -> any MyChecklistViewContract { checklists.makeMyChecklistView() }
+    func makeStatsView() -> any StatsViewContract { stats.makeStatsView() }
 }
 
 @MainActor

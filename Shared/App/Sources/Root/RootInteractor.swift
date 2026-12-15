@@ -8,6 +8,7 @@ import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
+import SharedFeatureStatsInterface
 import SharedSearchDomain
 
 @MainActor
@@ -24,12 +25,14 @@ protocol RootRouting: AnyObject {
     func refreshAfterSave()
     func routeToMyChecklist()
     func routeAwayFromMyChecklist()
+    func routeToArtistFolder(_ folder: FolderItem)
+    func selectArchiveTab()
 }
 
 /// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002).
 final class RootInteractor: Interactor,
     ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener,
-    SettingsListener, MyChecklistListener
+    SettingsListener, MyChecklistListener, StatsListener
 {
     weak var router: (any RootRouting)?
 
@@ -101,4 +104,10 @@ final class RootInteractor: Interactor,
     func didTapMyChecklist() { router?.routeToMyChecklist() }
 
     func didCloseMyChecklist() { router?.routeAwayFromMyChecklist() }
+
+    // MARK: - 통계
+
+    func didSelectArtistFolder(_ folder: FolderItem) { router?.routeToArtistFolder(folder) }
+
+    func didTapGoToArchive() { router?.selectArchiveTab() }
 }

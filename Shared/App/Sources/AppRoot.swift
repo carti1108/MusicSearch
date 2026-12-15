@@ -7,6 +7,7 @@ import SharedFeatureGenreMap
 import SharedFeatureMyChecklist
 import SharedFeatureSearch
 import SharedFeatureSettings
+import SharedFeatureStats
 
 // 조립 모듈(ADR-0016, ADR-0019). 피처 Impl을 아는 곳은 여기 하나다.
 
@@ -28,7 +29,8 @@ public final class AppRoot<Factory: AppViewFactory> {
                 editor: ArchiveEditorBuilder(dependency: component, viewFactory: viewFactory),
                 search: SearchBuilder(dependency: component, viewFactory: viewFactory),
                 settings: SettingsBuilder(dependency: component, viewFactory: viewFactory),
-                checklist: MyChecklistBuilder(dependency: component, viewFactory: viewFactory)
+                checklist: MyChecklistBuilder(dependency: component, viewFactory: viewFactory),
+                stats: StatsBuilder(dependency: component, viewFactory: viewFactory)
             )
         )
     }
