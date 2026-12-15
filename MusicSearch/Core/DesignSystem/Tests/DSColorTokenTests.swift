@@ -10,8 +10,8 @@ import UIKit
     }
 
     @Test func generatedTokenMatchesSource() {
-        #expect(DSColor.textSecondary.dark == DSColorValue(rgb: 0x9C9C9C, alpha: 1.0))
-        #expect(DSColor.textSecondary.light == DSColorValue(rgb: 0x575757, alpha: 1.0))
+        #expect(DSColor.textSecondary.dark == DSColorValue(rgb: 0x9AA19D, alpha: 1.0))
+        #expect(DSColor.textSecondary.light == DSColorValue(rgb: 0x575E5A, alpha: 1.0))
     }
 
     @Test func 라이트모드면_라이트값과알파로그리는지() {
