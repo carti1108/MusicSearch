@@ -7,6 +7,7 @@ import SharedFeatureGenreMapInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
 import SharedFeatureSettingsInterface
+import SharedFeatureStatsInterface
 
 /// Shared 화면 계약마다 iOS 화면을 만든다(#43).
 @MainActor
@@ -25,8 +26,20 @@ public final class IOSViewFactory: AppViewFactory {
         HostedScreen(systemBackAction: .closeTapped) { ArchiveFolderScreenView(model: $0) }
     }
 
-    public func makeArchiveFolderDetailView() -> any ArchiveFolderDetailViewContract {
-        HostedScreen(systemBackAction: .closeTapped) { ArchiveFolderDetailScreenView(model: $0) }
+    /// 아카이브 탭에서는 쌓고, 통계 탭의 아티스트 기록 목록은 시트로 띄운다(ARC-024). 시트는 쓸어내려 닫을 수 있다.
+    public func makeArchiveFolderDetailView(presentation: ArchiveFolderDetailPresentation) -> any ArchiveFolderDetailViewContract {
+        switch presentation {
+        case .stack:
+            HostedScreen(systemBackAction: .closeTapped) { ArchiveFolderDetailScreenView(model: $0) }
+        case .sheet:
+            SheetHostedScreen(dismissAttemptAction: .closeTapped, blocksDismiss: { (_: ArchiveFolderDetailViewState) in false }) {
+                ArchiveFolderDetailScreenView(model: $0, isSheet: true)
+            }
+        }
+    }
+
+    public func makeStatsView() -> any StatsViewContract {
+        HostedScreen { StatsScreenView(model: $0) }
     }
 
     public func makeArchiveEditorView() -> any ArchiveEditorViewContract {
