@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-15
+- **`ARC-003` 수정: 곡은 앨범 이름까지 같아야 같은 기록(다른 앨범·라이브 앨범의 같은 제목 곡은 따로 기록)** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md))
 - **`ARC-024` 제정: 통계 탭에서 많이 들은 아티스트(참여 아티스트별, 곡·앨범 모두), 누르면 기록 목록 시트** ([ARC-024](./ARC/ARC-024-top-artist-stats.md), #82)
 - **`ARC-008` 수정: 아카이브 홈 대시보드 카드 폐지, 총 기록 수·최빈 장르는 통계 탭 요약 줄로** ([ARC-008](./ARC/ARC-008-main-list-sorting-and-dashboard.md), #82)
 - **`ARC-006` 수정: 폴더 상세에 아티스트 폴더 추가(통계 탭 전용)** ([ARC-006](./ARC/ARC-006-smart-folders-classification.md), #82)

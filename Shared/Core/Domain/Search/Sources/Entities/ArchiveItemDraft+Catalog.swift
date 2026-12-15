@@ -31,7 +31,7 @@ extension ArchiveItemDraft {
 extension ArchiveRecordKey {
     /// 검색 결과가 가리키는 기록(ARC-003-A).
     public init(track: CatalogTrack) {
-        self.init(kind: .track, title: track.title, artist: track.artist)
+        self.init(kind: .track, title: track.title, artist: track.artist, albumTitle: track.albumTitle)
     }
 
     public init(album: CatalogAlbum) {

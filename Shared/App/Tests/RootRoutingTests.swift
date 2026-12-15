@@ -137,7 +137,11 @@ final class RootRoutingTests {
 
     @Test func 검색화면에서_이미기록한곡을고르면_그기록수정화면을여는지() async throws {
         // given
-        let saved = makeItem(id: "saved", title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"])
+        // 같은 기록은 곡의 앨범 이름까지 같아야 한다(ARC-003-A).
+        let saved = ArchiveItem(
+            id: ArchiveItemID("saved"), kind: .track, title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"],
+            rating: 3, listenDate: utc(2026, 1, 1), albumTitle: "Souvlaki"
+        )
         await start(items: [saved], backend: [response(200, songJSON), response(200, songJSON)])
         let track = try #require(await searchAlison())
 
