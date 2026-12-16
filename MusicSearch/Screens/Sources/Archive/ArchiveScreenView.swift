@@ -3,7 +3,7 @@ import SharedArchiveDomain
 import SharedFeatureArchiveInterface
 import SwiftUI
 
-/// ① 아카이브 홈(screens.md). 대시보드, 종류·세부장르 칩, 기록 목록, ＋ 버튼, 필터 시트.
+/// ① 아카이브 홈(screens.md). 기록 목록(캐러셀·리스트·앨범 벽), ＋ 버튼, 보기·필터 메뉴, 필터 시트.
 public struct ArchiveScreenView: View {
     let model: ScreenModel<ArchiveViewState, ArchiveViewAction>
     @State private var isFilterSheetPresented = false
@@ -26,12 +26,8 @@ public struct ArchiveScreenView: View {
         ZStack(alignment: .bottomTrailing) {
             VStack(spacing: 0) {
                 ScreenHeader(title: "아카이브") {
-                    displayModeMenu
+                    viewOptionsMenu
                     DSIconButton(.search, accessibilityLabel: "보관함 검색") { model.send(.searchTapped) }
-                    DSIconButton(
-                        isFilterActive ? .filterActive : .filter,
-                        accessibilityLabel: isFilterActive ? "필터, 적용됨" : "필터"
-                    ) { isFilterSheetPresented = true }
                     DSIconButton(.folder, accessibilityLabel: "스마트 폴더") { model.send(.foldersTapped) }
                 }
                 if let state = model.state {
@@ -98,13 +94,17 @@ public struct ArchiveScreenView: View {
         }
     }
 
-    /// 보기 방식 고르기.
-    private var displayModeMenu: some View {
+    /// 보기 방식과 필터를 한 메뉴로 묶는다(#105). 필터가 켜져 있으면 아이콘 오른쪽 위에 점을 찍는다.
+    private var viewOptionsMenu: some View {
         Menu {
             Picker("보기", selection: Binding(get: { displayMode }, set: { model.send(.displayModeChanged($0)) })) {
                 ForEach(ArchiveDisplayMode.allCases, id: \.self) { mode in
                     Label(mode.title, systemImage: mode.systemImage).tag(mode)
                 }
+            }
+            Divider()
+            Button { isFilterSheetPresented = true } label: {
+                Label(isFilterActive ? "필터 · 적용됨" : "필터", systemImage: (isFilterActive ? DSIcon.filterActive : DSIcon.filter).rawValue)
             }
         } label: {
             Image(systemName: displayMode.systemImage)
@@ -112,9 +112,18 @@ public struct ArchiveScreenView: View {
                 .foregroundStyle(DSColor.textPrimary.color)
                 .frame(width: DSSize.touchTarget, height: DSSize.touchTarget)
                 .dsGlassBackground()
+                .overlay(alignment: .topTrailing) {
+                    if isFilterActive {
+                        Circle()
+                            .fill(DSColor.accentTint.color)
+                            .frame(width: Self.filterDotSide, height: Self.filterDotSide)
+                    }
+                }
         }
-        .accessibilityLabel("보기 방식: \(displayMode.title)")
+        .accessibilityLabel("보기 방식: \(displayMode.title)" + (isFilterActive ? ", 필터 적용됨" : ""))
     }
+
+    private static let filterDotSide: CGFloat = 8
 
     /// 캐러셀이면 가운데 커버를 흐리게 깐다. 나머지·빈 화면은 기본 배경.
     @ViewBuilder

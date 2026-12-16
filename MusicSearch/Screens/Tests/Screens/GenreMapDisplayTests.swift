@@ -190,4 +190,20 @@ final class GenreMapDisplayTests {
         let sheet = DistantGenreSheet(genreID: "jazz", displayName: "Jazz", nearbyGenreNames: [])
         #expect(sheet.captionText == "미개척")
     }
+
+    @Test func 내영역장르가있을때_상태배지는_내장르수와전체수인지() {
+        // given
+        let node = { (id: String) in GenreMapNode(id: id, displayName: id, categoryId: "rock", x: 0, y: 0, parentIds: [], neighborIds: []) }
+        let genres = [
+            ClassifiedGenre(node: node("a"), tier: .mine(itemCount: 3)),
+            ClassifiedGenre(node: node("b"), tier: .adjacentUnexplored(connectedMineIDs: ["a"])),
+            ClassifiedGenre(node: node("c"), tier: .distant),
+        ]
+
+        // when
+        let text = GenreMapDisplay.statusText(genres: genres)
+
+        // then
+        #expect(text == "내 장르 1 / 3")
+    }
 }

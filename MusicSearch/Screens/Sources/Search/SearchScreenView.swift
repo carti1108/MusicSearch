@@ -9,37 +9,27 @@ public struct SearchScreenView: View {
     let model: ScreenModel<SearchViewState, SearchViewAction>
 
     public var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                DSSearchField(text: Binding(
-                    get: { model.state?.query ?? "" },
-                    set: { model.send(.queryChanged($0)) }
-                ))
-                .padding(.horizontal, DSSpacing.md)
-                if let state = model.state {
-                    results(state)
-                } else {
-                    Spacer()
+        VStack(spacing: 0) {
+            ScreenHeader(title: "곡·앨범 검색", leading: .back { model.send(.closeTapped) }) {
+                Button { model.send(.manualEntryTapped) } label: {
+                    Text("직접 입력")
+                        .dsTypography(DSTypography.labelMd)
+                        .foregroundStyle(DSColor.accentTint.color)
+                        .frame(minHeight: DSSize.touchTarget)
                 }
             }
-            .background(DSColor.backgroundBase.color)
-            .navigationTitle("곡·앨범 검색")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
+            DSSearchField(text: Binding(
+                get: { model.state?.query ?? "" },
+                set: { model.send(.queryChanged($0)) }
+            ))
+            .padding(.horizontal, DSSpacing.md)
+            if let state = model.state {
+                results(state)
+            } else {
+                Spacer()
+            }
         }
-    }
-
-    /// 시스템 툴바의 뒤로·직접 입력.
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarTitle(title: "곡·앨범 검색")
-        ToolbarItem(placement: .cancellationAction) {
-            Button { model.send(.closeTapped) } label: { DSIcon.back.image }
-                .accessibilityLabel("뒤로")
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button { model.send(.manualEntryTapped) } label: { Text("직접 입력").dsTypography(DSTypography.bodyMd) }
-        }
+        .background(DSColor.backgroundBase.color)
     }
 
     @ViewBuilder
