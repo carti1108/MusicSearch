@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-16
+- **`SET-003` 신설: 화면 모드(시스템 설정·라이트·다크)** ([SET-003](./SET/SET-003-appearance-mode.md), #105)
 - **`ARC-008` 수정: 빈 보관함 화면 문구·[기록 추가] 버튼** ([ARC-008](./ARC/ARC-008-main-list-sorting-and-dashboard.md), #105)
 - **`ARC-003` 수정: 검색 결과 하트 저장·삭제 토스트 문구** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md), #105)
 
