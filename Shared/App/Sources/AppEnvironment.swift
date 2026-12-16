@@ -18,6 +18,8 @@ public struct AppEnvironment {
     /// 서버와 캐시가 모두 없을 때 쓰는 앱 내장 장르 맵(MAP-001).
     public let bundledGenreMapNodes: [GenreMapNode]
     public let musicAppPreference: any MusicAppPreference
+    /// 화면 모드(SET-003).
+    public let appearancePreference: any AppearancePreference
     /// 아카이브 홈 보기 방식 저장(ARC-021).
     public let archiveDisplayPreference: any ArchiveDisplayPreference
     public let checklistPreference: any ChecklistPreference
@@ -41,6 +43,7 @@ public struct AppEnvironment {
         genreMapCache: any GenreMapCache,
         bundledGenreMapNodes: [GenreMapNode],
         musicAppPreference: any MusicAppPreference,
+        appearancePreference: any AppearancePreference,
         archiveDisplayPreference: any ArchiveDisplayPreference,
         checklistPreference: any ChecklistPreference,
         archiveCalendar: any ArchiveCalendar,
@@ -60,6 +63,7 @@ public struct AppEnvironment {
         self.genreMapCache = genreMapCache
         self.bundledGenreMapNodes = bundledGenreMapNodes
         self.musicAppPreference = musicAppPreference
+        self.appearancePreference = appearancePreference
         self.archiveDisplayPreference = archiveDisplayPreference
         self.checklistPreference = checklistPreference
         self.archiveCalendar = archiveCalendar

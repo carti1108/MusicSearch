@@ -3,7 +3,7 @@ import SharedCommonDomain
 import SharedFeatureSettingsInterface
 import Testing
 
-/// 설정 화면 글자(SET-001, SET-002).
+/// 설정 화면 글자(SET-001, SET-002, SET-003).
 struct SettingsDisplayTests {
     @Test func 음악앱일때_이름은_스포티파이와애플뮤직인지() {
         #expect(SettingsDisplay.name(of: .spotify) == "Spotify")
@@ -19,4 +19,9 @@ struct SettingsDisplayTests {
         #expect(SettingsDisplay.accountTitle(.connected(name: nil)) == "연결됨")
         #expect(SettingsDisplay.accountStatus(.connected(name: nil)) == nil)
     }
+
+    @Test func 화면모드일때_이름은_시스템설정과라이트와다크인지() {
+        #expect(AppearanceMode.allCases.map(SettingsDisplay.name(of:)) == ["시스템 설정", "라이트", "다크"])
+    }
 }
+

@@ -51,7 +51,7 @@ enum DSBackdropRendering: Equatable {
 public enum DSBackdropStyle: Sendable {
     /// 바탕색 막 65%. 커버를 가운데 잘라 채운다.
     case standard
-    /// 커버 전체를 화면에 늘려 채우고, iOS 26부터는 clear 글래스, 그 아래는 바탕색 막 35%를 덮는다.
+    /// 커버 전체를 화면에 늘려 채우고, iOS 26부터는 clear 글래스, 그 아래는 바탕색 막 20%를 덮는다.
     case glass
 }
 
@@ -59,7 +59,7 @@ enum DSBackdropVeil: Equatable {
     case overlay(opacity: Double)
     case clearGlass
 
-    static let lightOverlayOpacity = 0.35
+    static let lightOverlayOpacity = 0.2
 
     init(style: DSBackdropStyle, isGlassAvailable: Bool) {
         switch style {

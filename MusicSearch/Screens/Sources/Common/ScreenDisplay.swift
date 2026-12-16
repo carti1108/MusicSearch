@@ -22,6 +22,15 @@ extension ArchiveItem {
     }
 }
 
+extension ArchiveItemDraft {
+    /// 편집 화면 위 커버 미리보기. 커버가 없으면 그리지 않는다.
+    var headerArtworkSource: DSArtworkSource? {
+        if let coverImage { return .data(Data(coverImage)) }
+        guard let url = ArtworkURL.highResolution(artworkURL).flatMap(URL.init(string:)) else { return nil }
+        return .remote(url)
+    }
+}
+
 extension ArchiveExportState {
     /// 내보내는 중일 때만 진행 건수를 보인다(ARC-013).
     public var progressText: String? {

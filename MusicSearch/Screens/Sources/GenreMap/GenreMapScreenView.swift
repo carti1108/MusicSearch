@@ -7,6 +7,7 @@ import SwiftUI
 public struct GenreMapScreenView: View {
     let model: ScreenModel<GenreMapViewState, GenreMapViewAction>
     @State private var zoomRequest = GenreMapZoomRequest.none
+    @State private var genreTapCount = 0
 
     private var isSheetPresented: Binding<Bool> {
         Binding(
@@ -17,7 +18,12 @@ public struct GenreMapScreenView: View {
 
     public var body: some View {
         VStack(spacing: DSSpacing.sm) {
-            ScreenHeader(title: "지도")
+            if let genres = model.state?.genres, !genres.isEmpty {
+                StatusBadge(text: GenreMapDisplay.statusText(genres: genres))
+                    .padding(.horizontal, DSSpacing.md)
+                    .padding(.top, DSSpacing.xs)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let guide = model.state?.guide {
                 Text(guide)
                     .dsTypography(DSTypography.bodySm)
@@ -28,6 +34,8 @@ public struct GenreMapScreenView: View {
             content
         }
         .background(DSColor.backgroundBase.color)
+        .navigationTitle("지도")
+        .sensoryFeedback(.impact(weight: .light), trigger: genreTapCount)
         .onAppear { model.send(.appeared) }
         .sheet(isPresented: isSheetPresented) {
             if let sheet = model.state?.sheet {
@@ -49,7 +57,10 @@ public struct GenreMapScreenView: View {
                 content: mapContent(state),
                 focusGenreID: state.focusGenreID,
                 zoomRequest: zoomRequest,
-                onTap: { model.send(.genreTapped(id: $0)) },
+                onTap: {
+                    genreTapCount += 1
+                    model.send(.genreTapped(id: $0))
+                },
                 onEmptyTap: { if state.sheet != nil { model.send(.sheetDismissed) } }
             )
             .ignoresSafeArea(edges: .bottom)
@@ -91,3 +102,19 @@ private extension GenreMapSheet {
         }
     }
 }
+
+/// 왼쪽 위 작은 고정폭 상태 배지.
+private struct StatusBadge: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .dsTypography(DSTypography.monoSm)
+            .foregroundStyle(DSColor.textSecondary.color)
+            .padding(.horizontal, DSSpacing.xs)
+            .padding(.vertical, DSSpacing.xxs)
+            .overlay(Capsule().stroke(DSColor.borderSubtle.color, lineWidth: 1))
+            .accessibilityLabel("지도, \(text)")
+    }
+}
+

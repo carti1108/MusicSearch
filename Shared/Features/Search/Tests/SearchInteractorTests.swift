@@ -314,4 +314,54 @@ final class SearchInteractorTests {
         #expect(useCase.queries.isEmpty)
         #expect(view.onAction == nil)
     }
+
+    @Test func 빈하트일때_누르면_담았다는알림을남기는지() async {
+        // given
+        await showResults()
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        #expect(view.state?.heartFeedback?.kind == .saved)
+    }
+
+    @Test func 하트로저장했을때_다시누르면_뺐다는알림을남기는지() async {
+        // given
+        await showResults()
+        await send(.trackHeartTapped(id: track.id))
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        #expect(view.state?.heartFeedback?.kind == .removed)
+    }
+
+    @Test func 같은알림이이어질때_두번째알림도_새알림인지() async {
+        // given
+        await showResults()
+        await send(.trackHeartTapped(id: track.id))
+        let first = view.state?.heartFeedback
+
+        // when
+        await send(.albumHeartTapped(id: album.id))
+
+        // then
+        #expect(view.state?.heartFeedback?.kind == .saved)
+        #expect(view.state?.heartFeedback != first)
+    }
+
+    @Test func 이미있던기록일때_하트를누르면_알림을남기지않는지() async throws {
+        // given
+        try await archive.add(makeItem(id: "a1", title: "Alison", artist: "Slowdive"))
+        await showResults()
+
+        // when
+        await send(.trackHeartTapped(id: track.id))
+
+        // then
+        #expect(view.state?.heartFeedback == nil)
+    }
 }
+

@@ -7,38 +7,34 @@ import SwiftUI
 /// 직접 입력은 빈 기록 시트를 띄운다. 저장 뒤에는 이 화면에 남는다.
 public struct SearchScreenView: View {
     let model: ScreenModel<SearchViewState, SearchViewAction>
+    @State private var toast: DSToastItem?
 
     public var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                DSSearchField(text: Binding(
-                    get: { model.state?.query ?? "" },
-                    set: { model.send(.queryChanged($0)) }
-                ))
-                .padding(.horizontal, DSSpacing.md)
-                if let state = model.state {
-                    results(state)
-                } else {
-                    Spacer()
+        VStack(spacing: 0) {
+            ScreenHeader(title: "곡·앨범 검색", leading: .back { model.send(.closeTapped) }) {
+                Button { model.send(.manualEntryTapped) } label: {
+                    Text("직접 입력")
+                        .dsTypography(DSTypography.labelMd)
+                        .foregroundStyle(DSColor.accentTint.color)
+                        .frame(minHeight: DSSize.touchTarget)
                 }
             }
-            .background(DSColor.backgroundBase.color)
-            .navigationTitle("곡·앨범 검색")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
+            DSSearchField(text: Binding(
+                get: { model.state?.query ?? "" },
+                set: { model.send(.queryChanged($0)) }
+            ))
+            .padding(.horizontal, DSSpacing.md)
+            if let state = model.state {
+                results(state)
+            } else {
+                Spacer()
+            }
         }
-    }
-
-    /// 시스템 툴바의 뒤로·직접 입력.
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarTitle(title: "곡·앨범 검색")
-        ToolbarItem(placement: .cancellationAction) {
-            Button { model.send(.closeTapped) } label: { DSIcon.back.image }
-                .accessibilityLabel("뒤로")
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button { model.send(.manualEntryTapped) } label: { Text("직접 입력").dsTypography(DSTypography.bodyMd) }
+        .background(DSColor.backgroundBase.color)
+        .dsToast($toast)
+        .sensoryFeedback(.impact(weight: .medium), trigger: model.state?.heartFeedback)
+        .onChange(of: model.state?.heartFeedback) { _, feedback in
+            if let feedback { toast = DSToastItem(message: SearchDisplay.toastMessage(feedback)) }
         }
     }
 
@@ -118,3 +114,14 @@ public struct SearchScreenView: View {
     private static let heartIconSize: CGFloat = 20
     private static let heartTapTarget: CGFloat = 44
 }
+
+/// 검색 화면 글자(ARC-003-D).
+enum SearchDisplay {
+    static func toastMessage(_ feedback: SearchHeartFeedback) -> String {
+        switch feedback.kind {
+        case .saved: "아카이브에 담았어요"
+        case .removed: "아카이브에서 뺐어요"
+        }
+    }
+}
+

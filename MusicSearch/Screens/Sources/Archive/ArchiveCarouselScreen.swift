@@ -31,12 +31,19 @@ struct ArchiveCarouselScreen: View {
             )
             .frame(height: Self.cardSize.height)
             if let centered {
+                // 가운데 카드가 바뀌면 평점·장르를 서서히 바꾼다.
                 detail(centered)
+                    .id(centered.id)
+                    .transition(.opacity)
             }
             Spacer(minLength: 0)
         }
+        .animation(.easeInOut(duration: Self.detailCrossfadeDuration), value: centeredID)
+        // 가운데 카드가 바뀔 때마다 짚는다. 처음 자리 잡을 때는 뺀다.
+        .sensoryFeedback(.selection, trigger: centeredID) { old, _ in old != nil }
     }
 
+    private static let detailCrossfadeDuration: TimeInterval = 0.2
     private static let cardSize = DSTrackCard.frameSize(layout: .overlay, size: .medium)
 
     /// 듣기를 위에, 삭제를 맨 끝에 둔다(ARC-005, ARC-023).
@@ -61,6 +68,5 @@ struct ArchiveCarouselScreen: View {
                 }
             }
         }
-        .animation(nil, value: item.id)
     }
 }

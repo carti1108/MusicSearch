@@ -13,9 +13,16 @@ public struct SettingsViewState: Equatable, Sendable {
     /// 곡을 열 음악 앱(SET-002).
     public var selectedApp: MusicApp
     public var account: SettingsAccount
+    /// 화면 모드(SET-003).
+    public var appearanceMode: AppearanceMode
 
-    public init(selectedApp: MusicApp = .spotify, account: SettingsAccount = .disconnected) {
+    public init(
+        selectedApp: MusicApp = .spotify,
+        account: SettingsAccount = .disconnected,
+        appearanceMode: AppearanceMode = .system
+    ) {
         self.selectedApp = selectedApp
         self.account = account
+        self.appearanceMode = appearanceMode
     }
 }

@@ -168,3 +168,11 @@ extension DistantGenreSheet {
         "미개척"
     }
 }
+
+/// 지도 화면 글자. 풀스크린 캔버스라 제목 대신 왼쪽 위 상태 배지만 둔다(#105).
+enum GenreMapDisplay {
+    static func statusText(genres: [ClassifiedGenre]) -> String {
+        let mine = genres.filter { if case .mine = $0.tier { true } else { false } }.count
+        return "내 장르 \(mine) / \(genres.count)"
+    }
+}

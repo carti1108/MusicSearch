@@ -31,6 +31,8 @@ struct GenreMapCanvas: UIViewRepresentable {
     let content: GenreMapContent
     let focusGenreID: String?
     let zoomRequest: GenreMapZoomRequest
+    /// 모드가 바뀌면 `updateUIView`가 다시 불리도록 읽어 둔다.
+    @Environment(\.colorScheme) private var colorScheme
     let onTap: (String) -> Void
     /// 고를 장르가 없는 빈 곳을 탭했을 때(MAP-001). 열린 시트를 닫는다.
     let onEmptyTap: () -> Void
@@ -73,20 +75,32 @@ struct GenreMapCanvas: UIViewRepresentable {
         var onTap: (String) -> Void = { _ in }
         var onEmptyTap: () -> Void = {}
         private var content: GenreMapContent?
+        private var interfaceStyle: UIUserInterfaceStyle = .unspecified
         /// 처음 받은 지도에서 한 번만 맞춘다. 그 뒤로는 사용자가 둔 자리를 지킨다.
         private var pendingFocus: String??
         private var hasFocused = false
         private var lastZoomRequestID = GenreMapZoomRequest.none.id
 
         func update(_ content: GenreMapContent, focusGenreID: String?, traits: UITraitCollection) {
-            if content != self.content {
+            let old = self.content.map { ($0, interfaceStyle) }
+            if Self.needsNewScene(old: old, new: (content, traits.userInterfaceStyle)) {
                 self.content = content
+                interfaceStyle = traits.userInterfaceStyle
                 drawing?.onActivate = { [weak self] in self?.onTap($0) }
                 drawing?.scene = GenreMapScene(content: content, traits: traits)
             }
             if !hasFocused, !content.genres.isEmpty {
                 pendingFocus = .some(focusGenreID)
             }
+        }
+
+        /// 장르 데이터나 다크·라이트 모드가 바뀌면 색을 다시 풀어 장면을 새로 만든다.
+        nonisolated static func needsNewScene(
+            old: (GenreMapContent, UIUserInterfaceStyle)?,
+            new: (GenreMapContent, UIUserInterfaceStyle)
+        ) -> Bool {
+            guard let old else { return true }
+            return old.0 != new.0 || old.1 != new.1
         }
 
         /// 크기가 바뀔 때마다 작은 평면을 가운데에 두고, 처음 한 번은 포커스 장르로 옮긴다.

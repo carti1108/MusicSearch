@@ -20,6 +20,7 @@ final class IOSAppEnvironmentTests {
             playlistExportService: NoopPlaylistExportService(),
             authService: NoopMusicAuthService(),
             musicAppPreferenceRepository: AppleMusicPreferenceRepository(),
+            appearancePreference: AppearancePreferenceImpl(defaults: UserDefaults(suiteName: #function)!) { _ in },
             locale: Locale(identifier: "ko_KR")
         )
 

@@ -16,6 +16,7 @@ public struct ArchiveEditorScreenView: View {
                     ScrollView {
                         form(state).padding(DSSpacing.md)
                     }
+                    .scrollDismissesKeyboard(.interactively)
                 } else {
                     LoadingScreen()
                 }
@@ -27,6 +28,8 @@ public struct ArchiveEditorScreenView: View {
             .toolbar { toolbar }
         }
         .tint(DSColor.accentTint.color)
+        // 검증을 통과해 저장을 시작하면 성공으로 알린다. 저장이 끝나면 시트가 바로 닫혀 끝난 시점은 화면이 모른다.
+        .sensoryFeedback(.success, trigger: model.state?.isSaving ?? false) { old, new in !old && new }
         .onAppear { model.send(.appeared) }
         .alert(
             model.state?.alert?.title ?? "",
@@ -83,16 +86,25 @@ public struct ArchiveEditorScreenView: View {
         Button(ArchiveEditorDismissConfirmation.keepEditingTitle, role: .cancel) { model.send(.dismissConfirmationCancelled) }
     }
 
+    private static let headerArtworkSide: CGFloat = 160
+
     private func form(_ state: ArchiveEditorViewState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.lg) {
+            if let artwork = state.draft.headerArtworkSource {
+                DSArtwork(artwork, size: .large(Self.headerArtworkSide))
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
+            }
             if let url = state.listenLink.flatMap({ URL(string: $0.url) }) {
                 DSButton(MusicAppDisplay.listenTitle(state.musicApp), kind: .secondary) { openURL(url) }
             }
             field("제목") {
                 TextField("제목", text: binding(state.draft.title) { .titleChanged($0) })
+                    .raisedInput()
             }
             field("아티스트") {
                 TextField("아티스트", text: binding(state.draft.artist) { .artistChanged($0) })
+                    .raisedInput()
             }
             genres(state)
             tags(state)
@@ -166,7 +178,10 @@ public struct ArchiveEditorScreenView: View {
             ),
             titleVisibility: .hidden
         ) {
-            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) { model.send(.deleteConfirmed) }
+            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) {
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                model.send(.deleteConfirmed)
+            }
             Button(ArchiveEditorDisplay.cancelTitle, role: .cancel) { model.send(.deleteCancelled) }
         } message: {
             Text(ArchiveEditorDisplay.deleteMessage)
@@ -180,6 +195,7 @@ public struct ArchiveEditorScreenView: View {
                 DSChip(genre.displayName, kind: .input) { model.send(.genreRemoved(id: genre.id)) }
             }
             TextField("장르 추가", text: binding(state.genreQuery) { .genreQueryChanged($0) })
+                .raisedInput()
             FlowChips(items: state.genreCandidates) { genre in
                 Button { model.send(.genreAdded(id: genre.id)) } label: {
                     DSChip("+ \(genre.displayName)", kind: .filter(isSelected: false))
@@ -210,6 +226,7 @@ public struct ArchiveEditorScreenView: View {
                 DSChip(tag.name, kind: .input) { model.send(.tagRemoved(tag.name)) }
             }
             TextField("#태그 추가", text: binding(state.tagQuery) { .tagQueryChanged($0) })
+                .raisedInput()
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
@@ -248,10 +265,17 @@ struct FlowChips<Item: Identifiable, Chip: View>: View {
     @ViewBuilder let chip: (Item) -> Chip
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DSSpacing.xs) {
-                ForEach(items) { chip($0) }
-            }
+        FlowLayout(spacing: DSSpacing.xs) {
+            ForEach(items) { chip($0) }
         }
+    }
+}
+
+private extension View {
+    /// 편집 화면 입력칸. 메모 칸과 같은 올린 면.
+    func raisedInput() -> some View {
+        padding(.horizontal, DSSpacing.sm)
+            .frame(minHeight: DSSize.touchTarget)
+            .background(DSColor.surfaceRaised.color, in: RoundedRectangle(cornerRadius: DSRadius.md))
     }
 }

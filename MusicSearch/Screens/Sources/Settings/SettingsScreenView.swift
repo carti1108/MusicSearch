@@ -3,7 +3,7 @@ import SharedCommonDomain
 import SharedFeatureSettingsInterface
 import SwiftUI
 
-/// 설정 탭. 내 체크리스트(ARC-022), 곡을 열 음악 앱(SET-002), Spotify 계정 연결(SET-001).
+/// 설정 탭. 화면 모드(SET-003), 내 체크리스트(ARC-022), 곡을 열 음악 앱(SET-002), Spotify 계정 연결(SET-001).
 public struct SettingsScreenView: View {
     let model: ScreenModel<SettingsViewState, SettingsViewAction>
 
@@ -12,6 +12,7 @@ public struct SettingsScreenView: View {
             ScreenHeader(title: "설정")
             if let state = model.state {
                 List {
+                    appearanceSection(state.appearanceMode)
                     archiveSection
                     musicAppSection(state.selectedApp)
                     accountSection(state.account)
@@ -24,6 +25,21 @@ public struct SettingsScreenView: View {
         }
         .background(DSColor.backgroundBase.color)
         .onAppear { model.send(.appeared) }
+    }
+
+    /// 화면 모드 분할 버튼(SET-003). 고르는 즉시 앱 전체에 적용된다.
+    private func appearanceSection(_ selected: AppearanceMode) -> some View {
+        Section {
+            Picker("화면 모드", selection: Binding(get: { selected }, set: { model.send(.appearanceSelected($0)) })) {
+                ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                    Text(SettingsDisplay.name(of: mode)).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(DSColor.surfaceRaised.color)
+        } header: {
+            DSSectionHeader("화면")
+        }
     }
 
     private var archiveSection: some View {

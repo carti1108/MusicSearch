@@ -3,7 +3,7 @@ import SharedArchiveDomain
 import SharedCommonDomain
 import SharedFeatureSettingsInterface
 
-/// 음악 앱 선택(SET-002), 음악 앱 계정 연결·해제(SET-001), 내 체크리스트 열기(ARC-022).
+/// 화면 모드(SET-003), 음악 앱 선택(SET-002), 음악 앱 계정 연결·해제(SET-001), 내 체크리스트 열기(ARC-022).
 final class SettingsInteractor: PresentableInteractor<any SettingsViewContract> {
     private let dependency: any SettingsDependency
     private weak var listener: (any SettingsListener)?
@@ -28,11 +28,17 @@ final class SettingsInteractor: PresentableInteractor<any SettingsViewContract> 
     private func handle(_ action: SettingsViewAction) {
         switch action {
         case .appeared:
-            update { $0.selectedApp = dependency.musicAppPreference.selectedApp }
+            update {
+                $0.selectedApp = dependency.musicAppPreference.selectedApp
+                $0.appearanceMode = dependency.appearancePreference.mode
+            }
             loadAccount()
         case .musicAppSelected(let app):
             dependency.musicAppPreference.select(app)
             update { $0.selectedApp = app }
+        case .appearanceSelected(let mode):
+            dependency.appearancePreference.select(mode)
+            update { $0.appearanceMode = mode }
         case .connectTapped:
             connect()
         case .disconnectTapped:

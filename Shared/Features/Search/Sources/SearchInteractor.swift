@@ -20,6 +20,7 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
     private var heartedItemIDs: [CatalogID: ArchiveItemID] = [:]
     /// 저장·삭제가 끝나지 않은 결과. 연달아 누른 하트는 무시한다.
     private var pendingHeartIDs: Set<CatalogID> = []
+    private var heartFeedbackSequence = 0
 
     init(
         presenter: any SearchViewContract,
@@ -179,6 +180,7 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
             let item = try await archive.save.execute(draft)
             heartedItemIDs[pick.id] = item.id
             update { $0.savedResultIDs.insert(pick.id) }
+            notifyHeart(.saved)
             listener?.didChangeArchive()
         } catch ArchiveSaveError.duplicate(let existing) {
             openExisting(existing, for: pick)
@@ -191,7 +193,14 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
         guard (try? await archive.delete.execute(id: itemID)) != nil else { return }
         heartedItemIDs[pick.id] = nil
         update { $0.savedResultIDs.remove(pick.id) }
+        notifyHeart(.removed)
         listener?.didChangeArchive()
+    }
+
+    private func notifyHeart(_ kind: SearchHeartFeedback.Kind) {
+        heartFeedbackSequence += 1
+        let feedback = SearchHeartFeedback(kind: kind, sequence: heartFeedbackSequence)
+        update { $0.heartFeedback = feedback }
     }
 
     private func openExisting(_ existing: ArchiveItem, for pick: SearchPick) {

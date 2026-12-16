@@ -143,6 +143,7 @@ flowchart TD
 ### 📌 설정 (`SET`)
 - [**SET-001**](./SET/SET-001-spotify-account-connection.md): Spotify 계정 연동 및 연동 해제 동작
 - [**SET-002**](./SET/SET-002-music-app-selection.md): 곡을 열 음악 앱 선택
+- [**SET-003**](./SET/SET-003-appearance-mode.md): 화면 모드(라이트·다크)
 
 ---
 
