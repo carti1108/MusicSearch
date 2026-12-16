@@ -138,7 +138,7 @@ public struct ArchiveScreenView: View {
     private var backdrop: some View {
         if displayMode.usesArtworkBackdrop, let items = model.state?.items, !items.isEmpty {
             let centered = items.first { $0.id == centeredItemID } ?? items[0]
-            DSBlurredBackdrop(.artwork(centered.artworkSource))
+            DSBlurredBackdrop(.artwork(centered.artworkSource), style: .glass)
                 .id(centered.id)
                 .transition(.opacity)
         } else {

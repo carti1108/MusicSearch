@@ -38,7 +38,7 @@ public struct StatsScreenView: View {
     @ViewBuilder
     private var backdrop: some View {
         if case .ranked(let summary) = model.state, let top = summary.artists.first {
-            DSBlurredBackdrop(.artwork(top.latestItem.artworkSource))
+            DSBlurredBackdrop(.artwork(top.latestItem.artworkSource), style: .glass)
         } else {
             DSColor.backgroundBase.color.ignoresSafeArea()
         }

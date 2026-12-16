@@ -18,7 +18,7 @@ import Testing
         #expect(DSBackdropVeil(style: .glass, isGlassAvailable: true) == .clearGlass)
     }
 
-    @Test func 글래스스타일이고글래스를쓸수없으면_막은_바탕색35퍼센트인지() {
-        #expect(DSBackdropVeil(style: .glass, isGlassAvailable: false) == .overlay(opacity: 0.35))
+    @Test func 글래스스타일이고글래스를쓸수없으면_막은_바탕색20퍼센트인지() {
+        #expect(DSBackdropVeil(style: .glass, isGlassAvailable: false) == .overlay(opacity: 0.2))
     }
 }
