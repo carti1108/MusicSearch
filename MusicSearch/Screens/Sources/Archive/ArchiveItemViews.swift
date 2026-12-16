@@ -11,6 +11,8 @@ struct ArchiveItemActions {
     let listenTitle: String
     /// 고른 앱으로 열 주소. 없으면 메뉴에 듣기를 두지 않는다.
     let listenURL: (ArchiveItemID) -> URL?
+    /// 고른 앱 말고 열 수 있는 앱들(`다른 앱에서 듣기` 하위 메뉴).
+    let otherListens: (ArchiveItemID) -> [ListenOption]
     let open: (URL) -> Void
 }
 
@@ -26,6 +28,14 @@ extension View {
         contextMenu {
             if let url = actions.listenURL(id) {
                 Button(actions.listenTitle, systemImage: "play") { actions.open(url) }
+            }
+            let others = actions.otherListens(id)
+            if !others.isEmpty {
+                Menu(MusicAppDisplay.otherListenTitle, systemImage: "arrow.up.forward.app") {
+                    ForEach(others, id: \.self) { option in
+                        Button(option.title) { actions.open(option.url) }
+                    }
+                }
             }
             Button("삭제", systemImage: "trash", role: .destructive) { actions.delete(id) }
         }

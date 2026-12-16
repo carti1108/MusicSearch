@@ -53,6 +53,12 @@ struct ArchiveCarouselScreen: View {
         if let url = actions.listenURL(id) {
             children.append(UIAction(title: actions.listenTitle, image: UIImage(systemName: "play")) { _ in actions.open(url) })
         }
+        let others = actions.otherListens(id).map { option in
+            UIAction(title: option.title) { _ in actions.open(option.url) }
+        }
+        if !others.isEmpty {
+            children.append(UIMenu(title: MusicAppDisplay.otherListenTitle, image: UIImage(systemName: "arrow.up.forward.app"), children: others))
+        }
         children.append(UIAction(title: "삭제", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in actions.delete(id) })
         return UIMenu(children: children)
     }

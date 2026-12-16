@@ -109,6 +109,26 @@ public struct ArchiveEditorScreenView: View {
         }
     }
 
+    /// 고른 앱 말고 다른 앱으로 여는 메뉴(ARC-023).
+    @ViewBuilder
+    private func otherListenMenu(_ options: [ListenOption]) -> some View {
+        if !options.isEmpty {
+            Menu {
+                ForEach(options, id: \.self) { option in
+                    Button(option.title) { openURL(option.url) }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .foregroundStyle(DSColor.textPrimary.color)
+                    .frame(width: Self.otherListenMenuSide, height: Self.otherListenMenuSide)
+                    .overlay(RoundedRectangle(cornerRadius: DSRadius.md).stroke(DSColor.borderSubtle.color))
+            }
+            .accessibilityLabel(MusicAppDisplay.otherListenTitle)
+        }
+    }
+
+    private static let otherListenMenuSide: CGFloat = 44
+
     private func form(_ state: ArchiveEditorViewState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.lg) {
             if let artwork = state.draft.headerArtworkSource {
@@ -117,7 +137,10 @@ public struct ArchiveEditorScreenView: View {
                     .accessibilityHidden(true)
             }
             if let url = state.listenLink.flatMap({ URL(string: $0.url) }) {
-                DSButton(MusicAppDisplay.listenTitle(state.musicApp), kind: .secondary) { openURL(url) }
+                HStack(spacing: DSSpacing.sm) {
+                    DSButton(MusicAppDisplay.listenTitle(state.musicApp), kind: .secondary) { openURL(url) }
+                    otherListenMenu(MusicAppDisplay.otherListenOptions(state.musicApp, state.draft.listenTarget))
+                }
             }
             if state.canPreview {
                 previewButton(ArchiveEditorPreviewDisplay(state.preview))
