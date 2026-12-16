@@ -54,8 +54,16 @@ public struct ArchiveScreenView: View {
 
     @ViewBuilder
     private func content(_ state: ArchiveViewState) -> some View {
-        if state.items.isEmpty {
-            // 기록이 없으면 비워 둔다. 추가는 ＋ 버튼.
+        if state.items.isEmpty, !state.filter.isActive {
+            DSEmptyState(
+                icon: .note,
+                title: ArchiveEmptyDisplay.title,
+                message: ArchiveEmptyDisplay.message,
+                actionTitle: ArchiveEmptyDisplay.actionTitle
+            ) { model.send(.addTapped) }
+            .frame(maxHeight: .infinity)
+        } else if state.items.isEmpty {
+            // 필터에 맞는 기록이 없으면 비워 둔다.
             Spacer()
         } else {
             items(state)
@@ -244,3 +252,11 @@ struct ArchiveFilterSheet: View {
         }
     }
 }
+
+/// 빈 보관함 글자(ARC-008).
+enum ArchiveEmptyDisplay {
+    static let title = "아직 남긴 기록이 없어요"
+    static let message = "들은 곡이나 앨범을 검색해서 첫 기록을 남겨 보세요."
+    static let actionTitle = "기록 추가"
+}
+
