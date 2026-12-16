@@ -8,6 +8,7 @@ import SwiftUI
 public struct ArchiveEditorScreenView: View {
     let model: ScreenModel<ArchiveEditorViewState, ArchiveEditorViewAction>
     @Environment(\.openURL) private var openURL
+    @State private var toast: DSToastItem?
 
     public var body: some View {
         NavigationStack {
@@ -31,6 +32,12 @@ public struct ArchiveEditorScreenView: View {
         // 검증을 통과해 저장을 시작하면 성공으로 알린다. 저장이 끝나면 시트가 바로 닫혀 끝난 시점은 화면이 모른다.
         .sensoryFeedback(.success, trigger: model.state?.isSaving ?? false) { old, new in !old && new }
         .onAppear { model.send(.appeared) }
+        // 미리듣기가 없는 곡(COM-009-F)
+        .sensoryFeedback(.warning, trigger: model.state?.previewUnavailableCount ?? 0)
+        .onChange(of: model.state?.previewUnavailableCount ?? 0) { _, _ in
+            toast = DSToastItem(message: ArchiveEditorViewState.previewUnavailableMessage)
+        }
+        .dsToast($toast)
         .alert(
             model.state?.alert?.title ?? "",
             isPresented: Binding(get: { model.state?.alert != nil }, set: { _ in }),
@@ -88,6 +95,20 @@ public struct ArchiveEditorScreenView: View {
 
     private static let headerArtworkSide: CGFloat = 160
 
+    /// 30초 미리듣기(COM-009). 재생 중에는 정지 버튼과 진행 시간을 보인다.
+    private func previewButton(_ display: ArchiveEditorPreviewDisplay) -> some View {
+        VStack(spacing: DSSpacing.xxs) {
+            DSButton(display.title, kind: .secondary) { model.send(.previewTapped) }
+                .disabled(!display.isEnabled)
+            if let time = display.timeText {
+                Text(time)
+                    .dsTypography(DSTypography.labelMd)
+                    .foregroundStyle(DSColor.textSecondary.color)
+                    .monospacedDigit()
+            }
+        }
+    }
+
     private func form(_ state: ArchiveEditorViewState) -> some View {
         VStack(alignment: .leading, spacing: DSSpacing.lg) {
             if let artwork = state.draft.headerArtworkSource {
@@ -97,6 +118,9 @@ public struct ArchiveEditorScreenView: View {
             }
             if let url = state.listenLink.flatMap({ URL(string: $0.url) }) {
                 DSButton(MusicAppDisplay.listenTitle(state.musicApp), kind: .secondary) { openURL(url) }
+            }
+            if state.canPreview {
+                previewButton(ArchiveEditorPreviewDisplay(state.preview))
             }
             field("제목") {
                 TextField("제목", text: binding(state.draft.title) { .titleChanged($0) })

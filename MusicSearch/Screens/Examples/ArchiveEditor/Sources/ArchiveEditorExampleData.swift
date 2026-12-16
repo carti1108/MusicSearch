@@ -50,7 +50,10 @@ enum ArchiveEditorExampleData {
             archiveCalendar: calendar,
             fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference()),
             musicAppPreference: musicApps,
-            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository)
+            deleteArchiveItemUseCase: DeleteArchiveItemUseCaseImpl(repository: repository),
+            // 미리듣기(COM-009): mock 곡과 제목·아티스트가 같으면 재생 상태로, 아니면 안내 토스트로 간다.
+            findPreviewURLUseCase: FindPreviewURLUseCaseImpl(catalog: FakeMusicCatalog(tracks: .success(CatalogTrack.mocks))),
+            audioPreviewPlayer: FakeAudioPreviewPlayer()
         )
     }
 

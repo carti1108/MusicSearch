@@ -1,5 +1,5 @@
-import SharedCommonDomain
 import SharedArchiveDomain
+import SharedCommonDomain
 
 public struct ArchiveEditorViewState: Equatable, Sendable {
     /// "새 기록 추가" 또는 "기록 수정"(ARC-004).
@@ -27,11 +27,19 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
     public var musicApp: MusicApp
     /// 기록 삭제 확인 창(ARC-004).
     public var isDeleteConfirming: Bool
+    public var preview: ArchiveEditorPreview
+    /// 미리듣기가 없는 곡을 누른 횟수. 늘 때마다 뷰가 경고 진동과 토스트를 띄운다(COM-009-F).
+    public var previewUnavailableCount: Int
+
+    public static let previewDuration = 30.0
+    public static let previewUnavailableMessage = "미리듣기를 지원하지 않는 곡입니다"
 
     /// 고른 앱의 곡·앨범 화면 또는 검색 화면. 제목·아티스트가 모두 비면 없다(ARC-023).
     public var listenLink: TrackLink? { musicApp.listenLink(for: draft.listenTarget) }
     /// 저장된 기록을 고칠 때만 지울 수 있다(ARC-004).
     public var canDelete: Bool { draft.editingID != nil }
+    /// 곡 기록이고 제목·아티스트가 있어야 미리 들을 수 있다(COM-009).
+    public var canPreview: Bool { draft.kind == .track && draft.canSave }
 
     public init(
         screenTitle: String,
@@ -49,7 +57,9 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         hasUnsavedChanges: Bool = false,
         dismissConfirmation: ArchiveEditorDismissConfirmation? = nil,
         musicApp: MusicApp = .spotify,
-        isDeleteConfirming: Bool = false
+        isDeleteConfirming: Bool = false,
+        preview: ArchiveEditorPreview = .idle,
+        previewUnavailableCount: Int = 0
     ) {
         self.screenTitle = screenTitle
         self.draft = draft
@@ -67,5 +77,7 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
         self.dismissConfirmation = dismissConfirmation
         self.musicApp = musicApp
         self.isDeleteConfirming = isDeleteConfirming
+        self.preview = preview
+        self.previewUnavailableCount = previewUnavailableCount
     }
 }

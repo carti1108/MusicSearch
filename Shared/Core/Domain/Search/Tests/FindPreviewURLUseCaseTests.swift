@@ -66,4 +66,20 @@ struct FindPreviewURLUseCaseTests {
         // then
         #expect(url == nil)
     }
+
+    @Test func 아티스트가쉼표로여러명일때_찾으면_첫아티스트로검색하고맞추는지() async {
+        // given
+        let catalog = FakeMusicCatalog(tracks: .success([
+            track("Get Lucky", "Pharrell Williams", preview: "https://p/other.m4a"),
+            track("Get Lucky", "Daft Punk", preview: "https://p/lucky.m4a"),
+        ]))
+
+        // when
+        let url = await FindPreviewURLUseCaseImpl(catalog: catalog)
+            .execute(title: "Get Lucky", artist: "Daft Punk, Pharrell Williams, Nile Rodgers")
+
+        // then
+        #expect(catalog.queries == ["Get Lucky Daft Punk"])
+        #expect(url == "https://p/lucky.m4a")
+    }
 }
