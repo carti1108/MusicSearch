@@ -44,7 +44,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 	private func start(windowScene: UIWindowScene, modelContainer: ModelContainer) {
 		let window = UIWindow(windowScene: windowScene)
-		let appRoot = AppRoot(viewFactory: IOSViewFactory(), environment: Self.makeEnvironment(modelContainer: modelContainer))
+		// 화면 모드(SET-003): 저장된 값을 먼저 적용하고, 설정에서 바꾸면 이 창에 바로 적용한다.
+		let appearance = AppearancePreferenceImpl { [weak window] in window?.overrideUserInterfaceStyle = $0 }
+		window.overrideUserInterfaceStyle = AppearancePreferenceImpl.interfaceStyle(for: appearance.mode)
+		let appRoot = AppRoot(
+			viewFactory: IOSViewFactory(),
+			environment: Self.makeEnvironment(modelContainer: modelContainer, appearance: appearance)
+		)
 		appRoot.start(host: WindowViewHost(window: window))
 
 		self.appRoot = appRoot
@@ -56,7 +62,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 		NotificationCenter.default.post(name: NSNotification.Name("SpotifyAuthCallback"), object: url)
 	}
 
-	private static func makeEnvironment(modelContainer: ModelContainer) -> AppEnvironment {
+	private static func makeEnvironment(modelContainer: ModelContainer, appearance: AppearancePreferenceImpl) -> AppEnvironment {
 		let networkManager = NetworkManager.shared
 		return IOSAppEnvironment.make(
 			modelContainer: modelContainer,
@@ -68,7 +74,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 				webAuthPresenter: UIKitWebAuthenticationPresenter(),
 				keyValueStorage: UserDefaultsStorageService.shared
 			),
-			musicAppPreferenceRepository: MusicAppPreferenceRepositoryImpl(keyValueStorage: UserDefaultsStorageService.shared)
+			musicAppPreferenceRepository: MusicAppPreferenceRepositoryImpl(keyValueStorage: UserDefaultsStorageService.shared),
+			appearancePreference: appearance
 		)
 	}
 

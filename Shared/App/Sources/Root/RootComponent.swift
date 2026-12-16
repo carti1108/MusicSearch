@@ -44,6 +44,7 @@ final class RootComponent: EmptyComponent,
     let disconnectMusicUseCase: any DisconnectMusicUseCase
     let fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
     let musicAppPreference: any MusicAppPreference
+    let appearancePreference: any AppearancePreference
     let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     let suggestGenresUseCase: any SuggestGenresUseCase
     let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
@@ -89,6 +90,7 @@ final class RootComponent: EmptyComponent,
         disconnectMusicUseCase = environment.disconnectMusicUseCase
         fetchMusicAccountNameUseCase = environment.fetchMusicAccountNameUseCase
         musicAppPreference = environment.musicAppPreference
+        appearancePreference = environment.appearancePreference
         saveArchiveItemUseCase = SaveArchiveItemUseCaseImpl(
             repository: archive, idGenerator: environment.archiveItemIDGenerator, calendar: calendar
         )

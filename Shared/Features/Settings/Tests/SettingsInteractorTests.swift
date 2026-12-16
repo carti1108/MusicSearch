@@ -16,6 +16,7 @@ final class SettingsInteractorTests {
     private let listener = FakeSettingsListener()
     private let parent = TestParentRouter()
     private let preference = StubMusicAppPreference(selectedApp: .appleMusic)
+    private let appearance = StubAppearancePreference()
     private let check: StubCheckMusicAuthorizationUseCase
     private let accountName: StubFetchMusicAccountNameUseCase
     private let disconnect: StubDisconnectMusicUseCase
@@ -33,6 +34,7 @@ final class SettingsInteractorTests {
         check.isAuthorized = isAuthorized
         let dependency = FakeSettingsDependency(
             musicAppPreference: preference,
+            appearancePreference: appearance,
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check, succeeds: loginSucceeds),
             disconnectMusicUseCase: disconnect,
@@ -176,4 +178,33 @@ final class SettingsInteractorTests {
         // then
         #expect(listener.checklistTapCount == 1)
     }
+
+    @Test func 다크모드가저장돼있을때_화면이나타나면_다크를그리는지() async {
+        // given
+        appearance.mode = .dark
+        build()
+
+        // when
+        view.onAction?(.appeared)
+        await runCurrent()
+
+        // then
+        #expect(view.state?.appearanceMode == .dark)
+    }
+
+    @Test func 화면이보일때_라이트를고르면_저장하고라이트를그리는지() async {
+        // given
+        build()
+        view.onAction?(.appeared)
+        await runCurrent()
+
+        // when
+        view.onAction?(.appearanceSelected(.light))
+        await runCurrent()
+
+        // then
+        #expect(appearance.mode == .light)
+        #expect(view.state?.appearanceMode == .light)
+    }
 }
+

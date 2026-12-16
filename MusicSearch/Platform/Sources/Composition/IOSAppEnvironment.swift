@@ -1,6 +1,7 @@
 import Foundation
 import MSDomain
 import SharedAppRoot
+import SharedCommonDomain
 import SwiftData
 
 /// iOS 포트로 Shared 앱 환경(`AppEnvironment`)을 채운다. 앱 진입점이 한 번 부른다(#43).
@@ -15,6 +16,7 @@ public enum IOSAppEnvironment {
         playlistExportService: any PlaylistExportService,
         authService: any MusicAuthService,
         musicAppPreferenceRepository: any MusicAppPreferenceRepository,
+        appearancePreference: any AppearancePreference,
         session: URLSession = .shared,
         locale: Locale = .current
     ) -> AppEnvironment {
@@ -27,6 +29,7 @@ public enum IOSAppEnvironment {
             genreMapCache: GenreMapCacheImpl(),
             bundledGenreMapNodes: BundledGenreMap.nodes(),
             musicAppPreference: MusicAppPreferenceImpl(repository: musicAppPreferenceRepository),
+            appearancePreference: appearancePreference,
             archiveDisplayPreference: ArchiveDisplayPreferenceImpl(),
             checklistPreference: ChecklistPreferenceImpl(),
             archiveCalendar: ArchiveCalendarImpl(),
