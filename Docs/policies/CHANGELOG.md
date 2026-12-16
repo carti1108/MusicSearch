@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-12-16
+- **`ARC-008` 수정: 빈 보관함 화면 문구·[기록 추가] 버튼** ([ARC-008](./ARC/ARC-008-main-list-sorting-and-dashboard.md), #105)
+- **`ARC-003` 수정: 검색 결과 하트 저장·삭제 토스트 문구** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md), #105)
+
 ## 2026-12-15
 - **`ARC-003` 수정: 곡은 앨범 이름까지 같아야 같은 기록(다른 앨범·라이브 앨범의 같은 제목 곡은 따로 기록)** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md))
 - **`ARC-024` 제정: 통계 탭에서 많이 들은 아티스트(참여 아티스트별, 곡·앨범 모두), 누르면 기록 목록 시트** ([ARC-024](./ARC/ARC-024-top-artist-stats.md), #82)
