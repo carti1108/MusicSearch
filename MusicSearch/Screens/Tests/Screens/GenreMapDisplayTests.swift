@@ -206,4 +206,31 @@ final class GenreMapDisplayTests {
         // then
         #expect(text == "내 장르 1 / 3")
     }
+
+    @Test func 지도가그려져있을때_다크모드로바뀌면_다시그리는지() {
+        // given
+        let content = GenreMapContent(genres: [], categoryCenters: [], connections: [], selectedGenreID: nil)
+
+        // when
+        let needs = GenreMapCanvas.Coordinator.needsNewScene(
+            old: (content, .light), new: (content, .dark)
+        )
+
+        // then
+        #expect(needs)
+    }
+
+    @Test func 내용과모드가같을때_다시그리지않는지() {
+        // given
+        let content = GenreMapContent(genres: [], categoryCenters: [], connections: [], selectedGenreID: nil)
+
+        // when
+        let needs = GenreMapCanvas.Coordinator.needsNewScene(
+            old: (content, .dark), new: (content, .dark)
+        )
+
+        // then
+        #expect(!needs)
+    }
 }
+
