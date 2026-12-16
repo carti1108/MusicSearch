@@ -7,6 +7,7 @@ import SwiftUI
 public struct GenreMapScreenView: View {
     let model: ScreenModel<GenreMapViewState, GenreMapViewAction>
     @State private var zoomRequest = GenreMapZoomRequest.none
+    @State private var genreTapCount = 0
 
     private var isSheetPresented: Binding<Bool> {
         Binding(
@@ -34,6 +35,7 @@ public struct GenreMapScreenView: View {
         }
         .background(DSColor.backgroundBase.color)
         .navigationTitle("지도")
+        .sensoryFeedback(.impact(weight: .light), trigger: genreTapCount)
         .onAppear { model.send(.appeared) }
         .sheet(isPresented: isSheetPresented) {
             if let sheet = model.state?.sheet {
@@ -55,7 +57,10 @@ public struct GenreMapScreenView: View {
                 content: mapContent(state),
                 focusGenreID: state.focusGenreID,
                 zoomRequest: zoomRequest,
-                onTap: { model.send(.genreTapped(id: $0)) },
+                onTap: {
+                    genreTapCount += 1
+                    model.send(.genreTapped(id: $0))
+                },
                 onEmptyTap: { if state.sheet != nil { model.send(.sheetDismissed) } }
             )
             .ignoresSafeArea(edges: .bottom)

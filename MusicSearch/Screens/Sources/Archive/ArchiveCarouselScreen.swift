@@ -35,6 +35,8 @@ struct ArchiveCarouselScreen: View {
             }
             Spacer(minLength: 0)
         }
+        // 가운데 카드가 바뀔 때마다 짚는다. 처음 자리 잡을 때는 빼다.
+        .sensoryFeedback(.selection, trigger: centeredID) { old, _ in old != nil }
     }
 
     private static let cardSize = DSTrackCard.frameSize(layout: .overlay, size: .medium)

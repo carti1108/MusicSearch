@@ -6,13 +6,17 @@ import SwiftUI
 /// ④ 통계 탭(ARC-024). 요약 줄, 1위 카드, 2위부터 순위 목록.
 public struct StatsScreenView: View {
     let model: ScreenModel<StatsViewState, StatsViewAction>
+    @State private var artistTapCount = 0
 
     public var body: some View {
         VStack(spacing: 0) {
             ScreenHeader(title: StatsDisplay.title) { EmptyView() }
             switch model.state {
             case .ranked(let summary):
-                RankedStats(display: StatsDisplay(summary: summary)) { model.send(.artistTapped(key: $0)) }
+                RankedStats(display: StatsDisplay(summary: summary)) {
+                    artistTapCount += 1
+                    model.send(.artistTapped(key: $0))
+                }
             case .empty:
                 DSEmptyState(
                     icon: .chart,
@@ -26,6 +30,7 @@ public struct StatsScreenView: View {
             }
         }
         .background { backdrop }
+        .sensoryFeedback(.impact(weight: .light), trigger: artistTapCount)
         .onAppear { model.send(.appeared) }
     }
 

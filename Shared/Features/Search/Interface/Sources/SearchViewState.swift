@@ -10,6 +10,8 @@ public struct SearchViewState: Equatable, Sendable {
     public var notice: String?
     /// 이미 아카이브에 있는 결과. 채운 하트로 그린다(ARC-003-D).
     public var savedResultIDs: Set<CatalogID>
+    /// 마지막 하트 바로 저장·삭제. 기존 기록을 여는 경우는 남기지 않는다(ARC-003-D).
+    public var heartFeedback: SearchHeartFeedback?
 
     public init(
         query: String = "",
@@ -17,7 +19,8 @@ public struct SearchViewState: Equatable, Sendable {
         tracks: [CatalogTrack] = [],
         albums: [CatalogAlbum] = [],
         notice: String? = nil,
-        savedResultIDs: Set<CatalogID> = []
+        savedResultIDs: Set<CatalogID> = [],
+        heartFeedback: SearchHeartFeedback? = nil
     ) {
         self.query = query
         self.isLoading = isLoading
@@ -25,5 +28,6 @@ public struct SearchViewState: Equatable, Sendable {
         self.albums = albums
         self.notice = notice
         self.savedResultIDs = savedResultIDs
+        self.heartFeedback = heartFeedback
     }
 }

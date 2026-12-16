@@ -7,6 +7,7 @@ import SwiftUI
 /// 직접 입력은 빈 기록 시트를 띄운다. 저장 뒤에는 이 화면에 남는다.
 public struct SearchScreenView: View {
     let model: ScreenModel<SearchViewState, SearchViewAction>
+    @State private var toast: DSToastItem?
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -30,6 +31,11 @@ public struct SearchScreenView: View {
             }
         }
         .background(DSColor.backgroundBase.color)
+        .dsToast($toast)
+        .sensoryFeedback(.impact(weight: .medium), trigger: model.state?.heartFeedback)
+        .onChange(of: model.state?.heartFeedback) { _, feedback in
+            if let feedback { toast = DSToastItem(message: SearchDisplay.toastMessage(feedback)) }
+        }
     }
 
     @ViewBuilder
@@ -108,3 +114,14 @@ public struct SearchScreenView: View {
     private static let heartIconSize: CGFloat = 20
     private static let heartTapTarget: CGFloat = 44
 }
+
+/// 검색 화면 글자(ARC-003-D).
+enum SearchDisplay {
+    static func toastMessage(_ feedback: SearchHeartFeedback) -> String {
+        switch feedback.kind {
+        case .saved: "아카이브에 담았어요"
+        case .removed: "아카이브에서 뺐어요"
+        }
+    }
+}
+

@@ -27,6 +27,8 @@ public struct ArchiveEditorScreenView: View {
             .toolbar { toolbar }
         }
         .tint(DSColor.accentTint.color)
+        // 검증을 통과해 저장을 시작하면 성공으로 알린다. 저장이 끝나면 시트가 바로 닫혀 끝난 시점은 화면이 모른다.
+        .sensoryFeedback(.success, trigger: model.state?.isSaving ?? false) { old, new in !old && new }
         .onAppear { model.send(.appeared) }
         .alert(
             model.state?.alert?.title ?? "",
@@ -166,7 +168,10 @@ public struct ArchiveEditorScreenView: View {
             ),
             titleVisibility: .hidden
         ) {
-            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) { model.send(.deleteConfirmed) }
+            Button(ArchiveEditorDisplay.deleteTitle, role: .destructive) {
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                model.send(.deleteConfirmed)
+            }
             Button(ArchiveEditorDisplay.cancelTitle, role: .cancel) { model.send(.deleteCancelled) }
         } message: {
             Text(ArchiveEditorDisplay.deleteMessage)

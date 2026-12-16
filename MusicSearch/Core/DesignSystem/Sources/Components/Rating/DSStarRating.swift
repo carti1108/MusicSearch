@@ -34,6 +34,8 @@ public struct DSStarRating: View {
             }
         }
         .overlay { GeometryReader { proxy in touchArea(width: proxy.size.width) } }
+        // 0.5점 단위로 값이 바뀔 때마다 가볍게 짚는다.
+        .sensoryFeedback(.selection, trigger: rating)
         .accessibilityElement()
         .accessibilityLabel("평점")
         .accessibilityValue(Self.accessibilityText(rating))
