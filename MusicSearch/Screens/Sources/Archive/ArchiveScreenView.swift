@@ -78,6 +78,7 @@ public struct ArchiveScreenView: View {
             delete: { model.send(.deleteTapped(id: $0)) },
             listenTitle: MusicAppDisplay.listenTitle(state.musicApp),
             listenURL: { id in targets[id].flatMap { MusicAppDisplay.listenURL(state.musicApp, $0) } },
+            otherListens: { id in targets[id].map { MusicAppDisplay.otherListenOptions(state.musicApp, $0) } ?? [] },
             open: { openURL($0) }
         )
         switch displayMode {
