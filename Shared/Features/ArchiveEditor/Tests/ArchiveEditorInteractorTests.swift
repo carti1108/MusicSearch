@@ -455,6 +455,7 @@ final class ArchiveEditorInteractorTests {
 
         // when
         await send(.saveTapped)
+        await runUntil { !state.isSaving }
 
         // then
         #expect(state.alert == .saveFailed)

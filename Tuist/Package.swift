@@ -22,7 +22,8 @@ import PackageDescription
         ],
         targetSettings: Dictionary(
             uniqueKeysWithValues: lowDeploymentTargetPackageTargets.map { ($0, minimumDeploymentTargetSettings) }
-        )
+        ),
+        includeLocalPackageTestTargets: true
     )
 #endif
 

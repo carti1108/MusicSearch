@@ -130,7 +130,7 @@ final class ArchiveInteractorTests {
 
         // when
         view.onAction?(.deleteTapped(id: old.id))
-        await runCurrent()
+        await runUntil { view.state?.items.count == 3 }
 
         // then
         #expect(view.state?.items == [new, album, old])
