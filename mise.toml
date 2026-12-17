@@ -1,0 +1,3 @@
+[tools]
+# Tuist/Package.swift의 includeLocalPackageTestTargets가 이 버전부터 테스트 의존 모듈을 남긴다.
+tuist = "4.220.0"
