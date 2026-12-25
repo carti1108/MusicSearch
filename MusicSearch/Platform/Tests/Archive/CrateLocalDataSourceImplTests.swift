@@ -111,7 +111,7 @@ final class CrateLocalDataSourceImplTests {
 
     @Test func 쓸수없는저장소일때_담으면_저장소오류를던지는지() async throws {
         // given
-        let store = try ReadOnlyStore()
+        let store = try await ReadOnlyStore()
         let local = CrateLocalDataSourceImpl(modelContainer: store.container)
 
         // when / then

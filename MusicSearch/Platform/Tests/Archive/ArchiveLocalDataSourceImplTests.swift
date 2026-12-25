@@ -157,8 +157,8 @@ final class ArchiveLocalDataSourceImplReadOnlyTests {
     private let store: ReadOnlyStore
     private let local: ArchiveLocalDataSourceImpl
 
-    init() throws {
-        store = try ReadOnlyStore()
+    init() async throws {
+        store = try await ReadOnlyStore()
         local = ArchiveLocalDataSourceImpl(modelContainer: store.container)
     }
 
@@ -181,5 +181,38 @@ final class ArchiveLocalDataSourceImplReadOnlyTests {
 
         // then
         #expect(records.isEmpty)
+    }
+}
+
+/// 기록이 담긴 저장소에 쓸 수 없을 때. 저장하지 못한 수정·삭제는 되돌린다.
+final class ArchiveLocalDataSourceImplRollbackTests {
+    private let store: ReadOnlyStore
+    private let local: ArchiveLocalDataSourceImpl
+
+    init() async throws {
+        store = try await ReadOnlyStore(records: [makeRecord()])
+        local = ArchiveLocalDataSourceImpl(modelContainer: store.container)
+    }
+
+    @Test func 기록이있을때_수정을저장하지못하면_원래값이그대로남는지() async throws {
+        // given
+        let edited = makeRecord(title: "Souvlaki Space Station", kind: "album")
+
+        // when
+        await #expect(throws: LocalDataSourceError.storageFailed) { try await self.local.update(edited) }
+
+        // then
+        #expect(try await local.fetchItems() == [makeRecord()])
+    }
+
+    @Test func 기록이있을때_삭제를저장하지못하면_기록이그대로남는지() async throws {
+        // given
+        let id = itemID
+
+        // when
+        await #expect(throws: LocalDataSourceError.storageFailed) { try await self.local.delete(id: id) }
+
+        // then
+        #expect(try await local.fetchItems() == [makeRecord()])
     }
 }
