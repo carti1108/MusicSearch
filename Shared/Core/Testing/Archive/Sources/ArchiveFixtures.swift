@@ -14,6 +14,7 @@ public func makeItem(
     releaseDate: Timestamp? = nil,
     albumID: ArchiveItemID? = nil,
     highlightTrackTitles: [String] = [],
+    platformIDs: [String: String] = [:],
     checkIDs: Set<ChecklistItemID> = []
 ) -> ArchiveItem {
     ArchiveItem(
@@ -28,6 +29,7 @@ public func makeItem(
         releaseDate: releaseDate,
         albumID: albumID,
         highlightTrackTitles: highlightTrackTitles,
+        platformIDs: platformIDs,
         checkIDs: checkIDs
     )
 }

@@ -1,6 +1,6 @@
 # 📦 ARC (Archive - 보관함) 정책 가이드
 
-MusicSearch 보관함의 트랙 추가·수정·삭제, 전역 원터치 보관 제스처, 무제한 커스텀 해시태그 및 스마트 폴더 연계, SwiftData 로컬 영구 저장 및 Local-First 클라이언트-서버 동기화, Spotify 플레이리스트 내보내기(Export) 정책입니다.
+MusicSearch 보관함의 트랙 추가·수정·삭제, 전역 원터치 보관 제스처, 무제한 커스텀 해시태그 및 스마트 폴더 연계, SwiftData 로컬 영구 저장 및 Local-First 클라이언트-서버 동기화, 폴더 내보내기(Spotify 플레이리스트, 목록 공유) 정책입니다.
 
 ---
 
@@ -26,7 +26,9 @@ flowchart TD
         I --> J{연도별 폴더?<br/>ARC-007}
         J -- Yes --> K[연도 -> 월 -> 주차 3단계 드릴다운]
         J -- No --> L[장르/별점 즉시 트랙 노출]
-        K & L --> M[Spotify 플레이리스트 내보내기<br/>ARC-011 ~ ARC-013]
+        K & L --> M{내보내기 방식<br/>ARC-011}
+        M -- Spotify --> N[플레이리스트 생성<br/>ARC-012, ARC-013]
+        M -- 목록 공유 --> O[곡 목록 글을 공유 시트로]
     end
 ```
 
@@ -46,7 +48,7 @@ flowchart TD
 | **ARC-008** | 보관함 메인 목록 정렬 | 청취일 최신순 고정. 대시보드 카드는 폐지하고 통계 탭으로 옮김(ARC-024) | - | [상세보기](./ARC-008-main-list-sorting-and-dashboard.md) |
 | **ARC-009** | 다중 조건 필터링 | 필터 시트에 종류·세부장르, 복수 장르 선택 시 교집합(AND) 적용 | 필터 해제 시 전체 트랙 노출 | [상세보기](./ARC-009-multi-genre-filter-and-condition.md) |
 | **ARC-010** | 검색 디바운스 규격 | 로컬 보관함 검색 300ms, 외부 Spotify 음원 검색 500ms (20건 제한) | 결과 0건 시 '검색 결과가 없습니다.' | [상세보기](./ARC-010-search-debounce-and-query-limits.md) |
-| **ARC-011** | Spotify 단독 연동 | Spotify Web API 전용 (Apple Music 미지원), 토큰 부재 시 차단 | 'Spotify 연동 필요' 유도 알럿 표시 | [상세보기](./ARC-011-spotify-exclusive-playlist-export.md) |
+| **ARC-011** | 폴더 내보내기 방식 | [내보내기]에서 `Spotify`(플레이리스트 생성, 토큰 필수)·`목록 공유`(계정 불필요, `제목 - 아티스트 링크` 한 줄씩) 고르기 | Spotify 미연동 시 'Spotify 연동 필요' 알럿, 목록 공유는 시스템 공유 시트 | [상세보기](./ARC-011-spotify-exclusive-playlist-export.md) |
 | **ARC-012** | 플레이리스트 명명/청크 | 플레이리스트명: `MusicSearch Archive - {폴더명}`, 최대 100곡 단위 청크 | 실패 트랙 누적 후 계속 진행 | [상세보기](./ARC-012-playlist-naming-and-batch-chunks.md) |
 | **ARC-013** | 내보내기 진행률/결과 | 반투명 오버레이 + ProgressView, 화면 이탈 시 즉시 취소 | 완료 시 '성공: N곡, 실패: M곡' 알럿, 작업 전체 실패 시 '내보내기 실패' 알럿 | [상세보기](./ARC-013-export-progress-cancellation-results.md) |
 | **ARC-014** | 시스템 알럿 문구 표준 | 입력오류, 메모초과, 이미지초과, Spotify연동 등 전수 문구 표준화 | 표준 정의 문구 엄격 준수 | [상세보기](./ARC-014-archive-system-alerts-and-texts.md) |

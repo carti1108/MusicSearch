@@ -77,13 +77,15 @@ flowchart LR
 | `folders` / `items` | 연도 폴더면 하위 월 폴더, 아니면 항목 목록 (ARC-007) |
 | `export` | 대기 / 진행(`n/m`) / 완료 (ARC-012~014) |
 | `alert` | 연동 필요, 완료("성공: n곡, 실패: m곡") |
+| `shareText` | 목록 공유로 보낼 글. 있으면 내보내기 메뉴에 `목록 공유`를 둔다 (ARC-011) |
 
 | 동작 | `ArchiveFolderDetailViewAction` | 결과 |
 |---|---|---|
 | 화면 진입 | `.appeared` | 내용 로드 |
 | 하위 폴더 탭 | `.folderTapped(_:)` | 하위 폴더 상세 |
 | 항목 탭 | `.itemTapped(id:)` | ②-1 수정 시트 |
-| 내보내기 | `.exportTapped` | 계정 확인 후 플레이리스트 생성 |
+| 내보내기 → Spotify | `.exportTapped` | 계정 확인 후 플레이리스트 생성 |
+| 내보내기 → 목록 공유 | — | 화면이 `shareText`를 시스템 공유 시트로 보냄 |
 | 알럿 확인 / 취소 | `.alertConfirmed` / `.alertCancelled` | 로그인 후 내보내기, 또는 닫기 |
 | 닫기 | `.closeTapped` | 내보내기 중이면 취소 후 닫기 |
 

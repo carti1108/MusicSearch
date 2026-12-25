@@ -20,6 +20,7 @@ final class ArchiveFolderDetailInteractorTests {
     private let repository: InMemoryArchiveRepository
     private let export = FakeExportPlaylistUseCase()
     private let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
+    private let musicApps = StubMusicAppPreference()
     private let views = FakeArchiveFolderDetailViewFactory()
     private let listener = FakeArchiveFolderDetailListener()
     private let parent = TestParentRouter()
@@ -39,7 +40,8 @@ final class ArchiveFolderDetailInteractorTests {
             ),
             exportPlaylistUseCase: export,
             checkMusicAuthorizationUseCase: check,
-            authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check, succeeds: authorizes)
+            authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check, succeeds: authorizes),
+            musicAppPreference: musicApps
         )
         let router = ArchiveFolderDetailBuilder(dependency: dependency, viewFactory: views).build(listener: listener, folder: folder)
         parent.attach(router)
@@ -176,6 +178,52 @@ final class ArchiveFolderDetailInteractorTests {
         // then
         #expect(view.state?.alert == nil)
         #expect(export.requests.isEmpty)
+    }
+
+    @Test func 계정이연결되지않았을때_항목이있는폴더를열면_로그인요구없이공유할글을주는지() async {
+        // given
+        check.isAuthorized = false
+
+        // when
+        await open(genreFolder)
+
+        // then
+        #expect(view.state?.shareText == """
+        title-alison - artist https://open.spotify.com/search/title-alison%20artist
+        title-only - artist https://open.spotify.com/search/title-only%20artist
+        """)
+        #expect(view.state?.alert == nil)
+        #expect(export.requests.isEmpty)
+    }
+
+    @Test func 하위폴더만있을때_폴더를열면_공유할글이없는지() async {
+        // given / when
+        await open(yearFolder)
+
+        // then
+        #expect(view.state?.shareText == nil)
+    }
+
+    @Test func 빈폴더일때_폴더를열면_공유할글이없는지() async {
+        // given / when
+        await open(genreFolder, items: [])
+
+        // then
+        #expect(view.state?.items == [])
+        #expect(view.state?.shareText == nil)
+    }
+
+    @Test func 화면을그린뒤설정에서앱을바꿨을때_다시나타나면_바뀐앱의링크로공유할글을주는지() async {
+        // given
+        await open(genreFolder, items: [alison])
+        musicApps.select(.appleMusic)
+
+        // when
+        view.onAction?(.appeared)
+        await runCurrent()
+
+        // then
+        #expect(view.state?.shareText == "title-alison - artist https://music.apple.com/search?term=title-alison%20artist")
     }
 
     @Test func 계정이연결됐을때_내보내기를누르면_폴더이름으로플레이리스트를만들고진행상태를그리는지() async {

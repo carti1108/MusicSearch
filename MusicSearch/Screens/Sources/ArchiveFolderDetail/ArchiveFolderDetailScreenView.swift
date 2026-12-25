@@ -3,7 +3,7 @@ import SharedArchiveDomain
 import SharedFeatureArchiveFolderDetailInterface
 import SwiftUI
 
-/// ①-3 폴더 상세(ARC-007, ARC-011~014). 하위 폴더 또는 항목 목록, Spotify 내보내기.
+/// ①-3 폴더 상세(ARC-007, ARC-011~014). 하위 폴더 또는 항목 목록, 내보내기(Spotify·목록 공유).
 public struct ArchiveFolderDetailScreenView: View {
     let model: ScreenModel<ArchiveFolderDetailViewState, ArchiveFolderDetailViewAction>
     /// 시트로 띄우면 왼쪽 버튼이 닫기다(ARC-024).
@@ -15,8 +15,8 @@ public struct ArchiveFolderDetailScreenView: View {
                 title: model.state?.title ?? "",
                 leading: isSheet ? .close { model.send(.closeTapped) } : .back { model.send(.closeTapped) }
             ) {
-                if let items = model.state?.items, !items.isEmpty {
-                    DSButton("내보내기", kind: .secondary) { model.send(.exportTapped) }
+                if let state = model.state, state.items?.isEmpty == false {
+                    exportMenu(shareText: state.shareText)
                 }
             }
             if let state = model.state {
@@ -39,6 +39,23 @@ public struct ArchiveFolderDetailScreenView: View {
             Button(alert.confirmTitle) { model.send(.alertConfirmed) }
         } message: { alert in
             Text(alert.message)
+        }
+    }
+
+    /// 내보내기 방식 고르기(ARC-011). 목록 공유는 계정 없이 시스템 공유 시트로 보낸다.
+    private func exportMenu(shareText: String?) -> some View {
+        Menu {
+            Button("Spotify", systemImage: "music.note.list") { model.send(.exportTapped) }
+            if let shareText {
+                ShareLink("목록 공유", item: shareText)
+            }
+        } label: {
+            Text("내보내기")
+                .dsTypography(DSTypography.titleMd)
+                .foregroundStyle(DSColor.textPrimary.color)
+                .padding(.horizontal, DSSpacing.md)
+                .frame(minHeight: DSSize.touchTarget)
+                .dsGlassBackground()
         }
     }
 

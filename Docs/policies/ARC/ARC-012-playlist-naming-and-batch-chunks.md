@@ -29,7 +29,7 @@ Spotify에 신규 플레이리스트를 생성할 때의 **자동 네이밍 포�
 ## 4. 예외 및 연관 정책
 - **예외 사항**: 플랫폼 ID가 없는 수기 등록 곡은 제목/가수로 Spotify URI 검색 시도 후 실패 시 failedTracks에 적재
 - **연관 정책 / 안건**:
-- [ARC-011: Spotify 단독 연동](./ARC-011-spotify-exclusive-playlist-export.md)
+- [ARC-011: 폴더 내보내기 방식](./ARC-011-spotify-exclusive-playlist-export.md)
 - [ARC-013: 진행률 및 완료 안내](./ARC-013-export-progress-cancellation-results.md)
 
 ---
