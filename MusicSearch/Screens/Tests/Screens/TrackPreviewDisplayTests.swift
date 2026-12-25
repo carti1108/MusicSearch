@@ -32,4 +32,13 @@ final class TrackPreviewDisplayTests {
         #expect(path.displayText == "Alison · Slowdive → 샘플 원곡")
         #expect(path.accessibilityText == "발견 경로, Alison, Slowdive에서 샘플 원곡")
     }
+
+    @Test func 장르지도에서시작한발견경로일때_빈아티스트자리를_남기지않는지() {
+        // given
+        let path = DiscoveryPath(originTitle: "장르 지도", originArtist: "", clue: "Shoegaze")
+
+        // when / then
+        #expect(path.displayText == "장르 지도 → Shoegaze")
+        #expect(path.accessibilityText == "발견 경로, 장르 지도에서 Shoegaze")
+    }
 }

@@ -269,6 +269,97 @@ final class DiggingRoutingTests {
         #expect(tracks.map(\.title) == ["Alison"])
     }
 
+    // MARK: - 장르 지도에서 시작(MAP-002)
+
+    /// 장르 지도에서 `shoegaze` 시트의 `여기서 디깅`을 누르고 발매가 나올 때까지 기다린다.
+    private func digShoegaze() async {
+        let map = factory.genreMaps.views[0]
+        map.onAction?(.appeared)
+        await runUntil { map.state?.genres.isEmpty == false }
+        map.onAction?(.genreTapped(id: "shoegaze"))
+        map.onAction?(.digTapped)
+        await runUntil { if case .clues(.genre, .releases) = diggingState?.content { true } else { false } }
+    }
+
+    @Test func 지도의세부장르시트가열려있을때_디깅을누르면_시트를닫고아카이브탭에그장르의발매를보이는지() async {
+        // given
+        await start()
+
+        // when
+        await digShoegaze()
+
+        // then
+        #expect(factory.genreMaps.views[0].state?.sheet == nil)
+        #expect(root.selectedTab == .archive)
+        #expect(stackCount == 1)
+        guard case .clues(.genre("Shoegaze"), .releases(let releases)) = diggingState?.content else {
+            Issue.record("장르의 발매가 아니다: \(String(describing: diggingState?.content))")
+            return
+        }
+        #expect(Set(releases.map(\.album.title)) == ["Souvlaki", "Pygmalion"])
+    }
+
+    @Test func 지도에서연디깅일때_닫으면_지도탭으로돌아가는지() async {
+        // given
+        await start()
+        await digShoegaze()
+
+        // when
+        await digging(.closeTapped)
+
+        // then
+        #expect(root.selectedTab == .genreMap)
+        #expect(stackCount == 0)
+    }
+
+    @Test func 지도에서연디깅위에크레이트가있을때_크레이트를닫으면_디깅화면에남는지() async {
+        // given
+        await start()
+        await digShoegaze()
+        await digging(.crateTapped)
+
+        // when
+        await crate(.closeTapped)
+
+        // then
+        #expect(root.selectedTab == .archive)
+        #expect(root.children(in: .stack).first is FakeDiggingView)
+        #expect(stackCount == 1)
+    }
+
+    // MARK: - 아카이브 홈에서 크레이트 열기(DIG-004-J)
+
+    @Test func 아카이브홈에서_크레이트를두번누르면_담은곡을보이는화면을하나만쌓는지() async throws {
+        // given
+        try await crate.add(makeCrateItem(id: "c1"))
+        await start()
+
+        // when
+        factory.archive.views[0].onAction?(.crateTapped)
+        factory.archive.views[0].onAction?(.crateTapped)
+        await runUntil { entry != nil }
+
+        // then
+        #expect(stackCount == 1)
+        #expect(entry?.id == CrateItemID("c1"))
+    }
+
+    @Test func 크레이트가열려있을때_곡을빼면_아카이브홈의곡수도줄어드는지() async throws {
+        // given
+        try await crate.add(makeCrateItem(id: "c1"))
+        await start()
+        await runUntil { factory.archive.views[0].state?.crateCount == 1 }
+        factory.archive.views[0].onAction?(.crateTapped)
+        await runUntil { entry != nil }
+
+        // when
+        await crate(.removeTapped(id: CrateItemID("c1")))
+        await runUntil { factory.archive.views[0].state?.crateCount == 0 }
+
+        // then
+        #expect(factory.archive.views[0].state?.crateCount == 0)
+    }
+
     @Test func 디깅과크레이트가쌓였을때_뒤로가기를누르면_맨위화면만빼는지() async {
         // given
         await start()

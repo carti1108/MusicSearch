@@ -51,6 +51,9 @@ final class DiggingInteractorTests {
         albums: .success([souvlaki]), albumTracks: .success([rutti, crazyForYou])
     )
     private let artistCatalog = FakeArtistAlbumCatalog(result: .success([souvlaki, pygmalion, slowdive]))
+    private let genreCatalog = FakeGenreReleaseCatalog(
+        albums: .success([slowdive, pygmalion]), tracks: .success([])
+    )
     private let player = FakeAudioPreviewPlayer()
     private let views = FakeDiggingViewFactory()
     private let listener = FakeDiggingListener()
@@ -69,6 +72,7 @@ final class DiggingInteractorTests {
             fetchArtistAlbumsUseCase: FetchArtistAlbumsUseCaseImpl(catalog: artistCatalog),
             fetchReleaseTracksUseCase: FetchAlbumTracksUseCaseImpl(catalog: catalog),
             searchSampleSourceUseCase: SearchSampleSourceUseCaseImpl(catalog: catalog),
+            fetchGenreReleasesUseCase: FetchGenreReleasesUseCaseImpl(catalog: genreCatalog),
             fetchCrateUseCase: FetchCrateUseCaseImpl(crateRepository: crate, archiveRepository: archive),
             addCrateItemUseCase: AddCrateItemUseCaseImpl(
                 repository: crate, idGenerator: SequentialArchiveItemIDGenerator(),
@@ -480,6 +484,137 @@ final class DiggingInteractorTests {
         // then
         #expect(catalog.queries.isEmpty)
         #expect(try await crate.fetchItems().first?.discoveryPath.originTitle == "Crazy for You")
+    }
+
+    @Test func 발매와아티스트를모르는크레이트의곡일때_화면을열면_발매부터찾는지() async {
+        // given
+        let origin = makeCrateItem(id: "c1", track: CrateTrack(title: "Alison", artist: "Slowdive", albumTitle: "Souvlaki"))
+
+        // when
+        await open(.crateItem(origin))
+
+        // then
+        #expect(catalog.queries == ["Souvlaki Slowdive"])
+        #expect(state.content == .clues(selected: nil, result: nil))
+    }
+
+    // MARK: - 장르 지도에서 시작(MAP-002)
+
+    private static let shoegaze = DiggingOrigin.genre(name: "shoegaze")
+
+    @Test func 세부장르에서시작했을때_화면을열면_발매를찾아섞고첫커버를가려보이는지() async {
+        // given / when
+        await open(Self.shoegaze)
+
+        // then
+        #expect(genreCatalog.albumGenreNames == ["shoegaze"])
+        #expect(state.content == .clues(
+            selected: .genre("shoegaze"),
+            result: .releases([DiggingRelease(album: pygmalion), DiggingRelease(album: slowdive)])
+        ))
+        #expect(state.coverID == pygmalion.id)
+        #expect(shuffleCount == 1)
+        #expect(catalog.queries.isEmpty)
+    }
+
+    @Test func 세부장르의발매가없을때_화면을열면_없다고알리는지() async {
+        // given
+        genreCatalog.albumsResult = .success([])
+
+        // when
+        await open(Self.shoegaze)
+
+        // then
+        #expect(state.content == .clues(selected: .genre("shoegaze"), result: .empty(.noGenreReleases)))
+    }
+
+    @Test func 세부장르의발매를불러오지못했을때_다시시도를누르면_발매를보이는지() async {
+        // given
+        genreCatalog.albumsResult = .failure(.rateLimited)
+        await open(Self.shoegaze)
+        #expect(state.content == .clues(selected: .genre("shoegaze"), result: .failed(.rateLimited)))
+        genreCatalog.albumsResult = .success([pygmalion])
+
+        // when
+        await send(.clueRetryTapped)
+
+        // then
+        #expect(genreReleases == [DiggingRelease(album: pygmalion)])
+        #expect(state.coverID == pygmalion.id)
+    }
+
+    @Test func 커버가가려져있을때_가운데커버를누르면_발매를들추고수록곡을불러오는지() async {
+        // given
+        await open(Self.shoegaze)
+
+        // when
+        await send(.releaseTapped(id: pygmalion.id))
+
+        // then
+        #expect(genreReleases.first == DiggingRelease(
+            album: pygmalion, isExpanded: true, tracks: .loaded([rutti, crazyForYou])
+        ))
+    }
+
+    @Test func 옆에있는커버일때_누르면_들추지않고그커버를가운데로옮기는지() async {
+        // given
+        await open(Self.shoegaze)
+
+        // when
+        await send(.releaseTapped(id: slowdive.id))
+
+        // then
+        #expect(state.coverID == slowdive.id)
+        #expect(genreReleases.map(\.isExpanded) == [false, false])
+    }
+
+    @Test func 들춘발매의곡을듣고있을때_다른커버로넘기면_재생을멈추는지() async {
+        // given
+        await open(Self.shoegaze)
+        await send(.releaseTapped(id: pygmalion.id))
+        await send(.previewTapped(trackID: rutti.id))
+
+        // when
+        await send(.coverCentered(id: slowdive.id))
+
+        // then
+        #expect(player.stopCount == 1)
+        #expect(state.preview == .idle)
+        #expect(state.coverID == slowdive.id)
+    }
+
+    @Test func 들춘커버를지나갔을때_다시돌아오면_들춘채로보이는지() async {
+        // given
+        await open(Self.shoegaze)
+        await send(.releaseTapped(id: pygmalion.id))
+        await send(.coverCentered(id: slowdive.id))
+
+        // when
+        await send(.coverCentered(id: pygmalion.id))
+
+        // then
+        #expect(genreReleases.first?.isExpanded == true)
+    }
+
+    @Test func 들춘발매의수록곡이보일때_담기를누르면_장르지도에서출발한발견경로를남기는지() async throws {
+        // given
+        await open(Self.shoegaze)
+        await send(.releaseTapped(id: pygmalion.id))
+
+        // when
+        await send(.addToCrateTapped(trackID: rutti.id))
+        await runUntil { listener.crateChangeCount > 0 }
+
+        // then
+        let item = try #require(try await crate.fetchItems().first)
+        #expect(item.track == CrateTrack(track: rutti, release: pygmalion))
+        #expect(item.discoveryPath == DiscoveryPath(originTitle: "장르 지도", originArtist: "", clue: "shoegaze"))
+        #expect(state.crateTrackIDs == [rutti.id])
+    }
+
+    private var genreReleases: [DiggingRelease] {
+        guard case .clues(.genre, .releases(let releases)) = state.content else { return [] }
+        return releases
     }
 
     // MARK: - 이동

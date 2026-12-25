@@ -25,6 +25,7 @@ final class ArchiveInteractorTests {
     private let checklistPreference = StubChecklistPreference(storedChecklist: Checklist(items: []))
     /// 길게 누르기 메뉴의 듣기가 열 앱(ARC-023).
     private let musicApps = StubMusicAppPreference()
+    private var crate: any CrateRepository = InMemoryCrateRepository(items: [makeCrateItem(id: "c1"), makeCrateItem(id: "c2")])
 
     private var view: FakeArchiveView { views.views[0] }
 
@@ -40,6 +41,7 @@ final class ArchiveInteractorTests {
             fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: displayPreference),
             saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: displayPreference),
             fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: checklistPreference),
+            fetchCrateUseCase: FetchCrateUseCaseImpl(crateRepository: crate, archiveRepository: repository),
             musicAppPreference: musicApps
         )
         let router = ArchiveBuilder(dependency: dependency, viewFactory: views).build(listener: listener)
@@ -91,7 +93,8 @@ final class ArchiveInteractorTests {
         // then
         #expect(view.state == ArchiveViewState(
             items: [new, album, old],
-            genreIDs: ["ambient", "dream-pop", "shoegaze"]
+            genreIDs: ["ambient", "dream-pop", "shoegaze"],
+            crateCount: 2
         ))
     }
 
@@ -103,7 +106,7 @@ final class ArchiveInteractorTests {
         await appear()
 
         // then
-        #expect(view.state == ArchiveViewState(items: []))
+        #expect(view.state == ArchiveViewState(items: [], crateCount: 2))
     }
 
     @Test func 목록이보일때_항목을삭제하면_저장이끝나기전에목록에서빼는지() async throws {
@@ -117,7 +120,8 @@ final class ArchiveInteractorTests {
         // then
         #expect(view.state == ArchiveViewState(
             items: [new, album],
-            genreIDs: ["ambient", "dream-pop", "shoegaze"]
+            genreIDs: ["ambient", "dream-pop", "shoegaze"],
+            crateCount: 2
         ))
         await runCurrent()
         #expect(try await repository.fetchItems().map(\.id) == [new.id, album.id])
@@ -162,7 +166,7 @@ final class ArchiveInteractorTests {
         #expect(view.state?.items == [album])
     }
 
-    @Test func 추가와검색과폴더버튼을누르면_리스너에차례로알리는지() async {
+    @Test func 추가와검색과폴더와크레이트버튼을누르면_리스너에차례로알리는지() async {
         // given
         attach()
 
@@ -170,9 +174,37 @@ final class ArchiveInteractorTests {
         view.onAction?(.addTapped)
         view.onAction?(.searchTapped)
         view.onAction?(.foldersTapped)
+        view.onAction?(.crateTapped)
 
         // then
-        #expect(listener.events == [.add, .search, .folders])
+        #expect(listener.events == [.add, .search, .folders, .crate])
+    }
+
+    @Test func 크레이트를읽지못할때_화면을열면_곡수없이목록은보이는지() async {
+        // given
+        crate = FailingCrateRepository()
+        attach()
+
+        // when
+        await appear()
+
+        // then
+        #expect(view.state?.items.isEmpty == false)
+        #expect(view.state?.crateCount == 0)
+    }
+
+    @Test func 크레이트에서곡을뺐을때_다시불러오면_줄어든곡수를그리는지() async throws {
+        // given
+        attach()
+        await appear()
+        try await crate.remove(id: CrateItemID("c1"))
+
+        // when
+        router?.refresh()
+        await runUntil { view.state?.crateCount == 1 }
+
+        // then
+        #expect(view.state?.crateCount == 1)
     }
 
     @Test func 목록이보일때_항목을누르면_리스너에그항목을알리는지() async {
@@ -306,4 +338,12 @@ final class ArchiveInteractorTests {
         // then
         #expect(view.state?.musicApp == .appleMusic)
     }
+}
+
+private struct FailingCrateRepository: CrateRepository {
+    private struct Failure: Error {}
+
+    func fetchItems() async throws -> [CrateItem] { throw Failure() }
+    func add(_ item: CrateItem) async throws { throw Failure() }
+    func remove(id: CrateItemID) async throws { throw Failure() }
 }

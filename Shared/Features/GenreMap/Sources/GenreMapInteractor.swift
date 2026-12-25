@@ -48,6 +48,9 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract> 
         case .archiveItemTapped(let id):
             guard case .mine(let sheet) = viewState.sheet, let item = sheet.items.first(where: { $0.id == id }) else { return }
             listener?.didRequestEditArchiveItem(item)
+        case .digTapped:
+            guard let sheet = viewState.sheet else { return }
+            listener?.didRequestDigging(inGenre: sheet.displayName)
         }
     }
 

@@ -4,8 +4,11 @@ import SharedArchiveDomain
 extension DiscoveryPath {
     static let displayTitle = "발견 경로"
 
-    var displayText: String { "\(originTitle) · \(originArtist) → \(clue)" }
+    var displayText: String { "\(originParts.joined(separator: " · ")) → \(clue)" }
 
     /// 화살표를 기호 이름으로 읽지 않게 풀어 쓴다.
-    var accessibilityText: String { "\(Self.displayTitle), \(originTitle), \(originArtist)에서 \(clue)" }
+    var accessibilityText: String { "\(Self.displayTitle), \(originParts.joined(separator: ", "))에서 \(clue)" }
+
+    /// 장르 지도에서 시작한 경로는 아티스트가 비어 있다(DIG-005-A).
+    private var originParts: [String] { [originTitle, originArtist].filter { !$0.isEmpty } }
 }

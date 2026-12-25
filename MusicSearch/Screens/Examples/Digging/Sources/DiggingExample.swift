@@ -23,6 +23,7 @@ final class DiggingExample: DiggingListener {
     private let parent = TestParentRouter()
     private let catalog = FakeMusicCatalog()
     private let artistCatalog = FakeArtistAlbumCatalog()
+    private let genreCatalog = FakeGenreReleaseCatalog()
     private let archive = InMemoryArchiveRepository(items: [DiggingExampleData.record])
     private let crate = InMemoryCrateRepository()
     private lazy var builder = DiggingBuilder(
@@ -32,6 +33,7 @@ final class DiggingExample: DiggingListener {
             fetchArtistAlbumsUseCase: FetchArtistAlbumsUseCaseImpl(catalog: artistCatalog),
             fetchReleaseTracksUseCase: FetchAlbumTracksUseCaseImpl(catalog: catalog),
             searchSampleSourceUseCase: SearchSampleSourceUseCaseImpl(catalog: catalog),
+            fetchGenreReleasesUseCase: FetchGenreReleasesUseCaseImpl(catalog: genreCatalog),
             fetchCrateUseCase: FetchCrateUseCaseImpl(crateRepository: crate, archiveRepository: archive),
             addCrateItemUseCase: AddCrateItemUseCaseImpl(
                 repository: crate, idGenerator: SequentialArchiveItemIDGenerator(),
@@ -56,6 +58,11 @@ final class DiggingExample: DiggingListener {
                 self.open(albums: .failure(.rateLimited), tracks: .failure(.rateLimited))
             },
             .init(title: "수록곡만 불러오기 실패") { self.open(albumTracks: .failure(.unavailable)) },
+            .init(title: "장르 지도에서 시작 · 커버 넘기기") { self.open(from: DiggingExampleData.genre) },
+            .init(title: "장르 지도에서 시작 · 발매 0건") { self.open(from: DiggingExampleData.genre, albums: .success([])) },
+            .init(title: "장르 지도에서 시작 · 실패") {
+                self.open(from: DiggingExampleData.genre, albums: .failure(.unavailable))
+            },
         ])
         let navigation = UINavigationController(rootViewController: menu)
         // 실제 셸(RootViewController)과 같이 시스템 내비게이션 바와 뒤로 가기 제스처를 쓰지 않는다.
@@ -78,6 +85,7 @@ final class DiggingExample: DiggingListener {
     }
 
     private func open(
+        from origin: DiggingOrigin = .record(DiggingExampleData.record),
         releases: Result<[CatalogAlbum], MusicCatalogError> = .success(CatalogAlbum.mocks),
         albums: Result<[CatalogAlbum], MusicCatalogError> = .success(DiggingExampleData.artistAlbums),
         tracks: Result<[CatalogTrack], MusicCatalogError> = .success(CatalogTrack.mocks),
@@ -88,7 +96,8 @@ final class DiggingExample: DiggingListener {
         catalog.tracksResult = tracks
         catalog.albumTracksResult = albumTracks
         artistCatalog.result = albums
-        let router = builder.build(listener: self, origin: .record(DiggingExampleData.record))
+        genreCatalog.albumsResult = albums
+        let router = builder.build(listener: self, origin: origin)
         parent.attach(router)
         navigation.pushViewController(router.viewControllable.uiviewController, animated: true)
         digging = router
@@ -97,6 +106,7 @@ final class DiggingExample: DiggingListener {
 
 @MainActor
 private enum DiggingExampleData {
+    static let genre = DiggingOrigin.genre(name: "Shoegaze")
     static let record = ArchiveItem(
         id: ArchiveItemID("digging-sample"), kind: .track, title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"],
         rating: 4, listenDate: Timestamp(secondsSince1970: 0), albumTitle: "Souvlaki",

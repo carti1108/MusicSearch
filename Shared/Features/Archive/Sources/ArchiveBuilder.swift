@@ -18,6 +18,7 @@ public final class ArchiveBuilder: Builder<any ArchiveDependency>, ArchiveBuilda
             fetchArchiveDisplayModeUseCase: dependency.fetchArchiveDisplayModeUseCase,
             saveArchiveDisplayModeUseCase: dependency.saveArchiveDisplayModeUseCase,
             fetchChecklistUseCase: dependency.fetchChecklistUseCase,
+            fetchCrateUseCase: dependency.fetchCrateUseCase,
             musicAppPreference: dependency.musicAppPreference,
             listener: listener
         )

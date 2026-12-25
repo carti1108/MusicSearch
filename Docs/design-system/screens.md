@@ -17,7 +17,7 @@ flowchart LR
     end
     subgraph 지도탭
         M["③ 2D 지도"] -->|"내 영역 탭"| MS["④ 내 영역 시트"]
-        M -->|"미개척 탭"| US["⑤ 미개척 시트"] -->|크레이트 열기| C["⑥ 크레이트 시트"]
+        M -->|"미개척 탭"| US["⑤ 미개척 시트"]
     end
     subgraph 설정탭
         S["설정 (SET-001·002)"] -->|"내 체크리스트"| CL["내 체크리스트 시트 (ARC-022)"]
@@ -27,15 +27,19 @@ flowchart LR
     Q -->|마이크| R["②-2 음악 인식 (쌓기)"] -->|"곡 후보 선택"| E
     D -->|항목| E
     A -->|항목| E
-    MS -->|아카이브에서 보기| A
-    C -->|"＋ 아카이브"| E
+    MS -->|기록 탭| E
+    MS & US & E -->|여기서 디깅| G["②-3 디깅 (쌓기)"]
+    G -->|"크레이트"| C["②-4 크레이트 (쌓기)"]
+    A -->|"크레이트 버튼"| C
+    C -->|여기서 디깅| G
+    C -->|기록하기| E
 ```
 
 | 루트 자리(`RootSlot`) | 화면 |
 |---|---|
 | `.tab(.archive)` | ① 아카이브 홈 |
-| `.tab(.genreMap)` | ③ 2D 지도 (④·⑤·⑥은 지도 화면 안의 시트) |
-| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세, ② 곡·앨범 검색, ②-2 음악 인식 |
+| `.tab(.genreMap)` | ③ 2D 지도 (④·⑤는 지도 화면 안의 시트) |
+| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세, ② 곡·앨범 검색, ②-2 음악 인식, ②-3 디깅, ②-4 크레이트 |
 | `.modal` | ②-1 기록 시트 |
 
 ## ① 아카이브 홈 — `Archive`
@@ -46,6 +50,7 @@ flowchart LR
 | `genreIDs` | 칩 줄. **세부장르만**, 자유 태그는 섞지 않음 (결정 5, ARC-009) |
 | `filter` | 선택된 칩·정렬, 필터 시트 값 (ARC-009) |
 | `items` | 기록 목록. 0건이면 "첫 기록 추가하기" 안내 |
+| `crateCount` | 상단 크레이트 버튼의 배지. 0곡이면 없고 100곡부터 `99+` (DIG-004-J) |
 
 | 동작 | `ArchiveViewAction` | 결과 |
 |---|---|---|
@@ -53,6 +58,7 @@ flowchart LR
 | ＋ | `.addTapped` | ② 곡·앨범 검색 (아카이브 탭 위에 쌓기) |
 | ⌕ | `.searchTapped` | 보관함 내 검색 (ARC-010) — **미구현** |
 | ▦ | `.foldersTapped` | ①-2 스마트 폴더 |
+| 크레이트 | `.crateTapped` | ②-4 크레이트 (아카이브 탭 위에 쌓기, DIG-004-J) |
 | 항목 탭 | `.itemTapped(id:)` | ②-1 수정 시트 (ARC-004) |
 | 앨범 카드의 세부장르 칩 | 없음 | ③ 지도의 해당 좌표로 이동 (ARC-019) — **미구현** |
 | 스와이프 삭제 | `.deleteTapped(id:)` | 삭제 (ARC-005) |
@@ -161,12 +167,13 @@ flowchart LR
 
 ## ②-3 디깅 — `Digging` (아카이브 탭 위에 쌓기)
 
-②-1 기록 시트의 `여기서 디깅`이나 ②-4 크레이트의 곡에서 연다 (DIG-003). 문구는 DIG-003 2절에 있다. Example 앱은 `SharedFeatureDiggingExample`(가짜 카탈로그).
+②-1 기록 시트의 `여기서 디깅`, ②-4 크레이트의 곡, ③ 지도의 세부장르 시트에서 연다 (DIG-003, MAP-002). 문구는 DIG-003과 MAP-002의 2절에 있다. 지도에서 열면 단서 칩 없이 앨범 커버를 넘기고, 닫으면 지도 탭으로 돌아간다. Example 앱은 `SharedFeatureDiggingExample`(가짜 카탈로그).
 
 | 상태 | 표시 |
 |---|---|
-| `originTitle`, `originArtist` | 출발점 한 줄 |
+| `originTitle`, `originArtist` | 출발점 한 줄. 지도에서 열면 `장르 지도`, 화면 제목은 장르 이름 |
 | `content` | 발매 찾는 중 · 실패 · 발매 후보 목록 · 단서 칩과 결과 |
+| `coverID` | 지도에서 열었을 때 가운데 커버. 들추면 아래에 제목·수록곡 (MAP-002-C) |
 | `crateTrackIDs`, `addingTrackIDs` | 담은 곡은 ＋ 대신 체크, 담는 중에는 눌리지 않음 |
 | `preview` | 듣는 곡의 진행 시간 (COM-009-N) |
 | `addFailureCount`, `previewUnavailableCount` | 토스트 |
@@ -175,14 +182,15 @@ flowchart LR
 |---|---|---|
 | 발매 후보 고르기 | `.releaseCandidateTapped(id:)` | 기록에 연결하고 단서로 (DIG-006-D) |
 | 단서 고르기 | `.clueTapped(_:)` | 다른 앨범은 무작위 순서, 샘플 원곡은 곡 검색 결과 |
-| 발매 누르기 | `.releaseTapped(id:)` | 수록곡 펼치기·접기 (DIG-003-H) |
+| 발매 누르기 | `.releaseTapped(id:)` | 수록곡 펼치기·접기 (DIG-003-H). 커버는 들추기·가리기, 옆 커버면 가운데로 (MAP-002-C) |
+| 커버 넘기기 | `.coverCentered(id:)` | 듣던 곡을 멈추고 가운데 커버를 바꿈 (MAP-002-C) |
 | 곡 누르기 | `.previewTapped(trackID:)` | 30초 미리듣기 시작·정지 |
 | ＋ | `.addToCrateTapped(trackID:)` | 발견 경로와 함께 크레이트에 담기 (DIG-004, DIG-005) |
 | 다시 시도 | `.linkRetryTapped` / `.clueRetryTapped` / `.releaseRetryTapped(id:)` | 실패한 조회만 다시 |
 | 크레이트 | `.crateTapped` | ②-4 크레이트 (이 화면 위에 쌓기) |
 | 뒤로 | `.closeTapped` | 재생을 멈추고 이전 화면으로 |
 
-## ②-4 크레이트 — `Crate` (디깅 화면 위에 쌓기)
+## ②-4 크레이트 — `Crate` (디깅 화면이나 아카이브 홈 위에 쌓기)
 
 디깅하다 담은 곡 (DIG-004). Example 앱은 `SharedFeatureCrateExample`.
 
@@ -199,7 +207,7 @@ flowchart LR
 | 여기서 디깅 | `.digTapped(id:)` | 그 곡에서 시작하는 ②-3 디깅 |
 | 빼기 | `.removeTapped(id:)` | 크레이트에서 빼기 |
 | 다시 시도 | `.retryTapped` | 다시 읽기 |
-| 뒤로 | `.closeTapped` | 재생을 멈추고 ②-3으로 |
+| 뒤로 | `.closeTapped` | 재생을 멈추고 이전 화면(②-3 또는 ①)으로 |
 
 ## ③ 2D 지도 — `GenreMap`
 
@@ -217,25 +225,9 @@ flowchart LR
 | 범위 토글 | `.scopeChanged(_:)` | 가까운·먼 장르 |
 | 장르 탭 | `.genreTapped(id:)` | 내 영역이면 ④, 아니면 ⑤ |
 | 시트 닫기 | `.sheetDismissed` | 시트 닫기 |
-| ④ 아카이브에서 보기 | `.archiveFilterTapped` | 아카이브 탭으로 가서 그 장르로 거름 |
-| ⑤ 크레이트 열기 | `.crateTapped` / `.crateDismissedByUser` | ⑥ 크레이트 **시트** (결정 4) |
+| ④ 기록 탭 | `.archiveItemTapped(id:)` | ②-1 수정 시트 (MAP-001) |
+| ④·⑤ 여기서 디깅 | `.digTapped` | 시트를 닫고 그 장르로 ②-3 디깅 (MAP-002-A) |
 | ⑦ 첫 기록 추가하기 | 없음 | ②-1 새 기록 시트 — **미구현** |
-
-## ⑥ 크레이트 — `GenreCrate` (지도 위 시트)
-
-| 상태 | 표시 |
-|---|---|
-| `genreName` | 시트 제목 |
-| `isLoading` | 로딩 |
-| `albums`, `tracks` | 대표 앨범·곡 (MAP-002) |
-| `message`, `isRetryAvailable` | 0건 "해당 장르의 청음 가능한 곡이 아직 없습니다.", 실패 시 재시도 |
-
-| 동작 | `GenreCrateViewAction` | 결과 |
-|---|---|---|
-| 진입 / 재시도 | `.appeared` / `.retryTapped` | 크레이트 로드 |
-| ＋ 아카이브 | `.archiveTrackTapped(id:)` / `.archiveAlbumTapped(id:)` | 장르·작품 정보를 미리 채운 ②-1 |
-| 닫기 | `.closeTapped` | 시트 닫기, 재생 정지 |
-| ▶ 재생 | 없음 | 한 번에 한 곡 — 플랫폼 뷰 몫 |
 
 ## 후속 작업 (코드와 와이어프레임의 차이)
 

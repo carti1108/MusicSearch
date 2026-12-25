@@ -67,6 +67,7 @@ final class RootComponent: EmptyComponent,
     let fetchArtistAlbumsUseCase: any FetchArtistAlbumsUseCase
     let fetchReleaseTracksUseCase: any FetchAlbumTracksUseCase
     let searchSampleSourceUseCase: any SearchSampleSourceUseCase
+    let fetchGenreReleasesUseCase: any FetchGenreReleasesUseCase
     let isMusicRecognitionAvailable: Bool
     let sleeper: any Sleeper
 
@@ -137,6 +138,7 @@ final class RootComponent: EmptyComponent,
         fetchArtistAlbumsUseCase = FetchArtistAlbumsUseCaseImpl(catalog: iTunesCatalog)
         fetchReleaseTracksUseCase = FetchAlbumTracksUseCaseImpl(catalog: iTunesCatalog)
         searchSampleSourceUseCase = SearchSampleSourceUseCaseImpl(catalog: iTunesCatalog)
+        fetchGenreReleasesUseCase = FetchGenreReleasesUseCaseImpl(catalog: iTunesCatalog)
         isMusicRecognitionAvailable = environment.musicRecognizer != nil
         sleeper = environment.sleeper
         super.init()

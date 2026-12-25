@@ -5,6 +5,14 @@
 ---
 
 ## 2026-12-25
+- **`MAP-002` 개정(폐기 → 확정): 장르 지도에서 고른 세부장르로 디깅 시작. 백엔드 크레이트 대신 iTunes Search로 발매를 찾고, 앨범 커버를 먼저 보여 눌러서 들춤, 무작위 순서, 추천 없음. 정책명 변경** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), #110)
+- **`MAP-001` 수정: 세 위계 시트에 `여기서 디깅` 버튼, 곡을 들려주지 않는 범위를 지도와 시트로 한정** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), #110)
+- **`DIG-003` 수정: 장르 지도의 세부장르에서도 시작, 이때는 단서를 고르지 않고 커버를 넘김** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #110)
+- **`DIG-004` 수정: 아카이브 탭 상단에 곡 수 배지가 달린 크레이트 버튼(DIG-004-J)** ([DIG-004](./DIG/DIG-004-crate.md), #110)
+- **`DIG-005` 수정: 장르 지도에서 시작한 발견 경로는 `장르 지도 → 세부장르`** ([DIG-005](./DIG/DIG-005-discovery-path.md), #110)
+- **`DIG-006` 수정: 크레이트에 담은 곡은 발매·아티스트 ID가 있으면 연결을 건너뜀(DIG-006-G)** ([DIG-006](./DIG/DIG-006-release-linking.md), #110)
+- **`COM-009` 수정: 다른 커버로 넘기면 미리듣기 정지(COM-009-M)** ([COM-009](./COM/COM-009-global-audio-preview.md), #110)
+- **`OQ-DIG-009`·`OQ-DIG-010` 해소, `OQ-MAP-001`에서 옛 크레이트 문구 제외** ([open-questions.md](./open-questions.md), #110)
 - **`DIG-003` 수정: 앨범 기록에서도 시작, 발매를 누르면 수록곡을 펼쳐 곡마다 미리듣기·담기, 실패·요청 한도 초과는 문구와 `다시 시도`, 0건은 빈 상태 문구** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #124)
 - **`DIG-006` 수정: 연결한 발매 ID와 함께 아티스트 ID도 기록에 저장** ([DIG-006](./DIG/DIG-006-release-linking.md), #124)
 - **`COM-009` 수정: 디깅·크레이트의 곡 줄 미리듣기(COM-009-N)와 멈추는 때 추가** ([COM-009](./COM/COM-009-global-audio-preview.md), #124)

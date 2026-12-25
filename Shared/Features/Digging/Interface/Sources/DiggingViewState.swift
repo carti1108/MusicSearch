@@ -7,6 +7,8 @@ public struct DiggingViewState: Equatable, Sendable {
     public let originTitle: String
     public let originArtist: String
     public var content: DiggingContent
+    /// 커버를 넘기는 화면(MAP-002)에서 가운데에 있는 발매. 발매를 목록으로 보일 때는 nil.
+    public var coverID: CatalogID?
     /// 보이는 곡 중 크레이트에 있는 것(DIG-004-H).
     public var crateTrackIDs: Set<CatalogID>
     /// 크레이트에 담는 중인 곡. 담기 버튼을 누르지 못하게 한다.
@@ -21,6 +23,7 @@ public struct DiggingViewState: Equatable, Sendable {
         originTitle: String,
         originArtist: String,
         content: DiggingContent = .linking,
+        coverID: CatalogID? = nil,
         crateTrackIDs: Set<CatalogID> = [],
         addingTrackIDs: Set<CatalogID> = [],
         addFailureCount: Int = 0,
@@ -30,6 +33,7 @@ public struct DiggingViewState: Equatable, Sendable {
         self.originTitle = originTitle
         self.originArtist = originArtist
         self.content = content
+        self.coverID = coverID
         self.crateTrackIDs = crateTrackIDs
         self.addingTrackIDs = addingTrackIDs
         self.addFailureCount = addFailureCount
@@ -61,6 +65,7 @@ public enum DiggingResult: Equatable, Sendable {
 
 public struct DiggingRelease: Equatable, Identifiable, Sendable {
     public let album: CatalogAlbum
+    /// 제목과 수록곡을 보인다. 커버를 넘기는 화면에서는 들추기 전까지 커버만 보인다.
     public var isExpanded: Bool
     /// 아직 불러오지 않았으면 nil.
     public var tracks: DiggingReleaseTracks?
@@ -96,4 +101,6 @@ public enum DiggingEmptyReason: Equatable, Sendable {
     case noSampleSource
     /// 적은 샘플 원곡을 검색했지만 0건이다.
     case sampleSourceNotFound
+    /// 세부장르로 찾은 발매가 0건이다(MAP-002).
+    case noGenreReleases
 }

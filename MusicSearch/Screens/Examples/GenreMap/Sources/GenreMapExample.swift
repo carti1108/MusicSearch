@@ -20,7 +20,7 @@ func makeExampleRootViewController() -> UIViewController {
 }
 
 /// 2D 장르 맵만 띄운다. 지도는 앱 내장 파일, 기록은 `ArchiveItem.mocks`다.
-/// 전체 세부장르를 그린다(MAP-001). 기록 수정 요청은 메뉴의 마지막 이벤트로 보인다.
+/// 전체 세부장르를 그린다(MAP-001). 기록 수정과 디깅 요청은 메뉴의 마지막 이벤트로 보인다.
 @MainActor
 final class GenreMapExample: GenreMapListener {
     private enum Case {
@@ -46,6 +46,10 @@ final class GenreMapExample: GenreMapListener {
 
     func didRequestEditArchiveItem(_ item: ArchiveItem) {
         menu?.log("기록 수정 · \(item.title)")
+    }
+
+    func didRequestDigging(inGenre genreName: String) {
+        menu?.log("여기서 디깅 · \(genreName)")
     }
 
     /// `style`을 주면 기기 모드와 상관없이 그 화면 모드로 띄운다.

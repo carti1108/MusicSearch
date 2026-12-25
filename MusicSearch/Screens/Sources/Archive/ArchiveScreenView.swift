@@ -26,6 +26,7 @@ public struct ArchiveScreenView: View {
         ZStack(alignment: .bottomTrailing) {
             VStack(spacing: 0) {
                 ScreenHeader(title: "아카이브") {
+                    crateButton
                     viewOptionsMenu
                     DSIconButton(.search, accessibilityLabel: "보관함 검색") { model.send(.searchTapped) }
                     DSIconButton(.folder, accessibilityLabel: "스마트 폴더") { model.send(.foldersTapped) }
@@ -102,6 +103,26 @@ public struct ArchiveScreenView: View {
             .scrollContentBackground(.hidden)
         }
     }
+
+    /// 담은 곡 수를 배지로 단다(DIG-004-J).
+    private var crateButton: some View {
+        let count = model.state?.crateCount ?? 0
+        return DSIconButton(.crate, accessibilityLabel: CrateBadgeDisplay.accessibilityLabel(count)) { model.send(.crateTapped) }
+            .overlay(alignment: .topTrailing) {
+                if let text = CrateBadgeDisplay.text(count) {
+                    Text(text)
+                        .dsTypography(DSTypography.labelSm)
+                        .foregroundStyle(DSColor.textOnAccent.color)
+                        .padding(.horizontal, DSSpacing.xxs)
+                        .frame(minWidth: Self.crateBadgeSide, minHeight: Self.crateBadgeSide)
+                        .background(DSColor.accentPrimary.color, in: Capsule())
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+
+    private static let crateBadgeSide: CGFloat = 18
 
     /// 보기 방식과 필터를 한 메뉴로 묶는다(#105). 필터가 켜져 있으면 아이콘 오른쪽 위에 점을 찍는다.
     private var viewOptionsMenu: some View {
@@ -261,3 +282,17 @@ enum ArchiveEmptyDisplay {
     static let actionTitle = "기록 추가"
 }
 
+/// 상단 크레이트 버튼의 곡 수 배지(DIG-004-J).
+enum CrateBadgeDisplay {
+    private static let maximumCount = 99
+
+    /// 비어 있으면 배지를 달지 않는다.
+    static func text(_ count: Int) -> String? {
+        guard count > 0 else { return nil }
+        return count > maximumCount ? "\(maximumCount)+" : "\(count)"
+    }
+
+    static func accessibilityLabel(_ count: Int) -> String {
+        count > 0 ? "크레이트, 담은 곡 \(count)곡" : "크레이트"
+    }
+}

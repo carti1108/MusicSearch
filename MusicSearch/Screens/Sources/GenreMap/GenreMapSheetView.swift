@@ -3,14 +3,14 @@ import SharedFeatureGenreMapInterface
 import SwiftUI
 
 /// 세부장르를 누르면 뜨는 하단 시트(MAP-001). 내 영역은 저장한 기록 목록(누르면 수정 화면),
-/// 인접 미개척은 연결된 내 장르, 원거리는 가까운 장르.
+/// 인접 미개척은 연결된 내 장르, 원거리는 가까운 장르. 어느 위계든 `여기서 디깅`으로 그 장르의 발매를 넘겨 본다(MAP-002).
 struct GenreMapSheetView: View {
     let sheet: GenreMapSheet
     let send: (GenreMapViewAction) -> Void
     /// 내용이 헤더 밑으로 올라갔는지. 올라갔을 때만 헤더 배경을 흐리게 깐다.
     @State private var isScrolledUnderHeader = false
 
-    /// 장르 이름과 위계는 위에 고정하고, 그 아래 내용만 스크롤한다. 스크롤한 내용은 헤더 뒤로 흐릿하게 지나간다.
+    /// 장르 이름과 위계, 디깅 버튼은 위에 고정하고, 그 아래 내용만 스크롤한다. 스크롤한 내용은 헤더 뒤로 흐릿하게 지나간다.
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
@@ -31,20 +31,27 @@ struct GenreMapSheetView: View {
     }
 
     private var header: some View {
-        Group {
-            switch sheet {
-            case .mine(let mine): title(mine.displayName, caption: mine.captionText)
-            case .unexplored(let unexplored): title(unexplored.displayName, caption: unexplored.captionText)
-            case .distant(let distant): title(distant.displayName, caption: distant.captionText)
-            }
+        HStack(alignment: .top, spacing: DSSpacing.sm) {
+            title(sheet.displayName, caption: caption)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            DSButton(Self.digTitle) { send(.digTapped) }
+                .fixedSize()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding([.horizontal, .top], DSSpacing.lg)
         .padding(.bottom, DSSpacing.sm)
         .background(alignment: .top) { headerBlur }
         .animation(.easeOut(duration: Self.headerFadeDuration), value: isScrolledUnderHeader)
     }
 
+    private var caption: String {
+        switch sheet {
+        case .mine(let mine): mine.captionText
+        case .unexplored(let unexplored): unexplored.captionText
+        case .distant(let distant): distant.captionText
+        }
+    }
+
+    private static let digTitle = "여기서 디깅"
     private static let headerFadeDuration = 0.15
     /// 흐림이 헤더 아래로 번져 사라지는 길이. 경계선이 생기지 않게 한다.
     private static let headerBlurFadeLength = DSSpacing.lg

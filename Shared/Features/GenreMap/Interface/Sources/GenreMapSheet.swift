@@ -5,6 +5,22 @@ public enum GenreMapSheet: Equatable, Sendable {
     case mine(MineGenreSheet)
     case unexplored(UnexploredGenreSheet)
     case distant(DistantGenreSheet)
+
+    public var genreID: String {
+        switch self {
+        case .mine(let sheet): sheet.genreID
+        case .unexplored(let sheet): sheet.genreID
+        case .distant(let sheet): sheet.genreID
+        }
+    }
+
+    public var displayName: String {
+        switch self {
+        case .mine(let sheet): sheet.displayName
+        case .unexplored(let sheet): sheet.displayName
+        case .distant(let sheet): sheet.displayName
+        }
+    }
 }
 
 /// 내 영역 세부장르. 저장한 기록 목록.

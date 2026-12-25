@@ -10,6 +10,7 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
     private let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     private let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     private let fetchChecklistUseCase: any FetchChecklistUseCase
+    private let fetchCrateUseCase: any FetchCrateUseCase
     private let musicAppPreference: any MusicAppPreference
     private weak var listener: (any ArchiveListener)?
     private var overview = ArchiveOverview(items: [])
@@ -17,6 +18,7 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
     private var displayMode: ArchiveDisplayMode
     private var checklist = Checklist(items: [])
     private var musicApp = MusicApp.spotify
+    private var crateCount = 0
     /// 마지막으로 그린 상태. 처음 불러온 결과는 기본값과 같아도 그린다.
     private var viewState: ArchiveViewState?
 
@@ -27,6 +29,7 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
         fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase,
         saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase,
         fetchChecklistUseCase: any FetchChecklistUseCase,
+        fetchCrateUseCase: any FetchCrateUseCase,
         musicAppPreference: any MusicAppPreference,
         listener: any ArchiveListener
     ) {
@@ -34,6 +37,7 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
         self.saveArchiveDisplayModeUseCase = saveArchiveDisplayModeUseCase
         self.fetchChecklistUseCase = fetchChecklistUseCase
+        self.fetchCrateUseCase = fetchCrateUseCase
         self.musicAppPreference = musicAppPreference
         displayMode = fetchArchiveDisplayModeUseCase.execute()
         self.listener = listener
@@ -67,6 +71,8 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
             listener?.didTapSearch()
         case .foldersTapped:
             listener?.didTapFolders()
+        case .crateTapped:
+            listener?.didRequestCrate()
         case .itemTapped(let id):
             guard let item = overview.items.first(where: { $0.id == id }) else { return }
             listener?.didSelectItem(item)
@@ -99,6 +105,16 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
             self.overview = overview
             render()
         }
+        reloadCrateCount()
+    }
+
+    /// 읽지 못하면 보이던 수를 그대로 둔다. 목록보다 먼저 끝나면 목록과 함께 그린다.
+    private func reloadCrateCount() {
+        _ = try? task { [weak self] in
+            guard let self, let entries = try? await fetchCrateUseCase.execute() else { return }
+            crateCount = entries.count
+            if viewState != nil { render() }
+        }
     }
 
     /// 낙관적으로 먼저 빼고, 저장소 삭제가 실패하면 다시 불러와 되돌린다(ARC-005).
@@ -123,7 +139,8 @@ final class ArchiveInteractor: PresentableInteractor<any ArchiveViewContract> {
             filter: filter,
             checklist: checklist,
             displayMode: displayMode,
-            musicApp: musicApp
+            musicApp: musicApp,
+            crateCount: crateCount
         )
         guard next != viewState else { return }
         viewState = next
