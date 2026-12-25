@@ -1,26 +1,31 @@
 import SharedArchiveDomain
-import SharedCommonDomain
 import SharedFeatureSettingsInterface
 
 @MainActor
 public final class FakeSettingsDependency: SettingsDependency {
-    public let musicAppPreference: any MusicAppPreference
-    public let appearancePreference: any AppearancePreference
+    public let fetchSelectedMusicAppUseCase: any FetchSelectedMusicAppUseCase
+    public let saveSelectedMusicAppUseCase: any SaveSelectedMusicAppUseCase
+    public let fetchAppearanceModeUseCase: any FetchAppearanceModeUseCase
+    public let saveAppearanceModeUseCase: any SaveAppearanceModeUseCase
     public let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     public let authorizeMusicUseCase: any AuthorizeMusicUseCase
     public let disconnectMusicUseCase: any DisconnectMusicUseCase
     public let fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
 
     public init(
-        musicAppPreference: any MusicAppPreference,
-        appearancePreference: any AppearancePreference,
+        fetchSelectedMusicAppUseCase: any FetchSelectedMusicAppUseCase,
+        saveSelectedMusicAppUseCase: any SaveSelectedMusicAppUseCase,
+        fetchAppearanceModeUseCase: any FetchAppearanceModeUseCase,
+        saveAppearanceModeUseCase: any SaveAppearanceModeUseCase,
         checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase,
         authorizeMusicUseCase: any AuthorizeMusicUseCase,
         disconnectMusicUseCase: any DisconnectMusicUseCase,
         fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
     ) {
-        self.musicAppPreference = musicAppPreference
-        self.appearancePreference = appearancePreference
+        self.fetchSelectedMusicAppUseCase = fetchSelectedMusicAppUseCase
+        self.saveSelectedMusicAppUseCase = saveSelectedMusicAppUseCase
+        self.fetchAppearanceModeUseCase = fetchAppearanceModeUseCase
+        self.saveAppearanceModeUseCase = saveAppearanceModeUseCase
         self.checkMusicAuthorizationUseCase = checkMusicAuthorizationUseCase
         self.authorizeMusicUseCase = authorizeMusicUseCase
         self.disconnectMusicUseCase = disconnectMusicUseCase

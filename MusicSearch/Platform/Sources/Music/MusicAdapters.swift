@@ -40,7 +40,7 @@ public final class CheckMusicAuthorizationUseCaseImpl: CheckMusicAuthorizationUs
     }
 }
 
-/// Spotify 로그인(ARC-011). 기존 인증 서비스의 PKCE 흐름을 그대로 쓴다. 기존 MSDomain의 `AuthorizeMusicUseCaseImpl`과 이름이 겹치지 않게 앞에 Spotify를 붙였다.
+/// Spotify 로그인(ARC-011). 기존 인증 서비스의 PKCE 흐름을 그대로 쓴다.
 @MainActor
 public final class SpotifyAuthorizeMusicUseCaseImpl: SharedArchiveDomain.AuthorizeMusicUseCase {
     private let authService: any MusicAuthService

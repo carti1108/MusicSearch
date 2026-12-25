@@ -29,15 +29,15 @@ final class SettingsInteractor: PresentableInteractor<any SettingsViewContract> 
         switch action {
         case .appeared:
             update {
-                $0.selectedApp = dependency.musicAppPreference.selectedApp
-                $0.appearanceMode = dependency.appearancePreference.mode
+                $0.selectedApp = dependency.fetchSelectedMusicAppUseCase.execute()
+                $0.appearanceMode = dependency.fetchAppearanceModeUseCase.execute()
             }
             loadAccount()
         case .musicAppSelected(let app):
-            dependency.musicAppPreference.select(app)
+            dependency.saveSelectedMusicAppUseCase.execute(app)
             update { $0.selectedApp = app }
         case .appearanceSelected(let mode):
-            dependency.appearancePreference.select(mode)
+            dependency.saveAppearanceModeUseCase.execute(mode)
             update { $0.appearanceMode = mode }
         case .connectTapped:
             connect()

@@ -35,7 +35,7 @@ public enum IOSAppEnvironment {
             checklistPreference: ChecklistPreferenceImpl(),
             archiveCalendar: ArchiveCalendarImpl(),
             archiveItemIDGenerator: ArchiveItemIDGeneratorImpl(),
-            exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),
+            musicPlaylistService: SpotifyMusicPlaylistServiceImpl(playlistExportService: playlistExportService, authService: authService),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: SpotifyAuthorizeMusicUseCaseImpl(authService: authService),
             disconnectMusicUseCase: SpotifyDisconnectMusicUseCaseImpl(authService: authService),

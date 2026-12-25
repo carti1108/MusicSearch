@@ -1,11 +1,12 @@
 import RIBs
 import SharedArchiveDomain
-import SharedCommonDomain
 
 @MainActor
 public protocol SettingsDependency: Dependency {
-    var musicAppPreference: any MusicAppPreference { get }
-    var appearancePreference: any AppearancePreference { get }
+    var fetchSelectedMusicAppUseCase: any FetchSelectedMusicAppUseCase { get }
+    var saveSelectedMusicAppUseCase: any SaveSelectedMusicAppUseCase { get }
+    var fetchAppearanceModeUseCase: any FetchAppearanceModeUseCase { get }
+    var saveAppearanceModeUseCase: any SaveAppearanceModeUseCase { get }
     var checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase { get }
     var authorizeMusicUseCase: any AuthorizeMusicUseCase { get }
     var disconnectMusicUseCase: any DisconnectMusicUseCase { get }

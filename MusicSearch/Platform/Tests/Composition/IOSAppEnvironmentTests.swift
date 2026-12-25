@@ -2,7 +2,6 @@ import Foundation
 import IOSPlatform
 import MSDomain
 import SharedAppRoot
-import SharedArchiveDomain
 import SharedCommonDomain
 import Testing
 
@@ -31,7 +30,7 @@ final class IOSAppEnvironmentTests {
         #expect(environment.iTunesTransport is HTTPTransportImpl)
         #expect(environment.deviceRegion == "KR")
         #expect(environment.musicAppPreference.selectedApp == SharedCommonDomain.MusicApp.appleMusic)
-        #expect(environment.exportPlaylistUseCase is ExportPlaylistUseCaseImpl)
+        #expect(environment.musicPlaylistService is SpotifyMusicPlaylistServiceImpl)
         #expect(!environment.checkMusicAuthorizationUseCase.execute())
         #expect(environment.musicRecognizer == nil)
     }

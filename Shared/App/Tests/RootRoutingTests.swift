@@ -32,6 +32,7 @@ final class RootRoutingTests {
     private var repository = InMemoryArchiveRepository()
     private var app: AppRoot<FakeAppViewFactory>?
     private let sleeper = ManualSleeper()
+    private let playlistService = FakeMusicPlaylistService()
 
     private var root: FakeRootView { factory.root }
 
@@ -40,7 +41,9 @@ final class RootRoutingTests {
         backend: [Result<HTTPResponse, HTTPTransportError>] = [],
         iTunes: [Result<HTTPResponse, HTTPTransportError>] = []
     ) async {
-        let (environment, repository) = makeEnvironment(items: items, backend: backend, iTunes: iTunes, sleeper: sleeper)
+        let (environment, repository) = makeEnvironment(
+            items: items, backend: backend, iTunes: iTunes, playlistService: playlistService, sleeper: sleeper
+        )
         self.repository = repository
         let app = AppRoot(viewFactory: factory, environment: environment)
         app.start(host: FakeHost())
@@ -283,6 +286,22 @@ final class RootRoutingTests {
         // then
         #expect(root.children(in: .stack(.archive)).count == 2)
         #expect(factory.folderDetails.views.count == 1)
+    }
+
+    @Test func 폴더상세가쌓여있을때_내보내면_플랫폼음악앱에플레이리스트를만드는지() async {
+        // given
+        await start(items: [makeItem(id: "alison", genreIDs: ["shoegaze"], platformIDs: ["spotify": "s1"])])
+        await archive(.foldersTapped)
+        await folders(.appeared)
+        await folders(.folderTapped(.genre(id: "shoegaze")))
+        await folderDetail(.appeared)
+
+        // when
+        await folderDetail(.exportTapped)
+
+        // then
+        #expect(playlistService.createdPlaylistNames.count == 1)
+        #expect(playlistService.addedBatches == [["s1"]])
     }
 
     @Test func 폴더상세가쌓여있을때_상세를닫으면_맨위하나만빼는지() async {

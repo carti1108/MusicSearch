@@ -20,6 +20,7 @@ func makeExampleRootViewController() -> UIViewController {
 final class SettingsExample: NSObject, SettingsListener, UINavigationControllerDelegate {
     private let parent = TestParentRouter()
     private let preference = StubMusicAppPreference()
+    private let appearance = StubAppearancePreference()
     private var settings: (any ViewableRouting)?
     private weak var navigation: UINavigationController?
     private weak var menu: ExampleMenuViewController?
@@ -58,7 +59,10 @@ final class SettingsExample: NSObject, SettingsListener, UINavigationControllerD
         guard settings == nil, let navigation else { return }
         let check = StubCheckMusicAuthorizationUseCase(isAuthorized: isConnected)
         let dependency = FakeSettingsDependency(
-            musicAppPreference: preference,
+            fetchSelectedMusicAppUseCase: FetchSelectedMusicAppUseCaseImpl(preference: preference),
+            saveSelectedMusicAppUseCase: SaveSelectedMusicAppUseCaseImpl(preference: preference),
+            fetchAppearanceModeUseCase: FetchAppearanceModeUseCaseImpl(preference: appearance),
+            saveAppearanceModeUseCase: SaveAppearanceModeUseCaseImpl(preference: appearance),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check, succeeds: loginSucceeds),
             disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),

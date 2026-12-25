@@ -45,7 +45,7 @@
 
 ### 구현 근거 코드
 - BFF: `domain/src/main/kotlin/com/musicsearch/back/domain/track/MusicApp.kt` (앱 목록, 기본값, 요청 값 해석), `api/.../curation/WeatherCurationController.kt`, `SimilarTracksController.kt` (`app` 파라미터)
-- 설정 화면(#59): Shared `Shared/Features/Settings/Sources/SettingsInteractor.swift` (선택지·저장 요청), iOS `MusicSearch/Screens/Sources/Settings/SettingsScreenView.swift`
+- 설정 화면(#59): Shared `Shared/Features/Settings/Sources/SettingsInteractor.swift` (선택지·저장 요청), `Shared/Core/Domain/Archive/Sources/UseCases/FetchSelectedMusicAppUseCase.swift`·`SaveSelectedMusicAppUseCase.swift`, iOS `MusicSearch/Screens/Sources/Settings/SettingsScreenView.swift`
 - iOS 저장·요청: `MusicSearch/Core/Domain/Entities/MusicApp.swift` (서버 값), `MusicSearch/Core/Infrastructure/Common/MusicAppPreferenceRepositoryImpl.swift` (UserDefaults, 모르는 값은 Spotify), `WeatherCurationRepositoryImpl.swift`·`SimilarTracksRepositoryImpl.swift` (요청마다 `app`)
 - iOS 셸(#43, #59): `MusicSearch/Platform/Sources/Music/MusicAdapters.swift` `MusicAppPreferenceImpl` (기존 `MusicAppPreferenceRepository`와 Shared `MusicApp` 사이 변환, 읽기·저장)
 
@@ -61,6 +61,7 @@
 - `국내 음악 앱(멜론 등)은 첫 버전에서 제외`
 
 ### 변경 이력
+- `2026-12-26 설정 화면의 읽기·저장을 UseCase로 감싸 근거 코드 갱신 (규칙 변경 없음)`
 - `2026-12-15 아카이브 기록 듣기(ARC-023)에서도 고른 앱을 쓴다 (규칙 변경 없음, #77)`
 - `2026-12-14 새 앱 셸 설정 화면 근거 코드로 갱신 (규칙 변경 없음, #59)`
 - `2026-12-07 iOS 셸 음악 앱 선택 어댑터 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`

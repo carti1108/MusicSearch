@@ -122,6 +122,7 @@ func makeEnvironment(
     backend: [Result<HTTPResponse, HTTPTransportError>] = [],
     iTunes: [Result<HTTPResponse, HTTPTransportError>] = [],
     crate: InMemoryCrateRepository = InMemoryCrateRepository(),
+    playlistService: FakeMusicPlaylistService = FakeMusicPlaylistService(),
     musicRecognizer: (any MusicRecognizer)? = nil,
     sleeper: ManualSleeper = ManualSleeper()
 ) -> (environment: AppEnvironment, repository: InMemoryArchiveRepository) {
@@ -141,7 +142,7 @@ func makeEnvironment(
         checklistPreference: StubChecklistPreference(),
         archiveCalendar: FixedOffsetArchiveCalendar(offsetSeconds: 0, now: Timestamp(secondsSince1970: 1_000)),
         archiveItemIDGenerator: SequentialArchiveItemIDGenerator(),
-        exportPlaylistUseCase: FakeExportPlaylistUseCase(),
+        musicPlaylistService: playlistService,
         checkMusicAuthorizationUseCase: check,
         authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
         disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),

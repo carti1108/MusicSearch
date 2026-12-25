@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-12-26
+- **`ARC-011`·`ARC-012` 근거 코드 갱신: 내보내기 규칙(ID 우선, 100곡 묶음, 실패 집계)이 iOS에서 Shared Domain으로 이동(규칙 변경 없음)** ([ARC-011](./ARC/ARC-011-spotify-exclusive-playlist-export.md), [ARC-012](./ARC/ARC-012-playlist-naming-and-batch-chunks.md))
+- **`SET-002`·`SET-003` 근거 코드 갱신: 설정 화면의 읽기·저장을 UseCase로 감쌈(규칙 변경 없음)** ([SET-002](./SET/SET-002-music-app-selection.md), [SET-003](./SET/SET-003-appearance-mode.md))
+
 ## 2026-12-25
 - **`MAP-002` 수정: 디깅 화면을 아카이브 탭 대신 지도 탭에 쌓고, 닫을 때 탭을 옮기지 않음. 새로 디깅하면 지도 탭의 기존 화면만 바꾸고 다른 탭은 유지(MAP-002-F)** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md))
 - **`DIG-003` 수정: 디깅·크레이트는 시작한 탭 안에 쌓임. 탭마다 독립이라 기록·세부장르에서 새로 시작하면 그 탭의 화면만 바꾸고 다른 탭은 미리듣기만 멈춤, 담은 곡에서 이어 디깅하면 그대로 쌓음(DIG-003-K)** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md))
