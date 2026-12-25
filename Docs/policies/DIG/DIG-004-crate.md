@@ -46,7 +46,7 @@
 
 ### 구현 근거 코드
 - 도메인(#118): `Shared/Core/Domain/Archive/Sources/Entities/CrateItem.swift` (`CrateItem`, `CrateTrack`, `CrateEntry.isRecorded`), `Interfaces/Repositories/CrateRepository.swift`, `UseCases/AddCrateItemUseCase.swift` (H), `RemoveCrateItemUseCase.swift` (C), `FetchCrateUseCase.swift` (I), `RecordCrateItemUseCase.swift` (C, F: 저장한 뒤 크레이트에서 뺌), 기록 값 채우기 `Entities/ArchiveItemDraft.swift` (`fill(from: CrateItem)`)
-- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`SDCrateTrack`, 기록과 다른 모델), `CrateRepositoryImpl.swift`
+- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`SDCrateTrack`, 기록과 다른 모델), `CrateLocalDataSourceImpl.swift`. 도메인 변환과 오류는 `Shared/Core/Data/Archive/Sources/CrateRepositoryImpl.swift`
 - 담기(#124): `Shared/Features/Digging/Sources/DiggingInteractor.swift`의 `addToCrate`. 연달아 눌러도 한 번만 담는다
 - 크레이트 화면(#124): `Shared/Features/Crate/Sources/CrateInteractor.swift` (C·D·E·F·I), `MusicSearch/Screens/Sources/Crate/CrateScreenView.swift`
 - 정식 기록(#124): `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`의 `store` (`ArchiveEditorStart.crateItem`)
@@ -58,7 +58,8 @@
 
 ### 검증 방법
 - `Shared/Core/Domain/Archive/Tests/CrateUseCaseTests`: 담기, 같은 곡은 처음 항목 유지, 앨범이 다르면 따로 담기, 빼기, 최근에 담은 순 목록, 기록됨 표시, 정식 기록 전환, 중복이면 크레이트에 남음
-- `MusicSearch/Platform/Tests/Archive/CrateRepositoryImplTests`: 모든 필드 왕복, 아카이브 기록과 섞이지 않음, 중복·없는·잘못된 ID
+- `MusicSearch/Platform/Tests/Archive/CrateLocalDataSourceImplTests`: 모든 필드 왕복, 아카이브 기록과 섞이지 않음, 중복·없는·잘못된 ID, 쓸 수 없는 저장소
+- `Shared/Core/Data/Archive/Tests/CrateRepositoryImplTests`: DTO ↔ 도메인 변환, 기기 저장소 오류를 도메인 오류로 바꿈
 - `CrateInteractorTests`: 목록, 빼기, 미리듣기, 기록·디깅으로 넘기기, 읽기 실패와 다시 시도
 - `DiggingInteractorTests`(담기, 연달아 담기, 담은 곡 표시), `ArchiveEditorInteractorTests`(저장하면 크레이트에서 빠짐, 중복이면 남음), `DiggingRoutingTests`
 - `ArchiveInteractorTests`(곡 수, 버튼), `DiggingRoutingTests`(아카이브 홈에서 열기, 곡을 빼면 배지도 줄어듦), `CrateBadgeDisplayTests`(0·1·99·100곡)
@@ -70,6 +71,7 @@
 - `기록은 저장됐는데 크레이트에서 빼지 못하면 저장 실패로 알리지 않는다. 그 곡은 "기록됨"으로 남아 직접 뺄 수 있다`
 
 ### 변경 이력
+- `2026-12-26 저장소 규칙이 iOS에서 Shared Data로 옮겨져 근거 코드·검증 방법 갱신 (규칙 변경 없음)`
 - `2026-12-25 아카이브 탭 상단에 곡 수 배지가 달린 크레이트 버튼 추가(J). OQ-DIG-010 해소 (#110)`
 - `2026-12-25 크레이트 화면과 담기·빼기·다시 디깅·정식 기록 연결 구현, 근거 코드 갱신. 규칙은 그대로 (#124)`
 - `2026-12-25 같은 곡은 처음 담은 항목 유지, 이미 기록한 곡도 담고 "기록됨" 표시. OQ-DIG-003 해소 (#118)`

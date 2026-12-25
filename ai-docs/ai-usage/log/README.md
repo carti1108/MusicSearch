@@ -22,3 +22,4 @@
 | 014 | 2026-12-07 | [기록 시트 HIG 정리와 닫기 확인 (#43-b 후속)](014-editor-sheet-hig.md) |
 | 015 | 2026-12-25 | [탭별 내비게이션 스택](015-per-tab-navigation-stack.md) |
 | 016 | 2026-12-26 | [모듈 경계 정리](016-module-boundary-cleanup.md) |
+| 017 | 2026-12-26 | [로컬 저장소의 Data 계층 정리](017-local-data-source.md) |
