@@ -1,5 +1,6 @@
 import RIBs
 import SharedArchiveDomain
+import SharedCommonDomain
 import SharedFeatureArchiveFolderDetailInterface
 
 final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFolderDetailViewContract> {
@@ -11,6 +12,7 @@ final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFold
     private let exportPlaylistUseCase: any ExportPlaylistUseCase
     private let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     private let authorizeMusicUseCase: any AuthorizeMusicUseCase
+    private let musicAppPreference: any MusicAppPreference
     private weak var listener: (any ArchiveFolderDetailListener)?
     private var viewState: ArchiveFolderDetailViewState
     private var exportTask: Task<Void, Never>?
@@ -26,6 +28,7 @@ final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFold
         self.exportPlaylistUseCase = dependency.exportPlaylistUseCase
         self.checkMusicAuthorizationUseCase = dependency.checkMusicAuthorizationUseCase
         self.authorizeMusicUseCase = dependency.authorizeMusicUseCase
+        self.musicAppPreference = dependency.musicAppPreference
         self.listener = listener
         self.viewState = ArchiveFolderDetailViewState(title: folder.title)
         super.init(presenter: presenter)
@@ -73,6 +76,8 @@ final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFold
             update {
                 $0.folders = contents.folders
                 $0.items = contents.items
+                // 설정에서 바꿨을 수 있어 불러올 때마다 읽는다(SET-002).
+                $0.musicApp = self.musicAppPreference.selectedApp
             }
         }
     }

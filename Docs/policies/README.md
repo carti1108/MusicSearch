@@ -115,7 +115,7 @@ flowchart TD
 - [**ARC-008**](./ARC/ARC-008-main-list-sorting-and-dashboard.md): 보관함 메인 목록 정렬 (청취일 최신순) 및 대시보드 통계
 - [**ARC-009**](./ARC/ARC-009-multi-genre-filter-and-condition.md): 보관함 메인 다중 조건 필터링 및 장르 교집합(AND)
 - [**ARC-010**](./ARC/ARC-010-search-debounce-and-query-limits.md): 보관함 내 검색(300ms) 및 외부 검색(500ms, 20건)
-- [**ARC-011**](./ARC/ARC-011-spotify-exclusive-playlist-export.md): Spotify 단독 연동 및 인증 전제조건
+- [**ARC-011**](./ARC/ARC-011-spotify-exclusive-playlist-export.md): 폴더 내보내기 방식 (Spotify 플레이리스트 · 목록 공유)
 - [**ARC-012**](./ARC/ARC-012-playlist-naming-and-batch-chunks.md): 플레이리스트 생성 명명 규칙 및 100곡 청크 전송
 - [**ARC-013**](./ARC/ARC-013-export-progress-cancellation-results.md): Export 진행률 UI 표시, 작업 취소 및 완료 결과 안내
 - [**ARC-014**](./ARC/ARC-014-archive-system-alerts-and-texts.md): 보관함 영역 전체 시스템 얼럿 및 에러 문구 규정

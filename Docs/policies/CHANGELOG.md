@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-25
+- **`ARC-011` 수정: [내보내기]에서 방식(Spotify, 목록 공유) 고르기, 목록 공유는 계정 없이 곡 목록 글을 시스템 공유 시트로 보냄. 정책명 변경** ([ARC-011](./ARC/ARC-011-spotify-exclusive-playlist-export.md), #112)
 - **`ARC-013` 수정: 토큰 없음·플레이리스트 생성 실패로 작업 전체가 멈추면 완료 알럿 대신 실패 알럿** ([ARC-013](./ARC/ARC-013-export-progress-cancellation-results.md), #111)
 - **`ARC-014` 수정: `내보내기 실패` 알럿 문구 추가** ([ARC-014](./ARC/ARC-014-archive-system-alerts-and-texts.md), #111)
 - **`ARC-012` 수정: 더하지 못한 청크의 곡은 모두 실패 건수로 셈** ([ARC-012](./ARC/ARC-012-playlist-naming-and-batch-chunks.md), #111)
