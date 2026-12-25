@@ -1,5 +1,6 @@
 import RIBs
 import SharedAppRoot
+@testable import SharedArchiveData
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedCommonDomain
@@ -121,16 +122,16 @@ func makeEnvironment(
     items: [ArchiveItem] = [],
     backend: [Result<HTTPResponse, HTTPTransportError>] = [],
     iTunes: [Result<HTTPResponse, HTTPTransportError>] = [],
-    crate: InMemoryCrateRepository = InMemoryCrateRepository(),
+    crate: InMemoryCrateLocalDataSource = InMemoryCrateLocalDataSource(),
     playlistService: FakeMusicPlaylistService = FakeMusicPlaylistService(),
     musicRecognizer: (any MusicRecognizer)? = nil,
     sleeper: ManualSleeper = ManualSleeper()
-) -> (environment: AppEnvironment, repository: InMemoryArchiveRepository) {
-    let repository = InMemoryArchiveRepository(items: items)
+) -> (environment: AppEnvironment, archive: InMemoryArchiveLocalDataSource) {
+    let archive = InMemoryArchiveLocalDataSource(records: items.map(ArchiveItemRecordDTO.init))
     let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
     let environment = AppEnvironment(
-        archiveRepository: repository,
-        crateRepository: crate,
+        archiveLocalDataSource: archive,
+        crateLocalDataSource: crate,
         backendTransport: StubTransport(backend),
         iTunesTransport: StubTransport(iTunes),
         deviceRegion: "KR",
@@ -151,5 +152,5 @@ func makeEnvironment(
         musicRecognizer: musicRecognizer,
         sleeper: sleeper
     )
-    return (environment, repository)
+    return (environment, archive)
 }

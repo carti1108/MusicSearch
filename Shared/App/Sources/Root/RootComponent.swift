@@ -75,8 +75,8 @@ final class RootComponent: EmptyComponent,
     let sleeper: any Sleeper
 
     init(environment: AppEnvironment) {
-        let archive = environment.archiveRepository
-        let crate = environment.crateRepository
+        let archive = ArchiveRepositoryImpl(local: environment.archiveLocalDataSource)
+        let crate = CrateRepositoryImpl(local: environment.crateLocalDataSource)
         let calendar = environment.archiveCalendar
         let backend = BackendClient(transport: environment.backendTransport)
         // 검색·앨범 수록곡은 백엔드를 거친 Spotify, 미리듣기 주소는 iTunes에서 따로 찾는다(ADR-0025, COM-009-H).

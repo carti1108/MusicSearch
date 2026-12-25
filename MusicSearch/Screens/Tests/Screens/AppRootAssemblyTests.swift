@@ -17,8 +17,8 @@ final class AppRootAssemblyTests {
     private func makeEnvironment() -> AppEnvironment {
         let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
         return AppEnvironment(
-            archiveRepository: InMemoryArchiveRepository(items: []),
-            crateRepository: InMemoryCrateRepository(),
+            archiveLocalDataSource: InMemoryArchiveLocalDataSource(),
+            crateLocalDataSource: InMemoryCrateLocalDataSource(),
             backendTransport: StubTransport([]),
             iTunesTransport: StubTransport([]),
             deviceRegion: "KR",

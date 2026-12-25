@@ -11,6 +11,7 @@ let platformSettings: Settings = .settings(
 /// `IOSPlatform`과 그 테스트가 직접 import하는 모듈.
 let platformDependencies: [TargetDependency] = [
     .external(name: "SharedCommonDomain"),
+    .external(name: "SharedArchiveData"),
     .external(name: "SharedArchiveDomain"),
     .external(name: "SharedGenreMapDomain"),
     .external(name: "SharedNetworkInfrastructure"),

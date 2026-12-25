@@ -23,8 +23,8 @@ enum IOSAppEnvironment {
     ) -> AppEnvironment {
         let check = CheckMusicAuthorizationUseCaseImpl(authService: authService)
         return AppEnvironment(
-            archiveRepository: ArchiveRepositoryImpl(modelContainer: modelContainer),
-            crateRepository: CrateRepositoryImpl(modelContainer: modelContainer),
+            archiveLocalDataSource: ArchiveLocalDataSourceImpl(modelContainer: modelContainer),
+            crateLocalDataSource: CrateLocalDataSourceImpl(modelContainer: modelContainer),
             backendTransport: HTTPTransportImpl(baseURL: backendBaseURL, session: session),
             iTunesTransport: HTTPTransportImpl(baseURL: iTunesBaseURL, session: session),
             deviceRegion: DeviceRegion.code(of: locale),

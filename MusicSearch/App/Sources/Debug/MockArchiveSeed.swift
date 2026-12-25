@@ -2,6 +2,7 @@
 import Foundation
 import IOSPlatform
 import os
+import SharedArchiveData
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SwiftData
@@ -18,7 +19,7 @@ enum MockArchiveSeed {
 
     /// 저장소가 비었을 때만 넣는다. 목 ID는 UUID가 아니라서(ARC-003) 새 UUID로 바꿔 저장한다.
     static func seedIfEmpty(modelContainer: ModelContainer) async {
-        let repository = ArchiveRepositoryImpl(modelContainer: modelContainer)
+        let repository = ArchiveRepositoryImpl(local: ArchiveLocalDataSourceImpl(modelContainer: modelContainer))
         do {
             guard try await repository.fetchItems().isEmpty else { return }
             for item in ArchiveItem.mocks {

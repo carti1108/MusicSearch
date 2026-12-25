@@ -255,8 +255,6 @@ final class CrateInteractorTests {
 
 /// 읽기·쓰기 실패를 켜고 끌 수 있는 크레이트.
 private actor SwitchableCrateRepository: CrateRepository {
-    struct Failure: Error {}
-
     private var items: [CrateItem]
     private var isFailing = false
     private var failureCount = 0
@@ -269,18 +267,18 @@ private actor SwitchableCrateRepository: CrateRepository {
         while failureCount == 0 { await Task.yield() }
     }
 
-    func fetchItems() async throws -> [CrateItem] {
+    func fetchItems() async throws(CrateRepositoryError) -> [CrateItem] {
         if isFailing {
             failureCount += 1
-            throw Failure()
+            throw .storageFailed
         }
         return items
     }
 
-    func add(_ item: CrateItem) async throws { items.append(item) }
+    func add(_ item: CrateItem) async throws(CrateRepositoryError) { items.append(item) }
 
-    func remove(id: CrateItemID) async throws {
-        if isFailing { throw Failure() }
+    func remove(id: CrateItemID) async throws(CrateRepositoryError) {
+        if isFailing { throw .storageFailed }
         items = items.filter { $0.id != id }
     }
 }

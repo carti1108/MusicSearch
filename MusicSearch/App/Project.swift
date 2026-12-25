@@ -54,6 +54,7 @@ let project = Project(
                 // Shared AppRoot를 iOS 화면·포트로 시작한다(#43)
                 .project(target: "IOSScreens", path: .relativeToRoot("MusicSearch/Screens")),
                 // DEBUG 목 기록 시드(`-seedMockArchive`)에만 쓴다
+                .external(name: "SharedArchiveData"),
                 .external(name: "SharedArchiveDomain"),
                 .external(name: "SharedArchiveTesting"),
                 .external(name: "RIBsUIKit"),

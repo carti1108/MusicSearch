@@ -646,9 +646,7 @@ final class DiggingInteractorTests {
 
 /// 비어 있고 담을 수 없는 크레이트.
 private struct FailingCrateRepository: CrateRepository {
-    struct Failure: Error {}
-
-    func fetchItems() async throws -> [CrateItem] { [] }
-    func add(_ item: CrateItem) async throws { throw Failure() }
-    func remove(id: CrateItemID) async throws { throw Failure() }
+    func fetchItems() async throws(CrateRepositoryError) -> [CrateItem] { [] }
+    func add(_ item: CrateItem) async throws(CrateRepositoryError) { throw .storageFailed }
+    func remove(id: CrateItemID) async throws(CrateRepositoryError) { throw .storageFailed }
 }

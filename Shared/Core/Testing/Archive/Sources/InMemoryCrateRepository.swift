@@ -8,16 +8,16 @@ public actor InMemoryCrateRepository: CrateRepository {
         self.items = items
     }
 
-    public func fetchItems() async throws -> [CrateItem] { items }
+    public func fetchItems() async throws(CrateRepositoryError) -> [CrateItem] { items }
 
-    public func add(_ item: CrateItem) async throws {
+    public func add(_ item: CrateItem) async throws(CrateRepositoryError) {
         guard !items.contains(where: { $0.id == item.id }) else {
             throw CrateRepositoryError.duplicateID(item.id)
         }
         items.append(item)
     }
 
-    public func remove(id: CrateItemID) async throws {
+    public func remove(id: CrateItemID) async throws(CrateRepositoryError) {
         guard let index = items.firstIndex(where: { $0.id == id }) else {
             throw CrateRepositoryError.itemNotFound(id)
         }

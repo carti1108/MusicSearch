@@ -29,7 +29,6 @@ private let songJSON = """
 @MainActor
 final class RootRoutingTests {
     private let factory = FakeAppViewFactory()
-    private var repository = InMemoryArchiveRepository()
     private var app: AppRoot<FakeAppViewFactory>?
     private let sleeper = ManualSleeper()
     private let playlistService = FakeMusicPlaylistService()
@@ -41,10 +40,9 @@ final class RootRoutingTests {
         backend: [Result<HTTPResponse, HTTPTransportError>] = [],
         iTunes: [Result<HTTPResponse, HTTPTransportError>] = []
     ) async {
-        let (environment, repository) = makeEnvironment(
+        let (environment, _) = makeEnvironment(
             items: items, backend: backend, iTunes: iTunes, playlistService: playlistService, sleeper: sleeper
         )
-        self.repository = repository
         let app = AppRoot(viewFactory: factory, environment: environment)
         app.start(host: FakeHost())
         self.app = app
