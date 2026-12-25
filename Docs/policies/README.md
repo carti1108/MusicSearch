@@ -10,7 +10,7 @@ MusicSearch 프로젝트(iOS 클라이언트 및 백엔드)의 비즈니스 규�
 flowchart TD
     subgraph 탐색영역["🔍 음악 탐색 및 추천"]
         SRC["<b>SRC 트랙 검색</b><br/>Spotify/Last.fm 폴백<br/>디바운스 & 무한스크롤"]
-        DIG["<b>DIG 음악 디깅</b><br/>Seed 곡 기반 연쇄 탐색"]
+        DIG["<b>DIG 크레이트 디깅</b><br/>기록한 곡에서 단서 따라가기"]
         CHT["<b>CHT 음원 차트</b><br/>포디움 시상대 & 패럴랙스<br/>Spotify 딥링크"]
         WTR["<b>WTR 날씨 추천</b><br/>위치 기반 8종 날씨<br/>BFF 20곡 큐레이션 & Redis 캐시"]
     end
@@ -24,7 +24,7 @@ flowchart TD
         COM["<b>COM 공통 인프라</b><br/>Kingfisher 이미지 다운샘플링/재시도<br/>ErrorPresentable 전역 알럿<br/>LoadingPresentable 인디케이터<br/>서버 외부 API 자격증명 은닉"]
     end
 
-    SRC -->|트랙 선택| DIG
+    ARC -->|여기서 디깅| DIG
     SRC & DIG & CHT & WTR -->|트랙 추가| ARC
     ARC -->|플레이리스트 내보내기| SET
     COM -.-> 탐색영역 & 보관및설정
@@ -38,16 +38,16 @@ flowchart TD
 
 | 접두어 | 도메인명 | 대상 모듈 | 정책 수 | 핵심 기능 요약 | 도메인 가이드 (Hub) |
 | :---: | :--- | :--- | :---: | :--- | :---: |
-| **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **20건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
-| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **2건** | EverySound식 2D 공간 타이포그래피 장르 맵(내 영역 + 인접) | [**MAP 가이드 ➔**](./MAP/README.md) |
+| **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **24건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
+| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **활성 1건 / 폐기 1건** | EverySound식 2D 공간 타이포그래피 장르 맵(내 영역 + 인접) | [**MAP 가이드 ➔**](./MAP/README.md) |
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
 | **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 10건 / 폐기 2건** | 0.5초 디바운스, 백엔드 경유 Spotify 단일 출처(ADR-0025), 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
-| **`DIG`** | **음악 디깅** (MusicDigging) | `Features/MusicDigging` | **2건** | Seed 곡 기반 연쇄 탐색 (`MAP` 크레이트 통합 대상) | [**DIG 가이드 ➔**](./DIG/README.md) |
-| **`SET`** | **설정** (Settings) | `Features/Settings` | **2건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
+| **`DIG`** | **크레이트 디깅** (Digging) | `Shared/Features`, `Shared/Core` (구현 예정) | **활성 5건 / 폐기 2건** | 기록한 곡에서 단서 따라가기, 크레이트, 발견 경로, 발매 연결, 샘플 원곡 입력 | [**DIG 가이드 ➔**](./DIG/README.md) |
+| **`SET`** | **설정** (Settings) | `Features/Settings` | **3건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
 | **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **총계** | | | **활성 46건 / 폐기 25건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
+| **총계** | | | **활성 53건 / 폐기 28건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -128,14 +128,20 @@ flowchart TD
 - [**ARC-021**](./ARC/ARC-021-archive-home-display-mode.md): 아카이브 홈 보기 방식 (캐러셀·리스트·앨범 벽, 기기에 저장)
 - [**ARC-022**](./ARC/ARC-022-my-checklist.md): 내 체크리스트 (설정 탭에서 관리하는 사용자 체크 항목, 필터 AND)
 - [**ARC-023**](./ARC/ARC-023-listen-in-music-app.md): 기록에서 음악 앱으로 듣기 (고른 앱, ID 없으면 검색)
+- [**ARC-024**](./ARC/ARC-024-top-artist-stats.md): 많이 들은 아티스트 통계 (통계 탭, 참여 아티스트별 기록 수)
 
 ### 📌 취향 지도 (`MAP`)
 - [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)
 - [**MAP-002**](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md): ~~세부장르 크레이트(Crate) 30초 청음 및 아카이브 편입~~ (폐기 2026-12-12)
 
-### 📌 음악 디깅 (`DIG`)
-- [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): 시드 트랙 기반 연쇄 유사 음악 탐색
-- [**DIG-002**](./DIG/DIG-002-digging-ui-texts-and-errors.md): 디깅 화면 안내 및 에러 문구 규정
+### 📌 크레이트 디깅 (`DIG`)
+- [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): ~~시드 트랙 기반 연쇄 유사 음악 탐색~~ (폐기 2026-12-25)
+- [**DIG-002**](./DIG/DIG-002-digging-ui-texts-and-errors.md): ~~디깅 화면 안내 및 에러 문구 규정~~ (폐기 2026-12-25)
+- [**DIG-003**](./DIG/DIG-003-clue-digging-flow.md): 기록한 곡에서 시작하는 단서 디깅 (크레딧·다른 앨범·샘플 원곡, 무작위 순서, 추천 목록 없음)
+- [**DIG-004**](./DIG/DIG-004-crate.md): 크레이트 (디깅 후보 칸, 하나만, 곡 수 제한·자동 삭제 없음)
+- [**DIG-005**](./DIG/DIG-005-discovery-path.md): 발견 경로 (바로 전 출발점과 단서 하나만 저장)
+- [**DIG-006**](./DIG/DIG-006-release-linking.md): 기록과 외부 발매 연결 (디깅을 처음 시작할 때, 하나면 자동·여러 개면 선택)
+- [**DIG-007**](./DIG/DIG-007-sample-source-input.md): 샘플 원곡 입력 (기록 시트, 직접 입력만)
 
 ### 📌 추천 엔진 (`REC`)
 - [**REC-001**](./REC/REC-001-recommendation-engine.md): 자체 음악 추천 엔진 (백엔드 내장, 곡 메타데이터, 장르·무드 코사인, Novelty 감쇄, 폴백 없음)

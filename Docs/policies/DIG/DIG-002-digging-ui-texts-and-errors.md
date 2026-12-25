@@ -2,11 +2,13 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 디깅 뷰 및 인터랙터 (`MusicDiggingViewController`, `MusicDiggingInteractor`) | `Features/MusicDigging/Feature` | 2026-10-25 |
+| `폐기` | 디깅 뷰 및 인터랙터 (`MusicDiggingViewController`, `MusicDiggingInteractor`) | `Features/MusicDigging/Feature` | 2026-12-25 |
 
 ---
 
 ## 1. 정책 개요
+> **폐기 (2026-12-25)**: 이 문구를 쓰던 `MusicDigging` 화면은 2026-12-12에 iOS 코드에서 지웠다. 새 디깅 화면([DIG-003](./DIG-003-clue-digging-flow.md))의 문구는 [OQ-DIG-007](../open-questions.md)에서 정한다. 아래 내용은 기록으로 남긴다.
+
 음악 디깅 화면의 네비게이션 헤더 타이틀과 유사 음원 추천 로드 실패 시 노출되는 표준 에러 문구를 정의합니다.
 
 ---
@@ -50,4 +52,5 @@
 ### 변경 이력
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-10-25 디자인 시스템 이전에 따른 근거 코드 위치 갱신 (규칙 변경 없음)`
+- `2026-12-25 폐기: MusicDigging 화면은 2026-12-12에 삭제됨(9a351ae1, #46) (#109, #117)`
 </details>

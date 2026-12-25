@@ -51,3 +51,16 @@
 
 ## 7. GenreMap (`MAP`)
 - **[OQ-MAP-001] 장르 맵·크레이트 로딩 실패 문구 ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), [MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md))**: 정책은 크레이트 0건 문구만 정한다. Shared는 지도 로딩 실패에 '지도를 불러오지 못했습니다.', 크레이트의 그 밖의 실패에 '크레이트를 불러오지 못했습니다.'와 다시 시도를 임시로 쓴다. 문구와 다시 시도 노출 여부 확정 필요.
+
+---
+
+## 8. Digging (`DIG`)
+`#109`에서 정하지 않은 것들이다. 괄호 안 이슈를 구현하기 전에 정한다.
+- **[OQ-DIG-001] 발매 연결 기준과 후보 없음 ([DIG-006](./DIG/DIG-006-release-linking.md), #119)**: 후보가 "하나로 확실하다"고 보는 기준(대소문자·공백 무시, 앨범 이름이 없는 기록 등)과, 후보가 없을 때 디깅을 멈출지 샘플 원곡 갈래만 보일지 정해야 함. 크레이트에 담은 곡에서 다시 디깅할 때도 연결이 필요한지 함께 확인.
+- **[OQ-DIG-002] 샘플 원곡 칸의 형식 ([DIG-007](./DIG/DIG-007-sample-source-input.md), #118)**: 제목·아티스트를 나눠 받을지 한 줄로 받을지, 여러 개를 적을 수 있는지, 글자 수 제한, 앨범 기록에도 둘지. 적은 글에서 원곡의 발매를 어떻게 찾을지도 이 형식에 달려 있음.
+- **[OQ-DIG-003] 크레이트에 같은 곡 담기 ([DIG-004](./DIG/DIG-004-crate.md), #118)**: 이미 크레이트에 있는 곡을 다른 경로로 또 담을 때 하나로 둘지(발견 경로는 처음 것인지 나중 것인지), 이미 아카이브에 기록한 곡도 담을 수 있는지.
+- **[OQ-DIG-004] 발견 경로 표시와 출발점 삭제 ([DIG-005](./DIG/DIG-005-discovery-path.md), #118)**: 발견 경로를 어느 화면에 보일지, 사용자가 고치거나 지울 수 있는지, 출발점이 된 기록을 지우거나 이름을 고치면 경로를 어떻게 둘지.
+- **[OQ-DIG-005] 발매에서 듣고 담을 곡 ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #124)**: 갈래에는 발매(앨범)가 나오는데 미리듣기와 크레이트는 곡 단위임. 발매에서 어느 곡을 들려줄지, 수록곡 목록을 보일지 정해야 함.
+- **[OQ-DIG-006] 앨범 기록에서 시작하기 ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #124)**: `#109`는 기록한 곡에서 시작한다고만 정함. 앨범 기록([ARC-019](./ARC/ARC-019-album-track-archive-and-anchor.md))에도 `여기서 디깅`을 둘지.
+- **[OQ-DIG-007] 디깅 화면 문구 ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #124)**: 불러오기 실패, 요청 한도 초과, 갈래에 발매가 0건일 때, 샘플 원곡을 적지 않았을 때, 크레이트가 비었을 때의 문구와 다시 시도 노출 여부.
+- **[OQ-DIG-008] 옛 디깅을 가리키는 정책과 API ([DIG-001](./DIG/DIG-001-seed-based-recursive-digging.md))**: DIG-001 폐기로 유사곡 API `GET /api/v1/curation/similar`([REC-001-G](./REC/REC-001-recommendation-engine.md))를 부르는 앱 코드가 없음. API와 REC-001-G를 지울지는 서버 결정과 함께 정함. 삭제된 디깅 화면을 설명하는 [SRC-012](./SRC/SRC-012-track-selection-digging-routing.md)의 폐기, [ARC-016](./ARC/ARC-016-no-collision-one-touch-bookmark.md)·[COM-009](./COM/COM-009-global-audio-preview.md)의 "디깅 시드 교체" 문구 정리도 필요.
