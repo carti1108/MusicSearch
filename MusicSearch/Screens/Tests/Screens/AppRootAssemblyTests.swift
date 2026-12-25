@@ -35,6 +35,7 @@ final class AppRootAssemblyTests {
             disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),
             fetchMusicAccountNameUseCase: StubFetchMusicAccountNameUseCase(),
             audioPreviewPlayer: FakeAudioPreviewPlayer(),
+            musicRecognizer: nil,
             sleeper: ManualSleeper()
         )
     }

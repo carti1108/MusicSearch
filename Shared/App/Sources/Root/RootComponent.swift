@@ -11,6 +11,7 @@ import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
+import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
 import SharedFeatureStatsInterface
@@ -54,7 +55,9 @@ final class RootComponent: EmptyComponent,
     let archiveCalendar: any ArchiveCalendar
     let findPreviewURLUseCase: any FindPreviewURLUseCase
     let audioPreviewPlayer: any AudioPreviewPlayer
+    let isMusicRecognitionAvailable: Bool
     let sleeper: any Sleeper
+
     init(environment: AppEnvironment) {
         let archive = environment.archiveRepository
         let calendar = environment.archiveCalendar
@@ -106,6 +109,7 @@ final class RootComponent: EmptyComponent,
         archiveCalendar = calendar
         findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: previewCatalog)
         audioPreviewPlayer = environment.audioPreviewPlayer
+        isMusicRecognitionAvailable = environment.musicRecognizer != nil
         sleeper = environment.sleeper
         super.init()
     }

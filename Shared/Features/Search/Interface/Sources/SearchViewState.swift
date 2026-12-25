@@ -12,6 +12,8 @@ public struct SearchViewState: Equatable, Sendable {
     public var savedResultIDs: Set<CatalogID>
     /// 마지막 하트 바로 저장·삭제. 기존 기록을 여는 경우는 남기지 않는다(ARC-003-D).
     public var heartFeedback: SearchHeartFeedback?
+    /// 음악 인식 버튼을 보일지(SRC-013-B).
+    public var canRecognizeMusic: Bool
 
     public init(
         query: String = "",
@@ -20,7 +22,8 @@ public struct SearchViewState: Equatable, Sendable {
         albums: [CatalogAlbum] = [],
         notice: String? = nil,
         savedResultIDs: Set<CatalogID> = [],
-        heartFeedback: SearchHeartFeedback? = nil
+        heartFeedback: SearchHeartFeedback? = nil,
+        canRecognizeMusic: Bool = false
     ) {
         self.query = query
         self.isLoading = isLoading
@@ -29,5 +32,6 @@ public struct SearchViewState: Equatable, Sendable {
         self.notice = notice
         self.savedResultIDs = savedResultIDs
         self.heartFeedback = heartFeedback
+        self.canRecognizeMusic = canRecognizeMusic
     }
 }

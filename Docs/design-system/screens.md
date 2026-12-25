@@ -24,6 +24,7 @@ flowchart LR
     end
     A -->|"＋"| Q["② 곡·앨범 검색 (쌓기)"]
     Q -->|"곡·앨범 선택 / 직접 입력"| E["②-1 기록 시트 (모달)"]
+    Q -->|마이크| R["②-2 음악 인식 (쌓기)"] -->|"곡 후보 선택"| E
     D -->|항목| E
     A -->|항목| E
     MS -->|아카이브에서 보기| A
@@ -34,7 +35,7 @@ flowchart LR
 |---|---|
 | `.tab(.archive)` | ① 아카이브 홈 |
 | `.tab(.genreMap)` | ③ 2D 지도 (④·⑤·⑥은 지도 화면 안의 시트) |
-| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세, ② 곡·앨범 검색 |
+| `.stack` | ①-2 스마트 폴더, ①-3 폴더 상세, ② 곡·앨범 검색, ②-2 음악 인식 |
 | `.modal` | ②-1 기록 시트 |
 
 ## ① 아카이브 홈 — `Archive`
@@ -98,10 +99,12 @@ flowchart LR
 | `query`, `isLoading` | 검색창, 로딩 (SRH 정책) |
 | `tracks`, `albums` | 곡·앨범 결과 |
 | `notice` | 결과 없음·오류 안내 |
+| `canRecognizeMusic` | 검색창 오른쪽 마이크 버튼. 인식기가 없는 플랫폼에서는 숨긴다 (SRC-013) |
 
 | 동작 | `SearchViewAction` | 결과 |
 |---|---|---|
 | 곡·앨범 고르기 | `.trackTapped(id:)` / `.albumTapped(id:)` | 그 작품으로 채운 ②-1 기록 시트. 세부장르 제안, 앨범이면 수록곡 |
+| 마이크 | `.recognizeMusicTapped` | ②-2 음악 인식 (이 화면 위에 쌓기) |
 | 직접 입력 | `.manualEntryTapped` | 빈 ②-1 기록 시트 |
 | 뒤로 | `.closeTapped` | 홈으로 |
 
@@ -132,6 +135,27 @@ flowchart LR
 | 저장 | `.saveTapped` | 저장 후 시트 닫고 홈·폴더·지도 `refresh()`. 검색에서 열었으면 검색 화면에 남음 |
 | 닫기 (✕·쓸어내리기) | `.closeTapped` | 바뀐 내용이 없으면 시트 닫기, 있으면 확인 창 (ARC-020) |
 | 확인 창 | `.saveTapped` / `.discardConfirmed` / `.dismissConfirmationCancelled` | 저장 · 변경 내용 버리기 · 계속 편집 (ARC-020) |
+
+## ②-2 음악 인식 — `MusicRecognition` (검색 화면 위에 쌓기)
+
+② 검색의 마이크 버튼으로 연다. 열리면 바로 듣는다 (SRC-013). 문구는 SRC-013 3절에 있다. Example 앱은 `SharedFeatureMusicRecognitionExample`(가짜 인식기).
+
+| 상태 (`MusicRecognitionViewState`) | 표시 |
+|---|---|
+| `.ready` | 듣기 시작 버튼. 취소한 뒤에만 보인다 |
+| `.listening` | 듣는 중, 취소 버튼. 최대 15초 |
+| `.searching` | 인식한 곡, 취소 버튼 |
+| `.found` | 인식한 곡, 곡 후보 목록, 다시 듣기 |
+| `.failed` | 못 찾음 · 검색 0건 · 마이크 권한 거부 · 네트워크 실패 안내 |
+
+| 동작 | `MusicRecognitionViewAction` | 결과 |
+|---|---|---|
+| 듣기 시작 / 다시 듣기 | `.listenTapped` | 처음부터 듣기 |
+| 취소 | `.cancelTapped` | 멈추고 `.ready` |
+| 다시 시도 | `.retryTapped` | 다시 듣기. 곡을 이미 알아냈으면 검색만 |
+| 곡 후보 고르기 | `.trackTapped(id:)` | 그 곡으로 채운 ②-1 기록 시트. 같은 기록이 있으면 수정 시트 (ARC-003-B) |
+| 설정 열기 | — | 화면이 iOS 설정 앱을 연다 |
+| 뒤로 | `.closeTapped` | 듣기를 멈추고 ②로 |
 
 ## ③ 2D 지도 — `GenreMap`
 

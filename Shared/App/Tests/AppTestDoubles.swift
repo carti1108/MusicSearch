@@ -13,6 +13,8 @@ import SharedFeatureArchiveInterface
 import SharedFeatureArchiveTesting
 import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
+import SharedFeatureMusicRecognitionInterface
+import SharedFeatureMusicRecognitionTesting
 import SharedFeatureMyChecklistInterface
 import SharedFeatureMyChecklistTesting
 import SharedFeatureSearchInterface
@@ -25,6 +27,7 @@ import SharedGenreMapDomain
 import SharedGenreMapTesting
 import SharedNetworkInfrastructure
 import SharedNetworkTesting
+import SharedSearchDomain
 import SharedTimeTesting
 
 /// 자리마다 놓인 화면과 고른 탭을 기록하는 가짜 루트 뷰. 같은 자리에 쌓인 순서를 지킨다.
@@ -53,6 +56,7 @@ final class FakeAppViewFactory: AppViewFactory {
     let settings = FakeSettingsViewFactory()
     let checklists = FakeMyChecklistViewFactory()
     let stats = FakeStatsViewFactory()
+    let musicRecognitions = FakeMusicRecognitionViewFactory()
 
     func makeRootView() -> FakeRootView { root }
     func makeArchiveView() -> any ArchiveViewContract { archive.makeArchiveView() }
@@ -66,6 +70,7 @@ final class FakeAppViewFactory: AppViewFactory {
     func makeSettingsView() -> any SettingsViewContract { settings.makeSettingsView() }
     func makeMyChecklistView() -> any MyChecklistViewContract { checklists.makeMyChecklistView() }
     func makeStatsView() -> any StatsViewContract { stats.makeStatsView() }
+    func makeMusicRecognitionView() -> any MusicRecognitionViewContract { musicRecognitions.makeMusicRecognitionView() }
 }
 
 @MainActor
@@ -88,6 +93,7 @@ func makeEnvironment(
     items: [ArchiveItem] = [],
     backend: [Result<HTTPResponse, HTTPTransportError>] = [],
     iTunes: [Result<HTTPResponse, HTTPTransportError>] = [],
+    musicRecognizer: (any MusicRecognizer)? = nil,
     sleeper: ManualSleeper = ManualSleeper()
 ) -> (environment: AppEnvironment, repository: InMemoryArchiveRepository) {
     let repository = InMemoryArchiveRepository(items: items)
@@ -111,6 +117,7 @@ func makeEnvironment(
         disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),
         fetchMusicAccountNameUseCase: StubFetchMusicAccountNameUseCase(),
         audioPreviewPlayer: FakeAudioPreviewPlayer(),
+        musicRecognizer: musicRecognizer,
         sleeper: sleeper
     )
     return (environment, repository)

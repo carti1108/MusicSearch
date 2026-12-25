@@ -4,6 +4,7 @@ import SharedFeatureArchiveEditor
 import SharedFeatureArchiveFolder
 import SharedFeatureArchiveFolderDetail
 import SharedFeatureGenreMap
+import SharedFeatureMusicRecognition
 import SharedFeatureMyChecklist
 import SharedFeatureSearch
 import SharedFeatureSettings
@@ -30,7 +31,12 @@ public final class AppRoot<Factory: AppViewFactory> {
                 search: SearchBuilder(dependency: component, viewFactory: viewFactory),
                 settings: SettingsBuilder(dependency: component, viewFactory: viewFactory),
                 checklist: MyChecklistBuilder(dependency: component, viewFactory: viewFactory),
-                stats: StatsBuilder(dependency: component, viewFactory: viewFactory)
+                stats: StatsBuilder(dependency: component, viewFactory: viewFactory),
+                musicRecognition: environment.musicRecognizer.map {
+                    MusicRecognitionBuilder(
+                        dependency: MusicRecognitionComponent(root: component, musicRecognizer: $0), viewFactory: viewFactory
+                    )
+                }
             )
         )
     }

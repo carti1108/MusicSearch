@@ -38,7 +38,8 @@ final class SearchExample: SearchListener {
                     suggest: .success([GenreSuggestion(id: "shoegaze", displayName: "Shoegaze", categoryId: "rock")])
                 )
             ),
-            archiveCalendar: calendar
+            archiveCalendar: calendar,
+            isMusicRecognitionAvailable: true
         ),
         viewFactory: IOSViewFactory()
     )
@@ -71,6 +72,10 @@ final class SearchExample: SearchListener {
 
     func didRequestManualEntry() {
         menu?.log("직접 입력")
+    }
+
+    func didRequestMusicRecognition() {
+        menu?.log("음악 인식")
     }
 
     func didSelectExistingRecord(_ item: ArchiveItem) {

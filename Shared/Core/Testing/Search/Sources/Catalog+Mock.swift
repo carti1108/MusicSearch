@@ -39,3 +39,8 @@ extension CatalogAlbum {
 extension CatalogSearchResult {
     public static let mock = CatalogSearchResult(tracks: CatalogTrack.mocks, albums: CatalogAlbum.mocks)
 }
+
+extension RecognizedTrack {
+    /// `CatalogTrack.mocks[0]`(Alison)을 가리키는 인식 결과.
+    public static let mock = RecognizedTrack(title: "Alison", artist: "Slowdive")
+}

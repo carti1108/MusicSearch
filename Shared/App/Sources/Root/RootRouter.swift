@@ -5,6 +5,7 @@ import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
 import SharedFeatureSettingsInterface
@@ -22,9 +23,11 @@ struct RootBuilders {
     let settings: any SettingsBuildable
     let checklist: any MyChecklistBuildable
     let stats: any StatsBuildable
+    /// 인식기가 없는 플랫폼에서는 nil(SRC-013-B).
+    let musicRecognition: (any MusicRecognitionBuildable)?
 }
 
-/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색 화면, 기록 화면·아티스트 기록 목록 모달을 붙이고 뗀다.
+/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색·음악 인식 화면, 기록 화면·아티스트 기록 목록 모달을 붙이고 뗀다.
 final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
     private let builders: RootBuilders
     private var archive: (any ArchiveRouting)?
@@ -34,6 +37,8 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private var folderDetails: [any ArchiveFolderDetailRouting] = []
     private var editor: (any ViewableRouting)?
     private var search: (any SearchRouting)?
+    /// 검색 화면 위에 쌓은 음악 인식 화면(SRC-013).
+    private var musicRecognition: (any ViewableRouting)?
     private var settings: (any ViewableRouting)?
     private var checklist: (any ViewableRouting)?
     private var stats: (any StatsRouting)?
@@ -46,7 +51,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         interactor.router = self
     }
 
-    /// 체크리스트 → 기록 화면 → 아티스트 기록 목록 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
+    /// 체크리스트 → 기록 화면 → 아티스트 기록 목록 → 음악 인식 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
     override func handleBackPress() -> Bool {
         if checklist != nil {
             routeAwayFromMyChecklist()
@@ -58,6 +63,10 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         }
         if artistFolder != nil {
             routeAwayFromTopFolderDetail()
+            return true
+        }
+        if musicRecognition != nil {
+            routeAwayFromMusicRecognition()
             return true
         }
         if search != nil {
@@ -143,10 +152,26 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         search = child
     }
 
+    /// 검색 위에 쌓인 음악 인식 화면까지 뗀다.
     func routeAwayFromSearch() {
+        routeAwayFromMusicRecognition()
         guard let child = search else { return }
         detach(child)
         search = nil
+    }
+
+    /// 음악 인식(SRC-013)을 검색 화면 위에 쌓는다. 인식기가 없거나 이미 있으면 아무 일도 하지 않는다.
+    func routeToMusicRecognition() {
+        guard musicRecognition == nil, let builder = builders.musicRecognition else { return }
+        let child = builder.build(listener: interactor)
+        attach(child, in: .stack)
+        musicRecognition = child
+    }
+
+    func routeAwayFromMusicRecognition() {
+        guard let child = musicRecognition else { return }
+        detach(child)
+        musicRecognition = nil
     }
 
     /// 이미 열려 있으면 새로 열지 않는다.

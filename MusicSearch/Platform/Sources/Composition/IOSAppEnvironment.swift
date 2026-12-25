@@ -41,7 +41,9 @@ public enum IOSAppEnvironment {
             fetchMusicAccountNameUseCase: SpotifyFetchMusicAccountNameUseCaseImpl(
                 authService: authService, profileService: playlistExportService
             ),
-            audioPreviewPlayer: AudioPreviewPlayerImpl()
+            audioPreviewPlayer: AudioPreviewPlayerImpl(),
+            // ShazamKit 인식기(#115)를 여기에 넣으면 검색 화면에 인식 버튼이 나온다(SRC-013-B).
+            musicRecognizer: nil
         )
     }
 }

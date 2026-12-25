@@ -22,6 +22,7 @@ public final class SearchBuilder: Builder<any SearchDependency>, SearchBuildable
                 suggestGenres: dependency.suggestGenresUseCase,
                 calendar: dependency.archiveCalendar
             ),
+            isMusicRecognitionAvailable: dependency.isMusicRecognitionAvailable,
             listener: listener
         )
         return SearchRouter(interactor: interactor, viewController: view)

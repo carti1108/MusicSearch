@@ -32,6 +32,7 @@ final class IOSAppEnvironmentTests {
         #expect(environment.musicAppPreference.selectedApp == SharedCommonDomain.MusicApp.appleMusic)
         #expect(environment.exportPlaylistUseCase is ExportPlaylistUseCaseImpl)
         #expect(!environment.checkMusicAuthorizationUseCase.execute())
+        #expect(environment.musicRecognizer == nil)
     }
 }
 

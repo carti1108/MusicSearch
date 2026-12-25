@@ -29,10 +29,11 @@ final class SearchInteractorTests {
     private let parent = TestParentRouter()
     private let archive = InMemoryArchiveRepository()
     private let suggestions = FakeGenreSuggestionRepository(suggest: .success([shoegazeSuggestion]))
+    private let dependency: FakeSearchDependency
     private let router: any SearchRouting
 
     init() {
-        let dependency = FakeSearchDependency(
+        dependency = FakeSearchDependency(
             searchCatalogUseCase: useCase,
             sleeper: sleeper,
             fetchArchiveRecordIndexUseCase: FetchArchiveRecordIndexUseCaseImpl(repository: archive),
@@ -284,6 +285,51 @@ final class SearchInteractorTests {
 
         // then
         #expect(view.state?.savedResultIDs == [track.id])
+    }
+
+    // MARK: - 음악 인식(SRC-013)
+
+    /// 인식기가 있는 플랫폼의 검색 화면을 새로 붙인다.
+    private func attachSearchWithRecognizer() -> FakeSearchView {
+        dependency.isMusicRecognitionAvailable = true
+        parent.attach(SearchBuilder(dependency: dependency, viewFactory: views).build(listener: listener))
+        return views.views[1]
+    }
+
+    @Test func 인식기가있을때_화면을열면_음악인식버튼을보이는지() {
+        // given / when
+        let view = attachSearchWithRecognizer()
+
+        // then
+        #expect(view.state == SearchViewState(canRecognizeMusic: true))
+    }
+
+    @Test func 인식기가없을때_검색하면_음악인식버튼을보이지않는지() async {
+        // given / when
+        await showResults()
+
+        // then
+        #expect(view.state?.canRecognizeMusic == false)
+    }
+
+    @Test func 인식기가있을때_검색어를지우면_음악인식버튼은남는지() {
+        // given
+        let view = attachSearchWithRecognizer()
+        view.onAction?(.queryChanged("slowdive"))
+
+        // when
+        view.onAction?(.queryChanged(""))
+
+        // then
+        #expect(view.state == SearchViewState(canRecognizeMusic: true))
+    }
+
+    @Test func 음악인식을누르면_리스너에인식화면을요청하는지() {
+        // given / when
+        view.onAction?(.recognizeMusicTapped)
+
+        // then
+        #expect(listener.musicRecognitionCount == 1)
     }
 
     @Test func 직접입력을누르면_리스너에빈기록을요청하는지() {
