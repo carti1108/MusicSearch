@@ -5,6 +5,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
 import SharedFeatureStatsInterface
@@ -14,7 +15,8 @@ import SharedFeatureStatsInterface
 @MainActor
 public protocol AppViewFactory:
     ArchiveViewFactory, ArchiveFolderViewFactory, ArchiveFolderDetailViewFactory, ArchiveEditorViewFactory,
-    SearchViewFactory, GenreMapViewFactory, SettingsViewFactory, MyChecklistViewFactory, StatsViewFactory
+    SearchViewFactory, GenreMapViewFactory, SettingsViewFactory, MyChecklistViewFactory, StatsViewFactory,
+    MusicRecognitionViewFactory
 {
     associatedtype RootView: RootViewControllable
     func makeRootView() -> RootView

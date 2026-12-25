@@ -12,6 +12,7 @@ public final class FakeSearchDependency: SearchDependency {
     public let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
     public let suggestGenresUseCase: any SuggestGenresUseCase
     public let archiveCalendar: any ArchiveCalendar
+    public var isMusicRecognitionAvailable: Bool
 
     public init(
         searchCatalogUseCase: any SearchCatalogUseCase,
@@ -20,7 +21,8 @@ public final class FakeSearchDependency: SearchDependency {
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
         deleteArchiveItemUseCase: any DeleteArchiveItemUseCase,
         suggestGenresUseCase: any SuggestGenresUseCase,
-        archiveCalendar: any ArchiveCalendar
+        archiveCalendar: any ArchiveCalendar,
+        isMusicRecognitionAvailable: Bool = false
     ) {
         self.searchCatalogUseCase = searchCatalogUseCase
         self.sleeper = sleeper
@@ -29,5 +31,6 @@ public final class FakeSearchDependency: SearchDependency {
         self.deleteArchiveItemUseCase = deleteArchiveItemUseCase
         self.suggestGenresUseCase = suggestGenresUseCase
         self.archiveCalendar = archiveCalendar
+        self.isMusicRecognitionAvailable = isMusicRecognitionAvailable
     }
 }

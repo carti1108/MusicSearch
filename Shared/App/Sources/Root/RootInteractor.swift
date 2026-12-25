@@ -6,6 +6,7 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
+import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSettingsInterface
 import SharedFeatureStatsInterface
@@ -20,6 +21,8 @@ protocol RootRouting: AnyObject {
     func routeAwayFromTopFolderDetail()
     func routeToSearch()
     func routeAwayFromSearch()
+    func routeToMusicRecognition()
+    func routeAwayFromMusicRecognition()
     func routeToEditor(_ start: ArchiveEditorStart)
     func routeAwayFromEditor()
     func refreshAfterSave()
@@ -32,7 +35,7 @@ protocol RootRouting: AnyObject {
 /// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002).
 final class RootInteractor: Interactor,
     ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener,
-    SettingsListener, MyChecklistListener, StatsListener
+    SettingsListener, MyChecklistListener, StatsListener, MusicRecognitionListener
 {
     weak var router: (any RootRouting)?
 
@@ -64,20 +67,27 @@ final class RootInteractor: Interactor,
 
     // MARK: - 곡·앨범 검색
 
+    /// 검색 화면과 음악 인식 화면이 함께 쓴다.
     func didSelectTrack(_ track: CatalogTrack) { router?.routeToEditor(.searchedTrack(track)) }
 
     func didSelectAlbum(_ album: CatalogAlbum) { router?.routeToEditor(.searchedAlbum(album)) }
 
     func didRequestManualEntry() { router?.routeToEditor(.new) }
 
-    /// 이미 아카이브에 있는 결과는 그 기록을 연다(ARC-003-B, D).
+    func didRequestMusicRecognition() { router?.routeToMusicRecognition() }
+
+    /// 이미 아카이브에 있는 결과는 그 기록을 연다(ARC-003-B, D). 검색 화면과 음악 인식 화면이 함께 쓴다.
     func didSelectExistingRecord(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
 
     func didCloseSearch() { router?.routeAwayFromSearch() }
 
+    // MARK: - 음악 인식
+
+    func didCloseMusicRecognition() { router?.routeAwayFromMusicRecognition() }
+
     // MARK: - 기록 화면
 
-    /// 저장하면 기록 시트만 내린다. 검색에서 열었으면 검색 화면에 남아 이어서 기록할 수 있다.
+    /// 저장하면 기록 시트만 내린다. 검색·음악 인식에서 열었으면 그 화면에 남아 이어서 기록할 수 있다.
 
     func didSaveArchiveItem(_ item: ArchiveItem) {
         router?.routeAwayFromEditor()

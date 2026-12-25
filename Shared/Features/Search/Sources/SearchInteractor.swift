@@ -13,6 +13,7 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
     private let searchCatalogUseCase: any SearchCatalogUseCase
     private let sleeper: any Sleeper
     private let archive: SearchArchiveActions
+    private let isMusicRecognitionAvailable: Bool
     private weak var listener: (any SearchListener)?
     private var viewState = SearchViewState()
     private var searchTask: Task<Void, Never>?
@@ -27,17 +28,20 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
         searchCatalogUseCase: any SearchCatalogUseCase,
         sleeper: any Sleeper,
         archive: SearchArchiveActions,
+        isMusicRecognitionAvailable: Bool,
         listener: any SearchListener
     ) {
         self.searchCatalogUseCase = searchCatalogUseCase
         self.sleeper = sleeper
         self.archive = archive
+        self.isMusicRecognitionAvailable = isMusicRecognitionAvailable
         self.listener = listener
         super.init(presenter: presenter)
     }
 
     override func didBecomeActive() {
         presenter.onAction = { [weak self] in self?.handle($0) }
+        update { $0.canRecognizeMusic = isMusicRecognitionAvailable }
     }
 
     override func willResignActive() {
@@ -59,6 +63,8 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
             if let pick = trackPick(id) { toggleHeart(pick) }
         case .albumHeartTapped(let id):
             if let pick = albumPick(id) { toggleHeart(pick) }
+        case .recognizeMusicTapped:
+            listener?.didRequestMusicRecognition()
         case .manualEntryTapped:
             listener?.didRequestManualEntry()
         case .closeTapped:
@@ -71,7 +77,7 @@ final class SearchInteractor: PresentableInteractor<any SearchViewContract> {
         searchTask?.cancel()
         searchTask = nil
         guard query.contains(where: { !$0.isWhitespace }) else {
-            viewState = SearchViewState(query: query)
+            viewState = SearchViewState(query: query, canRecognizeMusic: viewState.canRecognizeMusic)
             presenter.render(viewState)
             return
         }

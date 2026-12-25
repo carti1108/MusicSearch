@@ -41,13 +41,13 @@ flowchart TD
 | **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **24건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
 | **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **활성 1건 / 폐기 1건** | EverySound식 2D 공간 타이포그래피 장르 맵(내 영역 + 인접) | [**MAP 가이드 ➔**](./MAP/README.md) |
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
-| **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 10건 / 폐기 2건** | 0.5초 디바운스, 백엔드 경유 Spotify 단일 출처(ADR-0025), 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
+| **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 11건 / 폐기 2건** | 0.5초 디바운스, 백엔드 경유 Spotify 단일 출처(ADR-0025), 음악 인식, 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
 | **`DIG`** | **크레이트 디깅** (Digging) | `Shared/Features`, `Shared/Core` (구현 예정) | **활성 5건 / 폐기 2건** | 기록한 곡에서 단서 따라가기, 크레이트, 발견 경로, 발매 연결, 샘플 원곡 입력 | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **3건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
 | **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **총계** | | | **활성 53건 / 폐기 28건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
+| **총계** | | | **활성 54건 / 폐기 28건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -76,6 +76,7 @@ flowchart TD
 - [**SRC-010**](./SRC/SRC-010-silent-failure-on-loadmore.md): 무한 스크롤 추가 로드(loadMore) 실패 시 무음 처리
 - [**SRC-011**](./SRC/SRC-011-search-cell-layout-prefetching.md): 검색 셀 레이아웃 규격 및 이미지 프리페칭
 - [**SRC-012**](./SRC/SRC-012-track-selection-digging-routing.md): 트랙 선택 시 디깅 화면 전환 라우팅
+- [**SRC-013**](./SRC/SRC-013-music-recognition.md): 음악 인식으로 곡 찾기 (검색 화면 마이크 버튼, 최대 15초, 후보에서 고르기, 인식 기록 없음)
 
 ### 📌 차트 (`CHT`)
 - [**CHT-001**](./CHT/CHT-001-default-chart-segment.md): 기본 차트 세그먼트(Top Tracks) 및 탭 구성

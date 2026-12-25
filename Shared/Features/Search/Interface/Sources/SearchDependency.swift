@@ -15,4 +15,6 @@ public protocol SearchDependency: Dependency {
     /// 하트로 저장할 세부장르를 제안받는다(REC-001-E).
     var suggestGenresUseCase: any SuggestGenresUseCase { get }
     var archiveCalendar: any ArchiveCalendar { get }
+    /// 플랫폼에 음악 인식기가 있는지(SRC-013-B).
+    var isMusicRecognitionAvailable: Bool { get }
 }

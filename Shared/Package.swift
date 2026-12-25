@@ -131,6 +131,13 @@ let screens = [
         dependencies: ["SharedArchiveDomain"],
         testDependencies: ["SharedArchiveTesting"]
     ),
+    // 주변 음악을 인식해 기록할 곡을 고른다(SRC-013). 검색 화면에서 연다.
+    Screen(
+        name: "MusicRecognition",
+        area: search,
+        dependencies: ["SharedArchiveDomain"],
+        testDependencies: ["SharedArchiveTesting"]
+    ),
     Screen(
         name: "GenreMap",
         area: genreMap,

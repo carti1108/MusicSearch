@@ -8,7 +8,7 @@ let screensSettings: Settings = .settings(
     configurations: ProjectEnvironment.projectSettings.configurations
 )
 
-let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings", "Stats"]
+let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings", "Stats", "MusicRecognition"]
 
 /// 화면 하나만 띄우는 Example 앱(µFeature Example). Shared는 멀티플랫폼 패키지라 Example을 iOS 쪽에 둔다(ADR-0019).
 /// 실제 Data·Infrastructure 대신 Shared Testing 대역을 꽂는다.
@@ -117,6 +117,13 @@ let project = Project(
             .external(name: "SharedArchiveTesting"),
         ]),
         exampleTarget(screen: "MyChecklist", dependencies: [
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+        ]),
+        exampleTarget(screen: "MusicRecognition", dependencies: [
+            .external(name: "SharedSearchDomain"),
+            .external(name: "SharedSearchTesting"),
+            .external(name: "SharedTimeInfrastructure"),
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
         ]),

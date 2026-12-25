@@ -19,10 +19,15 @@ public struct SearchScreenView: View {
                         .frame(minHeight: DSSize.touchTarget)
                 }
             }
-            DSSearchField(text: Binding(
-                get: { model.state?.query ?? "" },
-                set: { model.send(.queryChanged($0)) }
-            ))
+            HStack(spacing: DSSpacing.xs) {
+                DSSearchField(text: Binding(
+                    get: { model.state?.query ?? "" },
+                    set: { model.send(.queryChanged($0)) }
+                ))
+                if model.state?.canRecognizeMusic == true {
+                    DSIconButton(.mic, accessibilityLabel: "음악 인식으로 곡 찾기") { model.send(.recognizeMusicTapped) }
+                }
+            }
             .padding(.horizontal, DSSpacing.md)
             if let state = model.state {
                 results(state)

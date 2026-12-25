@@ -2,6 +2,7 @@ import SharedArchiveDomain
 import SharedCommonDomain
 import SharedGenreMapDomain
 import SharedNetworkInfrastructure
+import SharedSearchDomain
 import SharedTimeInfrastructure
 
 /// 플랫폼이 구현해 넘기는 포트 묶음. 나머지 구현은 `AppRoot`가 이 포트로 만든다.
@@ -33,6 +34,8 @@ public struct AppEnvironment {
     public let fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
     /// 30초 미리듣기 재생기(COM-009). 앱 전체가 하나를 같이 쓴다.
     public let audioPreviewPlayer: any AudioPreviewPlayer
+    /// 주변 음악 인식기(#72). 없는 플랫폼은 nil이고, 그때는 인식 버튼을 보이지 않는다(SRC-013-B).
+    public let musicRecognizer: (any MusicRecognizer)?
     public let sleeper: any Sleeper
 
     public init(
@@ -54,6 +57,7 @@ public struct AppEnvironment {
         disconnectMusicUseCase: any DisconnectMusicUseCase,
         fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase,
         audioPreviewPlayer: any AudioPreviewPlayer,
+        musicRecognizer: (any MusicRecognizer)?,
         sleeper: any Sleeper = TaskSleeper()
     ) {
         self.archiveRepository = archiveRepository
@@ -74,6 +78,7 @@ public struct AppEnvironment {
         self.disconnectMusicUseCase = disconnectMusicUseCase
         self.fetchMusicAccountNameUseCase = fetchMusicAccountNameUseCase
         self.audioPreviewPlayer = audioPreviewPlayer
+        self.musicRecognizer = musicRecognizer
         self.sleeper = sleeper
     }
 }

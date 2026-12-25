@@ -4,6 +4,7 @@ import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
 import SharedFeatureGenreMapInterface
+import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
 import SharedFeatureSearchInterface
 import SharedFeatureSettingsInterface
@@ -53,6 +54,10 @@ public final class IOSViewFactory: AppViewFactory {
 
     public func makeSearchView() -> any SearchViewContract {
         HostedScreen(systemBackAction: .closeTapped) { SearchScreenView(model: $0) }
+    }
+
+    public func makeMusicRecognitionView() -> any MusicRecognitionViewContract {
+        HostedScreen(systemBackAction: .closeTapped) { MusicRecognitionScreenView(model: $0) }
     }
 
     public func makeSettingsView() -> any SettingsViewContract {
