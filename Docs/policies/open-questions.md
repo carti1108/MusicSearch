@@ -32,7 +32,7 @@
 - **[OQ-ARC-002] 트랙 삭제 시 확인 팝업 부재 ([ARC-005](./ARC/ARC-005-swipe-immediate-deletion.md))**: 스와이프 후 삭제 시 확인 얼럿이나 Undo 없이 즉시 로컬 DB에서 삭제되어 오동작 시 복구가 어려움.
 - ✅ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 — 해소됨 (2026-12-11, [ARC-017-D](./ARC/ARC-017-custom-tagging-system.md))**: `FolderType.custom`을 태그별 폴더로 바꿈. (기존 내용: `FolderType.custom` 정의 및 Repository 분기가 존재하나 사용자 수동 폴더 생성 기능이 UI/Reducer에 없음. 스마트 폴더 4종만 지원할지 향후 추가할지 결정 필요.)
 - **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건 ([ARC-009](./ARC/ARC-009-multi-genre-filter-and-condition.md))**: 복수 장르 선택 시 `allSatisfy`로 필터링되어 "Pop이면서 동시에 Rock"인 곡만 노출되어 대다수 0건이 됨. 일반적인 다중 필터(OR: Pop 또는 Rock)로 수정할지 확인 필요.
-- **[OQ-ARC-005] 플레이리스트 Export 치명적 오류 무시 버그 ([ARC-013](./ARC/ARC-013-export-progress-cancellation-results.md))**: Spotify 플레이리스트 생성 실패 시 에러가 아닌 "성공: 0곡, 실패: 0곡 완료" 얼럿이 표시되는 버그 존재.
+- ✅ **[OQ-ARC-005] 플레이리스트 Export 치명적 오류 무시 버그 — 해소됨 (2026-12-25, [ARC-013](./ARC/ARC-013-export-progress-cancellation-results.md))**: 토큰이 없거나 플레이리스트를 만들지 못하면 `내보내기 실패` 알럿을 띄움(#111). (기존 내용: Spotify 플레이리스트 생성 실패 시 에러가 아닌 "성공: 0곡, 실패: 0곡 완료" 얼럿이 표시되는 버그 존재.)
 - **[OQ-ARC-006] Apple Music 연동 범위 ([ARC-011](./ARC/ARC-011-spotify-exclusive-playlist-export.md))**: 외부 플랫폼 연동으로 Apple Music(MusicKit)이 언급되었으나 코드는 Spotify 단독 연동임. 향후 추가 스펙인지 여부 확인 필요.
 - **[OQ-ARC-007] 이름에 쉼표가 든 아티스트 집계 ([ARC-024](./ARC/ARC-024-top-artist-stats.md))**: 기록은 아티스트를 `, `로 이은 글자 하나로 저장해서, `Tyler, The Creator` 같은 이름이 통계에서 둘로 나뉨. 기록에 아티스트 이름 목록을 따로 저장(스키마 변경)할지 검토 필요.
 

@@ -48,7 +48,7 @@ flowchart TD
 | **ARC-010** | 검색 디바운스 규격 | 로컬 보관함 검색 300ms, 외부 Spotify 음원 검색 500ms (20건 제한) | 결과 0건 시 '검색 결과가 없습니다.' | [상세보기](./ARC-010-search-debounce-and-query-limits.md) |
 | **ARC-011** | Spotify 단독 연동 | Spotify Web API 전용 (Apple Music 미지원), 토큰 부재 시 차단 | 'Spotify 연동 필요' 유도 알럿 표시 | [상세보기](./ARC-011-spotify-exclusive-playlist-export.md) |
 | **ARC-012** | 플레이리스트 명명/청크 | 플레이리스트명: `MusicSearch Archive - {폴더명}`, 최대 100곡 단위 청크 | 실패 트랙 누적 후 계속 진행 | [상세보기](./ARC-012-playlist-naming-and-batch-chunks.md) |
-| **ARC-013** | 내보내기 진행률/결과 | 반투명 오버레이 + ProgressView, 화면 이탈 시 즉시 취소 | 완료 시 '성공: N곡, 실패: M곡' 알럿 | [상세보기](./ARC-013-export-progress-cancellation-results.md) |
+| **ARC-013** | 내보내기 진행률/결과 | 반투명 오버레이 + ProgressView, 화면 이탈 시 즉시 취소 | 완료 시 '성공: N곡, 실패: M곡' 알럿, 작업 전체 실패 시 '내보내기 실패' 알럿 | [상세보기](./ARC-013-export-progress-cancellation-results.md) |
 | **ARC-014** | 시스템 알럿 문구 표준 | 입력오류, 메모초과, 이미지초과, Spotify연동 등 전수 문구 표준화 | 표준 정의 문구 엄격 준수 | [상세보기](./ARC-014-archive-system-alerts-and-texts.md) |
 | **ARC-015** | 13종 기본 추천 장르 | 13종 프리셋 장르 제공, 커스텀 장르 확장 합산, 앨범타입 국문 매핑 | Pop, Rock, Jazz 등 13종 기본 칩 | [상세보기](./ARC-015-predefined-genres-metadata-scope.md) |
 | **ARC-016** | 전역 원터치 보관 제스처 | 카드 더블탭(0.35s), 리스트 좌측 스와이프 즉시 보관, 3대 제스처 공존 | 🔖 팝업 및 순차 넛지 노출 | [상세보기](./ARC-016-no-collision-one-touch-bookmark.md) |
@@ -68,6 +68,6 @@ flowchart TD
 * ⚠️ **[OQ-ARC-002] 트랙 삭제 시 확인 팝업 부재** ([ARC-005](./ARC-005-swipe-immediate-deletion.md) 관련): 실수 삭제 방지를 위한 확인 얼럿 또는 Undo 토스트 도입 검토.
 * ✅ **[OQ-ARC-003] 커스텀 폴더 기능 미구현/잔재 코드 정리** ([ARC-017](./ARC-017-custom-tagging-system.md)에서 해결): `FolderType.custom`을 태그별 폴더(`FolderType.tag`)로 바꿔 폴더 태그 탭에 씀 (2026-12-11, #69).
 * ⚠️ **[OQ-ARC-004] 다중 장르 필터의 교집합(AND) 조건** ([ARC-009](./ARC-009-multi-genre-filter-and-condition.md) 관련): 복수 선택 시 결과 0건 방지를 위한 합집합(OR) 전환 검토.
-* ⚠️ **[OQ-ARC-005] 플레이리스트 Export 오류 무시 버그** ([ARC-013](./ARC-013-export-progress-cancellation-results.md) 관련): 전송 실패 시 성공 0건 완료 알럿이 뜨는 문제 수정 필요.
+* ✅ **[OQ-ARC-005] 플레이리스트 Export 오류 무시 버그** ([ARC-013](./ARC-013-export-progress-cancellation-results.md)에서 해결): 작업 전체가 실패하면 완료 알럿 대신 '내보내기 실패' 알럿을 띄움 (2026-12-25, #111).
 * ⚠️ **[OQ-ARC-006] Apple Music 연동 지원 여부** ([ARC-011](./ARC-011-spotify-exclusive-playlist-export.md) 관련): 향후 MusicKit 추가 지원 여부 확인 필요.
 * ⚠️ **[OQ-ARC-007] 이름에 쉼표가 든 아티스트 집계** ([ARC-024](./ARC-024-top-artist-stats.md) 관련): 기록에 아티스트 이름 목록을 저장할지 확인 필요.
