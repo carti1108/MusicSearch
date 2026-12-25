@@ -33,8 +33,10 @@ final class SettingsInteractorTests {
     private func build(isAuthorized: Bool = false, loginSucceeds: Bool = true) {
         check.isAuthorized = isAuthorized
         let dependency = FakeSettingsDependency(
-            musicAppPreference: preference,
-            appearancePreference: appearance,
+            fetchSelectedMusicAppUseCase: FetchSelectedMusicAppUseCaseImpl(preference: preference),
+            saveSelectedMusicAppUseCase: SaveSelectedMusicAppUseCaseImpl(preference: preference),
+            fetchAppearanceModeUseCase: FetchAppearanceModeUseCaseImpl(preference: appearance),
+            saveAppearanceModeUseCase: SaveAppearanceModeUseCaseImpl(preference: appearance),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check, succeeds: loginSucceeds),
             disconnectMusicUseCase: disconnect,

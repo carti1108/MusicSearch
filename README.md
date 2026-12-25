@@ -39,13 +39,14 @@
 MusicSearch/                     # 저장소 루트
 ├── Shared/                      # 플랫폼 공용 SwiftPM 패키지 (RIBs, Swift Testing, macOS·Linux 빌드)
 │   ├── App/                     # AppRoot: 탭·쌓인 화면·모달 라우팅, Composition Root
-│   ├── Core/{Domain,Data,Infrastructure,Testing}/<영역>   # Archive, Search, GenreMap, Crate, Common
+│   ├── Core/{Domain,Data,Infrastructure,Testing}/<영역>   # Archive(크레이트 포함), Search, GenreMap, Common
 │   └── Features/<화면>/{Interface,Sources,Testing,Tests} # µFeature: Interactor·Router·Builder
 ├── MusicSearch/                 # iOS 앱 (Tuist)
-│   ├── App/                     # 진입점(SceneDelegate)
+│   ├── App/                     # 진입점(SceneDelegate), iOS 포트 조립(IOSAppEnvironment)
 │   ├── Screens/                 # IOSScreens: SwiftUI 화면, IOSViewFactory, Example 앱
 │   ├── Platform/                # IOSPlatform: SwiftData 저장소, 30초 미리듣기, Spotify 어댑터
 │   └── Core/                    # MSDesignSystem, Spotify 로그인·내보내기(MSDomain·MSInfrastructure), MSUtil
+├── Scripts/                     # 모듈 경계(import) 검사
 ├── Back/                        # 백엔드 (Kotlin/Spring Boot)
 └── Docs/                        # 정책(SSOT)·ADR·가이드
 ```
@@ -55,7 +56,8 @@ MusicSearch/                     # 저장소 루트
 ```mermaid
 graph LR
     Scene["SceneDelegate"] --> AppRoot["Shared AppRoot (RIBs)"]
-    Scene --> Env["IOSAppEnvironment\n(IOSPlatform)"]
+    Scene --> Env["IOSAppEnvironment\n(App)"]
+    Env --> Platform["저장소·오디오·Spotify 구현\n(IOSPlatform)"]
     AppRoot --> Factory["IOSViewFactory\n(IOSScreens)"]
     Env --> AppRoot
     AppRoot --> Features["Shared Features\nInteractor · Router"]
@@ -91,4 +93,6 @@ iOS 쪽 `Screens/Examples`에는 화면마다 독립 실행되는 Example 앱이
 | **Open API** | iTunes Search API, Spotify Web API(로그인·플레이리스트) |
 | **External Libraries** | carti-RIBs-Swift, NetworkLayer, Kingfisher |
 
-빌드·테스트: `cd Shared && swift test`, iOS는 `tuist generate` 뒤 `IOSScreens`·`IOSPlatform` 스킴 테스트.
+빌드·테스트: `cd Shared && swift test`, iOS는 `tuist generate` 뒤 `IOSScreens`·`IOSPlatform`·`MusicSearch` 스킴 테스트.
+
+모듈 경계: `Scripts/check-architecture.sh`가 폴더마다 import할 수 있는 모듈을 검사한다(`Shared/`·`MusicSearch/`가 바뀐 PR은 CI에서도 돈다). iOS 매니페스트에 빠진 의존성은 `tuist inspect dependencies --only implicit`로 찾는다.

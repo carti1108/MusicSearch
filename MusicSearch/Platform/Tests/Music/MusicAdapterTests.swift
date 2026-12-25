@@ -5,19 +5,6 @@ import SharedArchiveDomain
 import SharedCommonDomain
 import Testing
 
-private func item(_ id: String, spotify: String? = nil) -> ArchiveItem {
-    ArchiveItem(
-        id: ArchiveItemID(id), kind: .track, title: "T-\(id)", artist: "A", rating: 3,
-        listenDate: Timestamp(secondsSince1970: 0), platformIDs: spotify.map { ["spotify": $0] } ?? [:]
-    )
-}
-
-private func collect(_ stream: AsyncStream<ExportProgress>) async -> [ExportProgress] {
-    var result: [ExportProgress] = []
-    for await progress in stream { result.append(progress) }
-    return result
-}
-
 /// 사용자가 고른 음악 앱(SET-002)을 기존 설정 저장소에서 읽는다.
 @MainActor
 final class MusicAppPreferenceImplTests {
@@ -105,97 +92,100 @@ final class MusicAuthorizationTests {
     }
 }
 
-/// Spotify 플레이리스트 내보내기(ARC-011~014).
+/// Spotify에 플레이리스트를 만들고 곡을 찾아 더한다(ARC-011). 묶음과 실패 집계 규칙은 Shared `ExportPlaylistUseCaseTests`가 본다.
 @MainActor
-final class ExportPlaylistUseCaseImplTests {
+final class SpotifyMusicPlaylistServiceImplTests {
     private let auth = FakeMusicAuthService()
-    private let service = FakePlaylistExportService()
+    private let spotify = FakePlaylistExportService()
 
-    private var useCase: ExportPlaylistUseCaseImpl {
-        ExportPlaylistUseCaseImpl(playlistExportService: service, authService: auth)
+    private var service: SpotifyMusicPlaylistServiceImpl {
+        SpotifyMusicPlaylistServiceImpl(playlistExportService: spotify, authService: auth)
     }
 
-    @Test func 토큰이없을때_내보내면_인증오류로끝나는지() async {
-        // given / when
-        let progress = await collect(useCase.execute(items: [item("a")], playlistName: "P"))
-
-        // then
-        #expect(progress == [ExportProgress(totalCount: 1, currentCount: 0, isComplete: true, fatalError: .unauthenticated)])
-        #expect(service.createdPlaylists.isEmpty)
-    }
-
-    @Test func 토큰이있을때_내보내면_스포티파이ID는그대로쓰고없으면검색해추가하는지() async {
+    @Test func 토큰이없을때_플레이리스트를만들면_요청하지않고인증오류를던지는지() async {
         // given
-        auth.token = "t"
-        service.searchResults = ["T-b": "spotify:track:found"]
+        auth.token = nil
 
         // when
-        let progress = await collect(useCase.execute(items: [item("a", spotify: "abc"), item("b")], playlistName: "P"))
+        await #expect(throws: ExportError.unauthenticated) { try await service.createPlaylist(named: "P") }
 
         // then
-        #expect(service.createdPlaylists == ["P"])
-        #expect(service.addedURIs == [["spotify:track:abc", "spotify:track:found"]])
-        #expect(progress.last == ExportProgress(totalCount: 2, currentCount: 2, isComplete: true))
+        #expect(spotify.createdPlaylists.isEmpty)
     }
 
-    @Test func 검색결과가없을때_내보내면_그항목을실패로세는지() async {
+    @Test func 토큰이있을때_플레이리스트를만들면_내계정에만들고그ID를주는지() async throws {
         // given
         auth.token = "t"
 
         // when
-        let progress = await collect(useCase.execute(items: [item("b")], playlistName: "P"))
+        let id = try await service.createPlaylist(named: "P")
 
         // then
-        #expect(progress.last == ExportProgress(
-            totalCount: 1, currentCount: 1,
-            failures: [ExportFailure(itemID: ArchiveItemID("b"), error: .trackNotFound)], isComplete: true
-        ))
+        #expect(id == "playlist")
+        #expect(spotify.createdPlaylists == [.init(userID: "user", name: "P")])
     }
 
-    @Test func 플레이리스트생성이실패할때_내보내면_생성실패로끝나는지() async {
+    @Test func 스포티파이가거절할때_플레이리스트를만들면_생성실패를던지는지() async {
         // given
         auth.token = "t"
-        service.createFails = true
+        spotify.createFails = true
 
-        // when
-        let progress = await collect(useCase.execute(items: [item("a", spotify: "abc")], playlistName: "P"))
-
-        // then
-        #expect(progress.last == ExportProgress(totalCount: 1, currentCount: 0, isComplete: true, fatalError: .playlistCreationFailed))
+        // when / then
+        await #expect(throws: ExportError.playlistCreationFailed) { try await service.createPlaylist(named: "P") }
     }
 
-    @Test func 첫묶음을더하지못할때_내보내면_다음묶음을보내고첫묶음을실패로세는지() async {
+    @Test func 검색결과가있을때_곡을찾으면_그곡을주는지() async throws {
         // given
         auth.token = "t"
-        service.failingAddCalls = [0]
-        let items = (0..<150).map { item("\($0)", spotify: "\($0)") }
+        spotify.searchResults = ["Alison": "spotify:track:found"]
 
         // when
-        let progress = await collect(useCase.execute(items: items, playlistName: "P"))
+        let trackID = try await service.findTrackID(title: "Alison", artist: "Slowdive")
 
         // then
-        #expect(service.addedURIs == [(100..<150).map { "spotify:track:\($0)" }])
-        #expect(progress.last == ExportProgress(
-            totalCount: 150, currentCount: 150,
-            failures: items.prefix(100).map { ExportFailure(itemID: $0.id, error: .unknown) }, isComplete: true
-        ))
+        #expect(trackID == "spotify:track:found")
     }
 
-    @Test func 마지막묶음을더하지못할때_내보내면_마지막묶음만실패로세고완료하는지() async {
+    @Test func 검색결과가없을때_곡을찾으면_없음을주는지() async throws {
         // given
         auth.token = "t"
-        service.failingAddCalls = [1]
-        let items = (0..<150).map { item("\($0)", spotify: "\($0)") }
 
         // when
-        let progress = await collect(useCase.execute(items: items, playlistName: "P"))
+        let trackID = try await service.findTrackID(title: "Alison", artist: "Slowdive")
 
         // then
-        #expect(service.addedURIs == [(0..<100).map { "spotify:track:\($0)" }])
-        #expect(progress.last == ExportProgress(
-            totalCount: 150, currentCount: 150,
-            failures: items.suffix(50).map { ExportFailure(itemID: $0.id, error: .unknown) }, isComplete: true
-        ))
+        #expect(trackID == nil)
+    }
+
+    @Test func 검색요청이실패할때_곡을찾으면_검색실패를던지는지() async {
+        // given
+        auth.token = "t"
+        spotify.searchFails = true
+
+        // when / then
+        await #expect(throws: ExportError.searchFailed) {
+            try await service.findTrackID(title: "Alison", artist: "Slowdive")
+        }
+    }
+
+    @Test func 곡ID와검색으로찾은URI가섞여있을때_더하면_모두URI로보내는지() async throws {
+        // given
+        auth.token = "t"
+
+        // when
+        try await service.addTracks(["abc", "spotify:track:found"], toPlaylist: "playlist")
+
+        // then
+        #expect(spotify.addedURIs == [["spotify:track:abc", "spotify:track:found"]])
+    }
+
+    @Test func 곡추가요청이실패할때_더하면_알수없는오류를던지는지() async {
+        // given
+        auth.token = "t"
+        spotify.addFails = true
+
+        // when / then
+        await #expect(throws: ExportError.unknown) { try await service.addTracks(["abc"], toPlaylist: "playlist") }
     }
 }
 
@@ -225,13 +215,17 @@ private final class FakeMusicAuthService: MusicAuthService, @unchecked Sendable 
 }
 
 private final class FakePlaylistExportService: PlaylistExportService, @unchecked Sendable {
+    struct CreatedPlaylist: Equatable {
+        let userID: String
+        let name: String
+    }
+
     var searchResults: [String: String] = [:]
     var createFails = false
-    /// 실패시킬 곡 추가 호출의 순번(0부터).
-    var failingAddCalls: Set<Int> = []
-    private var addCallCount = 0
+    var searchFails = false
+    var addFails = false
     var displayName: String?
-    private(set) var createdPlaylists: [String] = []
+    private(set) var createdPlaylists: [CreatedPlaylist] = []
     private(set) var addedURIs: [[String]] = []
 
     func getUserProfile(token: String) async throws -> String { "user" }
@@ -240,15 +234,17 @@ private final class FakePlaylistExportService: PlaylistExportService, @unchecked
 
     func createPlaylist(userId: String, name: String, token: String) async throws -> String {
         if createFails { throw TestError() }
-        createdPlaylists.append(name)
+        createdPlaylists.append(CreatedPlaylist(userID: userId, name: name))
         return "playlist"
     }
 
-    func searchTrack(title: String, artist: String, token: String) async throws -> String? { searchResults[title] }
+    func searchTrack(title: String, artist: String, token: String) async throws -> String? {
+        if searchFails { throw TestError() }
+        return searchResults[title]
+    }
 
     func addItemsToPlaylist(playlistId: String, uris: [String], token: String) async throws {
-        defer { addCallCount += 1 }
-        if failingAddCalls.contains(addCallCount) { throw TestError() }
+        if addFails { throw TestError() }
         addedURIs.append(uris)
     }
 }

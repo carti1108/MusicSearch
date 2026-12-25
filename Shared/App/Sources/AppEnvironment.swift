@@ -28,7 +28,8 @@ public struct AppEnvironment {
     public let checklistPreference: any ChecklistPreference
     public let archiveCalendar: any ArchiveCalendar
     public let archiveItemIDGenerator: any ArchiveItemIDGenerator
-    public let exportPlaylistUseCase: any ExportPlaylistUseCase
+    /// 내보내기가 플레이리스트를 만드는 음악 앱(ARC-011).
+    public let musicPlaylistService: any MusicPlaylistService
     public let checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase
     public let authorizeMusicUseCase: any AuthorizeMusicUseCase
     /// 설정 화면의 계정 연결 해제와 닉네임(SET-001).
@@ -54,7 +55,7 @@ public struct AppEnvironment {
         checklistPreference: any ChecklistPreference,
         archiveCalendar: any ArchiveCalendar,
         archiveItemIDGenerator: any ArchiveItemIDGenerator,
-        exportPlaylistUseCase: any ExportPlaylistUseCase,
+        musicPlaylistService: any MusicPlaylistService,
         checkMusicAuthorizationUseCase: any CheckMusicAuthorizationUseCase,
         authorizeMusicUseCase: any AuthorizeMusicUseCase,
         disconnectMusicUseCase: any DisconnectMusicUseCase,
@@ -76,7 +77,7 @@ public struct AppEnvironment {
         self.checklistPreference = checklistPreference
         self.archiveCalendar = archiveCalendar
         self.archiveItemIDGenerator = archiveItemIDGenerator
-        self.exportPlaylistUseCase = exportPlaylistUseCase
+        self.musicPlaylistService = musicPlaylistService
         self.checkMusicAuthorizationUseCase = checkMusicAuthorizationUseCase
         self.authorizeMusicUseCase = authorizeMusicUseCase
         self.disconnectMusicUseCase = disconnectMusicUseCase

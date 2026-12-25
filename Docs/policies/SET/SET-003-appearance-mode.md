@@ -39,7 +39,7 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- Shared: `Shared/Core/Domain/Common/Sources/Interfaces/AppearancePreference.swift`, `Shared/Features/Settings/Sources/SettingsInteractor.swift`
+- Shared: `Shared/Core/Domain/Common/Sources/Interfaces/AppearancePreference.swift`, `Shared/Core/Domain/Archive/Sources/UseCases/FetchAppearanceModeUseCase.swift`·`SaveAppearanceModeUseCase.swift`, `Shared/Features/Settings/Sources/SettingsInteractor.swift`
 - iOS: `MusicSearch/Platform/Sources/Appearance/AppearancePreferenceImpl.swift` (UserDefaults 저장, 창에 적용), `MusicSearch/Screens/Sources/Settings/SettingsScreenView.swift`
 
 ### 주요 값 및 원문 표현식
@@ -53,5 +53,6 @@
 - 없음
 
 ### 변경 이력
+- `2026-12-26 설정 화면의 읽기·저장을 UseCase로 감싸 근거 코드 갱신 (규칙 변경 없음)`
 - `2026-12-16 신설 (#105)`
 </details>

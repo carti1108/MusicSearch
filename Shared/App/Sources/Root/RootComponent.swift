@@ -48,7 +48,10 @@ final class RootComponent: EmptyComponent,
     let disconnectMusicUseCase: any DisconnectMusicUseCase
     let fetchMusicAccountNameUseCase: any FetchMusicAccountNameUseCase
     let musicAppPreference: any MusicAppPreference
-    let appearancePreference: any AppearancePreference
+    let fetchSelectedMusicAppUseCase: any FetchSelectedMusicAppUseCase
+    let saveSelectedMusicAppUseCase: any SaveSelectedMusicAppUseCase
+    let fetchAppearanceModeUseCase: any FetchAppearanceModeUseCase
+    let saveAppearanceModeUseCase: any SaveAppearanceModeUseCase
     let saveArchiveItemUseCase: any SaveArchiveItemUseCase
     let suggestGenresUseCase: any SuggestGenresUseCase
     let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
@@ -103,13 +106,16 @@ final class RootComponent: EmptyComponent,
         fetchArchiveRecordIndexUseCase = FetchArchiveRecordIndexUseCaseImpl(repository: archive)
         fetchFolderContentsUseCase = FetchFolderContentsUseCaseImpl(repository: archive, calendar: calendar)
         fetchArtistStatsUseCase = FetchArtistStatsUseCaseImpl(repository: archive)
-        exportPlaylistUseCase = environment.exportPlaylistUseCase
+        exportPlaylistUseCase = ExportPlaylistUseCaseImpl(playlistService: environment.musicPlaylistService)
         checkMusicAuthorizationUseCase = environment.checkMusicAuthorizationUseCase
         authorizeMusicUseCase = environment.authorizeMusicUseCase
         disconnectMusicUseCase = environment.disconnectMusicUseCase
         fetchMusicAccountNameUseCase = environment.fetchMusicAccountNameUseCase
         musicAppPreference = environment.musicAppPreference
-        appearancePreference = environment.appearancePreference
+        fetchSelectedMusicAppUseCase = FetchSelectedMusicAppUseCaseImpl(preference: environment.musicAppPreference)
+        saveSelectedMusicAppUseCase = SaveSelectedMusicAppUseCaseImpl(preference: environment.musicAppPreference)
+        fetchAppearanceModeUseCase = FetchAppearanceModeUseCaseImpl(preference: environment.appearancePreference)
+        saveAppearanceModeUseCase = SaveAppearanceModeUseCaseImpl(preference: environment.appearancePreference)
         let saveArchiveItem = SaveArchiveItemUseCaseImpl(
             repository: archive, idGenerator: environment.archiveItemIDGenerator, calendar: calendar
         )

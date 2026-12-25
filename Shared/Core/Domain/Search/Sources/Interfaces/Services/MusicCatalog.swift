@@ -1,5 +1,5 @@
 /// 곡·앨범 검색 출처의 포트(ARC-010). 피처는 이 프로토콜만 안다.
-/// 지금 구현은 iTunes Search 하나다(ADR-0018). 출처를 바꾸려면 구현체만 새로 만든다.
+/// 구현은 백엔드를 거친 Spotify(`BackendMusicCatalog`, ADR-0025)와 iTunes(`ITunesMusicCatalog`, ADR-0018) 둘이고, 조립 모듈이 용도에 맞게 고른다.
 @MainActor
 public protocol MusicCatalog: AnyObject {
     func searchTracks(matching query: String) async throws(MusicCatalogError) -> [CatalogTrack]

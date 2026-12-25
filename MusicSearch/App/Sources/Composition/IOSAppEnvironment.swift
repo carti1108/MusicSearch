@@ -1,4 +1,5 @@
 import Foundation
+import IOSPlatform
 import MSDomain
 import SharedAppRoot
 import SharedCommonDomain
@@ -7,10 +8,10 @@ import SwiftData
 /// iOS 포트로 Shared 앱 환경(`AppEnvironment`)을 채운다. 앱 진입점이 한 번 부른다(#43).
 /// Spotify·음악 앱 선택은 기존 앱 서비스를 받아 어댑터로 감싼다.
 @MainActor
-public enum IOSAppEnvironment {
-    public static let iTunesBaseURL = URL(string: "https://itunes.apple.com")!
+enum IOSAppEnvironment {
+    static let iTunesBaseURL = URL(string: "https://itunes.apple.com")!
 
-    public static func make(
+    static func make(
         modelContainer: ModelContainer,
         backendBaseURL: URL,
         playlistExportService: any PlaylistExportService,
@@ -35,7 +36,7 @@ public enum IOSAppEnvironment {
             checklistPreference: ChecklistPreferenceImpl(),
             archiveCalendar: ArchiveCalendarImpl(),
             archiveItemIDGenerator: ArchiveItemIDGeneratorImpl(),
-            exportPlaylistUseCase: ExportPlaylistUseCaseImpl(playlistExportService: playlistExportService, authService: authService),
+            musicPlaylistService: SpotifyMusicPlaylistServiceImpl(playlistExportService: playlistExportService, authService: authService),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: SpotifyAuthorizeMusicUseCaseImpl(authService: authService),
             disconnectMusicUseCase: SpotifyDisconnectMusicUseCaseImpl(authService: authService),

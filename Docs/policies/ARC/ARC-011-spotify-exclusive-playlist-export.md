@@ -50,7 +50,8 @@
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:107-142; MusicSearch/Core/Infrastructure/Spotify/SpotifyPlaylistExportService.swift:12-46`
 - 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (미연동이면 `Spotify 연동 필요` 알럿, 로그인 후 내보내기), 포트 `Shared/Core/Domain/Archive/Sources/UseCases/CheckMusicAuthorizationUseCase.swift`·`AuthorizeMusicUseCase.swift`. 구현은 #43 (#41)
-- iOS 셸(#43): `MusicSearch/Platform/Sources/Music/ExportPlaylistUseCaseImpl.swift` (Spotify ID 우선, 없으면 검색, 100곡 단위 추가, 스트림 종료 시 취소), `MusicSearch/Platform/Sources/Music/MusicAdapters.swift` (`CheckMusicAuthorizationUseCaseImpl` 토큰 유무, `SpotifyAuthorizeMusicUseCaseImpl` 기존 PKCE 로그인)
+- 내보내기 규칙: `Shared/Core/Domain/Archive/Sources/UseCases/ExportPlaylistUseCaseImpl.swift` (Spotify ID 우선, 없으면 검색, 100곡 단위 추가, 스트림 종료 시 취소), 음악 앱 포트 `Shared/Core/Domain/Archive/Sources/Interfaces/Services/MusicPlaylistService.swift`
+- iOS 셸(#43): `MusicSearch/Platform/Sources/Music/SpotifyMusicPlaylistServiceImpl.swift` (Spotify 플레이리스트 생성·곡 검색·추가, 실패를 `ExportError`로 변환), `MusicSearch/Platform/Sources/Music/MusicAdapters.swift` (`CheckMusicAuthorizationUseCaseImpl` 토큰 유무, `SpotifyAuthorizeMusicUseCaseImpl` 기존 PKCE 로그인)
 - 목록 공유(#112): `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItem+ShareText.swift` (`shareText(linkingTo:)`), `Shared/Features/ArchiveFolderDetail/Interface/Sources/ArchiveFolderDetailViewState.swift` (`musicApp`, `shareText`), `ArchiveFolderDetailInteractor.swift` (내용을 불러올 때마다 고른 앱을 읽음), `MusicSearch/Screens/Sources/ArchiveFolderDetail/ArchiveFolderDetailScreenView.swift` (내보내기 메뉴, `ShareLink`)
 
 ### 주요 값 및 원문 표현식
@@ -61,12 +62,14 @@
 ### 검증 방법
 - `Shared/Core/Domain/Archive/Tests/ArchiveItemShareTextTests`: ID 있음(곡 화면 링크), ID 없음(검색 링크), 곡·앨범 순서대로 한 줄씩, 빈 폴더면 없음
 - `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: Spotify 미연동에서도 알럿 없이 목록 글 제공, 하위 폴더만 있거나 빈 폴더면 없음, 설정에서 앱을 바꾸면 링크 반영. Spotify 방식은 미연동 시 알럿만 띄우고 내보내지 않음, 취소, 로그인 성공·실패
-- `MusicSearch/Platform/Tests/Music/MusicAdapterTests`: 토큰 없음 → 인증 오류, ID·검색 URI 추가, 검색 실패 항목 집계, 생성 실패, 연결 확인·로그인
+- `Shared/Core/Domain/Archive/Tests/ExportPlaylistUseCaseTests`: 계정 없음·생성 실패, ID 우선과 검색, 검색 실패 항목 집계, 취소
+- `MusicSearch/Platform/Tests/Music/MusicAdapterTests`: 토큰 없음 → 인증 오류, ID를 URI로 바꿔 추가, 요청 실패를 오류로 변환, 연결 확인·로그인
 
 ### 비고
 - `open-question OQ-ARC-006 관련 (향후 Apple Music MusicKit 추가 지원 여부 확인 중)`
 
 ### 변경 이력
+- `2026-12-26 내보내기 규칙이 iOS에서 Shared Domain으로 옮겨져 근거 코드·검증 방법 갱신 (규칙 변경 없음)`
 - `2026-12-25 수정: 내보내기 방식 고르기(Spotify, 목록 공유) 추가, 목록 공유는 계정 없이 동작. 정책명을 'Spotify 단독 연동 및 인증 전제조건'에서 변경 (#112)`
 - `2026-12-07 iOS 셸 Spotify 내보내기·연결 확인·로그인 어댑터 근거 코드·검증 방법 추가 (규칙 변경 없음, #43)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`

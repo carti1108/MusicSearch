@@ -8,11 +8,27 @@ let screensSettings: Settings = .settings(
     configurations: ProjectEnvironment.projectSettings.configurations
 )
 
-let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings", "Stats", "MusicRecognition", "Digging", "Crate"]
+let sharedScreens = [
+    "Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings", "MyChecklist", "Stats",
+    "MusicRecognition", "Digging", "Crate",
+]
+
+/// `IOSScreens`와 그 테스트가 직접 import하는 모듈.
+let screensDependencies: [TargetDependency] = [
+    .external(name: "RIBs"),
+    .external(name: "RIBsUIKit"),
+    .external(name: "SharedAppRoot"),
+    .external(name: "SharedCommonDomain"),
+    .external(name: "SharedArchiveDomain"),
+    .external(name: "SharedSearchDomain"),
+    .external(name: "SharedGenreMapDomain"),
+    .external(name: "SharedPresentation"),
+    .project(target: "MSDesignSystem", path: "../Core"),
+] + sharedScreens.map { .external(name: "SharedFeature\($0)Interface") }
 
 /// 화면 하나만 띄우는 Example 앱(µFeature Example). Shared는 멀티플랫폼 패키지라 Example을 iOS 쪽에 둔다(ADR-0019).
 /// 실제 Data·Infrastructure 대신 Shared Testing 대역을 꽂는다.
-func exampleTarget(screen: String, dependencies: [TargetDependency]) -> Target {
+func exampleTarget(screen: String, resources: ResourceFileElements? = nil, dependencies: [TargetDependency]) -> Target {
     .target(
         name: "SharedFeature\(screen)Example",
         destinations: [.iPhone],
@@ -35,6 +51,7 @@ func exampleTarget(screen: String, dependencies: [TargetDependency]) -> Target {
             ],
         ]),
         sources: ["Examples/\(screen)/Sources/**", "Examples/Common/**"],
+        resources: resources,
         dependencies: [
             .target(name: "IOSScreens"),
             .external(name: "RIBs"),
@@ -60,16 +77,7 @@ let project = Project(
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
             sources: ["Sources/**"],
-            dependencies: [
-                .external(name: "RIBs"),
-                .external(name: "RIBsUIKit"),
-                .external(name: "SharedAppRoot"),
-                .external(name: "SharedCommonDomain"),
-                .external(name: "SharedArchiveDomain"),
-                .external(name: "SharedSearchDomain"),
-                .external(name: "SharedPresentation"),
-                .project(target: "MSDesignSystem", path: "../Core"),
-            ] + sharedScreens.map { .external(name: "SharedFeature\($0)Interface") },
+            dependencies: screensDependencies,
             settings: screensSettings
         ),
         .target(
@@ -86,7 +94,7 @@ let project = Project(
                 .external(name: "SharedNetworkTesting"),
                 .external(name: "SharedGenreMapTesting"),
                 .external(name: "SharedTimeTesting"),
-            ],
+            ] + screensDependencies,
             settings: screensSettings
         ),
         exampleTarget(screen: "ArchiveEditor", dependencies: [
@@ -102,11 +110,22 @@ let project = Project(
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
         ]),
-        exampleTarget(screen: "GenreMap", dependencies: [
-            .project(target: "IOSPlatform", path: "../Platform"),
+        exampleTarget(screen: "ArchiveFolder", dependencies: [
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+        ]),
+        exampleTarget(screen: "ArchiveFolderDetail", dependencies: [
+            .external(name: "SharedCommonDomain"),
+            .external(name: "SharedArchiveDomain"),
+            .external(name: "SharedArchiveTesting"),
+        ]),
+        // 전체 세부장르를 그려 보려고 앱 내장 지도 파일만 같이 쓴다.
+        exampleTarget(screen: "GenreMap", resources: ["../Platform/Resources/genre-map.json"], dependencies: [
+            .external(name: "SharedCommonDomain"),
             .external(name: "SharedArchiveDomain"),
             .external(name: "SharedArchiveTesting"),
             .external(name: "SharedGenreMapDomain"),
+            .external(name: "SharedGenreMapTesting"),
         ]),
         exampleTarget(screen: "Settings", dependencies: [
             .external(name: "SharedCommonDomain"),

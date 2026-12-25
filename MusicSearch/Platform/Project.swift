@@ -8,6 +8,15 @@ let platformSettings: Settings = .settings(
     configurations: ProjectEnvironment.projectSettings.configurations
 )
 
+/// `IOSPlatform`과 그 테스트가 직접 import하는 모듈.
+let platformDependencies: [TargetDependency] = [
+    .external(name: "SharedCommonDomain"),
+    .external(name: "SharedArchiveDomain"),
+    .external(name: "SharedGenreMapDomain"),
+    .external(name: "SharedNetworkInfrastructure"),
+    .project(target: "MSDomain", path: "../Core"),
+]
+
 let project = Project(
     name: "Platform",
     settings: platformSettings,
@@ -21,14 +30,7 @@ let project = Project(
             infoPlist: .default,
             sources: ["Sources/**"],
             resources: ["Resources/**"],
-            dependencies: [
-                .external(name: "SharedCommonDomain"),
-                .external(name: "SharedArchiveDomain"),
-                .external(name: "SharedGenreMapDomain"),
-                .external(name: "SharedNetworkInfrastructure"),
-                .external(name: "SharedAppRoot"),
-                .project(target: "MSDomain", path: "../Core"),
-            ],
+            dependencies: platformDependencies,
             settings: platformSettings
         ),
         .target(
@@ -39,7 +41,7 @@ let project = Project(
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
             sources: ["Tests/**"],
-            dependencies: [.target(name: "IOSPlatform")],
+            dependencies: [.target(name: "IOSPlatform")] + platformDependencies,
             settings: platformSettings
         ),
     ]

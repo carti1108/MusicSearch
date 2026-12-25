@@ -30,7 +30,7 @@ final class AppRootAssemblyTests {
             checklistPreference: StubChecklistPreference(),
             archiveCalendar: FixedOffsetArchiveCalendar(offsetSeconds: 0, now: Timestamp(secondsSince1970: 1_000)),
             archiveItemIDGenerator: SequentialArchiveItemIDGenerator(),
-            exportPlaylistUseCase: FakeExportPlaylistUseCase(),
+            musicPlaylistService: FakeMusicPlaylistService(),
             checkMusicAuthorizationUseCase: check,
             authorizeMusicUseCase: StubAuthorizeMusicUseCase(check: check),
             disconnectMusicUseCase: StubDisconnectMusicUseCase(check: check),
