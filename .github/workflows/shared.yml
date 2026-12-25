@@ -10,8 +10,9 @@ on:
   pull_request:
     paths: ['Shared/**', 'MusicSearch/**', 'Scripts/**', '.github/workflows/shared.yml']
 
+# PR은 새 push가 앞선 실행을 취소한다. main은 커밋마다 끝까지 돌려, iOS만 바뀐 push가 앞선 Shared 빌드·테스트를 취소하지 않게 한다.
 concurrency:
-  group: shared-${{ github.ref }}
+  group: shared-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
