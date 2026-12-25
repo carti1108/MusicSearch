@@ -8,7 +8,23 @@ let screensSettings: Settings = .settings(
     configurations: ProjectEnvironment.projectSettings.configurations
 )
 
-let sharedScreens = ["Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings", "Stats", "MusicRecognition", "Digging", "Crate"]
+let sharedScreens = [
+    "Archive", "ArchiveFolder", "ArchiveFolderDetail", "ArchiveEditor", "Search", "GenreMap", "Settings", "MyChecklist", "Stats",
+    "MusicRecognition", "Digging", "Crate",
+]
+
+/// `IOSScreens`와 그 테스트가 직접 import하는 모듈.
+let screensDependencies: [TargetDependency] = [
+    .external(name: "RIBs"),
+    .external(name: "RIBsUIKit"),
+    .external(name: "SharedAppRoot"),
+    .external(name: "SharedCommonDomain"),
+    .external(name: "SharedArchiveDomain"),
+    .external(name: "SharedSearchDomain"),
+    .external(name: "SharedGenreMapDomain"),
+    .external(name: "SharedPresentation"),
+    .project(target: "MSDesignSystem", path: "../Core"),
+] + sharedScreens.map { .external(name: "SharedFeature\($0)Interface") }
 
 /// 화면 하나만 띄우는 Example 앱(µFeature Example). Shared는 멀티플랫폼 패키지라 Example을 iOS 쪽에 둔다(ADR-0019).
 /// 실제 Data·Infrastructure 대신 Shared Testing 대역을 꽂는다.
@@ -60,16 +76,7 @@ let project = Project(
             deploymentTargets: ProjectEnvironment.deploymentTarget,
             infoPlist: .default,
             sources: ["Sources/**"],
-            dependencies: [
-                .external(name: "RIBs"),
-                .external(name: "RIBsUIKit"),
-                .external(name: "SharedAppRoot"),
-                .external(name: "SharedCommonDomain"),
-                .external(name: "SharedArchiveDomain"),
-                .external(name: "SharedSearchDomain"),
-                .external(name: "SharedPresentation"),
-                .project(target: "MSDesignSystem", path: "../Core"),
-            ] + sharedScreens.map { .external(name: "SharedFeature\($0)Interface") },
+            dependencies: screensDependencies,
             settings: screensSettings
         ),
         .target(
@@ -86,7 +93,7 @@ let project = Project(
                 .external(name: "SharedNetworkTesting"),
                 .external(name: "SharedGenreMapTesting"),
                 .external(name: "SharedTimeTesting"),
-            ],
+            ] + screensDependencies,
             settings: screensSettings
         ),
         exampleTarget(screen: "ArchiveEditor", dependencies: [

@@ -96,6 +96,7 @@ let project = Project(
             ],
             dependencies: [
                 .target(name: "MSDomain"),
+                .target(name: "MSUtil"),
                 .external(name: "NetworkLayer")
             ],
             settings: ProjectEnvironment.projectSettings
@@ -126,6 +127,7 @@ let project = Project(
             sources: ["Testing/Sources/**"],
             dependencies: [
                 .target(name: "MSDomain"),
+                .target(name: "MSUtil"),
                 .external(name: "NetworkLayer")
             ],
             settings: ProjectEnvironment.projectSettings

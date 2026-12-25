@@ -49,6 +49,7 @@ let project = Project(
                 .project(target: "IOSPlatform", path: .relativeToRoot("MusicSearch/Platform")),
                 .external(name: "SharedAppRoot"),
                 // DEBUG 목 기록 시드(`-seedMockArchive`)에만 쓴다
+                .external(name: "SharedArchiveDomain"),
                 .external(name: "SharedArchiveTesting"),
                 .external(name: "RIBsUIKit"),
                 .external(name: "NetworkLayer"),
