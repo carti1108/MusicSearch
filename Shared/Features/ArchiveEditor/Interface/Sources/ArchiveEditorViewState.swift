@@ -38,6 +38,8 @@ public struct ArchiveEditorViewState: Equatable, Sendable {
     public var listenLink: TrackLink? { musicApp.listenLink(for: draft.listenTarget) }
     /// 저장된 기록을 고칠 때만 지울 수 있다(ARC-004).
     public var canDelete: Bool { draft.editingID != nil }
+    /// 저장된 곡·앨범 기록에서 디깅을 시작할 수 있다(DIG-003-A).
+    public var canDig: Bool { draft.editingID != nil }
     /// 곡 기록이고 제목·아티스트가 있어야 미리 들을 수 있다(COM-009).
     public var canPreview: Bool { draft.kind == .track && draft.canSave }
 

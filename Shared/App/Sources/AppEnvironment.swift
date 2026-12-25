@@ -9,6 +9,8 @@ import SharedTimeInfrastructure
 @MainActor
 public struct AppEnvironment {
     public let archiveRepository: any ArchiveRepository
+    /// 크레이트 저장소(DIG-004). 아카이브 기록과 섞지 않는다.
+    public let crateRepository: any CrateRepository
     /// 백엔드(BFF) 주소를 붙이는 전송.
     public let backendTransport: any HTTPTransport
     /// `https://itunes.apple.com`을 붙이는 전송.
@@ -40,6 +42,7 @@ public struct AppEnvironment {
 
     public init(
         archiveRepository: any ArchiveRepository,
+        crateRepository: any CrateRepository,
         backendTransport: any HTTPTransport,
         iTunesTransport: any HTTPTransport,
         deviceRegion: String,
@@ -61,6 +64,7 @@ public struct AppEnvironment {
         sleeper: any Sleeper = TaskSleeper()
     ) {
         self.archiveRepository = archiveRepository
+        self.crateRepository = crateRepository
         self.backendTransport = backendTransport
         self.iTunesTransport = iTunesTransport
         self.deviceRegion = deviceRegion

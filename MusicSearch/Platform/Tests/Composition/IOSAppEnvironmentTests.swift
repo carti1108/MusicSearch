@@ -26,6 +26,7 @@ final class IOSAppEnvironmentTests {
 
         // then
         #expect(environment.archiveRepository is ArchiveRepositoryImpl)
+        #expect(environment.crateRepository is CrateRepositoryImpl)
         #expect(environment.backendTransport is HTTPTransportImpl)
         #expect(environment.iTunesTransport is HTTPTransportImpl)
         #expect(environment.deviceRegion == "KR")

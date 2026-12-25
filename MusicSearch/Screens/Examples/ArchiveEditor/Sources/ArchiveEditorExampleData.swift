@@ -15,6 +15,13 @@ enum ArchiveEditorExampleData {
     static let searchedAlbum = CatalogAlbum.mocks[0]
     static let savedItem = ArchiveItem.mocks[1]
 
+    /// 크레이트에 담은 곡. 발견 경로가 읽기 전용으로 보인다(DIG-005-E).
+    static let crateItem = makeCrateItem(
+        id: "crate-sample",
+        track: CrateTrack(title: "Rutti", artist: "Slowdive", albumTitle: "Pygmalion"),
+        discoveryPath: DiscoveryPath(originTitle: "Alison", originArtist: "Slowdive", clue: "이 아티스트의 다른 앨범")
+    )
+
     /// 메뉴에서 바꾸는 듣기 앱(ARC-023).
     static let musicApps = StubMusicAppPreference()
 
@@ -24,11 +31,16 @@ enum ArchiveEditorExampleData {
             offsetSeconds: koreaOffsetSeconds,
             now: Timestamp(secondsSince1970: Date().timeIntervalSince1970)
         )
+        let saveArchiveItem = SaveArchiveItemUseCaseImpl(
+            repository: repository,
+            idGenerator: SequentialArchiveItemIDGenerator(),
+            calendar: calendar
+        )
         return FakeArchiveEditorDependency(
-            saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
-                repository: repository,
-                idGenerator: SequentialArchiveItemIDGenerator(),
-                calendar: calendar
+            saveArchiveItemUseCase: saveArchiveItem,
+            recordCrateItemUseCase: RecordCrateItemUseCaseImpl(
+                saveArchiveItemUseCase: saveArchiveItem,
+                crateRepository: InMemoryCrateRepository(items: [crateItem])
             ),
             suggestGenresUseCase: SuggestGenresUseCaseImpl(
                 repository: FakeGenreSuggestionRepository(suggest: .success(GenreSuggestion.mocks))

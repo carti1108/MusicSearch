@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 곡·앨범 검색, 음악 디깅, 아카이브 | `Features/Search`, `Features/TasteMap`, `Features/Digging`, `Features/Archive`, `Core/Audio` | 2026-12-15 |
+| `확정` | 곡·앨범 검색, 디깅, 크레이트, 아카이브 | `Features/Search`, `Features/TasteMap`, `Features/Digging`, `Features/Archive`, `Core/Audio` | 2026-12-25 |
 
 ---
 
@@ -17,6 +17,7 @@
 | :--- | :--- | :--- | :--- |
 | ~~**[COM-009-A]**~~ *(폐기)* | ~~앨범 커버 / 셀 전역~~ | ~~Peek & Play: 롱프레스(0.25초 이상) 시 재생, 손을 떼면 페이드아웃 정지~~ → 2026-12-11 폐기. 미리듣기는 각 화면의 **재생 버튼 1탭**으로만 시작·정지한다 | — |
 | **[COM-009-L]** | 기록 시트 재생 버튼 | 곡 기록이고 제목·아티스트가 모두 있을 때 `듣기` 버튼 아래에 `30초 미리듣기` 버튼을 둔다(새 기록·수정 공통). 앨범 기록에는 두지 않는다. 주소를 찾는 동안 `불러오는 중`(눌리지 않음), 재생 중에는 `정지`와 `지난 / -남은` 시간(예: `0:12 / -0:18`)을 보인다. 길게 누르기 메뉴에는 두지 않는다 | 실패 시 COM-009-F |
+| **[COM-009-N]** | 디깅·크레이트의 곡 줄 | 곡 줄을 누르면 재생하고 다시 누르면 정지한다. 재생 중에는 둘째 줄에 `지난 / -남은` 시간을 보인다. 디깅에서는 조회 결과에 들어 있는 주소를 쓰고, 크레이트에서는 COM-009-H로 찾는다 | 실패 시 COM-009-F |
 | ~~**[COM-009-D]**~~ *(폐기)* | ~~학습 툴팁 가이드~~ | ~~`🎧 꾹 눌러서 30초 미리듣기` 툴팁 1회 노출~~ → 2026-12-11 폐기. 가르칠 제스처(COM-009-A)가 없어졌다 | — |
 
 ---
@@ -43,6 +44,7 @@
    - 잠금화면·제어 센터·이어폰의 일시정지(재생/일시정지 토글 포함)는 **정지**로 처리하고 진행 바를 처음으로 돌립니다. 미리듣기에는 일시정지 상태가 없습니다.
 7. **[COM-009-M] 화면을 벗어나면 정지**:
    - 기록 시트를 닫거나 저장·삭제로 내려가면 미리듣기를 멈춥니다.
+   - 디깅·크레이트 화면을 닫거나 그 위에 다른 화면을 열 때, 듣던 곡이 목록에서 사라질 때(발매 접기, 다른 단서 고르기, 크레이트에서 빼기)도 멈춥니다.
 8. **[COM-009-K] 끼어들기 정지**:
    - 전화, Siri, 다른 앱 재생 등으로 오디오가 끊기면 정지로 처리하고 진행 바를 처음으로 돌립니다. 끼어들기가 끝나도 자동으로 다시 재생하지 않습니다.
 
@@ -64,7 +66,8 @@
 - 주소 찾기: `Shared/Core/Domain/Search/Sources/UseCases/FindPreviewURLUseCaseImpl.swift` (COM-009-H)
 - iTunes 요청 한도와 캐시: `Shared/Core/Infrastructure/Search/Sources/ITunesRemoteDataSourceImpl.swift` (60초에 20회, 디깅 조회와 같이 씀, #119)
 - 기록 시트: `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`, `ArchiveEditorPreviewSource.swift`, `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift`, `ArchiveEditorPreviewDisplay.swift` (COM-009-L·M·F)
-- 검증: `FindPreviewURLUseCaseTests`, `ArchiveEditorInteractorTests`(30초 미리듣기), `ArchiveEditorPreviewDisplayTests`
+- 디깅·크레이트: `Shared/Features/Common/Sources/TrackPreviewPlayer.swift`, `MusicSearch/Screens/Sources/Common/PreviewTrackRow.swift` (COM-009-N·M·F, #124)
+- 검증: `FindPreviewURLUseCaseTests`, `ArchiveEditorInteractorTests`(30초 미리듣기), `ArchiveEditorPreviewDisplayTests`, `DiggingInteractorTests`, `CrateInteractorTests`, `TrackPreviewDisplayTests`
 
 ### 시퀀스 다이어그램
 ```mermaid
@@ -97,6 +100,7 @@ sequenceDiagram
 - `토스트 노출 시간과 썸네일 크기는 디자인 시스템 이전 계획에서 DSToast·DSTrackRow로 바꿀 때 적용한다.`
 
 ### 변경 이력
+- `2026-12-25 디깅·크레이트의 곡 줄 미리듣기(COM-009-N)와 멈추는 때(COM-009-M) 추가 (#124)`
 - `2026-12-15 기록 시트 재생 버튼(COM-009-L), 화면을 벗어나면 정지(COM-009-M) 추가. 실패 표시에서 흔들림 애니메이션 제외, 아티스트는 첫 이름만 비교(COM-009-H). 구현 근거 코드 갱신 (#101)`
 - `2026-12-15 크레이트 삭제로 적용 범위에서 세부장르 크레이트 제외 (재생 규칙과 코드는 유지)`
 - `2026-12-11 롱프레스 Peek & Play(COM-009-A)와 학습 툴팁(COM-009-D) 폐기, 재생 버튼 1탭으로만 재생. 다른 앱 오디오 복귀(COM-009-I), 백그라운드 재생·잠금화면 표시(COM-009-J), 끼어들기 정지(COM-009-K) 추가 (#45)`

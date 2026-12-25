@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 기록 시트의 `여기서 디깅` | `Shared/Core/{Domain,Data,Infrastructure}/Search`, `Shared/Core/Domain/Archive`, `Shared/Features`(새 피처) | 2026-12-25 |
+| `확정` | 기록 시트의 `여기서 디깅` | `Shared/Core/{Domain,Data,Infrastructure}/Search`, `Shared/Core/Domain/Archive`, `Shared/Features/Digging` | 2026-12-25 |
 
 ---
 
@@ -31,7 +31,7 @@
 ---
 
 ## 4. 예외 및 연관 정책
-- **예외 사항**: 네트워크 실패와 요청 한도 초과는 후보 없음(DIG-006-F)과 다릅니다. 이때 보일 문구는 아직 정하지 않았습니다([OQ-DIG-007](../open-questions.md)).
+- **예외 사항**: 네트워크 실패와 요청 한도 초과는 후보 없음(DIG-006-F)과 다릅니다. 이때는 [DIG-003-I](./DIG-003-clue-digging-flow.md)의 문구와 `다시 시도`를 보입니다.
 - **연관 정책 / 안건**:
 - [COM-009-H: 미리듣기 URL 출처](../COM/COM-009-global-audio-preview.md) — iTunes 요청 한도를 같이 씀
 - [OQ-DIG-009: 크레이트에 담은 곡의 발매 연결](../open-questions.md)
@@ -47,22 +47,26 @@
 - 발매 후보 찾기: `Shared/Core/Domain/Search/Sources/UseCases/FindReleaseUseCaseImpl.swift`, 결과 `Entities/ReleaseMatch.swift`, 이름 비교 `Entities/CatalogName.swift` (DIG-006-B·C·D·F)
 - iTunes 요청 한도와 캐시: `Shared/Core/Infrastructure/Search/Sources/ITunesRemoteDataSourceImpl.swift`, `RequestLimiter.swift`, `ITunesResponseCache.swift`
 - 외부 발매 ID를 넣는 키: `Shared/Core/Domain/Archive/Sources/Entities/PlatformIDKey.swift`의 `PlatformIDKey.release(provider:)`. 기록의 `platformIDs`에 넣는다 (DIG-006-E, #118)
-- (구현 예정) 연결한 발매 ID를 기록에 저장하는 일은 디깅 화면이 한다 (#124)
+- 연결 저장(#124): `Shared/Core/Domain/Archive/Sources/UseCases/LinkReleaseUseCase.swift`, 값 `Entities/ReleaseLink.swift` (DIG-006-E). 부르는 곳은 `Shared/Features/Digging/Sources/DiggingInteractor.swift`
 
 ### 주요 값 및 원문 표현식
 - `찾는 값 = 제목 + 아티스트 + 앨범`. `앨범 + 첫 아티스트`로 앨범을 먼저 찾고, 같은 발매가 없으면 `제목 + 첫 아티스트`로 곡을 찾아 그 곡이 실린 발매를 본다
 - `아티스트 비교 = 쉼표 앞 첫 이름`(COM-009-H와 같음), `앨범 비교 = 끝의 " - Single", " - EP"를 뗀 이름`(기록이 떼고 저장하므로)
 - `iTunes 요청 한도 = 60초에 20회, 넘으면 차례가 올 때까지 기다림. 캐시 = 응답 100건, 앱을 끄면 비워짐`
-- `발매 ID 키 = itunes.release`. `itunes` 키는 곡 기록에서 곡 ID라 듣기 링크([ARC-023](../ARC/ARC-023-listen-in-music-app.md))가 깨지지 않도록 쓰지 않는다
+- `발매 ID 키 = itunes.release`, `아티스트 ID 키 = itunes.artist`. `itunes` 키는 곡 기록에서 곡 ID라 듣기 링크([ARC-023](../ARC/ARC-023-listen-in-music-app.md))가 깨지지 않도록 쓰지 않는다
 
 ### 검증 방법
 - 후보 하나, 여러 개, 없음: `FindReleaseUseCaseTests`
+- 자동 연결, 후보 고르기, 저장, 다시 찾지 않음: `DiggingInteractorTests`, `ReleaseLinkTests`
 - 요청 한도 초과, 네트워크 실패, 캐시: `RequestLimiterTests`, `ITunesRemoteDataSourceImplTests`, `ITunesMusicCatalogTests`
 
 ### 비고
-- `발매 ID만으로는 아티스트 ID를 알 수 없다. 저장한 발매 ID로 시작하는 디깅에서 다른 앨범을 조회하려면 아티스트 ID도 저장하거나 발매를 한 번 더 조회해야 한다 (#124)`
+- `발매 ID만으로는 아티스트 ID를 알 수 없다. 그래서 아티스트 ID도 기록에 같이 저장하고, 둘 중 하나라도 없으면 다시 연결한다 (#124)`
+- `크레이트에 담을 때 이미 아는 발매 ID와 아티스트 ID를 같이 넣어, 담은 곡에서 다시 디깅할 때는 연결을 건너뛴다. 사용자 확인 전 기본값이다(OQ-DIG-009)`
+- `기록에 저장하지 못해도 디깅은 이어 가고, 다음 디깅에서 다시 찾는다`
 
 ### 변경 이력
+- `2026-12-25 연결한 발매 ID를 저장할 때 아티스트 ID도 같이 저장, 근거 코드 갱신 (#124)`
 - `2026-12-25 하나로 확실한 기준(아티스트·앨범 이름이 같은 발매가 하나, 대소문자·공백 무시)과 후보 없음(DIG-006-F) 확정. OQ-DIG-001 해소 (#119)`
 - `2026-12-25 제정: 디깅을 처음 시작할 때 연결, 하나면 자동·여러 개면 사용자 선택, ID는 기록에 저장 (#109, #117)`
 </details>

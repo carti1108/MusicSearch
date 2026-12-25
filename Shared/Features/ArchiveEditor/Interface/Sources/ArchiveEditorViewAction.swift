@@ -46,4 +46,8 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case alertCancelled
     /// 30초 미리듣기를 시작하거나 멈춘다(COM-009).
     case previewTapped
+    /// 저장된 기록의 `여기서 디깅`(DIG-003-A). 바뀐 내용이 있으면 확인 창을 띄운다(ARC-020).
+    case digTapped
+    /// 디깅을 위해 띄운 확인 창에서 저장하거나 버리기로 했다.
+    case digConfirmed(savesChanges: Bool)
 }

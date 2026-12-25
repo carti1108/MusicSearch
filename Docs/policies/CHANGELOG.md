@@ -5,6 +5,11 @@
 ---
 
 ## 2026-12-25
+- **`DIG-003` 수정: 앨범 기록에서도 시작, 발매를 누르면 수록곡을 펼쳐 곡마다 미리듣기·담기, 실패·요청 한도 초과는 문구와 `다시 시도`, 0건은 빈 상태 문구** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #124)
+- **`DIG-006` 수정: 연결한 발매 ID와 함께 아티스트 ID도 기록에 저장** ([DIG-006](./DIG/DIG-006-release-linking.md), #124)
+- **`COM-009` 수정: 디깅·크레이트의 곡 줄 미리듣기(COM-009-N)와 멈추는 때 추가** ([COM-009](./COM/COM-009-global-audio-preview.md), #124)
+- **`ARC-020` 수정: 바뀐 내용이 있을 때 `여기서 디깅`을 눌러도 같은 확인 창** ([ARC-020](./ARC/ARC-020-editor-dismiss-confirmation.md), #124)
+- **`OQ-DIG-005` ~ `OQ-DIG-007` 해소, `OQ-DIG-010` 등록: 크레이트를 여는 곳** ([open-questions.md](./open-questions.md), #124)
 - **`DIG-006` 수정: 하나로 확실한 기준은 아티스트·앨범 이름이 같은 발매가 하나(대소문자·공백 무시), 후보가 없으면 아티스트 갈래만 빈 상태(DIG-006-F)** ([DIG-006](./DIG/DIG-006-release-linking.md), #119)
 - **`OQ-DIG-001` 해소, `OQ-DIG-009` 등록: 크레이트에 담은 곡의 발매 연결** ([open-questions.md](./open-questions.md), #119)
 - **`DIG-004` 수정: 이미 크레이트에 있는 곡은 처음 담은 항목과 발견 경로를 유지, 이미 기록한 곡도 담고 "기록됨"으로 표시** ([DIG-004](./DIG/DIG-004-crate.md), #118)

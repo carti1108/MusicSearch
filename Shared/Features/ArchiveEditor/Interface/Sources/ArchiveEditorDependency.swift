@@ -7,6 +7,8 @@ import SharedSearchDomain
 @MainActor
 public protocol ArchiveEditorDependency: Dependency {
     var saveArchiveItemUseCase: any SaveArchiveItemUseCase { get }
+    /// 크레이트에서 연 기록을 저장한다(DIG-004-F).
+    var recordCrateItemUseCase: any RecordCrateItemUseCase { get }
     var suggestGenresUseCase: any SuggestGenresUseCase { get }
     var fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase { get }
     var fetchGenreMapUseCase: any FetchGenreMapUseCase { get }

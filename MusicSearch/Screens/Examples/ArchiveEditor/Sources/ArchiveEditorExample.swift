@@ -29,6 +29,7 @@ final class ArchiveEditorExample: ArchiveEditorListener {
             .init(title: "검색에서 고른 곡") { self.open(.searchedTrack(ArchiveEditorExampleData.searchedTrack)) },
             .init(title: "검색에서 고른 앨범") { self.open(.searchedAlbum(ArchiveEditorExampleData.searchedAlbum)) },
             .init(title: "저장된 기록 수정") { self.open(.edit(ArchiveEditorExampleData.savedItem)) },
+            .init(title: "크레이트에서 고른 곡") { self.open(.crateItem(ArchiveEditorExampleData.crateItem)) },
             .init(title: "듣기 앱: Spotify") { ArchiveEditorExampleData.musicApps.select(.spotify) },
             .init(title: "듣기 앱: Apple Music") { ArchiveEditorExampleData.musicApps.select(.appleMusic) },
         ])
@@ -46,6 +47,10 @@ final class ArchiveEditorExample: ArchiveEditorListener {
 
     func didDeleteArchiveItem(_ id: ArchiveItemID) {
         closeEditor(log: "삭제 · \(id.rawValue)")
+    }
+
+    func didRequestDigging(from item: ArchiveItem) {
+        closeEditor(log: "여기서 디깅 · \(item.title)")
     }
 
     private func open(_ start: ArchiveEditorStart) {

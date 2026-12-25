@@ -8,6 +8,8 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
+import SharedFeatureCrateInterface
+import SharedFeatureDiggingInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearch
 import SharedFeatureSearchInterface
@@ -25,7 +27,8 @@ import SharedSearchInfrastructure
 /// 플랫폼 포트로 DataSource → Repository → UseCase를 만들고 모든 화면의 Dependency를 채운다.
 final class RootComponent: EmptyComponent,
     ArchiveDependency, ArchiveFolderDependency, ArchiveFolderDetailDependency, ArchiveEditorDependency,
-    SearchDependency, GenreMapDependency, SettingsDependency, MyChecklistDependency, StatsDependency
+    SearchDependency, GenreMapDependency, SettingsDependency, MyChecklistDependency, StatsDependency,
+    DiggingDependency, CrateDependency
 {
     let fetchArchiveOverviewUseCase: any FetchArchiveOverviewUseCase
     let deleteArchiveItemUseCase: any DeleteArchiveItemUseCase
@@ -55,11 +58,21 @@ final class RootComponent: EmptyComponent,
     let archiveCalendar: any ArchiveCalendar
     let findPreviewURLUseCase: any FindPreviewURLUseCase
     let audioPreviewPlayer: any AudioPreviewPlayer
+    let fetchCrateUseCase: any FetchCrateUseCase
+    let addCrateItemUseCase: any AddCrateItemUseCase
+    let removeCrateItemUseCase: any RemoveCrateItemUseCase
+    let recordCrateItemUseCase: any RecordCrateItemUseCase
+    let linkReleaseUseCase: any LinkReleaseUseCase
+    let findReleaseUseCase: any FindReleaseUseCase
+    let fetchArtistAlbumsUseCase: any FetchArtistAlbumsUseCase
+    let fetchReleaseTracksUseCase: any FetchAlbumTracksUseCase
+    let searchSampleSourceUseCase: any SearchSampleSourceUseCase
     let isMusicRecognitionAvailable: Bool
     let sleeper: any Sleeper
 
     init(environment: AppEnvironment) {
         let archive = environment.archiveRepository
+        let crate = environment.crateRepository
         let calendar = environment.archiveCalendar
         let backend = BackendClient(transport: environment.backendTransport)
         // 검색·앨범 수록곡은 백엔드를 거친 Spotify, 미리듣기 주소는 iTunes에서 따로 찾는다(ADR-0025, COM-009-H).
@@ -96,9 +109,10 @@ final class RootComponent: EmptyComponent,
         fetchMusicAccountNameUseCase = environment.fetchMusicAccountNameUseCase
         musicAppPreference = environment.musicAppPreference
         appearancePreference = environment.appearancePreference
-        saveArchiveItemUseCase = SaveArchiveItemUseCaseImpl(
+        let saveArchiveItem = SaveArchiveItemUseCaseImpl(
             repository: archive, idGenerator: environment.archiveItemIDGenerator, calendar: calendar
         )
+        saveArchiveItemUseCase = saveArchiveItem
         suggestGenresUseCase = SuggestGenresUseCaseImpl(
             repository: GenreSuggestionRepositoryImpl(remote: GenreSuggestionRemoteDataSourceImpl(client: backend))
         )
@@ -111,6 +125,18 @@ final class RootComponent: EmptyComponent,
         archiveCalendar = calendar
         findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: iTunesCatalog)
         audioPreviewPlayer = environment.audioPreviewPlayer
+        fetchCrateUseCase = FetchCrateUseCaseImpl(crateRepository: crate, archiveRepository: archive)
+        addCrateItemUseCase = AddCrateItemUseCaseImpl(
+            repository: crate, idGenerator: environment.archiveItemIDGenerator, calendar: calendar
+        )
+        removeCrateItemUseCase = RemoveCrateItemUseCaseImpl(repository: crate)
+        recordCrateItemUseCase = RecordCrateItemUseCaseImpl(saveArchiveItemUseCase: saveArchiveItem, crateRepository: crate)
+        // 디깅은 아티스트의 앨범을 조회할 수 있는 iTunes에서 찾는다. 수록곡과 샘플 원곡도 미리듣기 주소가 함께 오는 iTunes를 쓴다(DIG-006).
+        linkReleaseUseCase = LinkReleaseUseCaseImpl(repository: archive)
+        findReleaseUseCase = FindReleaseUseCaseImpl(catalog: iTunesCatalog)
+        fetchArtistAlbumsUseCase = FetchArtistAlbumsUseCaseImpl(catalog: iTunesCatalog)
+        fetchReleaseTracksUseCase = FetchAlbumTracksUseCaseImpl(catalog: iTunesCatalog)
+        searchSampleSourceUseCase = SearchSampleSourceUseCaseImpl(catalog: iTunesCatalog)
         isMusicRecognitionAvailable = environment.musicRecognizer != nil
         sleeper = environment.sleeper
         super.init()

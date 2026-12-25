@@ -4,6 +4,8 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
+import SharedFeatureCrateInterface
+import SharedFeatureDiggingInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
 import SharedFeatureMusicRecognitionInterface
@@ -26,16 +28,20 @@ protocol RootRouting: AnyObject {
     func routeToEditor(_ start: ArchiveEditorStart)
     func routeAwayFromEditor()
     func refreshAfterSave()
+    func routeToDigging(_ origin: DiggingOrigin)
+    func routeToCrate()
+    func routeAwayFromTopDiggingScreen()
+    func refreshAfterCrateChange()
     func routeToMyChecklist()
     func routeAwayFromMyChecklist()
     func routeToArtistFolder(_ folder: FolderItem)
     func selectArchiveTab()
 }
 
-/// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002).
+/// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002, DIG-003, DIG-004).
 final class RootInteractor: Interactor,
     ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener,
-    SettingsListener, MyChecklistListener, StatsListener, MusicRecognitionListener
+    SettingsListener, MyChecklistListener, StatsListener, MusicRecognitionListener, DiggingListener, CrateListener
 {
     weak var router: (any RootRouting)?
 
@@ -87,7 +93,7 @@ final class RootInteractor: Interactor,
 
     // MARK: - 기록 화면
 
-    /// 저장하면 기록 시트만 내린다. 검색·음악 인식에서 열었으면 그 화면에 남아 이어서 기록할 수 있다.
+    /// 저장하면 기록 시트만 내린다. 검색·음악 인식·크레이트에서 열었으면 그 화면에 남아 이어서 기록할 수 있다.
 
     func didSaveArchiveItem(_ item: ArchiveItem) {
         router?.routeAwayFromEditor()
@@ -102,11 +108,31 @@ final class RootInteractor: Interactor,
         router?.refreshAfterSave()
     }
 
+    /// 기록 시트의 `여기서 디깅`(DIG-003-A). 시트를 내리고 디깅 화면을 연다.
+    func didRequestDigging(from item: ArchiveItem) { router?.routeToDigging(.record(item)) }
+
+    // MARK: - 디깅·크레이트
+
+    /// 크레이트에 담은 곡에서 다시 디깅한다(DIG-004-D).
+    func didRequestDigging(from item: CrateItem) { router?.routeToDigging(.crateItem(item)) }
+
+    /// 크레이트의 곡을 정식으로 기록한다(DIG-004-F).
+    func didRequestRecording(_ item: CrateItem) { router?.routeToEditor(.crateItem(item)) }
+
+    func didRequestCrate() { router?.routeToCrate() }
+
+    /// 디깅 화면에서 담거나 크레이트 화면에서 뺐다.
+    func didChangeCrate() { router?.refreshAfterCrateChange() }
+
+    func didCloseDigging() { router?.routeAwayFromTopDiggingScreen() }
+
+    func didCloseCrate() { router?.routeAwayFromTopDiggingScreen() }
+
     // MARK: - 장르 맵
 
     func didRequestEditArchiveItem(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
 
-    /// 크레이트·검색 결과 하트는 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(MAP-002, ARC-003-D).
+    /// 검색 결과 하트와 디깅의 발매 연결은 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(ARC-003-D, DIG-006-E).
     func didChangeArchive() { router?.refreshAfterSave() }
 
     // MARK: - 설정

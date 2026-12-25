@@ -4,6 +4,8 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
+import SharedFeatureCrateInterface
+import SharedFeatureDiggingInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
@@ -23,11 +25,13 @@ struct RootBuilders {
     let settings: any SettingsBuildable
     let checklist: any MyChecklistBuildable
     let stats: any StatsBuildable
+    let digging: any DiggingBuildable
+    let crate: any CrateBuildable
     /// 인식기가 없는 플랫폼에서는 nil(SRC-013-B).
     let musicRecognition: (any MusicRecognitionBuildable)?
 }
 
-/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색·음악 인식 화면, 기록 화면·아티스트 기록 목록 모달을 붙이고 뗀다.
+/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색·음악 인식·디깅·크레이트 화면, 기록 화면·아티스트 기록 목록 모달을 붙이고 뗀다.
 final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
     private let builders: RootBuilders
     private var archive: (any ArchiveRouting)?
@@ -39,6 +43,8 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private var search: (any SearchRouting)?
     /// 검색 화면 위에 쌓은 음악 인식 화면(SRC-013).
     private var musicRecognition: (any ViewableRouting)?
+    /// 디깅과 크레이트 화면. 아래에서 위 순서. 담은 곡에서 다시 디깅하면 계속 쌓인다(DIG-004-D).
+    private var diggingScreens: [DiggingScreen] = []
     private var settings: (any ViewableRouting)?
     private var checklist: (any ViewableRouting)?
     private var stats: (any StatsRouting)?
@@ -51,7 +57,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         interactor.router = self
     }
 
-    /// 체크리스트 → 기록 화면 → 아티스트 기록 목록 → 음악 인식 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
+    /// 체크리스트 → 기록 화면 → 아티스트 기록 목록 → 디깅·크레이트 맨 위 → 음악 인식 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
     override func handleBackPress() -> Bool {
         if checklist != nil {
             routeAwayFromMyChecklist()
@@ -63,6 +69,10 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         }
         if artistFolder != nil {
             routeAwayFromTopFolderDetail()
+            return true
+        }
+        if !diggingScreens.isEmpty {
+            routeAwayFromTopDiggingScreen()
             return true
         }
         if musicRecognition != nil {
@@ -174,6 +184,36 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         musicRecognition = nil
     }
 
+    /// 디깅 화면(DIG-003)을 아카이브 탭 맨 위에 쌓는다. 통계나 지도에서 연 기록이면 아카이브 탭으로 옮긴다.
+    /// 겹쳐 뜬 시트를 하나씩 내리면 앞 전환이 끝나기 전이라 아래 시트가 남을 수 있다.
+    /// 탭을 먼저 옮겨 셸이 한꺼번에 내리게 하고, 떼는 순서도 아래 시트부터로 한다.
+    func routeToDigging(_ origin: DiggingOrigin) {
+        viewController.select(.archive)
+        genreMap?.dismissSheet()
+        if artistFolder != nil { routeAwayFromTopFolderDetail() }
+        routeAwayFromEditor()
+        let child = builders.digging.build(listener: interactor, origin: origin)
+        attach(child, in: .stack)
+        diggingScreens.append(.digging(child))
+    }
+
+    /// 크레이트(DIG-004)를 디깅 화면 위에 쌓는다.
+    func routeToCrate() {
+        let child = builders.crate.build(listener: interactor)
+        attach(child, in: .stack)
+        diggingScreens.append(.crate(child))
+    }
+
+    func routeAwayFromTopDiggingScreen() {
+        guard let screen = diggingScreens.popLast() else { return }
+        detach(screen.router)
+    }
+
+    /// 아래에 쌓인 화면까지 모두 맞춘다.
+    func refreshAfterCrateChange() {
+        diggingScreens.forEach { $0.refresh() }
+    }
+
     /// 이미 열려 있으면 새로 열지 않는다.
     func routeToEditor(_ start: ArchiveEditorStart) {
         guard editor == nil else { return }
@@ -212,6 +252,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         stats?.refresh()
         genreMap?.refresh()
         search?.refresh()
+        refreshAfterCrateChange()
     }
 
     private func attach(_ child: any ViewableRouting, in slot: RootSlot) {
@@ -222,5 +263,26 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private func detach(_ child: any ViewableRouting) {
         detachChild(child)
         viewController.hide(child.viewControllable)
+    }
+}
+
+/// 디깅 흐름에서 쌓는 화면.
+private enum DiggingScreen {
+    case digging(any DiggingRouting)
+    case crate(any CrateRouting)
+
+    var router: any ViewableRouting {
+        switch self {
+        case .digging(let router): router
+        case .crate(let router): router
+        }
+    }
+
+    @MainActor
+    func refresh() {
+        switch self {
+        case .digging(let router): router.refresh()
+        case .crate(let router): router.refresh()
+        }
     }
 }

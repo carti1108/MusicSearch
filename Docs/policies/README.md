@@ -43,7 +43,7 @@ flowchart TD
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
 | **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 11건 / 폐기 2건** | 0.5초 디바운스, 백엔드 경유 Spotify 단일 출처(ADR-0025), 음악 인식, 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
-| **`DIG`** | **크레이트 디깅** (Digging) | `Shared/Features`, `Shared/Core` (구현 예정) | **활성 5건 / 폐기 2건** | 기록한 곡에서 단서 따라가기, 크레이트, 발견 경로, 발매 연결, 샘플 원곡 입력 | [**DIG 가이드 ➔**](./DIG/README.md) |
+| **`DIG`** | **크레이트 디깅** (Digging) | `Shared/Features`, `Shared/Core` (크레딧 갈래만 구현 예정) | **활성 5건 / 폐기 2건** | 기록한 곡에서 단서 따라가기, 크레이트, 발견 경로, 발매 연결, 샘플 원곡 입력 | [**DIG 가이드 ➔**](./DIG/README.md) |
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **3건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
 | **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
@@ -138,7 +138,7 @@ flowchart TD
 ### 📌 크레이트 디깅 (`DIG`)
 - [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): ~~시드 트랙 기반 연쇄 유사 음악 탐색~~ (폐기 2026-12-25)
 - [**DIG-002**](./DIG/DIG-002-digging-ui-texts-and-errors.md): ~~디깅 화면 안내 및 에러 문구 규정~~ (폐기 2026-12-25)
-- [**DIG-003**](./DIG/DIG-003-clue-digging-flow.md): 기록한 곡에서 시작하는 단서 디깅 (크레딧·다른 앨범·샘플 원곡, 무작위 순서, 추천 목록 없음)
+- [**DIG-003**](./DIG/DIG-003-clue-digging-flow.md): 기록한 곡·앨범에서 시작하는 단서 디깅 (크레딧·다른 앨범·샘플 원곡, 무작위 순서, 수록곡 펼치기, 추천 목록 없음)
 - [**DIG-004**](./DIG/DIG-004-crate.md): 크레이트 (디깅 후보 칸, 하나만, 곡 수 제한·자동 삭제 없음)
 - [**DIG-005**](./DIG/DIG-005-discovery-path.md): 발견 경로 (바로 전 출발점과 단서 하나만 저장)
 - [**DIG-006**](./DIG/DIG-006-release-linking.md): 기록과 외부 발매 연결 (디깅을 처음 시작할 때, 하나면 자동·여러 개면 선택)

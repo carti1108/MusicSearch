@@ -19,18 +19,8 @@ struct ArchiveEditorPreviewDisplay: Equatable {
             isEnabled = false
         case .playing(let elapsed):
             title = "정지"
-            timeText = Self.timeText(elapsed: elapsed, duration: ArchiveEditorViewState.previewDuration)
+            timeText = PreviewClock.text(elapsed: elapsed, duration: ArchiveEditorViewState.previewDuration)
             isEnabled = true
         }
-    }
-
-    /// 남은 시간은 올려서 보인다. 0초가 될 때 끝난다.
-    private static func timeText(elapsed: Double, duration: Double) -> String {
-        clock(Int(elapsed.rounded(.down))) + " / -" + clock(Int((duration - elapsed).rounded(.up)))
-    }
-
-    private static func clock(_ seconds: Int) -> String {
-        let whole = max(seconds, 0)
-        return "\(whole / 60):" + (whole % 60 < 10 ? "0" : "") + "\(whole % 60)"
     }
 }

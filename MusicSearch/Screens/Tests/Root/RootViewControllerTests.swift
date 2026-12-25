@@ -198,4 +198,30 @@ final class RootViewControllerTests {
         // then
         #expect(presenter.dismissed == [editor.uiviewController])
     }
+
+    @Test func 지도탭위에시트가떠있을때_아카이브탭을고르면_시트를한꺼번에닫는지() {
+        // given
+        root.show(TestScreen(), in: .tab(.archive))
+        root.show(TestScreen(), in: .tab(.genreMap))
+        root.select(.genreMap)
+        let countBefore = presenter.dismissAllPresenters.count
+
+        // when
+        root.select(.archive)
+
+        // then
+        #expect(presenter.dismissAllPresenters.count == countBefore + 1)
+        #expect(presenter.dismissAllPresenters.last === root)
+    }
+
+    @Test func 이미아카이브탭일때_아카이브탭을고르면_시트를그대로두는지() {
+        // given
+        root.show(TestScreen(), in: .tab(.archive))
+
+        // when
+        root.select(.archive)
+
+        // then
+        #expect(presenter.dismissAllPresenters.isEmpty)
+    }
 }

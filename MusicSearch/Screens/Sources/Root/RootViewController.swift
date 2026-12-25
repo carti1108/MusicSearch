@@ -109,6 +109,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         archiveNavigation.viewControllers.count > 1
     }
 
+    /// 다른 탭으로 옮기면 지금 탭 위에 뜬 시트가 새 탭을 가리지 않게 모두 닫는다.
     public func select(_ tab: RootTab) {
         let target: UIViewController? = switch tab {
         case .archive: archiveNavigation
@@ -117,6 +118,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         case .settings: settingsController
         }
         guard let target, let index = viewControllers?.firstIndex(of: target) else { return }
+        if index != selectedIndex { modalPresenter.dismissAll(from: self) }
         selectedIndex = index
     }
 

@@ -18,6 +18,7 @@ final class AppRootAssemblyTests {
         let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
         return AppEnvironment(
             archiveRepository: InMemoryArchiveRepository(items: []),
+            crateRepository: InMemoryCrateRepository(),
             backendTransport: StubTransport([]),
             iTunesTransport: StubTransport([]),
             deviceRegion: "KR",
