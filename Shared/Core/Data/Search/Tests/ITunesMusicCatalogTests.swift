@@ -44,9 +44,9 @@ private func song(_ id: Int64, _ title: String) -> ITunesResult {
     )
 }
 
-private func album(_ id: Int64) -> ITunesResult {
+private func album(_ id: Int64, artistID: Int64 = 528315) -> ITunesResult {
     ITunesResult(
-        wrapperType: "collection", kind: nil, artistId: 528315, trackId: nil, collectionId: id, trackName: nil, collectionName: "Souvlaki",
+        wrapperType: "collection", kind: nil, artistId: artistID, trackId: nil, collectionId: id, trackName: nil, collectionName: "Souvlaki",
         artistName: "Slowdive", artworkUrl100: nil, previewUrl: nil, releaseDate: "1993-06-01T07:00:00Z",
         primaryGenreName: "Alternative", trackCount: 10
     )
@@ -151,6 +151,34 @@ struct ITunesMusicCatalogTests {
         // then
         #expect(remote.requests == [.init(kind: "lookup", value: "528315", entity: .album, limit: 200, country: "jp")])
         #expect(albums.map(\.id.value) == ["55", "56"])
+    }
+
+    @Test func 다른아티스트의피처링발매가섞여있을때_아티스트의앨범을조회하면_그아티스트의앨범만돌려주는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([
+            .success(ITunesBody(results: [artistRow, album(55), album(70, artistID: 273426570), album(56)])),
+        ])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "us").albums(byArtist: slowdive)
+
+        // then
+        #expect(albums.map(\.id.value) == ["55", "56"])
+    }
+
+    @Test func 기기지역스토어에다른아티스트의발매만있을때_아티스트의앨범을조회하면_US로다시조회하는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([
+            .success(ITunesBody(results: [artistRow, album(70, artistID: 273426570)])),
+            .success(ITunesBody(results: [artistRow, album(55)])),
+        ])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "kr").albums(byArtist: slowdive)
+
+        // then
+        #expect(remote.requests.map(\.country) == ["kr", "us"])
+        #expect(albums.map(\.id.value) == ["55"])
     }
 
     @Test func 기기지역스토어에아티스트행만있을때_아티스트의앨범을조회하면_US로다시조회하는지() async throws {

@@ -34,6 +34,7 @@
 - **예외 사항**: 네트워크 실패와 요청 한도 초과는 후보 없음(DIG-006-F)과 다릅니다. 이때 보일 문구는 아직 정하지 않았습니다([OQ-DIG-007](../open-questions.md)).
 - **연관 정책 / 안건**:
 - [COM-009-H: 미리듣기 URL 출처](../COM/COM-009-global-audio-preview.md) — iTunes 요청 한도를 같이 씀
+- [OQ-DIG-009: 크레이트에 담은 곡의 발매 연결](../open-questions.md)
 - [ARC-004: 기록 수정](../ARC/ARC-004-track-edit-mode-handling.md) — 이미 연결된 플랫폼 ID는 수정해도 유지
 - [ARC-019: 앨범-트랙 연결 아카이빙](../ARC/ARC-019-album-track-archive-and-anchor.md)
 
@@ -45,21 +46,23 @@
 ### 구현 근거 코드
 - 발매 후보 찾기: `Shared/Core/Domain/Search/Sources/UseCases/FindReleaseUseCaseImpl.swift`, 결과 `Entities/ReleaseMatch.swift`, 이름 비교 `Entities/CatalogName.swift` (DIG-006-B·C·D·F)
 - iTunes 요청 한도와 캐시: `Shared/Core/Infrastructure/Search/Sources/ITunesRemoteDataSourceImpl.swift`, `RequestLimiter.swift`, `ITunesResponseCache.swift`
-- (구현 예정) 외부 발매 ID 저장. 이미 있는 `ArchiveItem.platformIDs`에 넣을 수 있는지 먼저 확인 (#118)
+- 외부 발매 ID를 넣는 키: `Shared/Core/Domain/Archive/Sources/Entities/PlatformIDKey.swift`의 `PlatformIDKey.release(provider:)`. 기록의 `platformIDs`에 넣는다 (DIG-006-E, #118)
+- (구현 예정) 연결한 발매 ID를 기록에 저장하는 일은 디깅 화면이 한다 (#124)
 
 ### 주요 값 및 원문 표현식
 - `찾는 값 = 제목 + 아티스트 + 앨범`. `앨범 + 첫 아티스트`로 앨범을 먼저 찾고, 같은 발매가 없으면 `제목 + 첫 아티스트`로 곡을 찾아 그 곡이 실린 발매를 본다
 - `아티스트 비교 = 쉼표 앞 첫 이름`(COM-009-H와 같음), `앨범 비교 = 끝의 " - Single", " - EP"를 뗀 이름`(기록이 떼고 저장하므로)
 - `iTunes 요청 한도 = 60초에 20회, 넘으면 차례가 올 때까지 기다림. 캐시 = 응답 100건, 앱을 끄면 비워짐`
+- `발매 ID 키 = itunes.release`. `itunes` 키는 곡 기록에서 곡 ID라 듣기 링크([ARC-023](../ARC/ARC-023-listen-in-music-app.md))가 깨지지 않도록 쓰지 않는다
 
 ### 검증 방법
 - 후보 하나, 여러 개, 없음: `FindReleaseUseCaseTests`
 - 요청 한도 초과, 네트워크 실패, 캐시: `RequestLimiterTests`, `ITunesRemoteDataSourceImplTests`, `ITunesMusicCatalogTests`
 
 ### 비고
-- `없음`
+- `발매 ID만으로는 아티스트 ID를 알 수 없다. 저장한 발매 ID로 시작하는 디깅에서 다른 앨범을 조회하려면 아티스트 ID도 저장하거나 발매를 한 번 더 조회해야 한다 (#124)`
 
 ### 변경 이력
-- `2026-12-25 하나로 확실한 기준(아티스트·앨범 이름이 같은 발매가 하나, 대소문자·공백 무시)과 후보 없음(DIG-006-F) 확정 (OQ-DIG-001, #119)`
+- `2026-12-25 하나로 확실한 기준(아티스트·앨범 이름이 같은 발매가 하나, 대소문자·공백 무시)과 후보 없음(DIG-006-F) 확정. OQ-DIG-001 해소 (#119)`
 - `2026-12-25 제정: 디깅을 처음 시작할 때 연결, 하나면 자동·여러 개면 사용자 선택, ID는 기록에 저장 (#109, #117)`
 </details>

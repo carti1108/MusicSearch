@@ -37,14 +37,15 @@ public final class ITunesMusicCatalog: MusicCatalog, ArtistAlbumCatalog {
         }
     }
 
+    /// iTunes는 이 아티스트가 피처링한 다른 아티스트의 발매도 섞어 준다. 발매를 낸 아티스트가 같은 것만 남긴다.
     public func albums(byArtist artistID: CatalogID) async throws(MusicCatalogError) -> [CatalogAlbum] {
-        try await items(\.album) { [remote] country throws(ITunesRemoteError) in
+        try await items({ $0.album.flatMap { $0.artistID == artistID ? $0 : nil } }) { [remote] country throws(ITunesRemoteError) in
             try await remote.lookup(id: artistID.value, entity: .album, limit: Self.artistAlbumLimit, country: country)
         }
     }
 
     /// 기기 지역으로 먼저 묻고, 미지원 지역이거나 0건이면 US로 한 번만 다시 묻는다(ARC-010).
-    /// 아티스트 조회는 앨범이 없어도 아티스트 행을 주므로, 결과 행이 아니라 `item`으로 바꾼 개수로 0건을 판단한다.
+    /// 아티스트 조회는 앨범이 없어도 아티스트 행과 다른 아티스트의 발매를 주므로, 결과 행이 아니라 `item`으로 바꾼 개수로 0건을 판단한다.
     private func items<Item>(
         _ item: (ITunesResult) -> Item?,
         _ fetch: (_ country: String) async throws(ITunesRemoteError) -> ITunesBody
