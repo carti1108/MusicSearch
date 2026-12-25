@@ -3,15 +3,16 @@ import SharedFeatureDiggingInterface
 import SharedSearchDomain
 import SwiftUI
 
-/// 단서 디깅(DIG-003). 기록 시트나 크레이트에서 시작해 아카이브 탭 위에 쌓인다.
+/// 단서 디깅(DIG-003). 기록 시트, 크레이트, 장르 지도에서 시작해 아카이브 탭 위에 쌓인다.
 /// 단서를 고르고, 발매를 펼쳐 30초 미리듣기로 듣고, 마음에 드는 곡을 크레이트에 담는다.
+/// 장르 지도에서 시작하면 단서를 고르지 않고 그 장르의 발매 커버를 넘긴다(MAP-002).
 public struct DiggingScreenView: View {
     let model: ScreenModel<DiggingViewState, DiggingViewAction>
     @State private var toast: DSToastItem?
 
     public var body: some View {
         VStack(spacing: 0) {
-            ScreenHeader(title: DiggingDisplay.title, leading: .back { model.send(.closeTapped) }) {
+            ScreenHeader(title: DiggingDisplay.title(model.state), leading: .back { model.send(.closeTapped) }) {
                 Button { model.send(.crateTapped) } label: {
                     Text(DiggingDisplay.crateTitle)
                         .dsTypography(DSTypography.labelMd)
@@ -50,17 +51,22 @@ public struct DiggingScreenView: View {
 
     @ViewBuilder
     private func content(_ state: DiggingViewState) -> some View {
-        if case .clues(let selected, _) = state.content { clueChips(selected: selected) }
+        if case .clues(let selected, _) = state.content, !isGenre(selected) { clueChips(selected: selected) }
         if let guide = DiggingGuide(state.content) {
             GuideView(guide: guide, send: model.send)
         } else {
             switch state.content {
             case .choosingRelease(let releases):
                 releaseCandidates(releases)
+            case .clues(.genre, .releases(let releases)):
+                GenreCoverScreen(releases: releases, state: state, send: model.send)
             case .clues(_, .releases(let releases)):
                 releaseList(releases, state: state)
             case .clues(_, .tracks(let tracks)):
-                List(tracks) { trackRow($0, subtitle: DiggingDisplay.trackSubtitle($0), state: state).plainListRow() }
+                List(tracks) { track in
+                    DiggingTrackRow(track: track, subtitle: DiggingDisplay.trackSubtitle(track), state: state, send: model.send)
+                        .plainListRow()
+                }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
             case .linking, .linkFailed, .clues:
@@ -69,10 +75,15 @@ public struct DiggingScreenView: View {
         }
     }
 
+    /// 장르 지도에서 고른 장르는 이미 정해진 단서라 갈래를 보이지 않는다.
+    private func isGenre(_ clue: DiggingClue?) -> Bool {
+        if case .genre = clue { true } else { false }
+    }
+
     /// 단서 갈래(DIG-003-C).
     private func clueChips(selected: DiggingClue?) -> some View {
         FlowLayout(spacing: DSSpacing.xs) {
-            ForEach(DiggingClue.allCases, id: \.self) { clue in
+            ForEach(DiggingClue.choices, id: \.self) { clue in
                 Button { model.send(.clueTapped(clue)) } label: {
                     DSChip(clue.title, kind: .filter(isSelected: clue == selected))
                         .frame(minHeight: DSSize.touchTarget)
@@ -132,70 +143,13 @@ public struct DiggingScreenView: View {
                 .accessibilityValue(release.isExpanded ? "펼침" : "접힘")
                 .plainListRow()
                 if release.isExpanded {
-                    tracks(of: release, state: state)
+                    DiggingReleaseTrackRows(release: release, state: state, send: model.send)
                         .plainListRow()
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-    }
-
-    @ViewBuilder
-    private func tracks(of release: DiggingRelease, state: DiggingViewState) -> some View {
-        switch release.tracks {
-        case .loaded(let tracks) where !tracks.isEmpty:
-            ForEach(tracks) { track in
-                trackRow(track, subtitle: track.artist, size: .compact, state: state)
-                    .padding(.leading, DSSpacing.md)
-            }
-        case .loaded:
-            Text(DiggingDisplay.emptyTracksTitle)
-                .dsTypography(DSTypography.bodySm)
-                .foregroundStyle(DSColor.textSecondary.color)
-                .frame(maxWidth: .infinity, minHeight: DSSize.touchTarget)
-        case .failed(let failure):
-            VStack(spacing: DSSpacing.xs) {
-                Text(DiggingDisplay.tracksFailedTitle)
-                    .dsTypography(DSTypography.bodySm)
-                    .foregroundStyle(DSColor.textSecondary.color)
-                if let message = DiggingGuide(.clues(selected: .artistAlbums, result: .failed(failure)))?.message {
-                    Text(message)
-                        .dsTypography(DSTypography.bodySm)
-                        .foregroundStyle(DSColor.textSecondary.color)
-                }
-                DSButton(DiggingDisplay.retryTitle, kind: .secondary) { model.send(.releaseRetryTapped(id: release.id)) }
-            }
-            .frame(maxWidth: .infinity)
-        case .loading, nil:
-            DSLoadingIndicator()
-                .frame(maxWidth: .infinity, minHeight: DSSize.touchTarget)
-        }
-    }
-
-    /// 누르면 미리듣기, 오른쪽 ＋는 크레이트에 담기(DIG-004).
-    private func trackRow(
-        _ track: CatalogTrack, subtitle: String, size: DSTrackRowSize = .regular, state: DiggingViewState
-    ) -> some View {
-        let isInCrate = state.crateTrackIDs.contains(track.id)
-        return HStack(spacing: 0) {
-            PreviewTrackRow(
-                title: track.title,
-                subtitle: subtitle,
-                artworkURL: track.artworkURL,
-                size: size,
-                preview: TrackPreviewDisplay(state.preview, of: track.id)
-            ) { model.send(.previewTapped(trackID: track.id)) }
-            Button { model.send(.addToCrateTapped(trackID: track.id)) } label: {
-                (isInCrate ? DSIcon.check : DSIcon.plus).image
-                    .foregroundStyle(isInCrate ? DSColor.textSecondary.color : DSColor.accentTint.color)
-                    .frame(width: DSSize.touchTarget, height: DSSize.touchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(DSPressStyle(.grow))
-            .disabled(isInCrate || state.addingTrackIDs.contains(track.id))
-            .accessibilityLabel(DiggingDisplay.addButtonLabel(track, isInCrate: isInCrate))
-        }
     }
 }
 

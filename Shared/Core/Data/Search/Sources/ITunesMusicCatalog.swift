@@ -2,10 +2,11 @@ import SharedSearchDomain
 
 /// iTunes Search API로 구현한 `MusicCatalog`(ADR-0018, ARC-010). 키 없이 클라이언트가 직접 부른다.
 @MainActor
-public final class ITunesMusicCatalog: MusicCatalog, ArtistAlbumCatalog {
+public final class ITunesMusicCatalog: MusicCatalog, ArtistAlbumCatalog, GenreReleaseCatalog {
     public nonisolated static let provider = "itunes"
 
     private static let searchLimit = 20
+    private static let genreSearchLimit = 50
     private static let albumTrackLimit = 200
     private static let artistAlbumLimit = 200
     private static let fallbackRegion = "us"
@@ -20,14 +21,31 @@ public final class ITunesMusicCatalog: MusicCatalog, ArtistAlbumCatalog {
     }
 
     public func searchTracks(matching query: String) async throws(MusicCatalogError) -> [CatalogTrack] {
-        try await items(\.track) { [remote] country throws(ITunesRemoteError) in
-            try await remote.search(term: query, entity: .song, limit: Self.searchLimit, country: country)
-        }
+        try await searchTracks(matching: query, limit: Self.searchLimit)
     }
 
     public func searchAlbums(matching query: String) async throws(MusicCatalogError) -> [CatalogAlbum] {
+        try await searchAlbums(matching: query, limit: Self.searchLimit)
+    }
+
+    /// iTunes의 장르 값은 큰 분류뿐이라 세부장르로 거를 수 없다. 장르 이름을 검색어로 쓴다.
+    public func albums(matchingGenre genreName: String) async throws(MusicCatalogError) -> [CatalogAlbum] {
+        try await searchAlbums(matching: genreName, limit: Self.genreSearchLimit)
+    }
+
+    public func tracks(matchingGenre genreName: String) async throws(MusicCatalogError) -> [CatalogTrack] {
+        try await searchTracks(matching: genreName, limit: Self.genreSearchLimit)
+    }
+
+    private func searchTracks(matching term: String, limit: Int) async throws(MusicCatalogError) -> [CatalogTrack] {
+        try await items(\.track) { [remote] country throws(ITunesRemoteError) in
+            try await remote.search(term: term, entity: .song, limit: limit, country: country)
+        }
+    }
+
+    private func searchAlbums(matching term: String, limit: Int) async throws(MusicCatalogError) -> [CatalogAlbum] {
         try await items(\.album) { [remote] country throws(ITunesRemoteError) in
-            try await remote.search(term: query, entity: .album, limit: Self.searchLimit, country: country)
+            try await remote.search(term: term, entity: .album, limit: limit, country: country)
         }
     }
 

@@ -17,7 +17,7 @@ public final class FindReleaseUseCaseImpl: FindReleaseUseCase {
             if let match = Self.match(albums, albumTitle: albumTitle) { return match }
         }
 
-        let releases = Self.releases(of: try await catalog.searchTracks(matching: "\(title) \(mainArtist)"))
+        let releases = CatalogAlbum.releases(of: try await catalog.searchTracks(matching: "\(title) \(mainArtist)"))
             .filter { CatalogName.isSameArtist($0.artist, artist) }
         if let albumTitle, let match = Self.match(releases, albumTitle: albumTitle) { return match }
         return releases.isEmpty ? .notFound : .candidates(releases)
@@ -28,16 +28,5 @@ public final class FindReleaseUseCaseImpl: FindReleaseUseCase {
         let same = releases.filter { CatalogName.isSameAlbum($0.title, albumTitle) }
         guard let first = same.first else { return nil }
         return same.count == 1 ? .confirmed(first) : .candidates(same)
-    }
-
-    /// 곡이 실린 발매. 같은 발매는 처음 것만 남긴다. 곡의 발매일은 발매의 발매일과 다를 수 있어 채우지 않는다.
-    private static func releases(of tracks: [CatalogTrack]) -> [CatalogAlbum] {
-        tracks.reduce(into: []) { releases, track in
-            guard let id = track.albumID, let title = track.albumTitle, !releases.contains(where: { $0.id == id }) else { return }
-            releases.append(CatalogAlbum(
-                id: id, title: title, artist: track.artist, artistID: track.artistID,
-                artworkURL: track.artworkURL, genreName: track.genreName
-            ))
-        }
     }
 }

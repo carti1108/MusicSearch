@@ -25,6 +25,7 @@ flowchart TD
     end
 
     ARC -->|여기서 디깅| DIG
+    MAP -->|세부장르에서 디깅| DIG
     SRC & DIG & CHT & WTR -->|트랙 추가| ARC
     ARC -->|플레이리스트 내보내기| SET
     COM -.-> 탐색영역 & 보관및설정
@@ -39,7 +40,7 @@ flowchart TD
 | 접두어 | 도메인명 | 대상 모듈 | 정책 수 | 핵심 기능 요약 | 도메인 가이드 (Hub) |
 | :---: | :--- | :--- | :---: | :--- | :---: |
 | **`ARC`** | **보관함** (Archive · 홈) | `Shared/Core`, `Features/Archive` | **24건** | 곡·앨범 연결 아카이빙, 다계층 세부장르 확정, 커스텀 태그, 동기화 | [**ARC 가이드 ➔**](./ARC/README.md) |
-| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **활성 1건 / 폐기 1건** | EverySound식 2D 공간 타이포그래피 장르 맵(내 영역 + 인접) | [**MAP 가이드 ➔**](./MAP/README.md) |
+| **`MAP`** | **취향 지도** (TasteMap) | `Shared/Features/TasteMap`, `Back` | **활성 2건** | EverySound식 2D 공간 타이포그래피 장르 맵, 세부장르에서 커버 넘기며 디깅 | [**MAP 가이드 ➔**](./MAP/README.md) |
 | **`REC`** | **장르 그래프 엔진** (Genre Graph) | `Back` (`:domain`, `:infrastructure`) | **1건** | 순수 다계층 장르 그래프(무드 제거), 2D 좌표 자동 산출, 크레이트·세부장르 제안 | [**REC 가이드 ➔**](./REC/README.md) |
 | **`SRC`** | **트랙·앨범 검색** (TrackSearch) | `Features/TrackSearch` | **활성 11건 / 폐기 2건** | 0.5초 디바운스, 백엔드 경유 Spotify 단일 출처(ADR-0025), 음악 인식, 아카이브 기록 진입 | [**SRC 가이드 ➔**](./SRC/README.md) |
 | **`COM`** | **전역 공통** (Common) | `Core` (Audio, Infra), `Back` | **9건** | 원격 이미지 재시도, ErrorPresentable, 서버 자격증명 은닉, 30초 오디오 미리듣기 | [**COM 가이드 ➔**](./COM/README.md) |
@@ -47,7 +48,7 @@ flowchart TD
 | **`SET`** | **설정** (Settings) | `Features/Settings` | **3건** | 곡을 열 음악 앱 선택, Spotify OAuth 계정 연동 및 해제 | [**SET 가이드 ➔**](./SET/README.md) |
 | **`CHT`** | ~~음원 차트~~ *(폐기)* | ~~`Features/Chart`~~ | **12건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**CHT 가이드 ➔**](./CHT/README.md) |
 | **`WTR`** | ~~날씨 추천~~ *(폐기)* | ~~`Features/WeatherRecommendation`~~ | **11건 (폐기)** | 2026-12-03 전수 폐기 ([ADR-0014](../adr/ADR-0014-archive-first-pure-genre-graph-and-2d-map.md)) | [**WTR 가이드 ➔**](./WTR/README.md) |
-| **총계** | | | **활성 54건 / 폐기 28건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
+| **총계** | | | **활성 55건 / 폐기 27건** | 아카이브 중심 · 순수 장르 그래프 2D 맵 피벗 반영 | |
 
 ---
 ## 2. 전체 정책 색인 (Index)
@@ -133,7 +134,7 @@ flowchart TD
 
 ### 📌 취향 지도 (`MAP`)
 - [**MAP-001**](./MAP/MAP-001-2d-spatial-genre-map.md): 2D 공간 타이포그래피 장르 맵 (EverySound식 Pan & Zoom, 3단계 위계)
-- [**MAP-002**](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md): ~~세부장르 크레이트(Crate) 30초 청음 및 아카이브 편입~~ (폐기 2026-12-12)
+- [**MAP-002**](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md): 장르 지도에서 세부장르 디깅 (iTunes Search, 앨범 커버 먼저, 무작위 순서, 추천 없음)
 
 ### 📌 크레이트 디깅 (`DIG`)
 - [**DIG-001**](./DIG/DIG-001-seed-based-recursive-digging.md): ~~시드 트랙 기반 연쇄 유사 음악 탐색~~ (폐기 2026-12-25)

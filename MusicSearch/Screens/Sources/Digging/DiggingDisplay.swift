@@ -59,6 +59,8 @@ struct DiggingGuide: Equatable {
             self.init(icon: .note, title: "샘플 원곡을 적지 않았어요", message: "기록 시트의 샘플 원곡 칸에 적으면 여기서 들어 볼 수 있어요.")
         case .sampleSourceNotFound:
             self.init(icon: .search, title: "샘플 원곡을 찾지 못했어요", message: "기록에 적은 아티스트와 곡 제목을 확인해 주세요.")
+        case .noGenreReleases:
+            self.init(icon: .search, title: "이 장르의 발매를 찾지 못했어요", message: "다른 장르를 골라 보세요.")
         }
     }
 
@@ -66,9 +68,8 @@ struct DiggingGuide: Equatable {
     var announcement: String { [title, message].compactMap(\.self).joined(separator: ", ") }
 }
 
-/// 디깅 화면 글자(DIG-003).
+/// 디깅 화면 글자(DIG-003, MAP-002).
 enum DiggingDisplay {
-    static let title = "디깅"
     static let crateTitle = "크레이트"
     static let chooseReleaseTitle = "같은 발매를 골라 주세요"
     static let emptyTracksTitle = "들을 수 있는 수록곡이 없어요"
@@ -76,8 +77,23 @@ enum DiggingDisplay {
     static let retryTitle = "다시 시도"
     static let addFailureMessage = "크레이트에 담지 못했어요"
     static let previewUnavailableMessage = "미리듣기를 지원하지 않는 곡입니다"
+    static let coverHint = "커버를 눌러 들춰 보세요"
 
-    static func originText(_ state: DiggingViewState) -> String { "\(state.originTitle) · \(state.originArtist)" }
+    /// 장르 지도에서 시작했으면 고른 세부장르 이름을 제목으로 쓴다.
+    static func title(_ state: DiggingViewState?) -> String {
+        guard case .clues(.genre(let name), _) = state?.content else { return "디깅" }
+        return name
+    }
+
+    /// 장르 지도에서 시작하면 아티스트가 없다.
+    static func originText(_ state: DiggingViewState) -> String {
+        [state.originTitle, state.originArtist].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// 들추기 전에는 제목을 읽지 않는다(MAP-002-C).
+    static func coverLabel(_ release: DiggingRelease, position: Int, count: Int) -> String {
+        release.isExpanded ? "\(release.album.title), \(release.album.artist)" : "앨범 커버, \(count)장 중 \(position)번째"
+    }
 
     /// 발매연도와 곡 수. 모르는 값은 뺀다.
     static func releaseSubtitle(_ album: CatalogAlbum) -> String {

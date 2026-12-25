@@ -9,6 +9,7 @@ public final class FakeArchiveDependency: ArchiveDependency {
     public let fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase
     public let saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase
     public let fetchChecklistUseCase: any FetchChecklistUseCase
+    public let fetchCrateUseCase: any FetchCrateUseCase
     public let musicAppPreference: any MusicAppPreference
 
     public init(
@@ -17,6 +18,7 @@ public final class FakeArchiveDependency: ArchiveDependency {
         fetchArchiveDisplayModeUseCase: any FetchArchiveDisplayModeUseCase,
         saveArchiveDisplayModeUseCase: any SaveArchiveDisplayModeUseCase,
         fetchChecklistUseCase: any FetchChecklistUseCase,
+        fetchCrateUseCase: any FetchCrateUseCase,
         musicAppPreference: any MusicAppPreference
     ) {
         self.fetchArchiveOverviewUseCase = fetchArchiveOverviewUseCase
@@ -24,6 +26,7 @@ public final class FakeArchiveDependency: ArchiveDependency {
         self.fetchArchiveDisplayModeUseCase = fetchArchiveDisplayModeUseCase
         self.saveArchiveDisplayModeUseCase = saveArchiveDisplayModeUseCase
         self.fetchChecklistUseCase = fetchChecklistUseCase
+        self.fetchCrateUseCase = fetchCrateUseCase
         self.musicAppPreference = musicAppPreference
     }
 }

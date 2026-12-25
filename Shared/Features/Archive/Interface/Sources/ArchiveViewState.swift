@@ -15,6 +15,8 @@ public struct ArchiveViewState: Equatable, Sendable {
     public var displayMode: ArchiveDisplayMode
     /// 길게 누르기 메뉴의 `{앱 이름}에서 듣기`가 열 앱(ARC-023).
     public var musicApp: MusicApp
+    /// 크레이트에 담긴 곡 수(DIG-004-J).
+    public var crateCount: Int
 
     public init(
         items: [ArchiveItem] = [],
@@ -23,7 +25,8 @@ public struct ArchiveViewState: Equatable, Sendable {
         filter: ArchiveListFilter = ArchiveListFilter(),
         checklist: Checklist = Checklist(items: []),
         displayMode: ArchiveDisplayMode = .carousel,
-        musicApp: MusicApp = .spotify
+        musicApp: MusicApp = .spotify,
+        crateCount: Int = 0
     ) {
         self.items = items
         self.genreIDs = genreIDs
@@ -32,5 +35,6 @@ public struct ArchiveViewState: Equatable, Sendable {
         self.checklist = checklist
         self.displayMode = displayMode
         self.musicApp = musicApp
+        self.crateCount = crateCount
     }
 }

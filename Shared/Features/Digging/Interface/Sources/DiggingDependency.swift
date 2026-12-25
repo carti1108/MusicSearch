@@ -12,6 +12,8 @@ public protocol DiggingDependency: Dependency {
     /// 디깅에서 찾은 발매의 수록곡. 기록 화면의 수록곡 조회와 출처가 다르다.
     var fetchReleaseTracksUseCase: any FetchAlbumTracksUseCase { get }
     var searchSampleSourceUseCase: any SearchSampleSourceUseCase { get }
+    /// 장르 지도에서 고른 세부장르의 발매(MAP-002).
+    var fetchGenreReleasesUseCase: any FetchGenreReleasesUseCase { get }
     var fetchCrateUseCase: any FetchCrateUseCase { get }
     var addCrateItemUseCase: any AddCrateItemUseCase { get }
     var audioPreviewPlayer: any AudioPreviewPlayer { get }

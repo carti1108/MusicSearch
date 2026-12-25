@@ -189,6 +189,30 @@ final class GenreMapInteractorTests {
         #expect(listener.editRequestedItems == [topRatedItem])
     }
 
+    @Test(arguments: [("shoegaze", "Shoegaze"), ("dream-pop", "Dream Pop"), ("jazz", "Jazz")])
+    func 세부장르시트가열려있을때_디깅을누르면_위계와상관없이그장르이름을넘기는지(genreID: String, name: String) async {
+        // given
+        await open()
+        await send(.genreTapped(id: genreID))
+
+        // when
+        await send(.digTapped)
+
+        // then
+        #expect(listener.diggingGenreNames == [name])
+    }
+
+    @Test func 시트가닫혀있을때_디깅을누르면_아무것도넘기지않는지() async {
+        // given
+        await open()
+
+        // when
+        await send(.digTapped)
+
+        // then
+        #expect(listener.diggingGenreNames.isEmpty)
+    }
+
     @Test func 미개척시트가열린채기록이저장됐을때_다시나타나면_시트가내영역으로바뀌는지() async throws {
         // given
         await open()

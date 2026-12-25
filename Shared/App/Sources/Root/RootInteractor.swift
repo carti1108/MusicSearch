@@ -119,6 +119,7 @@ final class RootInteractor: Interactor,
     /// 크레이트의 곡을 정식으로 기록한다(DIG-004-F).
     func didRequestRecording(_ item: CrateItem) { router?.routeToEditor(.crateItem(item)) }
 
+    /// 디깅 화면과 아카이브 홈이 함께 쓴다(DIG-004-J).
     func didRequestCrate() { router?.routeToCrate() }
 
     /// 디깅 화면에서 담거나 크레이트 화면에서 뺐다.
@@ -131,6 +132,9 @@ final class RootInteractor: Interactor,
     // MARK: - 장르 맵
 
     func didRequestEditArchiveItem(_ item: ArchiveItem) { router?.routeToEditor(.edit(item)) }
+
+    /// 세부장르 시트의 `여기서 디깅`(MAP-002-A).
+    func didRequestDigging(inGenre genreName: String) { router?.routeToDigging(.genre(name: genreName)) }
 
     /// 검색 결과 하트와 디깅의 발매 연결은 기록 화면 없이 저장한다. 기록을 보이는 화면만 다시 불러온다(ARC-003-D, DIG-006-E).
     func didChangeArchive() { router?.refreshAfterSave() }

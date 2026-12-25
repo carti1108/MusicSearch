@@ -139,14 +139,14 @@ let screens = [
         dependencies: ["SharedArchiveDomain"],
         testDependencies: ["SharedArchiveTesting"]
     ),
-    // 저장한 기록이나 크레이트의 곡에서 단서를 따라가 새 곡을 찾는다(DIG-003).
+    // 저장한 기록, 크레이트의 곡, 장르 지도의 세부장르에서 단서를 따라가 새 곡을 찾는다(DIG-003, MAP-002).
     Screen(
         name: "Digging",
         area: search,
         dependencies: ["SharedArchiveDomain", presentation],
         testDependencies: ["SharedArchiveTesting"]
     ),
-    // 디깅하다 담아 둔 곡(DIG-004). 디깅 화면에서 연다.
+    // 디깅하다 담아 둔 곡(DIG-004). 디깅 화면과 아카이브 홈에서 연다.
     Screen(
         name: "Crate",
         area: archive,

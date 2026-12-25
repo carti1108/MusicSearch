@@ -29,6 +29,8 @@ public enum DSIcon: String, CaseIterable, Sendable {
     case warning = "exclamationmark.circle.fill"
     case list = "list.bullet"
     case carousel = "rectangle.stack"
+    /// 크레이트(담아 둔 곡 상자)
+    case crate = "shippingbox"
     case heart = "heart"
     case heartFill = "heart.fill"
     case previous = "backward.fill"

@@ -93,16 +93,6 @@ public struct GenreMapScreenView: View {
     }
 }
 
-private extension GenreMapSheet {
-    var genreID: String {
-        switch self {
-        case .mine(let sheet): sheet.genreID
-        case .unexplored(let sheet): sheet.genreID
-        case .distant(let sheet): sheet.genreID
-        }
-    }
-}
-
 /// 왼쪽 위 작은 고정폭 상태 배지.
 private struct StatusBadge: View {
     let text: String

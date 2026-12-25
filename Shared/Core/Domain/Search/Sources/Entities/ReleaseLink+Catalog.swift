@@ -8,9 +8,11 @@ extension ReleaseLink {
     }
 
     /// 곡이 실린 발매나 아티스트를 모르면 nil.
-    public init?(track: CatalogTrack) {
-        guard let albumID = track.albumID else { return nil }
-        self.init(release: albumID, artist: track.artistID)
+    /// 모음집은 발매를 낸 아티스트가 `Various Artists`라 곡을 부른 아티스트를 먼저 쓴다.
+    /// - Parameter release: 곡을 찾은 발매. 곡에 없는 정보를 채운다.
+    public init?(track: CatalogTrack, release: CatalogAlbum? = nil) {
+        guard let releaseID = release?.id ?? track.albumID else { return nil }
+        self.init(release: releaseID, artist: track.artistID ?? release?.artistID)
     }
 
     private init?(release: CatalogID, artist: CatalogID?) {

@@ -18,7 +18,7 @@ func makeExampleRootViewController() -> UIViewController {
 }
 
 /// 보기별로 아카이브 홈을 띄운다. 기록은 `ArchiveItem.mocks`, 저장소는 메모리다.
-/// ＋·검색·폴더·항목 탭은 메뉴의 마지막 이벤트로 보인다.
+/// ＋·검색·폴더·크레이트·항목 탭은 메뉴의 마지막 이벤트로 보인다.
 @MainActor
 final class ArchiveExample: NSObject, ArchiveListener, UINavigationControllerDelegate {
     private let parent = TestParentRouter()
@@ -49,6 +49,10 @@ final class ArchiveExample: NSObject, ArchiveListener, UINavigationControllerDel
                 fetchArchiveDisplayModeUseCase: FetchArchiveDisplayModeUseCaseImpl(preference: preference),
                 saveArchiveDisplayModeUseCase: SaveArchiveDisplayModeUseCaseImpl(preference: preference),
                 fetchChecklistUseCase: FetchChecklistUseCaseImpl(preference: StubChecklistPreference()),
+                fetchCrateUseCase: FetchCrateUseCaseImpl(
+                    crateRepository: InMemoryCrateRepository(items: ["c1", "c2", "c3"].map { makeCrateItem(id: $0) }),
+                    archiveRepository: repository
+                ),
                 musicAppPreference: StubMusicAppPreference()
             ),
             viewFactory: IOSViewFactory()
@@ -74,5 +78,6 @@ final class ArchiveExample: NSObject, ArchiveListener, UINavigationControllerDel
     func didTapAdd() { menu?.log("＋ 기록 추가") }
     func didTapSearch() { menu?.log("보관함 검색") }
     func didTapFolders() { menu?.log("스마트 폴더") }
+    func didRequestCrate() { menu?.log("크레이트 열기") }
     func didSelectItem(_ item: ArchiveItem) { menu?.log("수정 · \(item.title)") }
 }

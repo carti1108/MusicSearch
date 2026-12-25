@@ -7,6 +7,7 @@ public final class FakeArchiveListener: ArchiveListener {
         case add
         case search
         case folders
+        case crate
         case item(ArchiveItemID)
     }
 
@@ -17,5 +18,6 @@ public final class FakeArchiveListener: ArchiveListener {
     public func didTapAdd() { events.append(.add) }
     public func didTapSearch() { events.append(.search) }
     public func didTapFolders() { events.append(.folders) }
+    public func didRequestCrate() { events.append(.crate) }
     public func didSelectItem(_ item: ArchiveItem) { events.append(.item(item.id)) }
 }

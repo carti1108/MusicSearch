@@ -128,6 +128,32 @@ struct ITunesMusicCatalogTests {
         )])
     }
 
+    @Test func 기기지역스토어가0건일때_장르로발매를찾으면_US에서50건을다시요청하는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(empty), .success(ITunesBody(results: [album(55)]))])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "kr").albums(matchingGenre: "shoegaze")
+
+        // then
+        #expect(remote.requests == ["kr", "us"].map {
+            .init(kind: "search", value: "shoegaze", entity: .album, limit: 50, country: $0)
+        })
+        #expect(albums.map(\.id.value) == ["55"])
+    }
+
+    @Test func 곡과뮤직비디오가섞여있을때_장르로곡을찾으면_50건을요청하고곡만돌려주는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [song(101, "Alison"), musicVideo]))])
+
+        // when
+        let tracks = try await ITunesMusicCatalog(remote: remote, deviceRegion: "us").tracks(matchingGenre: "shoegaze")
+
+        // then
+        #expect(remote.requests == [.init(kind: "search", value: "shoegaze", entity: .song, limit: 50, country: "us")])
+        #expect(tracks.map(\.title) == ["Alison"])
+    }
+
     @Test func lookup결과에앨범과곡이섞여있을때_수록곡을조회하면_200건을요청하고곡만돌려주는지() async throws {
         // given
         let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [album(55), song(101, "Alison")]))])

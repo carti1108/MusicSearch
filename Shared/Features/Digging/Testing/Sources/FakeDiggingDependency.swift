@@ -10,6 +10,7 @@ public final class FakeDiggingDependency: DiggingDependency {
     public let fetchArtistAlbumsUseCase: any FetchArtistAlbumsUseCase
     public let fetchReleaseTracksUseCase: any FetchAlbumTracksUseCase
     public let searchSampleSourceUseCase: any SearchSampleSourceUseCase
+    public let fetchGenreReleasesUseCase: any FetchGenreReleasesUseCase
     public let fetchCrateUseCase: any FetchCrateUseCase
     public let addCrateItemUseCase: any AddCrateItemUseCase
     public let audioPreviewPlayer: any AudioPreviewPlayer
@@ -20,6 +21,7 @@ public final class FakeDiggingDependency: DiggingDependency {
         fetchArtistAlbumsUseCase: any FetchArtistAlbumsUseCase,
         fetchReleaseTracksUseCase: any FetchAlbumTracksUseCase,
         searchSampleSourceUseCase: any SearchSampleSourceUseCase,
+        fetchGenreReleasesUseCase: any FetchGenreReleasesUseCase,
         fetchCrateUseCase: any FetchCrateUseCase,
         addCrateItemUseCase: any AddCrateItemUseCase,
         audioPreviewPlayer: any AudioPreviewPlayer
@@ -29,6 +31,7 @@ public final class FakeDiggingDependency: DiggingDependency {
         self.fetchArtistAlbumsUseCase = fetchArtistAlbumsUseCase
         self.fetchReleaseTracksUseCase = fetchReleaseTracksUseCase
         self.searchSampleSourceUseCase = searchSampleSourceUseCase
+        self.fetchGenreReleasesUseCase = fetchGenreReleasesUseCase
         self.fetchCrateUseCase = fetchCrateUseCase
         self.addCrateItemUseCase = addCrateItemUseCase
         self.audioPreviewPlayer = audioPreviewPlayer

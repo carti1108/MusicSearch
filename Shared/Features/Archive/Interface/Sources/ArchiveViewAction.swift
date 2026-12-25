@@ -6,6 +6,8 @@ public enum ArchiveViewAction: Equatable, Sendable {
     case addTapped
     case searchTapped
     case foldersTapped
+    /// 크레이트를 연다(DIG-004-J).
+    case crateTapped
     case itemTapped(id: ArchiveItemID)
     /// 확인 없이 바로 지운다(ARC-005).
     case deleteTapped(id: ArchiveItemID)

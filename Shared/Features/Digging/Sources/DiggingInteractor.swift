@@ -6,6 +6,7 @@ import SharedPresentation
 import SharedSearchDomain
 
 /// 발매 연결 → 단서 고르기 → 듣고 크레이트에 담기(DIG-003, DIG-006).
+/// 장르 지도에서 시작하면 앞의 두 단계 없이 세부장르의 발매를 커버로 넘긴다(MAP-002).
 final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
     private let origin: DiggingOrigin
     private let findReleaseUseCase: any FindReleaseUseCase
@@ -13,6 +14,7 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
     private let fetchArtistAlbumsUseCase: any FetchArtistAlbumsUseCase
     private let fetchReleaseTracksUseCase: any FetchAlbumTracksUseCase
     private let searchSampleSourceUseCase: any SearchSampleSourceUseCase
+    private let fetchGenreReleasesUseCase: any FetchGenreReleasesUseCase
     private let fetchCrateUseCase: any FetchCrateUseCase
     private let addCrateItemUseCase: any AddCrateItemUseCase
     private let audioPreviewPlayer: any AudioPreviewPlayer
@@ -45,6 +47,7 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
         fetchArtistAlbumsUseCase = dependency.fetchArtistAlbumsUseCase
         fetchReleaseTracksUseCase = dependency.fetchReleaseTracksUseCase
         searchSampleSourceUseCase = dependency.searchSampleSourceUseCase
+        fetchGenreReleasesUseCase = dependency.fetchGenreReleasesUseCase
         fetchCrateUseCase = dependency.fetchCrateUseCase
         addCrateItemUseCase = dependency.addCrateItemUseCase
         audioPreviewPlayer = dependency.audioPreviewPlayer
@@ -54,16 +57,25 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
         viewState = DiggingViewState(
             originTitle: origin.title,
             originArtist: origin.artist,
-            content: origin.releaseLink == nil ? .linking : .clues(selected: nil, result: nil)
+            content: Self.startContent(origin)
         )
         super.init(presenter: presenter)
+    }
+
+    private static func startContent(_ origin: DiggingOrigin) -> DiggingContent {
+        if let clue = origin.presetClue { return .clues(selected: clue, result: .loading) }
+        return origin.releaseLink == nil ? .linking : .clues(selected: nil, result: nil)
     }
 
     override func didBecomeActive() {
         presenter.onAction = { [weak self] in self?.handle($0) }
         presenter.render(viewState)
         refresh()
-        if releaseLink == nil { findRelease() }
+        if let clue = origin.presetClue {
+            load(clue)
+        } else if releaseLink == nil {
+            findRelease()
+        }
     }
 
     /// 화면을 닫으면 미리듣기를 멈춘다(COM-009-M).
@@ -78,7 +90,8 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
         case .releaseCandidateTapped(let id): chooseRelease(id)
         case .clueTapped(let clue): select(clue)
         case .clueRetryTapped: retryClue()
-        case .releaseTapped(let id): toggleRelease(id)
+        case .releaseTapped(let id): tapRelease(id)
+        case .coverCentered(let id): moveCover(to: id)
         case .releaseRetryTapped(let id): retryTracks(of: id)
         case .previewTapped(let id): togglePreview(id)
         case .addToCrateTapped(let id): addToCrate(id)
@@ -162,6 +175,7 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
         switch clue {
         case .artistAlbums: loadArtistAlbums()
         case .sampleSource: loadSampleSource()
+        case .genre(let name): loadGenreReleases(name)
         }
     }
 
@@ -189,6 +203,13 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
         }
     }
 
+    private func loadGenreReleases(_ name: String) {
+        load(.genre(name)) { [self] () async throws(MusicCatalogError) in
+            let albums = try await fetchGenreReleasesUseCase.execute(genreName: name)
+            return albums.isEmpty ? .empty(.noGenreReleases) : .releases(shuffle(albums).map { DiggingRelease(album: $0) })
+        }
+    }
+
     private func load(
         _ clue: DiggingClue, _ fetch: @escaping @MainActor () async throws(MusicCatalogError) -> DiggingResult
     ) {
@@ -208,18 +229,32 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
     private func setResult(_ result: DiggingResult, for clue: DiggingClue) {
         results[clue] = result
         guard selectedClue == clue else { return }
-        updateTracks { $0.content = .clues(selected: clue, result: result) }
+        updateTracks {
+            $0.content = .clues(selected: clue, result: result)
+            if showsCovers, $0.coverID == nil { $0.coverID = releases.first?.id }
+        }
     }
 
     // MARK: - 수록곡
 
+    /// 결과가 발매 목록인 단서. 출발점마다 하나다.
+    private var releaseClue: DiggingClue { origin.presetClue ?? .artistAlbums }
+
     private var releases: [DiggingRelease] {
-        guard case .releases(let releases) = results[.artistAlbums] else { return [] }
+        guard case .releases(let releases) = results[releaseClue] else { return [] }
         return releases
     }
 
+    private func tapRelease(_ id: CatalogID) {
+        if showsCovers, id != viewState.coverID {
+            moveCover(to: id)
+        } else {
+            toggleRelease(id)
+        }
+    }
+
     private func toggleRelease(_ id: CatalogID) {
-        guard selectedClue == .artistAlbums, let release = releases.first(where: { $0.id == id }) else { return }
+        guard selectedClue == releaseClue, let release = releases.first(where: { $0.id == id }) else { return }
         if release.isExpanded {
             stopPreview(of: release)
             updateRelease(id) { $0.isExpanded = false }
@@ -259,7 +294,19 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
             change(&next)
             return next
         }
-        setResult(.releases(updated), for: .artistAlbums)
+        setResult(.releases(updated), for: releaseClue)
+    }
+
+    // MARK: - 커버 넘기기(MAP-002)
+
+    /// 발매를 목록 대신 커버로 한 장씩 보인다. 가운데 커버의 정보만 보인다.
+    private var showsCovers: Bool { origin.presetClue != nil }
+
+    /// 들춘 수록곡이 화면에서 사라지므로 재생을 멈춘다(COM-009-M).
+    private func moveCover(to id: CatalogID) {
+        guard showsCovers, viewState.coverID != id, releases.contains(where: { $0.id == id }) else { return }
+        previewPlayer.stop()
+        updateTracks { $0.coverID = id }
     }
 
     // MARK: - 미리듣기(COM-009)
@@ -314,7 +361,8 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
             return tracks.map { ($0, CrateTrack(track: $0)) }
         case .releases(let releases):
             return releases.flatMap { release -> [(track: CatalogTrack, crateTrack: CrateTrack)] in
-                guard release.isExpanded, case .loaded(let tracks) = release.tracks else { return [] }
+                guard release.isExpanded, !showsCovers || release.id == state.coverID,
+                      case .loaded(let tracks) = release.tracks else { return [] }
                 return tracks.map { ($0, CrateTrack(track: $0, release: release.album)) }
             }
         case .loading, .failed, .empty, nil:

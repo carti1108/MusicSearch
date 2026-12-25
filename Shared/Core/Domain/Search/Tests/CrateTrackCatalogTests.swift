@@ -42,6 +42,21 @@ struct CrateTrackCatalogTests {
         #expect(ReleaseLink(platformIDs: crateTrack.platformIDs) == ReleaseLink(provider: "itunes", releaseID: "77", artistID: "117118"))
     }
 
+    @Test func 모음집의수록곡일때_담을값으로바꾸면_곡을부른아티스트로연결하는지() {
+        // given
+        let compilation = CatalogAlbum(
+            id: id("880445275"), title: "Pacific Reggae, Vol. 1", artist: "Various Artists", artistID: id("36270")
+        )
+        let track = CatalogTrack(id: id("401"), title: "Kanikapila", artist: "Three Houses Down", artistID: id("296293434"))
+
+        // when
+        let crateTrack = CrateTrack(track: track, release: compilation)
+
+        // then
+        #expect(ReleaseLink(platformIDs: crateTrack.platformIDs)
+            == ReleaseLink(provider: "itunes", releaseID: "880445275", artistID: "296293434"))
+    }
+
     @Test func 아티스트를모르는발매일때_연결을만들면_없는지() {
         // given
         let compilation = CatalogAlbum(id: id("88"), title: "Trainspotting", artist: "Various Artists")
