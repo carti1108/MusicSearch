@@ -375,7 +375,7 @@ final class DiggingRoutingTests {
         }
     }
 
-    @Test func 기록에서연디깅과크레이트가열려있을때_지도에서디깅하면_앞의화면을모두닫는지() async {
+    @Test func 아카이브탭에디깅과크레이트가열려있을때_지도에서디깅하면_아카이브탭화면을그대로두는지() async {
         // given
         await start()
         await dig()
@@ -385,7 +385,7 @@ final class DiggingRoutingTests {
         await digOnMap(genreID: "shoegaze")
 
         // then
-        #expect(stackCount(.archive) == 0)
+        #expect(stackCount(.archive) == 2)
         #expect(stackCount(.genreMap) == 1)
         #expect(root.children(in: .stack(.genreMap)).first === factory.diggings.views.last)
     }
@@ -421,6 +421,7 @@ final class DiggingRoutingTests {
 
         // then
         #expect(previewPlayer?.stopCount == 1)
+        #expect(stackCount(.archive) == 1)
     }
 
     // MARK: - 탭마다 따로 쌓는 디깅·크레이트(DIG-003-K)
@@ -464,7 +465,7 @@ final class DiggingRoutingTests {
         #expect(root.visibleTab == .genreMap)
     }
 
-    @Test func 지도에서연디깅이있을때_아카이브탭에서기록으로디깅하면_지도탭디깅을닫고새화면만남기는지() async {
+    @Test func 지도에서연디깅이있을때_아카이브탭에서기록으로디깅하면_지도탭디깅은그대로두는지() async {
         // given
         await start()
         await digShoegaze()
@@ -474,8 +475,52 @@ final class DiggingRoutingTests {
         await dig()
 
         // then
-        #expect(stackCount(.genreMap) == 0)
+        #expect(stackCount(.genreMap) == 1)
         #expect(stackCount(.archive) == 1)
+        #expect(root.replaceCount == 0)
+    }
+
+    /// 아카이브 홈에서 Alison이 담긴 크레이트를 연다.
+    private func openCrateWithAlison() async throws {
+        let track = CrateTrack(title: "Alison", artist: "Slowdive")
+        try await crate.add(makeCrateItem(id: "c1", track: track))
+        await start(iTunes: [response(200, songsJSON)])
+        factory.archive.views[0].onAction?(.crateTapped)
+        await runUntil { entry != nil }
+    }
+
+    @Test func 아카이브탭크레이트에서곡을듣고있을때_통계탭에서디깅하면_크레이트는두고듣던곡만멈추는지() async throws {
+        // given
+        try await openCrateWithAlison()
+        await crate(.previewTapped(id: CrateItemID("c1")))
+        await runUntil { previewPlayer?.playedURLs == ["https://p/alison.m4a"] }
+        await openArtistFolder()
+
+        // when
+        await dig()
+
+        // then
+        #expect(stackCount(.archive) == 1)
+        #expect(stackCount(.stats) == 1)
+        #expect(previewPlayer?.stopCount == 1)
+        #expect(crateState?.preview == .idle)
+    }
+
+    @Test func 아카이브탭크레이트에서들을곡을찾는중일때_통계탭에서디깅하면_뒤늦게재생하지않는지() async throws {
+        // given
+        try await openCrateWithAlison()
+        await openArtistFolder()
+        factory.archive.views[0].onAction?(.itemTapped(id: alison.id))
+        factory.crates.views.last?.onAction?(.previewTapped(id: CrateItemID("c1")))
+
+        // when
+        factory.editors.views.last?.onAction?(.digTapped)
+        for _ in 0..<20 { await runCurrent() }
+
+        // then
+        #expect(stackCount(.stats) == 1)
+        #expect(previewPlayer?.playedURLs.isEmpty == true)
+        #expect(crateState?.preview == .idle)
     }
 
     @Test func 지도에서연디깅이있을때_아카이브탭에서크레이트를열면_지도탭디깅은그대로두는지() async {

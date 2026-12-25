@@ -317,6 +317,8 @@ final class DiggingInteractor: PresentableInteractor<any DiggingViewContract> {
         previewPlayer.toggle(id, info: info) { track.previewURL }
     }
 
+    func stopPreview() { previewPlayer.stop() }
+
     /// 접은 발매의 곡은 정지 버튼도 사라지므로 재생을 멈춘다.
     private func stopPreview(of release: DiggingRelease) {
         guard case .loaded(let tracks) = release.tracks, tracks.contains(where: { $0.id == viewState.preview.id }) else { return }

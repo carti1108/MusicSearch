@@ -15,7 +15,11 @@ private final class TestScreen: UIKitViewControllable {
 @MainActor
 private final class BackAwareController: UIViewController, SystemBackHandling {
     private(set) var systemBackCount = 0
-    func didPopBySystem() { systemBackCount += 1 }
+    var onSystemBack: (() -> Void)?
+    func didPopBySystem() {
+        systemBackCount += 1
+        onSystemBack?()
+    }
 }
 
 @MainActor
@@ -300,6 +304,27 @@ final class RootViewControllerTests {
         #expect(notified == [tab])
     }
 
+    @Test func 한탭에화면이두개쌓였을때_첫화면으로한번에돌아가면_위화면부터한번씩뒤로를알리는지() throws {
+        // given
+        attachAllTabs(to: root)
+        let lower = BackAwareScreen()
+        let upper = BackAwareScreen()
+        var notified: [UIViewController] = []
+        for screen in [lower, upper] {
+            screen.controller.onSystemBack = { notified.append(screen.controller) }
+            root.show(screen, in: .stack(.stats))
+        }
+        let navigation = root.navigation(for: .stats)
+        let home = try #require(navigation.viewControllers.first)
+
+        // when
+        navigation.popToRootViewController(animated: false)
+        root.navigationController(navigation, didShow: home, animated: false)
+
+        // then
+        #expect(notified == [upper.controller, lower.controller])
+    }
+
     @Test(arguments: RootTab.allCases)
     func 한탭에만화면이쌓였을때_뒤로가기제스처를_그탭에서만시작하는지(tab: RootTab) throws {
         // given
@@ -413,6 +438,53 @@ final class RootViewControllerTests {
         // then
         #expect(swiped.controller.systemBackCount == 1)
         #expect(next.controller.systemBackCount == 0)
+    }
+
+    /// Shared는 새 화면을 쌓은 뒤 목록에 넣는다. 빠진 화면을 그 전에 알려야 Shared가 새 화면을 떼지 않는다.
+    @Test(arguments: [false, true])
+    func 시스템뒤로가기전환이끝나기전일때_같은탭에새화면을보이면_쌓기전에빠진화면을알리는지(replacing: Bool) async {
+        // given
+        let swiped = BackAwareScreen()
+        let next = BackAwareScreen()
+        let (root, _) = await animatedRootOnMap(stacking: BackAwareScreen())
+        root.show(swiped, in: .stack(.genreMap))
+        await settle(root)
+        let navigation = root.navigation(for: .genreMap)
+        var stackedNextWhenNotified: Bool?
+        swiped.controller.onSystemBack = { stackedNextWhenNotified = navigation.viewControllers.contains(next.controller) }
+        navigation.popViewController(animated: true)
+
+        // when
+        if replacing {
+            root.replace(swiped, with: next, in: .genreMap)
+        } else {
+            root.show(next, in: .stack(.genreMap))
+        }
+        await settle(root)
+
+        // then
+        #expect(stackedNextWhenNotified == false)
+        #expect(navigation.topViewController === next.controller)
+        #expect([swiped, next].map(\.controller.systemBackCount) == [1, 0])
+    }
+
+    @Test func 코드로뺀전환이끝나기전일때_같은탭에새화면을쌓으면_새화면이남고뒤로를알리지않는지() async {
+        // given
+        let old = BackAwareScreen()
+        let next = BackAwareScreen()
+        let (root, _) = await animatedRootOnMap(stacking: BackAwareScreen())
+        root.show(old, in: .stack(.genreMap))
+        await settle(root)
+        root.hide(old)
+        try? await Task.sleep(for: .milliseconds(50))
+
+        // when
+        root.show(next, in: .stack(.genreMap))
+        await settle(root)
+
+        // then
+        #expect(root.navigation(for: .genreMap).topViewController === next.controller)
+        #expect([old, next].map(\.controller.systemBackCount) == [0, 0])
     }
 
     @Test func 새화면을쌓은채아카이브탭일때_지도탭으로옮기고빼면_첫화면만남고뒤로를알리지않는지() async {

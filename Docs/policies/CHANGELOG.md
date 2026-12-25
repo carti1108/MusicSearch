@@ -5,8 +5,9 @@
 ---
 
 ## 2026-12-25
-- **`MAP-002` 수정: 디깅 화면을 아카이브 탭 대신 지도 탭에 쌓고, 닫을 때 탭을 옮기지 않음(MAP-002-F)** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md))
-- **`DIG-003` 수정: 디깅·크레이트는 시작한 탭 안에 쌓임. 기록·세부장르에서 새로 시작하면 모든 탭의 디깅·크레이트를 닫고 듣던 곡을 멈춤, 담은 곡에서 이어 디깅하면 그대로 쌓음(DIG-003-K)** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md))
+- **`MAP-002` 수정: 디깅 화면을 아카이브 탭 대신 지도 탭에 쌓고, 닫을 때 탭을 옮기지 않음. 새로 디깅하면 지도 탭의 기존 화면만 바꾸고 다른 탭은 유지(MAP-002-F)** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md))
+- **`DIG-003` 수정: 디깅·크레이트는 시작한 탭 안에 쌓임. 탭마다 독립이라 기록·세부장르에서 새로 시작하면 그 탭의 화면만 바꾸고 다른 탭은 미리듣기만 멈춤, 담은 곡에서 이어 디깅하면 그대로 쌓음(DIG-003-K)** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md))
+- **`COM-009` 수정: 탭을 옮기면 미리듣기를 계속 재생하고, 다른 탭에서 새로 디깅하면 정지(COM-009-M)** ([COM-009](./COM/COM-009-global-audio-preview.md))
 - **`MAP-002` 수정: 지도에서 새로 디깅하면 열려 있던 디깅·크레이트 화면을 닫고 듣던 곡을 멈춤(MAP-002-F)** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), #110)
 - **`MAP-001` 정리: 정책 개요의 표시 대상을 전체 세부장르로 맞춤(규칙 변경 없음)** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), #110)
 - **`MAP-002` 개정(폐기 → 확정): 장르 지도에서 고른 세부장르로 디깅 시작. 백엔드 크레이트 대신 iTunes Search로 발매를 찾고, 앨범 커버를 먼저 보여 눌러서 들춤, 무작위 순서, 추천 없음. 정책명 변경** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), #110)

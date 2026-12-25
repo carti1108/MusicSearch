@@ -3,7 +3,7 @@ import SharedFeatureDiggingInterface
 import SharedSearchDomain
 import SwiftUI
 
-/// 단서 디깅(DIG-003). 기록 시트, 크레이트, 장르 지도에서 시작해 아카이브 탭 위에 쌓인다.
+/// 단서 디깅(DIG-003). 기록 시트, 크레이트, 장르 지도에서 시작해 시작한 탭 위에 쌓인다.
 /// 단서를 고르고, 발매를 펼쳐 30초 미리듣기로 듣고, 마음에 드는 곡을 크레이트에 담는다.
 /// 장르 지도에서 시작하면 단서를 고르지 않고 그 장르의 발매 커버를 넘긴다(MAP-002).
 public struct DiggingScreenView: View {

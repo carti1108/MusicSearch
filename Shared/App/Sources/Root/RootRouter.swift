@@ -194,26 +194,34 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     }
 
     /// 디깅 화면(DIG-003)을 보이는 탭의 맨 위에 쌓는다. 탭은 옮기지 않는다.
-    /// 기록이나 세부장르에서 새로 시작하면 모든 탭에 열려 있던 디깅과 크레이트를 닫는다(DIG-003-K). 닫히는 화면이 듣던 곡을 멈춘다(COM-009-M).
+    /// 기록이나 세부장르에서 새로 시작하면 그 탭의 디깅과 크레이트를 새 화면으로 바꾼다. 다른 탭의 화면은 두고 미리듣기만 멈춘다(DIG-003-K).
     /// 겹쳐 뜬 시트를 하나씩 내리면 앞 전환이 끝나기 전이라 아래 시트가 남을 수 있다.
     /// 셸이 먼저 한꺼번에 내리게 하고, 떼는 순서도 아래 시트부터로 한다.
     func routeToDigging(_ origin: DiggingOrigin) {
         let tab = viewController.visibleTab
-        let replaced = origin.startsNewDigging ? detachAllDiggingScreens(replacingIn: tab) : nil
+        var replaced: (any ViewControllable)?
+        if origin.startsNewDigging {
+            replaced = detachDiggingScreens(in: tab)
+            diggingScreens.values.joined().forEach { $0.stopPreview() }
+        }
         viewController.dismissSheets()
         if tab == .genreMap { genreMap?.dismissSheet() }
         if artistFolder != nil { routeAwayFromTopFolderDetail() }
         routeAwayFromEditor()
-        guard let listener = diggingListeners[tab] else { return }
-        push(.digging(builders.digging.build(listener: listener, origin: origin)), in: tab, replacing: replaced)
+        push(.digging(builders.digging.build(listener: diggingListener(for: tab), origin: origin)), in: tab, replacing: replaced)
     }
 
     /// 크레이트(DIG-004)를 보이는 탭의 디깅 화면이나 아카이브 홈 위에 쌓는다. 그 탭 맨 위에 이미 있으면 새로 쌓지 않는다.
     func routeToCrate() {
         let tab = viewController.visibleTab
         if case .crate = diggingScreens[tab]?.last { return }
-        guard let listener = diggingListeners[tab] else { return }
-        push(.crate(builders.crate.build(listener: listener)), in: tab)
+        push(.crate(builders.crate.build(listener: diggingListener(for: tab))), in: tab)
+    }
+
+    /// 탭마다 생성할 때 만들어 둔다.
+    private func diggingListener(for tab: RootTab) -> DiggingTabListener {
+        guard let listener = diggingListeners[tab] else { preconditionFailure("디깅 리스너가 없는 탭: \(tab)") }
+        return listener
     }
 
     func routeAwayFromTopDiggingScreen(in tab: RootTab) {
@@ -221,6 +229,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         detach(screen.router)
     }
 
+    /// 셸은 쌓기 전에 쓸기로 빠진 화면을 알린다. 그 알림이 새 화면을 떼지 않게 화면을 보인 뒤에 목록에 넣는다.
     private func push(_ screen: DiggingScreen, in tab: RootTab, replacing old: (any ViewControllable)? = nil) {
         if let old {
             attachChild(screen.router)
@@ -231,19 +240,11 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         diggingScreens[tab, default: []].append(screen)
     }
 
-    /// 모든 탭의 디깅·크레이트를 뗀다. 다른 탭의 화면은 바로 빼고, `currentTab`의 화면은 새 화면으로 바꾸도록 맨 아래 화면을 돌려준다.
-    private func detachAllDiggingScreens(replacingIn currentTab: RootTab) -> (any ViewControllable)? {
-        var replaced: (any ViewControllable)?
-        for tab in RootTab.allCases {
-            guard let screens = diggingScreens.removeValue(forKey: tab), let bottom = screens.first?.router.viewControllable else { continue }
-            for screen in screens.reversed() { detachChild(screen.router) }
-            if tab == currentTab {
-                replaced = bottom
-            } else {
-                viewController.hide(bottom)
-            }
-        }
-        return replaced
+    /// 그 탭의 디깅·크레이트를 떼고, 새 화면으로 바꾸도록 맨 아래 화면을 돌려준다. 화면은 `replace`가 뺀다.
+    private func detachDiggingScreens(in tab: RootTab) -> (any ViewControllable)? {
+        guard let screens = diggingScreens.removeValue(forKey: tab) else { return nil }
+        for screen in screens.reversed() { detachChild(screen.router) }
+        return screens.first?.router.viewControllable
     }
 
     /// 모든 탭에 쌓인 화면과 아카이브 홈의 곡 수까지 맞춘다.
@@ -325,6 +326,14 @@ private enum DiggingScreen {
         switch self {
         case .digging(let router): router.refresh()
         case .crate(let router): router.refresh()
+        }
+    }
+
+    @MainActor
+    func stopPreview() {
+        switch self {
+        case .digging(let router): router.stopPreview()
+        case .crate(let router): router.stopPreview()
         }
     }
 }

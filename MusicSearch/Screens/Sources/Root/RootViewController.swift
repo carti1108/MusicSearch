@@ -13,6 +13,8 @@ public final class RootViewController: UITabBarController, RootViewControllable,
     private let navigations: [RootTab: UINavigationController]
     /// Shared가 알고 있는 탭별 쌓기 순서. 시스템이 뺀 화면을 찾는 데 쓴다.
     private var knownStacks: [RootTab: [UIViewController]] = [:]
+    /// 앞 전환이 끝나기 전에 쌓은 화면. UIKit이 앞 전환의 `didShow`가 지난 뒤에야 스택에 넣으므로 빠진 화면으로 알리지 않게 구분한다.
+    private var waitingControllers: [UIViewController] = []
     private var modalControllers: [UIViewController] = []
     private let animated: Bool
     private let modalPresenter: any ModalPresenting
@@ -54,7 +56,9 @@ public final class RootViewController: UITabBarController, RootViewControllable,
             setStack([controller], in: tab, animated: false)
             updateTabs()
         case .stack(let tab):
+            notifySystemPops(in: tab)
             knownStacks[tab, default: []].append(controller)
+            waitIfTransitioning(controller, in: tab)
             navigation(for: tab).pushViewController(controller, animated: animated)
         case .modal:
             // HIG Sheets: 손잡이로 시트임을 보이고 쓸어내려 닫게 둔다. 닫기를 막을지는 각 화면이 정한다(ARC-020).
@@ -68,6 +72,7 @@ public final class RootViewController: UITabBarController, RootViewControllable,
 
     public func hide(_ child: any ViewControllable) {
         let controller = child.uiviewController
+        waitingControllers.removeAll { $0 === controller }
         if let index = modalControllers.firstIndex(of: controller) {
             modalControllers.remove(at: index)
             modalPresenter.dismiss(controller)
@@ -80,19 +85,29 @@ public final class RootViewController: UITabBarController, RootViewControllable,
     }
 
     public func replace(_ old: any ViewControllable, with child: any ViewControllable, in tab: RootTab) {
+        notifySystemPops(in: tab)
         let oldController = old.uiviewController
+        let newController = child.uiviewController
         let remaining = navigation(for: tab).viewControllers.prefix { $0 !== oldController }
-        setStack(remaining + [child.uiviewController], in: tab, animated: animated)
+        waitIfTransitioning(newController, in: tab)
+        setStack(remaining + [newController], in: tab, animated: animated)
     }
 
-    /// 화면 전환이 끝났을 때, Shared가 모르는 사이 빠진 화면(가장자리 쓸기)에 뒤로를 알린다. 위 화면부터 알린다.
     public func navigationController(
         _ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool
     ) {
         guard let tab = tab(of: navigationController) else { return }
-        let current = navigationController.viewControllers
-        let popped = knownStacks[tab, default: []].filter { !current.contains($0) }
-        knownStacks[tab] = current
+        waitingControllers.removeAll(where: navigationController.viewControllers.contains)
+        notifySystemPops(in: tab)
+    }
+
+    /// Shared가 모르는 사이 빠진 화면(가장자리 쓸기)에 뒤로를 알린다. 위 화면부터 알린다.
+    /// 전환이 끝났을 때 부른다. 전환이 끝나기 전에 새 화면을 쌓으면 Shared가 새 화면을 떼지 않게 쌓기 전에도 부른다.
+    private func notifySystemPops(in tab: RootTab) {
+        let current = navigation(for: tab).viewControllers
+        let missing = knownStacks[tab, default: []].filter { !current.contains($0) }
+        let popped = missing.filter { !waitingControllers.contains($0) }
+        knownStacks[tab] = current + missing.filter(waitingControllers.contains)
         for controller in popped.reversed() {
             (controller as? any SystemBackHandling)?.didPopBySystem()
         }
@@ -119,6 +134,11 @@ public final class RootViewController: UITabBarController, RootViewControllable,
 
     public func dismissSheets() {
         modalPresenter.dismissAll(from: self)
+    }
+
+    private func waitIfTransitioning(_ controller: UIViewController, in tab: RootTab) {
+        guard navigation(for: tab).transitionCoordinator != nil else { return }
+        waitingControllers.append(controller)
     }
 
     private func setStack(_ controllers: [UIViewController], in tab: RootTab, animated: Bool) {
