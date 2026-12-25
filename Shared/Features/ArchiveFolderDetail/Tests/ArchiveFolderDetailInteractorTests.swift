@@ -223,6 +223,38 @@ final class ArchiveFolderDetailInteractorTests {
         #expect(view.state?.alert == nil)
     }
 
+    @Test(arguments: [ExportError.playlistCreationFailed, .unauthenticated])
+    func 내보내는중일때_작업전체를멈춘오류가오면_완료대신실패알럿을띄우는지(error: ExportError) async {
+        // given
+        await startExport()
+
+        // when
+        export.send(ExportProgress(totalCount: 2, currentCount: 0, isComplete: true, fatalError: error))
+        await runCurrent()
+
+        // then
+        #expect(view.state?.export == .idle)
+        #expect(view.state?.alert?.title == "내보내기 실패")
+        #expect(view.state?.alert?.message == "플레이리스트를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.")
+        #expect(view.state?.alert?.confirmTitle == "확인")
+        #expect(view.state?.alert?.cancelTitle == nil)
+    }
+
+    @Test func 실패알럿이떠있을때_확인을누르면_알럿을닫는지() async throws {
+        // given
+        await startExport()
+        export.send(ExportProgress(totalCount: 2, currentCount: 0, isComplete: true, fatalError: .playlistCreationFailed))
+        await runCurrent()
+        try #require(view.state?.alert?.title == "내보내기 실패")
+
+        // when
+        view.onAction?(.alertConfirmed)
+
+        // then
+        #expect(view.state?.export == .idle)
+        #expect(view.state?.alert == nil)
+    }
+
     @Test func 내보내는중일때_닫기를누르면_내보내기를취소하고리스너에닫기를알리는지() async {
         // given
         await startExport()

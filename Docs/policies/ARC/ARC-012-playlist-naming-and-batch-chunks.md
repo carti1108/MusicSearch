@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 내보내기 UseCase (`ExportPlaylistUseCaseImpl`, `ArchiveFolderDetailFeature`) | `Features/Archive/Shared/Domain` | 2026-12-05 |
+| `확정` | 내보내기 UseCase (`ExportPlaylistUseCaseImpl`, `ArchiveFolderDetailFeature`) | `Features/Archive/Shared/Domain` | 2026-12-25 |
 
 ---
 
@@ -21,7 +21,7 @@ Spotify에 신규 플레이리스트를 생성할 때의 **자동 네이밍 포�
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
-- 분할 전송 중 일부 곡 추가가 실패하더라도 전체 작업을 중단하지 않고 다음 청크를 계속 진행합니다.
+- 분할 전송 중 일부 곡 추가가 실패하더라도 전체 작업을 중단하지 않고 다음 청크를 계속 진행합니다. 청크 하나를 더하지 못하면 그 청크의 곡을 모두 실패로 셉니다.
 - 실패한 곡은 누적 집계되어 최종 완료 알럿에 실패 건수로 반영됩니다.
 
 ---
@@ -40,17 +40,20 @@ Spotify에 신규 플레이리스트를 생성할 때의 **자동 네이밍 포�
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/ArchiveFolderDetail/Sources/TCA/ArchiveFolderDetailFeature.swift:122-124; MusicSearch/Features/Archive/Shared/Domain/Sources/ExportPlaylistUseCaseImpl.swift:45-71`
 - 신규 스택: `Shared/Features/ArchiveFolderDetail/Sources/ArchiveFolderDetailInteractor.swift` (이름 `MusicSearch Archive - {폴더명}`), 포트 `Shared/Core/Domain/Archive/Sources/UseCases/ExportPlaylistUseCase.swift`. 청크 전송은 플랫폼 구현(#43) (#41)
+- iOS 구현: `MusicSearch/Platform/Sources/Music/ExportPlaylistUseCaseImpl.swift` (100곡마다 추가, 실패한 청크는 실패 건수에 더하고 계속) (#43, #111)
 
 ### 주요 값 및 원문 표현식
 - `플레이리스트 이름 포맷 'MusicSearch Archive - \(title)', 청크 크기 100곡 단위`
 
 ### 검증 방법
 - `Shared/Features/ArchiveFolderDetail/Tests/ArchiveFolderDetailInteractorTests`: 폴더 이름으로 플레이리스트 요청
+- `MusicSearch/Platform/Tests/Music/MusicAdapterTests` (`ExportPlaylistUseCaseImplTests`): 150곡에서 첫 청크·마지막 청크가 실패해도 나머지를 보내고 실패 건수에 더함
 
 ### 비고
 - `없음`
 
 ### 변경 이력
+- `2026-12-25 실패한 청크를 세는 기준 명시, iOS 구현이 청크 실패 때 작업을 끝내던 문제 수정 (#111)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-05 구현 근거 코드·검증 방법 추가: Shared 아카이브 화면 Interactor (#41)`
 </details>

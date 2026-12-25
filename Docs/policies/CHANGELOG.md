@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-25
+- **`ARC-013` 수정: 토큰 없음·플레이리스트 생성 실패로 작업 전체가 멈추면 완료 알럿 대신 실패 알럿** ([ARC-013](./ARC/ARC-013-export-progress-cancellation-results.md), #111)
+- **`ARC-014` 수정: `내보내기 실패` 알럿 문구 추가** ([ARC-014](./ARC/ARC-014-archive-system-alerts-and-texts.md), #111)
+- **`ARC-012` 수정: 더하지 못한 청크의 곡은 모두 실패 건수로 셈** ([ARC-012](./ARC/ARC-012-playlist-naming-and-batch-chunks.md), #111)
+- **`OQ-ARC-005` 해소** (#111)
+
 ## 2026-12-16
 - **`ARC-023` 수정: 기록 시트·길게 누르기 메뉴에 다른 앱에서 듣기(Spotify·Apple Music·YouTube Music·멜론) 추가** ([ARC-023](./ARC/ARC-023-listen-in-music-app.md))
 - **`SET-003` 신설: 화면 모드(시스템 설정·라이트·다크)** ([SET-003](./SET/SET-003-appearance-mode.md), #105)

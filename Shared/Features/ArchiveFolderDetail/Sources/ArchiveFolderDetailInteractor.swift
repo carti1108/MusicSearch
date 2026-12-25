@@ -82,7 +82,7 @@ final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFold
         case .musicAccountRequired:
             update { $0.alert = nil }
             authorizeThenExport()
-        case .exportCompleted:
+        case .exportCompleted, .exportFailed:
             update {
                 $0.alert = nil
                 $0.export = .idle
@@ -120,6 +120,13 @@ final class ArchiveFolderDetailInteractor: PresentableInteractor<any ArchiveFold
     private func received(_ progress: ExportProgress) {
         guard progress.isComplete else {
             update { $0.export = .exporting(progress) }
+            return
+        }
+        guard progress.fatalError == nil else {
+            update {
+                $0.export = .idle
+                $0.alert = .exportFailed
+            }
             return
         }
         let success = progress.successCount

@@ -163,6 +163,40 @@ final class ExportPlaylistUseCaseImplTests {
         // then
         #expect(progress.last == ExportProgress(totalCount: 1, currentCount: 0, isComplete: true, fatalError: .playlistCreationFailed))
     }
+
+    @Test func 첫묶음을더하지못할때_내보내면_다음묶음을보내고첫묶음을실패로세는지() async {
+        // given
+        auth.token = "t"
+        service.failingAddCalls = [0]
+        let items = (0..<150).map { item("\($0)", spotify: "\($0)") }
+
+        // when
+        let progress = await collect(useCase.execute(items: items, playlistName: "P"))
+
+        // then
+        #expect(service.addedURIs == [(100..<150).map { "spotify:track:\($0)" }])
+        #expect(progress.last == ExportProgress(
+            totalCount: 150, currentCount: 150,
+            failures: items.prefix(100).map { ExportFailure(itemID: $0.id, error: .unknown) }, isComplete: true
+        ))
+    }
+
+    @Test func 마지막묶음을더하지못할때_내보내면_마지막묶음만실패로세고완료하는지() async {
+        // given
+        auth.token = "t"
+        service.failingAddCalls = [1]
+        let items = (0..<150).map { item("\($0)", spotify: "\($0)") }
+
+        // when
+        let progress = await collect(useCase.execute(items: items, playlistName: "P"))
+
+        // then
+        #expect(service.addedURIs == [(0..<100).map { "spotify:track:\($0)" }])
+        #expect(progress.last == ExportProgress(
+            totalCount: 150, currentCount: 150,
+            failures: items.suffix(50).map { ExportFailure(itemID: $0.id, error: .unknown) }, isComplete: true
+        ))
+    }
 }
 
 private struct StubMusicAppPreferenceRepository: MusicAppPreferenceRepository {
@@ -193,6 +227,9 @@ private final class FakeMusicAuthService: MusicAuthService, @unchecked Sendable 
 private final class FakePlaylistExportService: PlaylistExportService, @unchecked Sendable {
     var searchResults: [String: String] = [:]
     var createFails = false
+    /// 실패시킬 곡 추가 호출의 순번(0부터).
+    var failingAddCalls: Set<Int> = []
+    private var addCallCount = 0
     var displayName: String?
     private(set) var createdPlaylists: [String] = []
     private(set) var addedURIs: [[String]] = []
@@ -209,7 +246,11 @@ private final class FakePlaylistExportService: PlaylistExportService, @unchecked
 
     func searchTrack(title: String, artist: String, token: String) async throws -> String? { searchResults[title] }
 
-    func addItemsToPlaylist(playlistId: String, uris: [String], token: String) async throws { addedURIs.append(uris) }
+    func addItemsToPlaylist(playlistId: String, uris: [String], token: String) async throws {
+        defer { addCallCount += 1 }
+        if failingAddCalls.contains(addCallCount) { throw TestError() }
+        addedURIs.append(uris)
+    }
 }
 
 private extension Optional {
