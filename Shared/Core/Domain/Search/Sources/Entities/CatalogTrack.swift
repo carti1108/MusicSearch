@@ -5,6 +5,8 @@ public struct CatalogTrack: Equatable, Identifiable, Sendable {
     public let id: CatalogID
     public let title: String
     public let artist: String
+    /// 곡을 부른 아티스트. 출처가 주지 않으면 nil.
+    public let artistID: CatalogID?
     public let albumID: CatalogID?
     public let albumTitle: String?
     public let artworkURL: String?
@@ -17,6 +19,7 @@ public struct CatalogTrack: Equatable, Identifiable, Sendable {
         id: CatalogID,
         title: String,
         artist: String,
+        artistID: CatalogID? = nil,
         albumID: CatalogID? = nil,
         albumTitle: String? = nil,
         artworkURL: String? = nil,
@@ -27,6 +30,7 @@ public struct CatalogTrack: Equatable, Identifiable, Sendable {
         self.id = id
         self.title = title
         self.artist = artist
+        self.artistID = artistID
         self.albumID = albumID
         self.albumTitle = albumTitle
         self.artworkURL = artworkURL

@@ -16,6 +16,8 @@ public enum ITunesRemoteError: Error, Equatable, Sendable {
     case cancelled
     case unreachable
     case unsupportedRegion
+    /// 분당 요청 한도를 넘어 iTunes가 거절했다.
+    case rateLimited
     case badStatus
     case malformedResponse
 }

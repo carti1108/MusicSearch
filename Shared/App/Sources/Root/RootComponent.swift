@@ -66,8 +66,10 @@ final class RootComponent: EmptyComponent,
         let catalog = BackendMusicCatalog(
             remote: SearchRemoteDataSourceImpl(client: backend), deviceRegion: environment.deviceRegion
         )
-        let previewCatalog = ITunesMusicCatalog(
-            remote: ITunesRemoteDataSourceImpl(transport: environment.iTunesTransport), deviceRegion: environment.deviceRegion
+        // iTunes 요청 한도와 캐시는 이 인스턴스가 들고 있다. iTunes를 쓰는 조회는 모두 이것을 같이 쓴다.
+        let iTunesCatalog = ITunesMusicCatalog(
+            remote: ITunesRemoteDataSourceImpl(transport: environment.iTunesTransport, sleeper: environment.sleeper),
+            deviceRegion: environment.deviceRegion
         )
         let fetchGenreMap = FetchGenreMapUseCaseImpl(
             repository: GenreMapRepositoryImpl(remote: GenreMapRemoteDataSourceImpl(client: backend)),
@@ -107,7 +109,7 @@ final class RootComponent: EmptyComponent,
             fetchGenreMapUseCase: fetchGenreMap, archiveRepository: archive, classifyGenreMapUseCase: ClassifyGenreMapUseCaseImpl()
         )
         archiveCalendar = calendar
-        findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: previewCatalog)
+        findPreviewURLUseCase = FindPreviewURLUseCaseImpl(catalog: iTunesCatalog)
         audioPreviewPlayer = environment.audioPreviewPlayer
         isMusicRecognitionAvailable = environment.musicRecognizer != nil
         sleeper = environment.sleeper

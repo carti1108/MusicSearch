@@ -17,6 +17,7 @@
 - **`DIG-004` 제정: 크레이트(후보 칸)는 하나, 곡 수 제한·자동 삭제 없음, 기록하거나 직접 빼면 사라짐** ([DIG-004](./DIG/DIG-004-crate.md), #109, #117)
 - **`DIG-005` 제정: 발견 경로는 바로 전 출발점과 단서 하나만 저장** ([DIG-005](./DIG/DIG-005-discovery-path.md), #109, #117)
 - **`DIG-006` 제정: 디깅을 처음 시작할 때 외부 발매와 연결, 하나로 확실하면 자동·여러 개면 사용자 선택** ([DIG-006](./DIG/DIG-006-release-linking.md), #109, #117)
+- **`DIG-006` 수정: 하나로 확실한 기준은 아티스트·앨범 이름이 같은 발매가 하나(대소문자·공백 무시), 후보가 없으면 아티스트 갈래만 빈 상태(DIG-006-F)** ([DIG-006](./DIG/DIG-006-release-linking.md), #119)
 - **`DIG-007` 제정: 기록 시트에 샘플 원곡 칸, 자동 조회·LLM 없음** ([DIG-007](./DIG/DIG-007-sample-source-input.md), #109, #117)
 - **`DIG-001`·`DIG-002` 폐기: `MusicDigging` 화면이 2026-12-12에 삭제됨, 추천 곡 연쇄 탐색은 `DIG-003`으로 대체** ([DIG-001](./DIG/DIG-001-seed-based-recursive-digging.md), [DIG-002](./DIG/DIG-002-digging-ui-texts-and-errors.md), #117)
 - **`OQ-DIG-001` ~ `OQ-DIG-008` 등록: `#109`에서 정하지 않은 디깅 세부와 옛 디깅 뒷정리** ([open-questions.md](./open-questions.md), #117)

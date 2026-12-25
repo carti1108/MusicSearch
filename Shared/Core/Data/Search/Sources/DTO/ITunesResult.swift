@@ -4,6 +4,7 @@ import SharedSearchDomain
 public struct ITunesResult: Decodable, Sendable {
     public let wrapperType: String?
     public let kind: String?
+    public let artistId: Int64?
     public let trackId: Int64?
     public let collectionId: Int64?
     public let trackName: String?
@@ -22,6 +23,7 @@ public struct ITunesResult: Decodable, Sendable {
             id: Self.id(trackId),
             title: trackName,
             artist: artistName,
+            artistID: artistId.map(Self.id),
             albumID: collectionId.map(Self.id),
             albumTitle: collectionName,
             artworkURL: ArtworkURL.highResolution(artworkUrl100),
@@ -38,6 +40,7 @@ public struct ITunesResult: Decodable, Sendable {
             id: Self.id(collectionId),
             title: collectionName,
             artist: artistName,
+            artistID: artistId.map(Self.id),
             artworkURL: ArtworkURL.highResolution(artworkUrl100),
             releaseDate: releaseDate.flatMap(CivilDate.init(isoDate:)),
             genreName: primaryGenreName,

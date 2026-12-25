@@ -2,11 +2,12 @@ import SharedSearchDomain
 
 /// iTunes Search API로 구현한 `MusicCatalog`(ADR-0018, ARC-010). 키 없이 클라이언트가 직접 부른다.
 @MainActor
-public final class ITunesMusicCatalog: MusicCatalog {
+public final class ITunesMusicCatalog: MusicCatalog, ArtistAlbumCatalog {
     public nonisolated static let provider = "itunes"
 
     private static let searchLimit = 20
     private static let albumTrackLimit = 200
+    private static let artistAlbumLimit = 200
     private static let fallbackRegion = "us"
 
     private let remote: any ITunesRemoteDataSource
@@ -19,29 +20,37 @@ public final class ITunesMusicCatalog: MusicCatalog {
     }
 
     public func searchTracks(matching query: String) async throws(MusicCatalogError) -> [CatalogTrack] {
-        try await results { [remote] country throws(ITunesRemoteError) in
+        try await items(\.track) { [remote] country throws(ITunesRemoteError) in
             try await remote.search(term: query, entity: .song, limit: Self.searchLimit, country: country)
-        }.compactMap(\.track)
+        }
     }
 
     public func searchAlbums(matching query: String) async throws(MusicCatalogError) -> [CatalogAlbum] {
-        try await results { [remote] country throws(ITunesRemoteError) in
+        try await items(\.album) { [remote] country throws(ITunesRemoteError) in
             try await remote.search(term: query, entity: .album, limit: Self.searchLimit, country: country)
-        }.compactMap(\.album)
+        }
     }
 
     public func tracks(in album: CatalogAlbum) async throws(MusicCatalogError) -> [CatalogTrack] {
-        try await results { [remote] country throws(ITunesRemoteError) in
+        try await items(\.track) { [remote] country throws(ITunesRemoteError) in
             try await remote.lookup(id: album.id.value, entity: .song, limit: Self.albumTrackLimit, country: country)
-        }.compactMap(\.track)
+        }
+    }
+
+    public func albums(byArtist artistID: CatalogID) async throws(MusicCatalogError) -> [CatalogAlbum] {
+        try await items(\.album) { [remote] country throws(ITunesRemoteError) in
+            try await remote.lookup(id: artistID.value, entity: .album, limit: Self.artistAlbumLimit, country: country)
+        }
     }
 
     /// 기기 지역으로 먼저 묻고, 미지원 지역이거나 0건이면 US로 한 번만 다시 묻는다(ARC-010).
-    private func results(
+    /// 아티스트 조회는 앨범이 없어도 아티스트 행을 주므로, 결과 행이 아니라 `item`으로 바꾼 개수로 0건을 판단한다.
+    private func items<Item>(
+        _ item: (ITunesResult) -> Item?,
         _ fetch: (_ country: String) async throws(ITunesRemoteError) -> ITunesBody
-    ) async throws(MusicCatalogError) -> [ITunesResult] {
+    ) async throws(MusicCatalogError) -> [Item] {
         do {
-            let first = try await fetch(deviceRegion).results
+            let first = try await fetch(deviceRegion).results.compactMap(item)
             guard first.isEmpty, deviceRegion != Self.fallbackRegion else { return first }
         } catch .unsupportedRegion where deviceRegion != Self.fallbackRegion {
             // 아래에서 US로 다시 묻는다.
@@ -49,7 +58,7 @@ public final class ITunesMusicCatalog: MusicCatalog {
             throw Self.catalogError(error)
         }
         do {
-            return try await fetch(Self.fallbackRegion).results
+            return try await fetch(Self.fallbackRegion).results.compactMap(item)
         } catch {
             throw Self.catalogError(error)
         }
@@ -59,6 +68,7 @@ public final class ITunesMusicCatalog: MusicCatalog {
         switch error {
         case .cancelled: .cancelled
         case .malformedResponse: .malformedResponse
+        case .rateLimited: .rateLimited
         case .unreachable, .unsupportedRegion, .badStatus: .unavailable
         }
     }

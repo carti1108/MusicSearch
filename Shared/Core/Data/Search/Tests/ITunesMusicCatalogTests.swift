@@ -38,7 +38,7 @@ private final class StubITunesRemoteDataSource: ITunesRemoteDataSource {
 
 private func song(_ id: Int64, _ title: String) -> ITunesResult {
     ITunesResult(
-        wrapperType: "track", kind: "song", trackId: id, collectionId: 55, trackName: title, collectionName: "Souvlaki",
+        wrapperType: "track", kind: "song", artistId: 528315, trackId: id, collectionId: 55, trackName: title, collectionName: "Souvlaki",
         artistName: "Slowdive", artworkUrl100: "https://a/100.jpg", previewUrl: "https://p/1.m4a",
         releaseDate: "1993-06-01T07:00:00Z", primaryGenreName: "Alternative", trackCount: nil
     )
@@ -46,16 +46,24 @@ private func song(_ id: Int64, _ title: String) -> ITunesResult {
 
 private func album(_ id: Int64) -> ITunesResult {
     ITunesResult(
-        wrapperType: "collection", kind: nil, trackId: nil, collectionId: id, trackName: nil, collectionName: "Souvlaki",
+        wrapperType: "collection", kind: nil, artistId: 528315, trackId: nil, collectionId: id, trackName: nil, collectionName: "Souvlaki",
         artistName: "Slowdive", artworkUrl100: nil, previewUrl: nil, releaseDate: "1993-06-01T07:00:00Z",
         primaryGenreName: "Alternative", trackCount: 10
     )
 }
 
 private let musicVideo = ITunesResult(
-    wrapperType: "track", kind: "music-video", trackId: 102, collectionId: nil, trackName: "Video", collectionName: nil,
+    wrapperType: "track", kind: "music-video", artistId: nil, trackId: 102, collectionId: nil, trackName: "Video", collectionName: nil,
     artistName: "Slowdive", artworkUrl100: nil, previewUrl: nil, releaseDate: nil, primaryGenreName: nil, trackCount: nil
 )
+
+/// 아티스트로 조회하면 앨범이 없어도 맨 앞에 붙는 아티스트 행.
+private let artistRow = ITunesResult(
+    wrapperType: "artist", kind: nil, artistId: 528315, trackId: nil, collectionId: nil, trackName: nil, collectionName: nil,
+    artistName: "Slowdive", artworkUrl100: nil, previewUrl: nil, releaseDate: nil, primaryGenreName: "Alternative", trackCount: nil
+)
+
+private let slowdive = CatalogID(provider: "itunes", value: "528315")
 
 private let empty = ITunesBody(results: [])
 
@@ -71,7 +79,7 @@ struct ITunesMusicCatalogTests {
         // then
         #expect(remote.requests == [.init(kind: "search", value: "slow dive", entity: .song, limit: 20, country: "jp")])
         #expect(tracks == [CatalogTrack(
-            id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive",
+            id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive", artistID: slowdive,
             albumID: CatalogID(provider: "itunes", value: "55"), albumTitle: "Souvlaki",
             artworkURL: "https://a/100.jpg", previewURL: "https://p/1.m4a",
             releaseDate: CivilDate(year: 1993, month: 6, day: 1), genreName: "Alternative"
@@ -83,11 +91,11 @@ struct ITunesMusicCatalogTests {
         let small = "https://is1-ssl.mzstatic.com/image/thumb/Music/a.jpg/100x100bb.jpg"
         let large = "https://is1-ssl.mzstatic.com/image/thumb/Music/a.jpg/600x600bb.jpg"
         let track = ITunesResult(
-            wrapperType: "track", kind: "song", trackId: 1, collectionId: nil, trackName: "Alison", collectionName: nil,
+            wrapperType: "track", kind: "song", artistId: nil, trackId: 1, collectionId: nil, trackName: "Alison", collectionName: nil,
             artistName: "Slowdive", artworkUrl100: small, previewUrl: nil, releaseDate: nil, primaryGenreName: nil, trackCount: nil
         )
         let collection = ITunesResult(
-            wrapperType: "collection", kind: nil, trackId: nil, collectionId: 2, trackName: nil, collectionName: "Souvlaki",
+            wrapperType: "collection", kind: nil, artistId: nil, trackId: nil, collectionId: 2, trackName: nil, collectionName: "Souvlaki",
             artistName: "Slowdive", artworkUrl100: small, previewUrl: nil, releaseDate: nil, primaryGenreName: nil, trackCount: nil
         )
 
@@ -114,7 +122,7 @@ struct ITunesMusicCatalogTests {
         // then
         #expect(remote.requests == [.init(kind: "search", value: "souvlaki", entity: .album, limit: 20, country: "us")])
         #expect(albums == [CatalogAlbum(
-            id: CatalogID(provider: "itunes", value: "55"), title: "Souvlaki", artist: "Slowdive",
+            id: CatalogID(provider: "itunes", value: "55"), title: "Souvlaki", artist: "Slowdive", artistID: slowdive,
             artworkURL: nil, releaseDate: CivilDate(year: 1993, month: 6, day: 1),
             genreName: "Alternative", trackCount: 10
         )])
@@ -131,6 +139,48 @@ struct ITunesMusicCatalogTests {
         // then
         #expect(remote.requests == [.init(kind: "lookup", value: "55", entity: .song, limit: 200, country: "us")])
         #expect(tracks.map(\.title) == ["Alison"])
+    }
+
+    @Test func lookup결과에아티스트와앨범이섞여있을때_아티스트의앨범을조회하면_200건을요청하고앨범만돌려주는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([.success(ITunesBody(results: [artistRow, album(55), album(56)]))])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "JP").albums(byArtist: slowdive)
+
+        // then
+        #expect(remote.requests == [.init(kind: "lookup", value: "528315", entity: .album, limit: 200, country: "jp")])
+        #expect(albums.map(\.id.value) == ["55", "56"])
+    }
+
+    @Test func 기기지역스토어에아티스트행만있을때_아티스트의앨범을조회하면_US로다시조회하는지() async throws {
+        // given
+        let remote = StubITunesRemoteDataSource([
+            .success(ITunesBody(results: [artistRow])), .success(ITunesBody(results: [artistRow, album(55)])),
+        ])
+
+        // when
+        let albums = try await ITunesMusicCatalog(remote: remote, deviceRegion: "kr").albums(byArtist: slowdive)
+
+        // then
+        #expect(remote.requests.map(\.country) == ["kr", "us"])
+        #expect(albums.map(\.id.value) == ["55"])
+    }
+
+    @Test(arguments: [
+        (ITunesRemoteError.unreachable, MusicCatalogError.unavailable),
+        (.rateLimited, .rateLimited),
+    ])
+    func 원격이실패했을때_아티스트의앨범을조회하면_다시묻지않고오류로바꾸는지(
+        failure: ITunesRemoteError, expected: MusicCatalogError
+    ) async {
+        // given
+        let remote = StubITunesRemoteDataSource([.failure(failure), .success(ITunesBody(results: [album(55)]))])
+
+        // when / then
+        await #expect(throws: expected) {
+            try await ITunesMusicCatalog(remote: remote, deviceRegion: "kr").albums(byArtist: slowdive)
+        }
     }
 
     @Test func 기기지역스토어가0건일때_곡을검색하면_US로한번만다시검색하는지() async throws {
@@ -185,6 +235,7 @@ struct ITunesMusicCatalogTests {
         (ITunesRemoteError.unreachable, "us", MusicCatalogError.unavailable),
         (.cancelled, "us", .cancelled),
         (.badStatus, "jp", .unavailable),
+        (.rateLimited, "jp", .rateLimited),
         (.unsupportedRegion, "us", .unavailable),
         (.malformedResponse, "us", .malformedResponse),
     ])

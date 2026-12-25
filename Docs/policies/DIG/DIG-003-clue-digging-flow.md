@@ -49,7 +49,7 @@
 
 ### 구현 근거 코드
 - (구현 예정) 디깅 화면 (#124)
-- (구현 예정) 같은 아티스트의 다른 앨범 조회: iTunes Lookup (#119)
+- 같은 아티스트의 다른 앨범 조회: `Shared/Core/Domain/Search/Sources/UseCases/FetchArtistAlbumsUseCaseImpl.swift`, iTunes Lookup `Shared/Core/Data/Search/Sources/ITunesMusicCatalog.swift` (#119). 무작위 순서(DIG-003-D)는 화면이 섞는다
 - (구현 예정) 크레딧 단서 조회 (#123)
 
 ### 주요 값 및 원문 표현식
