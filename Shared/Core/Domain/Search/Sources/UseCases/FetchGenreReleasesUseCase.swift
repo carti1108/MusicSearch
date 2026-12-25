@@ -18,7 +18,7 @@ public final class FetchGenreReleasesUseCaseImpl: FetchGenreReleasesUseCase {
 
     /// 발매 이름만으로는 거의 나오지 않는 세부장르가 있다(#68). 모자라면 곡을 찾아 그 곡이 실린 발매를 뒤에 붙인다.
     public func execute(genreName: String) async throws(MusicCatalogError) -> [CatalogAlbum] {
-        let albums = try await catalog.albums(matchingGenre: genreName)
+        let albums = Self.removingDuplicates(try await catalog.albums(matchingGenre: genreName))
         guard albums.count < Self.sufficientReleaseCount else { return albums }
         let tracks: [CatalogTrack]
         do {
@@ -28,7 +28,12 @@ public final class FetchGenreReleasesUseCaseImpl: FetchGenreReleasesUseCase {
             guard !albums.isEmpty else { throw error }
             return albums
         }
-        let knownIDs = Set(albums.map(\.id))
-        return albums + CatalogAlbum.releases(of: tracks).filter { !knownIDs.contains($0.id) }
+        return Self.removingDuplicates(albums + CatalogAlbum.releases(of: tracks))
+    }
+
+    /// 같은 발매는 처음 것만 남긴다. 커버 화면은 ID가 겹치는 목록을 그리지 못한다.
+    private static func removingDuplicates(_ albums: [CatalogAlbum]) -> [CatalogAlbum] {
+        var seen = Set<CatalogID>()
+        return albums.filter { seen.insert($0.id).inserted }
     }
 }

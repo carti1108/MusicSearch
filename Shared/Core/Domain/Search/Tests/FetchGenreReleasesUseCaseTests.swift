@@ -48,6 +48,34 @@ struct FetchGenreReleasesUseCaseTests {
         #expect(catalog.trackGenreNames == ["holy minimalism"])
     }
 
+    /// 커버 화면은 ID가 겹치면 종료되므로 앨범 검색 결과 안에서도 거른다.
+    @Test func 앨범검색결과에같은발매가겹칠때_장르로찾으면_처음것만남기고모자란만큼곡으로채우는지() async throws {
+        // given
+        let albums = (1...19).map { album("\($0)") }
+        let catalog = FakeGenreReleaseCatalog(
+            albums: .success(albums + [album("1")]), tracks: .success([track("1", albumID: "30")])
+        )
+
+        // when
+        let releases = try await FetchGenreReleasesUseCaseImpl(catalog: catalog).execute(genreName: "zemirot")
+
+        // then
+        #expect(releases == albums + [album("30")])
+    }
+
+    @Test func 앨범검색결과가겹치고곡검색이실패할때_장르로찾으면_겹치지않은발매만돌려주는지() async throws {
+        // given
+        let catalog = FakeGenreReleaseCatalog(
+            albums: .success([album("1"), album("2"), album("1")]), tracks: .failure(.rateLimited)
+        )
+
+        // when
+        let releases = try await FetchGenreReleasesUseCaseImpl(catalog: catalog).execute(genreName: "zemirot")
+
+        // then
+        #expect(releases == [album("1"), album("2")])
+    }
+
     @Test func 발매와곡이모두0건일때_장르로찾으면_빈목록을돌려주는지() async throws {
         // given
         let catalog = FakeGenreReleaseCatalog()

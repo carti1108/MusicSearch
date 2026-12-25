@@ -224,4 +224,81 @@ final class RootViewControllerTests {
         // then
         #expect(presenter.dismissAllPresenters.isEmpty)
     }
+
+    @Test func 탭이붙어있을때_사용자가탭바로옮기면_보이는탭을알려주는지() {
+        // given
+        root.show(TestScreen(), in: .tab(.archive))
+        root.show(TestScreen(), in: .tab(.genreMap))
+        root.show(TestScreen(), in: .tab(.stats))
+        root.show(TestScreen(), in: .tab(.settings))
+
+        // when
+        let tabs = (0..<4).map { index in
+            root.selectedIndex = index
+            return root.visibleTab
+        }
+
+        // then
+        #expect(tabs == [.archive, .genreMap, .stats, .settings])
+    }
+
+    // MARK: - 지도에서 새로 디깅(MAP-002-F). 앱처럼 전환을 켜고 본다.
+
+    /// 화면 하나를 쌓아 둔 채 지도 탭으로 옮긴 셸.
+    private func animatedRootOnMap(stacking screen: any UIKitViewControllable) async -> (root: RootViewController, home: TestScreen) {
+        let animatedRoot = RootViewController(modalPresenter: presenter)
+        window.rootViewController = animatedRoot
+        let home = TestScreen()
+        animatedRoot.show(home, in: .tab(.archive))
+        animatedRoot.show(TestScreen(), in: .tab(.genreMap))
+        animatedRoot.show(screen, in: .stack)
+        await settle(animatedRoot)
+        animatedRoot.select(.genreMap)
+        await settle(animatedRoot)
+        return (animatedRoot, home)
+    }
+
+    /// 쌓기 전환이 끝나고 `didShow`까지 불릴 때까지 기다린다.
+    private func settle(_ root: RootViewController) async {
+        try? await Task.sleep(for: .milliseconds(100))
+        while root.archiveNavigation.transitionCoordinator != nil { try? await Task.sleep(for: .milliseconds(20)) }
+        try? await Task.sleep(for: .milliseconds(100))
+    }
+
+    @Test func 화면이쌓인채지도탭일때_그화면을빼고아카이브탭에새화면을쌓으면_새화면만남고뒤로를알리지않는지() async {
+        // given
+        let old = BackAwareScreen()
+        let new = BackAwareScreen()
+        let (root, home) = await animatedRootOnMap(stacking: old)
+
+        // when
+        root.hide(old)
+        root.select(.archive)
+        root.show(new, in: .stack)
+        await settle(root)
+
+        // then
+        #expect(root.archiveNavigation.viewControllers == [home.uiviewController, new.controller])
+        #expect(root.archiveNavigation.visibleViewController === new.controller)
+        #expect(old.controller.systemBackCount == 0)
+        #expect(new.controller.systemBackCount == 0)
+    }
+
+    @Test func 새화면을쌓은채아카이브탭일때_지도탭으로옮기고빼면_첫화면만남고뒤로를알리지않는지() async {
+        // given
+        let screen = BackAwareScreen()
+        let (root, home) = await animatedRootOnMap(stacking: screen)
+        root.select(.archive)
+        await settle(root)
+
+        // when
+        root.select(.genreMap)
+        root.hide(screen)
+        await settle(root)
+
+        // then
+        #expect(root.visibleTab == .genreMap)
+        #expect(root.archiveNavigation.viewControllers == [home.uiviewController])
+        #expect(screen.controller.systemBackCount == 0)
+    }
 }

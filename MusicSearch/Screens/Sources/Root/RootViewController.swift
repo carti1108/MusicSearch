@@ -109,6 +109,15 @@ public final class RootViewController: UITabBarController, RootViewControllable,
         archiveNavigation.viewControllers.count > 1
     }
 
+    public var visibleTab: RootTab {
+        switch selectedViewController {
+        case let controller? where controller === genreMapController: .genreMap
+        case let controller? where controller === statsController: .stats
+        case let controller? where controller === settingsController: .settings
+        default: .archive
+        }
+    }
+
     /// 다른 탭으로 옮기면 지금 탭 위에 뜬 시트가 새 탭을 가리지 않게 모두 닫는다.
     public func select(_ tab: RootTab) {
         let target: UIViewController? = switch tab {

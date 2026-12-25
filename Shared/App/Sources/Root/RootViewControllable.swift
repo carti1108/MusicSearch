@@ -26,5 +26,7 @@ public protocol RootViewControllable: ViewControllable {
     func show(_ child: any ViewControllable, in slot: RootSlot)
     /// 없는 화면이면 아무 일도 하지 않는다.
     func hide(_ child: any ViewControllable)
+    /// 지금 보이는 탭. 사용자가 탭바로 옮긴 것도 반영한다.
+    var visibleTab: RootTab { get }
     func select(_ tab: RootTab)
 }

@@ -5,6 +5,8 @@
 ---
 
 ## 2026-12-25
+- **`MAP-002` 수정: 지도에서 새로 디깅하면 열려 있던 디깅·크레이트 화면을 닫고 듣던 곡을 멈춤(MAP-002-F)** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), #110)
+- **`MAP-001` 정리: 정책 개요의 표시 대상을 전체 세부장르로 맞춤(규칙 변경 없음)** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), #110)
 - **`MAP-002` 개정(폐기 → 확정): 장르 지도에서 고른 세부장르로 디깅 시작. 백엔드 크레이트 대신 iTunes Search로 발매를 찾고, 앨범 커버를 먼저 보여 눌러서 들춤, 무작위 순서, 추천 없음. 정책명 변경** ([MAP-002](./MAP/MAP-002-subgenre-crate-listening-and-archiving.md), #110)
 - **`MAP-001` 수정: 세 위계 시트에 `여기서 디깅` 버튼, 곡을 들려주지 않는 범위를 지도와 시트로 한정** ([MAP-001](./MAP/MAP-001-2d-spatial-genre-map.md), #110)
 - **`DIG-003` 수정: 장르 지도의 세부장르에서도 시작, 이때는 단서를 고르지 않고 커버를 넘김** ([DIG-003](./DIG/DIG-003-clue-digging-flow.md), #110)

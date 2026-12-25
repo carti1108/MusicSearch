@@ -49,6 +49,7 @@ final class DiggingRoutingTests {
     private let factory = FakeAppViewFactory()
     private let crate = InMemoryCrateRepository()
     private var app: AppRoot<FakeAppViewFactory>?
+    private var previewPlayer: FakeAudioPreviewPlayer?
 
     private var root: FakeRootView { factory.root }
     private var stackCount: Int { root.children(in: .stack).count }
@@ -57,6 +58,7 @@ final class DiggingRoutingTests {
 
     private func start(iTunes: [Result<HTTPResponse, HTTPTransportError>] = [response(200, albumsJSON), response(200, tracksJSON)]) async {
         let (environment, _) = makeEnvironment(items: [alison], iTunes: iTunes, crate: crate)
+        previewPlayer = environment.audioPreviewPlayer as? FakeAudioPreviewPlayer
         let app = AppRoot(viewFactory: factory, environment: environment)
         app.start(host: FakeHost())
         self.app = app
@@ -104,14 +106,20 @@ final class DiggingRoutingTests {
         return releases.first
     }
 
-    /// 디깅 화면에서 Pygmalion의 첫 곡을 담고 크레이트를 연다.
-    private func addTrackAndOpenCrate() async {
+    private let trackID = CatalogID(provider: "itunes", value: "201")
+
+    /// 디깅 화면에서 Pygmalion을 펼쳐 수록곡이 나올 때까지 기다린다.
+    private func expandRelease() async {
         await digging(.clueTapped(.artistAlbums))
         await runUntil { release != nil }
         guard let release else { return }
         await digging(.releaseTapped(id: release.id))
-        let trackID = CatalogID(provider: "itunes", value: "201")
         await runUntil { self.release?.tracks == nil ? false : self.release?.tracks != .loading }
+    }
+
+    /// 디깅 화면에서 Pygmalion의 첫 곡을 담고 크레이트를 연다.
+    private func addTrackAndOpenCrate() async {
+        await expandRelease()
         await digging(.addToCrateTapped(trackID: trackID))
         await runUntil { diggingState?.crateTrackIDs == [trackID] }
         await digging(.crateTapped)
@@ -133,7 +141,7 @@ final class DiggingRoutingTests {
         // then
         #expect(root.children(in: .modal).isEmpty)
         #expect(stackCount == 1)
-        #expect(root.selectedTab == .archive)
+        #expect(root.visibleTab == .archive)
         #expect(diggingState?.originTitle == "Alison")
     }
 
@@ -148,7 +156,7 @@ final class DiggingRoutingTests {
         // then
         #expect(hiddenSheets == [.artistFolder, .editor])
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.selectedTab == .archive)
+        #expect(root.visibleTab == .archive)
         #expect(stackCount == 1)
     }
 
@@ -189,7 +197,7 @@ final class DiggingRoutingTests {
         // then
         #expect(map.state?.sheet == nil)
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.selectedTab == .archive)
+        #expect(root.visibleTab == .archive)
         #expect(stackCount == 1)
     }
 
@@ -271,13 +279,25 @@ final class DiggingRoutingTests {
 
     // MARK: - 장르 지도에서 시작(MAP-002)
 
-    /// 장르 지도에서 `shoegaze` 시트의 `여기서 디깅`을 누르고 발매가 나올 때까지 기다린다.
-    private func digShoegaze() async {
+    /// 탭바로 지도에 가서 세부장르 시트를 연다.
+    private func openMapSheet(genreID: String) async {
+        root.select(.genreMap)
         let map = factory.genreMaps.views[0]
         map.onAction?(.appeared)
         await runUntil { map.state?.genres.isEmpty == false }
-        map.onAction?(.genreTapped(id: "shoegaze"))
-        map.onAction?(.digTapped)
+        map.onAction?(.genreTapped(id: genreID))
+    }
+
+    /// 지도에서 세부장르 시트의 `여기서 디깅`을 누른다.
+    private func digOnMap(genreID: String) async {
+        await openMapSheet(genreID: genreID)
+        factory.genreMaps.views[0].onAction?(.digTapped)
+        await runCurrent()
+    }
+
+    /// 지도에서 `shoegaze`로 디깅하고 발매가 나올 때까지 기다린다.
+    private func digShoegaze() async {
+        await digOnMap(genreID: "shoegaze")
         await runUntil { if case .clues(.genre, .releases) = diggingState?.content { true } else { false } }
     }
 
@@ -290,7 +310,7 @@ final class DiggingRoutingTests {
 
         // then
         #expect(factory.genreMaps.views[0].state?.sheet == nil)
-        #expect(root.selectedTab == .archive)
+        #expect(root.visibleTab == .archive)
         #expect(stackCount == 1)
         guard case .clues(.genre("Shoegaze"), .releases(let releases)) = diggingState?.content else {
             Issue.record("장르의 발매가 아니다: \(String(describing: diggingState?.content))")
@@ -308,7 +328,7 @@ final class DiggingRoutingTests {
         await digging(.closeTapped)
 
         // then
-        #expect(root.selectedTab == .genreMap)
+        #expect(root.visibleTab == .genreMap)
         #expect(stackCount == 0)
     }
 
@@ -322,9 +342,74 @@ final class DiggingRoutingTests {
         await crate(.closeTapped)
 
         // then
-        #expect(root.selectedTab == .archive)
+        #expect(root.visibleTab == .archive)
         #expect(root.children(in: .stack).first is FakeDiggingView)
         #expect(stackCount == 1)
+    }
+
+    @Test func 지도에서연디깅이열려있을때_지도에서다른장르로디깅하면_새디깅화면만남는지() async {
+        // given
+        await start()
+        await digShoegaze()
+
+        // when
+        await digOnMap(genreID: "dream-pop")
+
+        // then
+        #expect(stackCount == 1)
+        #expect(root.children(in: .stack).first === factory.diggings.views.last)
+        #expect(root.visibleTab == .archive)
+        guard case .clues(.genre("Dream Pop"), _) = diggingState?.content else {
+            Issue.record("새로 고른 장르가 아니다: \(String(describing: diggingState?.content))")
+            return
+        }
+    }
+
+    @Test func 기록에서연디깅과크레이트가열려있을때_지도에서디깅하면_앞의화면을모두닫는지() async {
+        // given
+        await start()
+        await dig()
+        await digging(.crateTapped)
+
+        // when
+        await digOnMap(genreID: "shoegaze")
+
+        // then
+        #expect(stackCount == 1)
+        #expect(root.children(in: .stack).first === factory.diggings.views.last)
+    }
+
+    @Test func 지도에서연디깅이열려있을때_지도시트의기록에서디깅하고닫으면_아카이브홈에남는지() async {
+        // given
+        await start()
+        await digShoegaze()
+        await openMapSheet(genreID: "shoegaze")
+        factory.genreMaps.views[0].onAction?(.archiveItemTapped(id: alison.id))
+        await runCurrent()
+        factory.editors.views.last?.onAction?(.digTapped)
+        await runCurrent()
+
+        // when
+        await digging(.closeTapped)
+
+        // then
+        #expect(stackCount == 0)
+        #expect(root.visibleTab == .archive)
+    }
+
+    @Test func 디깅화면에서곡을듣고있을때_지도에서디깅하면_듣던곡을멈추는지() async {
+        // given
+        await start()
+        await dig()
+        await expandRelease()
+        await digging(.previewTapped(trackID: trackID))
+        await runUntil { previewPlayer?.playedURLs == ["https://p/rutti.m4a"] }
+
+        // when
+        await digOnMap(genreID: "shoegaze")
+
+        // then
+        #expect(previewPlayer?.stopCount == 1)
     }
 
     // MARK: - 아카이브 홈에서 크레이트 열기(DIG-004-J)

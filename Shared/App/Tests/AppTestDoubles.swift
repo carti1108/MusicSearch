@@ -40,14 +40,14 @@ final class FakeRootView: RootViewControllable {
     private(set) var shown: [(child: any ViewControllable, slot: RootSlot)] = []
     /// 뺀 순서.
     private(set) var hidden: [any ViewControllable] = []
-    private(set) var selectedTab: RootTab?
+    private(set) var visibleTab = RootTab.archive
 
     func show(_ child: any ViewControllable, in slot: RootSlot) { shown.append((child, slot)) }
     func hide(_ child: any ViewControllable) {
         shown.removeAll { $0.child === child }
         hidden.append(child)
     }
-    func select(_ tab: RootTab) { selectedTab = tab }
+    func select(_ tab: RootTab) { visibleTab = tab }
 
     func children(in slot: RootSlot) -> [any ViewControllable] { shown.filter { $0.slot == slot }.map(\.child) }
 }

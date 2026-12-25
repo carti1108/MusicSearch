@@ -187,7 +187,10 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     /// 디깅 화면(DIG-003)을 아카이브 탭 맨 위에 쌓는다. 통계나 지도에서 열었으면 아카이브 탭으로 옮긴다.
     /// 겹쳐 뜬 시트를 하나씩 내리면 앞 전환이 끝나기 전이라 아래 시트가 남을 수 있다.
     /// 탭을 먼저 옮겨 셸이 한꺼번에 내리게 하고, 떼는 순서도 아래 시트부터로 한다.
+    /// 지도에서 새로 시작하면 열려 있던 디깅과 크레이트는 닫는다(MAP-002-F). 아카이브 탭이 가려져 있는 동안 빼서,
+    /// 빼는 전환과 새 화면을 쌓는 전환이 겹치지 않게 한다.
     func routeToDigging(_ origin: DiggingOrigin) {
+        if viewController.visibleTab == .genreMap { closeDiggingScreens() }
         viewController.select(.archive)
         genreMap?.dismissSheet()
         if artistFolder != nil { routeAwayFromTopFolderDetail() }
@@ -210,6 +213,11 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         // 떼는 전환이 돌아갈 탭을 가리지 않도록 탭을 먼저 옮긴다.
         if let tab = screen.returnTab { viewController.select(tab) }
         detach(screen.router)
+    }
+
+    /// 탭은 옮기지 않는다. 떼면서 각 화면이 듣던 곡을 멈춘다(COM-009-M).
+    private func closeDiggingScreens() {
+        while let screen = diggingScreens.popLast() { detach(screen.router) }
     }
 
     /// 아래에 쌓인 화면과 아카이브 홈의 곡 수까지 모두 맞춘다.

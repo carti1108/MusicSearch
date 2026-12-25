@@ -94,6 +94,6 @@ final class StatsRoutingTests {
         await stats(.goToArchiveTapped)
 
         // then
-        #expect(root.selectedTab == .archive)
+        #expect(root.visibleTab == .archive)
     }
 }
