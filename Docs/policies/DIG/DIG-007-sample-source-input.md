@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 기록 시트 (새 기록·수정) | `Shared/Core/Domain/Archive`, `Shared/Features/ArchiveEditor`, `MusicSearch/Screens/Sources/ArchiveEditor`, `MusicSearch/Platform/Sources/Archive` | 2026-12-25 |
+| `확정` | 기록 시트 (새 기록·수정) | `Shared/Core/Domain/Archive`, `Shared/Core/Data/Archive`, `Shared/Features/ArchiveEditor`, `MusicSearch/Screens/Sources/ArchiveEditor`, `MusicSearch/Platform/Sources/Archive` | 2026-12-25 |
 
 ---
 

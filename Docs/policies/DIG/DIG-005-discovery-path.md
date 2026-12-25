@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 크레이트에 담은 곡, 크레이트에서 정식으로 남긴 기록 | `Shared/Core/Domain/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Digging,Crate,ArchiveEditor}` | 2026-12-25 |
+| `확정` | 크레이트에 담은 곡, 크레이트에서 정식으로 남긴 기록 | `Shared/Core/Domain/Archive`, `Shared/Core/Data/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Digging,Crate,ArchiveEditor}` | 2026-12-25 |
 
 ---
 

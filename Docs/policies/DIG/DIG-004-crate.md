@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 디깅 화면, 크레이트 화면, 아카이브 홈 상단 버튼 | `Shared/Core/Domain/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Crate,Digging,Archive}`, `MusicSearch/Screens` | 2026-12-25 |
+| `확정` | 디깅 화면, 크레이트 화면, 아카이브 홈 상단 버튼 | `Shared/Core/Domain/Archive`, `Shared/Core/Data/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Crate,Digging,Archive}`, `MusicSearch/Screens` | 2026-12-25 |
 
 ---
 
