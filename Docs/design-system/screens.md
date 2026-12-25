@@ -119,7 +119,7 @@ flowchart LR
 | 상태 | 표시 |
 |---|---|
 | `screenTitle` | 새 기록 / 기록 수정 |
-| `draft` | 제목·아티스트·평점·체크·기준점·날짜·메모 (ARC-002·003) |
+| `draft` | 제목·아티스트·평점·체크·기준점·샘플 원곡·날짜·메모 (ARC-002·003, DIG-007) |
 | `genres` | 선택된 세부장르 칩. 서버 제안은 **미리 선택** (결정 3, ARC-015) |
 | `genreQuery`, `genreCandidates` | 세부장르 직접 추가 |
 | `albumTrackTitles` | 앨범일 때 하이라이트 곡 고르기 |

@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 트랙 추가/수정 화면 (`AddArchive`, 백엔드 API 연동 대상) | `Features/Archive/AddArchive` | 2026-12-06 |
+| `확정` | 트랙 추가/수정 화면 (`AddArchive`, 백엔드 API 연동 대상) | `Features/Archive/AddArchive` | 2026-12-25 |
 
 ---
 
@@ -18,6 +18,7 @@
 | **아티스트** (`artist`) | **필수** | 공백 제외 1자 이상 | **[저장] 버튼 비활성화 (Disabled)** |
 | **장르** (`genres`) | **필수** | 최소 1개 이상 선택 | 저장 시도 시 차단 및 경고 알럿 노출 |
 | **메모** (`memo`) | 선택 | 최대 500자 이하 | 저장 시도 시 차단 및 경고 알럿 노출 |
+| **샘플 원곡** (`sampleArtist`, `sampleTitle`) | 선택 | 아티스트·곡 제목 각각 최대 100자 이하([DIG-007](../DIG/DIG-007-sample-source-input.md)) | 저장 시도 시 차단 및 경고 알럿 노출 |
 | **커버 이미지** | 선택 | 파일 용량 5MB 이하 | 저장 시도 시 차단 및 경고 알럿 노출 |
 
 ---
@@ -37,7 +38,13 @@
    > - **메시지**: `메모는 500자를 초과할 수 없습니다.`
    > - **버튼**: `확인`
 
-3. **이미지 5MB 초과 시**
+3. **샘플 원곡 100자 초과 시** (아티스트나 곡 제목 중 하나라도)
+   > [!WARNING] **입력 오류**
+   > - **타이틀**: `입력 오류`
+   > - **메시지**: `샘플 원곡의 아티스트와 곡 제목은 각각 100자를 초과할 수 없습니다.`
+   > - **버튼**: `확인`
+
+4. **이미지 5MB 초과 시**
    > [!WARNING] **이미지 오류**
    > - **타이틀**: `이미지 오류`
    > - **메시지**: `이미지 크기는 5MB를 초과할 수 없습니다.`
@@ -58,13 +65,13 @@
 
 ### 구현 근거 코드
 - `MusicSearch/Features/Archive/AddArchive/Sources/TCA/Views/AddArchiveView.swift:50-51; MusicSearch/Features/Archive/AddArchive/Sources/TCA/AddArchiveFeature.swift:219-231`
-- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`canSave`: 제목·아티스트 공백 제외 1자 이상, `validate()`: 장르 → 메모 순), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`, 문구 `Shared/Features/ArchiveEditor/Interface/Sources/ArchiveEditorAlert.swift` (#41)
+- Shared: `Shared/Core/Domain/Archive/Sources/Entities/ArchiveItemDraft.swift` (`canSave`: 제목·아티스트 공백 제외 1자 이상, `validate()`: 장르 → 메모 → 샘플 원곡 순), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`, 문구 `Shared/Features/ArchiveEditor/Interface/Sources/ArchiveEditorAlert.swift` (#41)
 
 ### 주요 값 및 원문 표현식
 - `곡 제목 비어있지 않음(`title.isEmpty == false`), 아티스트 비어있지 않음(`artist.isEmpty == false`), 장르 최소 1개 이상(`genres.isEmpty == false`), 메모 500자 이하(`memo.count <= 500`), 커버 이미지 용량 5MB 이하(`imageData.count <= 5 * 1024 * 1024`)`
 
 ### 검증 방법
-- `Shared ArchiveItemDraftTests`: 공백 제목·아티스트, 장르 미선택과 메모 초과가 겹칠 때 장르 우선, 메모 500·501자 경계
+- `Shared ArchiveItemDraftTests`: 공백 제목·아티스트, 장르 미선택과 메모 초과가 겹칠 때 장르 우선, 메모 500·501자 경계, 샘플 원곡 칸마다 100·101자 경계
 - `Shared ArchiveEditorInteractorTests`: 장르·메모 알럿과 저장 안 함, 저장 버튼 활성
 
 ### 비고
@@ -72,6 +79,7 @@
 - `저장 실패 알럿('저장 실패' / '저장 중 문제가 발생했습니다.')은 ARC-014에 없어 기존 iOS 문구를 따랐다`
 
 ### 변경 이력
+- `2026-12-25 샘플 원곡 100자 검사와 알럿 추가 (#118)`
 - `2026-10-15 코드베이스 scan 기반 초기 등록`
 - `2026-12-06 구현 근거 코드·검증 방법 추가: Shared 기록 화면(ArchiveEditor)과 ArchiveItemDraft (#41)`
 </details>

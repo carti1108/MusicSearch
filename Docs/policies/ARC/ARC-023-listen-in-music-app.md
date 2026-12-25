@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 기록 시트 · 아카이브 길게 누르기 메뉴 | `Shared/Core/Domain/Common`, `Shared/Features`, `MusicSearch/Screens` | 2026-12-16 |
+| `확정` | 기록 시트 · 아카이브 길게 누르기 메뉴 | `Shared/Core/Domain/Common`, `Shared/Features`, `MusicSearch/Screens` | 2026-12-25 |
 
 ---
 
@@ -61,9 +61,11 @@
 - `Shared/Features/Archive/Tests/ArchiveInteractorTests`: 고른 앱 표시, 설정에서 바꾸면 다시 나타날 때 반영
 
 ### 비고
+- `platformIDs의 itunes·spotify 키는 곡 기록이면 곡 ID, 앨범 기록이면 앨범 ID다. 디깅에서 연결한 외부 발매 ID는 이 키에 넣지 않고 "{출처}.release" 키(PlatformIDKey.release(provider:))에 따로 넣는다. 듣기 링크는 이 키를 읽지 않는다 (#118, PlatformIDKeyTests)`
 - `설정 선택지(SET-002)·서버 app 값은 MusicApp, 듣기 링크 대상은 ListenService로 나눈다`
 
 ### 변경 이력
+- `2026-12-25 외부 발매 ID 키 구분을 비고에 추가 (규칙 변경 없음, #118)`
 - `2026-12-15 제정: 기록 시트·길게 누르기 메뉴에서 고른 음악 앱으로 듣기, ID 없으면 검색 링크 (#77)`
 - `2026-12-16 수정: 다른 앱에서 듣기 메뉴(Spotify·Apple Music·YouTube Music·멜론) 추가`
 

@@ -25,14 +25,16 @@ private func makeItem(
         releaseDate: Timestamp(secondsSince1970: 738_000_000),
         albumID: albumID,
         highlightTrackTitles: ["Souvlaki Space Station"],
-        platformIDs: ["spotify": "abc"],
+        platformIDs: ["spotify": "abc", PlatformIDKey.release(provider: "itunes"): "55"],
         artworkURL: "https://example.com/a.jpg",
         coverImage: [1, 2, 3],
         label: "Creation",
         albumTitle: "Souvlaki",
         distributor: "Sony",
         albumType: "album",
-        checkIDs: [.intro, .untilEnd]
+        checkIDs: [.intro, .untilEnd],
+        sampleSource: SampleSource(artist: "James Brown", title: "Funky Drummer"),
+        discoveryPath: DiscoveryPath(originTitle: "Creep", originArtist: "Radiohead", clue: "프로듀서 Chris Hufford")
     )
 }
 
@@ -70,6 +72,21 @@ final class ArchiveRepositoryImplTests {
         // given
         try await repository.add(makeItem())
         let edited = makeItem(title: "Souvlaki Space Station", kind: .album)
+
+        // when
+        try await repository.update(edited)
+
+        // then
+        #expect(try await repository.fetchItems() == [edited])
+    }
+
+    @Test func 샘플원곡이있는항목일때_샘플원곡을비워수정하면_없는값으로읽는지() async throws {
+        // given
+        try await repository.add(makeItem())
+        let edited = ArchiveItem(
+            id: makeItem().id, kind: .track, title: "Alison", artist: "Slowdive", rating: 4,
+            listenDate: Timestamp(secondsSince1970: 0)
+        )
 
         // when
         try await repository.update(edited)

@@ -25,8 +25,15 @@ extension ArchiveRecord {
             albumTitle: albumTitle,
             distributor: distributor,
             albumType: albumType,
-            checkIDs: Set(checkIDs.map { ChecklistItemID($0) })
+            checkIDs: Set(checkIDs.map { ChecklistItemID($0) }),
+            sampleSource: SampleSource(artist: sampleArtist ?? "", title: sampleTitle ?? ""),
+            discoveryPath: discoveryPath
         )
+    }
+
+    private var discoveryPath: DiscoveryPath? {
+        guard let discoveryOriginTitle, let discoveryOriginArtist, let discoveryClue else { return nil }
+        return DiscoveryPath(originTitle: discoveryOriginTitle, originArtist: discoveryOriginArtist, clue: discoveryClue)
     }
 
     /// ID를 뺀 모든 값을 항목 값으로 바꾼다.
@@ -50,6 +57,11 @@ extension ArchiveRecord {
         distributor = item.distributor
         albumType = item.albumType
         checkIDs = item.checkIDs.map(\.rawValue).sorted()
+        sampleArtist = item.sampleSource?.artist
+        sampleTitle = item.sampleSource?.title
+        discoveryOriginTitle = item.discoveryPath?.originTitle
+        discoveryOriginArtist = item.discoveryPath?.originArtist
+        discoveryClue = item.discoveryPath?.clue
     }
 }
 
