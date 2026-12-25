@@ -62,7 +62,7 @@ struct Area {
             targets.append(.testTarget(
                 name: "\(infrastructure)Tests",
                 dependencies: [
-                    commonDomain, networkInfrastructure, backendInfrastructure, networkTesting,
+                    commonDomain, networkInfrastructure, backendInfrastructure, networkTesting, timeTesting,
                     .target(name: data), .target(name: infrastructure),
                 ],
                 path: "Core/Infrastructure/\(name)/Tests"

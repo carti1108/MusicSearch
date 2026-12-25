@@ -62,6 +62,7 @@
 ### 구현 근거 코드
 - 재생기: `MusicSearch/Platform/Sources/Audio/AudioPreviewPlayerImpl.swift` (포트 `Shared/Core/Domain/Common/Sources/Interfaces/Services/AudioPreviewPlayer.swift`)
 - 주소 찾기: `Shared/Core/Domain/Search/Sources/UseCases/FindPreviewURLUseCaseImpl.swift` (COM-009-H)
+- iTunes 요청 한도와 캐시: `Shared/Core/Infrastructure/Search/Sources/ITunesRemoteDataSourceImpl.swift` (60초에 20회, 디깅 조회와 같이 씀, #119)
 - 기록 시트: `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`, `ArchiveEditorPreviewSource.swift`, `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift`, `ArchiveEditorPreviewDisplay.swift` (COM-009-L·M·F)
 - 검증: `FindPreviewURLUseCaseTests`, `ArchiveEditorInteractorTests`(30초 미리듣기), `ArchiveEditorPreviewDisplayTests`
 

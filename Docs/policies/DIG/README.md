@@ -36,4 +36,4 @@ flowchart LR
 ---
 
 ## 3. 검토 중인 안건 (Open Questions)
-구현 전에 정해야 할 것은 [open-questions.md](../open-questions.md)의 `OQ-DIG-001` ~ `OQ-DIG-008`에 있습니다.
+구현 전에 정해야 할 것은 [open-questions.md](../open-questions.md)의 `OQ-DIG-005` ~ `OQ-DIG-009`에 있습니다.
