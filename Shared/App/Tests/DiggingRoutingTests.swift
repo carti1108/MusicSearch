@@ -1,0 +1,298 @@
+import RIBs
+import SharedAppRoot
+import SharedArchiveDomain
+import SharedArchiveTesting
+import SharedFeatureArchiveEditorInterface
+import SharedFeatureArchiveEditorTesting
+import SharedFeatureArchiveFolderDetailTesting
+import SharedFeatureCrateInterface
+import SharedFeatureDiggingInterface
+import SharedFeatureDiggingTesting
+import SharedNetworkInfrastructure
+import SharedNetworkTesting
+import SharedSearchDomain
+import SharedTimeTesting
+import Testing
+
+private let alison = makeItem(
+    id: "alison", title: "Alison", artist: "Slowdive", genreIDs: ["shoegaze"],
+    platformIDs: ["itunes.release": "55", "itunes.artist": "528315"],
+    sampleSource: SampleSource(artist: "Slowdive", title: "Alison")
+)
+
+/// 아티스트 앨범 조회(iTunes Lookup) 응답. 첫 결과는 아티스트 자신이다.
+private let albumsJSON = """
+{"results":[
+ {"wrapperType":"artist","artistId":528315,"artistName":"Slowdive"},
+ {"wrapperType":"collection","artistId":528315,"collectionId":55,"collectionName":"Souvlaki","artistName":"Slowdive"},
+ {"wrapperType":"collection","artistId":528315,"collectionId":66,"collectionName":"Pygmalion","artistName":"Slowdive"}
+]}
+"""
+private let tracksJSON = """
+{"results":[
+ {"wrapperType":"collection","artistId":528315,"collectionId":66,"collectionName":"Pygmalion","artistName":"Slowdive"},
+ {"wrapperType":"track","kind":"song","artistId":528315,"trackId":201,"collectionId":66,"trackName":"Rutti",
+  "collectionName":"Pygmalion","artistName":"Slowdive","previewUrl":"https://p/rutti.m4a"}
+]}
+"""
+
+private let songsJSON = """
+{"results":[
+ {"wrapperType":"track","kind":"song","artistId":528315,"trackId":101,"collectionId":55,"trackName":"Alison",
+  "collectionName":"Souvlaki","artistName":"Slowdive","previewUrl":"https://p/alison.m4a"}
+]}
+"""
+
+/// 디깅 연결(DIG-003~005): 기록 화면 → 디깅 → 크레이트 → 다시 디깅·기록.
+@MainActor
+final class DiggingRoutingTests {
+    private let factory = FakeAppViewFactory()
+    private let crate = InMemoryCrateRepository()
+    private var app: AppRoot<FakeAppViewFactory>?
+
+    private var root: FakeRootView { factory.root }
+    private var stackCount: Int { root.children(in: .stack).count }
+    private var diggingState: DiggingViewState? { factory.diggings.views.last?.state }
+    private var crateState: CrateViewState? { factory.crates.views.last?.state }
+
+    private func start(iTunes: [Result<HTTPResponse, HTTPTransportError>] = [response(200, albumsJSON), response(200, tracksJSON)]) async {
+        let (environment, _) = makeEnvironment(items: [alison], iTunes: iTunes, crate: crate)
+        let app = AppRoot(viewFactory: factory, environment: environment)
+        app.start(host: FakeHost())
+        self.app = app
+        factory.archive.views[0].onAction?(.appeared)
+        await runUntil { factory.archive.views[0].state?.items.isEmpty == false }
+    }
+
+    /// 통계 탭에서 아티스트 기록 목록 시트를 연다(ARC-024).
+    private func openArtistFolder() async {
+        factory.stats.views[0].onAction?(.appeared)
+        await runUntil { factory.stats.views[0].state != .loading }
+        factory.stats.views[0].onAction?(.artistTapped(key: ArtistName.key("Slowdive")))
+        await runCurrent()
+    }
+
+    private enum Sheet { case artistFolder, editor }
+
+    private var hiddenSheets: [Sheet] {
+        root.hidden.compactMap {
+            if $0 is FakeArchiveFolderDetailView { return .artistFolder }
+            return $0 is FakeArchiveEditorView ? .editor : nil
+        }
+    }
+
+    /// 기록 화면을 열고 `여기서 디깅`을 누른다.
+    private func dig() async {
+        factory.archive.views[0].onAction?(.itemTapped(id: alison.id))
+        await runCurrent()
+        factory.editors.views.last?.onAction?(.digTapped)
+        await runCurrent()
+    }
+
+    private func digging(_ action: DiggingViewAction) async {
+        factory.diggings.views.last?.onAction?(action)
+        await runCurrent()
+    }
+
+    private func crate(_ action: CrateViewAction) async {
+        factory.crates.views.last?.onAction?(action)
+        await runCurrent()
+    }
+
+    private var release: DiggingRelease? {
+        guard case .clues(_, .releases(let releases)) = diggingState?.content else { return nil }
+        return releases.first
+    }
+
+    /// 디깅 화면에서 Pygmalion의 첫 곡을 담고 크레이트를 연다.
+    private func addTrackAndOpenCrate() async {
+        await digging(.clueTapped(.artistAlbums))
+        await runUntil { release != nil }
+        guard let release else { return }
+        await digging(.releaseTapped(id: release.id))
+        let trackID = CatalogID(provider: "itunes", value: "201")
+        await runUntil { self.release?.tracks == nil ? false : self.release?.tracks != .loading }
+        await digging(.addToCrateTapped(trackID: trackID))
+        await runUntil { diggingState?.crateTrackIDs == [trackID] }
+        await digging(.crateTapped)
+        await runUntil { entry != nil }
+    }
+
+    private var entry: CrateEntry? {
+        guard case .loaded(let entries) = crateState?.content else { return nil }
+        return entries.first
+    }
+
+    @Test func 기록화면이열려있을때_여기서디깅을누르면_시트를내리고아카이브탭에디깅화면을쌓는지() async {
+        // given
+        await start()
+
+        // when
+        await dig()
+
+        // then
+        #expect(root.children(in: .modal).isEmpty)
+        #expect(stackCount == 1)
+        #expect(root.selectedTab == .archive)
+        #expect(diggingState?.originTitle == "Alison")
+    }
+
+    @Test func 통계의아티스트기록시트에서_여기서디깅을누르면_아래시트부터모두내리고디깅화면을여는지() async {
+        // given
+        await start()
+        await openArtistFolder()
+
+        // when
+        await dig()
+
+        // then
+        #expect(hiddenSheets == [.artistFolder, .editor])
+        #expect(root.children(in: .modal).isEmpty)
+        #expect(root.selectedTab == .archive)
+        #expect(stackCount == 1)
+    }
+
+    @Test func 통계의아티스트기록시트에서고친기록을_저장하고디깅하면_아래시트부터모두내리고목록을맞추는지() async {
+        // given
+        await start()
+        await openArtistFolder()
+        factory.archive.views[0].onAction?(.itemTapped(id: alison.id))
+        await runCurrent()
+        let editor = factory.editors.views.last
+        editor?.onAction?(.titleChanged("Souvlaki Space Station"))
+        editor?.onAction?(.digTapped)
+
+        // when
+        editor?.onAction?(.digConfirmed(savesChanges: true))
+        await runUntil { factory.archive.views[0].state?.items.first?.title == "Souvlaki Space Station" }
+
+        // then
+        #expect(hiddenSheets == [.artistFolder, .editor])
+        #expect(factory.archive.views[0].state?.items.first?.title == "Souvlaki Space Station")
+        #expect(diggingState?.originTitle == "Souvlaki Space Station")
+    }
+
+    @Test func 지도의세부장르시트에서연기록일때_여기서디깅을누르면_지도시트도닫는지() async {
+        // given
+        await start()
+        let map = factory.genreMaps.views[0]
+        map.onAction?(.appeared)
+        await runUntil { map.state?.genres.isEmpty == false }
+        map.onAction?(.genreTapped(id: "shoegaze"))
+        map.onAction?(.archiveItemTapped(id: alison.id))
+        await runCurrent()
+
+        // when
+        factory.editors.views.last?.onAction?(.digTapped)
+        await runCurrent()
+
+        // then
+        #expect(map.state?.sheet == nil)
+        #expect(root.children(in: .modal).isEmpty)
+        #expect(root.selectedTab == .archive)
+        #expect(stackCount == 1)
+    }
+
+    @Test func 디깅화면에서_곡을담고크레이트를열면_담은곡을보이는지() async {
+        // given
+        await start()
+        await dig()
+
+        // when
+        await addTrackAndOpenCrate()
+
+        // then
+        #expect(stackCount == 2)
+        #expect(entry?.item.track.title == "Rutti")
+        #expect(entry?.item.discoveryPath == DiscoveryPath(originTitle: "Alison", originArtist: "Slowdive", clue: "이 아티스트의 다른 앨범"))
+    }
+
+    @Test func 크레이트가열려있을때_담은곡에서디깅하면_발매를다시찾지않고화면을쌓는지() async throws {
+        // given
+        await start()
+        await dig()
+        await addTrackAndOpenCrate()
+
+        // when
+        await crate(.digTapped(id: try #require(entry).id))
+
+        // then
+        #expect(stackCount == 3)
+        #expect(diggingState?.originTitle == "Rutti")
+        #expect(diggingState?.content == .clues(selected: nil, result: nil))
+    }
+
+    @Test func 크레이트가열려있을때_곡을기록하면_크레이트와디깅화면의담긴표시에서빠지는지() async throws {
+        // given
+        await start()
+        await dig()
+        await addTrackAndOpenCrate()
+        await crate(.recordTapped(id: try #require(entry).id))
+        let editor = try #require(factory.editors.views.last)
+        editor.onAction?(.appeared)
+        editor.onAction?(.genreAdded(id: "shoegaze"))
+        await runCurrent()
+
+        // when
+        editor.onAction?(.saveTapped)
+        await runUntil { crateState?.content == .loaded([]) && diggingState?.crateTrackIDs.isEmpty == true }
+
+        // then
+        #expect(crateState?.content == .loaded([]))
+        #expect(diggingState?.crateTrackIDs.isEmpty == true)
+        #expect(root.children(in: .modal).isEmpty)
+        #expect(stackCount == 2)
+    }
+
+    /// 기록 시트 미리듣기와 디깅이 같은 카탈로그를 써야 분당 20회 한도와 캐시를 나눠 쓴다(COM-009-H).
+    /// 카탈로그가 따로면 두 번째 조회가 남은 응답이 없어 실패한다.
+    @Test func 기록시트에서미리들은검색을_디깅에서다시하면_같은카탈로그의캐시를쓰는지() async {
+        // given
+        await start(iTunes: [response(200, songsJSON)])
+        factory.archive.views[0].onAction?(.itemTapped(id: alison.id))
+        await runCurrent()
+        let editor = factory.editors.views.last
+        editor?.onAction?(.previewTapped)
+        await runUntil { if case .playing = editor?.state?.preview { true } else { false } }
+        editor?.onAction?(.digTapped)
+        await runCurrent()
+
+        // when
+        await digging(.clueTapped(.sampleSource))
+        await runUntil { diggingState?.content != .clues(selected: .sampleSource, result: .loading) }
+
+        // then
+        guard case .clues(_, .tracks(let tracks)) = diggingState?.content else {
+            Issue.record("샘플 원곡 결과가 아니다: \(String(describing: diggingState?.content))")
+            return
+        }
+        #expect(tracks.map(\.title) == ["Alison"])
+    }
+
+    @Test func 디깅과크레이트가쌓였을때_뒤로가기를누르면_맨위화면만빼는지() async {
+        // given
+        await start()
+        await dig()
+        await digging(.crateTapped)
+
+        // when
+        let handled = app?.handleBackPress()
+
+        // then
+        #expect(handled == true)
+        #expect(stackCount == 1)
+        #expect(root.children(in: .stack).first is FakeDiggingView)
+    }
+
+    @Test func 디깅화면에서_닫기를누르면_디깅화면을빼는지() async {
+        // given
+        await start()
+        await dig()
+
+        // when
+        await digging(.closeTapped)
+
+        // then
+        #expect(stackCount == 0)
+    }
+}

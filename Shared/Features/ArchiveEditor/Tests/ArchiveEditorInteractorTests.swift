@@ -47,10 +47,21 @@ private let savedItem = ArchiveItem(
     rating: 4, listenDate: Timestamp(secondsSince1970: 0), platformIDs: ["itunes": "101"]
 )
 
-/// 기록 화면(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019).
+private let crateItem = makeCrateItem(
+    id: "c1",
+    track: CrateTrack(
+        title: "Rutti", artist: "Slowdive", albumTitle: "Pygmalion",
+        platformIDs: ["itunes": "201", "itunes.release": "66", "itunes.artist": "528315"]
+    ),
+    discoveryPath: DiscoveryPath(originTitle: "Alison", originArtist: "Slowdive", clue: "이 아티스트의 다른 앨범")
+)
+
+/// 기록 화면(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019, DIG-003-A, DIG-004-F).
 @MainActor
 final class ArchiveEditorInteractorTests {
     private let repository = InMemoryArchiveRepository(items: [savedItem])
+    /// 크레이트에 담아 둔 곡(DIG-004).
+    private let crate = InMemoryCrateRepository(items: [crateItem])
     private let suggestions = FakeGenreSuggestionRepository(suggest: .success([shoegazeSuggestion]))
     private let catalog = FakeMusicCatalog(albumTracks: .success([
         CatalogTrack(id: CatalogID(provider: "itunes", value: "101"), title: "Alison", artist: "Slowdive"),
@@ -82,10 +93,12 @@ final class ArchiveEditorInteractorTests {
     private var state: ArchiveEditorViewState { view.state! }
 
     private func open(_ start: ArchiveEditorStart = .new, genres: [GenreMapNode] = genreNodes) async {
+        let saveArchiveItem = SaveArchiveItemUseCaseImpl(
+            repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
+        )
         let dependency = FakeArchiveEditorDependency(
-            saveArchiveItemUseCase: SaveArchiveItemUseCaseImpl(
-                repository: repository, idGenerator: SequentialArchiveItemIDGenerator(), calendar: calendar
-            ),
+            saveArchiveItemUseCase: saveArchiveItem,
+            recordCrateItemUseCase: RecordCrateItemUseCaseImpl(saveArchiveItemUseCase: saveArchiveItem, crateRepository: crate),
             suggestGenresUseCase: SuggestGenresUseCaseImpl(repository: suggestions),
             fetchAlbumTracksUseCase: FetchAlbumTracksUseCaseImpl(catalog: catalog),
             fetchGenreMapUseCase: FetchGenreMapUseCaseImpl(
@@ -958,5 +971,117 @@ final class ArchiveEditorInteractorTests {
         // then
         #expect(state.dismissConfirmation == ArchiveEditorDismissConfirmation(canSave: true))
         #expect(listener.closeCount == 0)
+    }
+
+    // MARK: - 여기서 디깅(DIG-003-A)
+
+    @Test(arguments: [savedItem, makeItem(id: "a1", kind: .album)])
+    func 저장한기록일때_여기서디깅을누르면_그기록에서디깅을요청하는지(item: ArchiveItem) async {
+        // given
+        await open(.edit(item))
+
+        // when
+        await send(.digTapped)
+
+        // then
+        #expect(state.canDig)
+        #expect(listener.diggingItems == [item])
+    }
+
+    @Test func 새기록일때_디깅할수없는지() async {
+        // when / then
+        await open()
+        #expect(state.canDig == false)
+    }
+
+    @Test func 저장하지않은변경이있을때_여기서디깅을누르면_저장할지먼저묻는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.titleChanged("Alison"))
+
+        // when
+        await send(.digTapped)
+
+        // then
+        #expect(state.dismissConfirmation == ArchiveEditorDismissConfirmation(canSave: true, startsDigging: true))
+        #expect(listener.diggingItems.isEmpty)
+    }
+
+    @Test func 디깅전확인창이떠있을때_저장을고르면_저장한기록에서디깅을요청하는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.titleChanged("Alison"))
+        await send(.digTapped)
+
+        // when
+        await send(.digConfirmed(savesChanges: true))
+        await runUntil { !listener.diggingItems.isEmpty }
+
+        // then
+        #expect(listener.savedItems.map(\.title) == ["Alison"])
+        #expect(listener.diggingItems.map(\.title) == ["Alison"])
+    }
+
+    @Test func 디깅전확인창이떠있을때_버리기를고르면_저장하지않고원래기록에서디깅을요청하는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.titleChanged("Alison"))
+        await send(.digTapped)
+
+        // when
+        await send(.digConfirmed(savesChanges: false))
+
+        // then
+        #expect(listener.savedItems.isEmpty)
+        #expect(listener.diggingItems == [savedItem])
+    }
+
+    // MARK: - 크레이트에서 기록(DIG-004-F, DIG-005-C)
+
+    @Test func 크레이트의곡으로열면_곡정보와발견경로를채우는지() async {
+        // given / when
+        await open(.crateItem(crateItem))
+
+        // then
+        #expect(state.screenTitle == "새 기록 추가")
+        #expect(state.draft.title == "Rutti")
+        #expect(state.draft.albumTitle == "Pygmalion")
+        #expect(state.draft.discoveryPath == crateItem.discoveryPath)
+        #expect(state.hasUnsavedChanges == false)
+    }
+
+    @Test func 크레이트의곡으로열었을때_저장하면_발견경로를남기고크레이트에서빼는지() async throws {
+        // given
+        await open(.crateItem(crateItem))
+        await send(.genreAdded(id: "shoegaze"))
+
+        // when
+        await send(.saveTapped)
+        await runUntil { !listener.savedItems.isEmpty }
+
+        // then
+        #expect(listener.savedItems.first?.discoveryPath == crateItem.discoveryPath)
+        #expect(try await crate.fetchItems().isEmpty)
+    }
+
+    @Test func 같은기록이이미있을때_크레이트의곡을저장하면_중복을알리고크레이트에남기는지() async throws {
+        // given
+        try await repository.add(ArchiveItem(
+            id: ArchiveItemID("a2"), kind: .track, title: "Rutti", artist: "Slowdive", genreIDs: ["shoegaze"],
+            rating: 4, listenDate: now, albumTitle: "Pygmalion"
+        ))
+        await open(.crateItem(crateItem))
+        await send(.genreAdded(id: "shoegaze"))
+
+        // when
+        await send(.saveTapped)
+        await runUntil { state.alert != nil }
+
+        // then
+        guard case .duplicate = state.alert else {
+            Issue.record("중복 알림이 아니다: \(String(describing: state.alert))")
+            return
+        }
+        #expect(try await crate.fetchItems() == [crateItem])
     }
 }

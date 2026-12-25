@@ -3,6 +3,8 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
+import SharedFeatureCrateInterface
+import SharedFeatureDiggingInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureMusicRecognitionInterface
 import SharedFeatureMyChecklistInterface
@@ -58,6 +60,14 @@ public final class IOSViewFactory: AppViewFactory {
 
     public func makeMusicRecognitionView() -> any MusicRecognitionViewContract {
         HostedScreen(systemBackAction: .closeTapped) { MusicRecognitionScreenView(model: $0) }
+    }
+
+    public func makeDiggingView() -> any DiggingViewContract {
+        HostedScreen(systemBackAction: .closeTapped) { DiggingScreenView(model: $0) }
+    }
+
+    public func makeCrateView() -> any CrateViewContract {
+        HostedScreen(systemBackAction: .closeTapped) { CrateScreenView(model: $0) }
     }
 
     public func makeSettingsView() -> any SettingsViewContract {

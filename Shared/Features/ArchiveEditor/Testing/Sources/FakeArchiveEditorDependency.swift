@@ -7,6 +7,7 @@ import SharedSearchDomain
 @MainActor
 public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
     public let saveArchiveItemUseCase: any SaveArchiveItemUseCase
+    public let recordCrateItemUseCase: any RecordCrateItemUseCase
     public let suggestGenresUseCase: any SuggestGenresUseCase
     public let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
     public let fetchGenreMapUseCase: any FetchGenreMapUseCase
@@ -20,6 +21,7 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
 
     public init(
         saveArchiveItemUseCase: any SaveArchiveItemUseCase,
+        recordCrateItemUseCase: any RecordCrateItemUseCase,
         suggestGenresUseCase: any SuggestGenresUseCase,
         fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase,
         fetchGenreMapUseCase: any FetchGenreMapUseCase,
@@ -32,6 +34,7 @@ public final class FakeArchiveEditorDependency: ArchiveEditorDependency {
         audioPreviewPlayer: any AudioPreviewPlayer
     ) {
         self.saveArchiveItemUseCase = saveArchiveItemUseCase
+        self.recordCrateItemUseCase = recordCrateItemUseCase
         self.suggestGenresUseCase = suggestGenresUseCase
         self.fetchAlbumTracksUseCase = fetchAlbumTracksUseCase
         self.fetchGenreMapUseCase = fetchGenreMapUseCase

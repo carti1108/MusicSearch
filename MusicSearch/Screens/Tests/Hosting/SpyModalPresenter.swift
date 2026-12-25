@@ -6,6 +6,7 @@ import UIKit
 final class SpyModalPresenter: ModalPresenting {
     private(set) var presented: [(controller: UIViewController, presenter: UIViewController)] = []
     private(set) var dismissed: [UIViewController] = []
+    private(set) var dismissAllPresenters: [UIViewController] = []
 
     func present(_ controller: UIViewController, from presenter: UIViewController) {
         presented.append((controller, presenter))
@@ -13,5 +14,9 @@ final class SpyModalPresenter: ModalPresenting {
 
     func dismiss(_ controller: UIViewController) {
         dismissed.append(controller)
+    }
+
+    func dismissAll(from presenter: UIViewController) {
+        dismissAllPresenters.append(presenter)
     }
 }

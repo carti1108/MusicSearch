@@ -119,7 +119,8 @@ flowchart LR
 | 상태 | 표시 |
 |---|---|
 | `screenTitle` | 새 기록 / 기록 수정 |
-| `draft` | 제목·아티스트·평점·체크·기준점·샘플 원곡·날짜·메모 (ARC-002·003, DIG-007) |
+| `draft` | 제목·아티스트·평점·체크·기준점·샘플 원곡·날짜·메모 (ARC-002·003, DIG-007). 크레이트에서 온 기록은 발견 경로를 읽기 전용으로 (DIG-005-E) |
+| `canDig` | `여기서 디깅` 버튼. 저장한 곡·앨범 기록에만 (DIG-003-A) |
 | `genres` | 선택된 세부장르 칩. 서버 제안은 **미리 선택** (결정 3, ARC-015) |
 | `genreQuery`, `genreCandidates` | 세부장르 직접 추가 |
 | `albumTrackTitles` | 앨범일 때 하이라이트 곡 고르기 |
@@ -135,6 +136,7 @@ flowchart LR
 | 저장 | `.saveTapped` | 저장 후 시트 닫고 홈·폴더·지도 `refresh()`. 검색에서 열었으면 검색 화면에 남음 |
 | 닫기 (✕·쓸어내리기) | `.closeTapped` | 바뀐 내용이 없으면 시트 닫기, 있으면 확인 창 (ARC-020) |
 | 확인 창 | `.saveTapped` / `.discardConfirmed` / `.dismissConfirmationCancelled` | 저장 · 변경 내용 버리기 · 계속 편집 (ARC-020) |
+| 여기서 디깅 | `.digTapped` | 시트를 닫고 ②-3 디깅. 바뀐 내용이 있으면 확인 창을 먼저 띄우고 `.digConfirmed(savesChanges:)` |
 
 ## ②-2 음악 인식 — `MusicRecognition` (검색 화면 위에 쌓기)
 
@@ -156,6 +158,48 @@ flowchart LR
 | 곡 후보 고르기 | `.trackTapped(id:)` | 그 곡으로 채운 ②-1 기록 시트. 같은 기록이 있으면 수정 시트 (ARC-003-B) |
 | 설정 열기 | — | 화면이 iOS 설정 앱을 연다 |
 | 뒤로 | `.closeTapped` | 듣기를 멈추고 ②로 |
+
+## ②-3 디깅 — `Digging` (아카이브 탭 위에 쌓기)
+
+②-1 기록 시트의 `여기서 디깅`이나 ②-4 크레이트의 곡에서 연다 (DIG-003). 문구는 DIG-003 2절에 있다. Example 앱은 `SharedFeatureDiggingExample`(가짜 카탈로그).
+
+| 상태 | 표시 |
+|---|---|
+| `originTitle`, `originArtist` | 출발점 한 줄 |
+| `content` | 발매 찾는 중 · 실패 · 발매 후보 목록 · 단서 칩과 결과 |
+| `crateTrackIDs`, `addingTrackIDs` | 담은 곡은 ＋ 대신 체크, 담는 중에는 눌리지 않음 |
+| `preview` | 듣는 곡의 진행 시간 (COM-009-N) |
+| `addFailureCount`, `previewUnavailableCount` | 토스트 |
+
+| 동작 | `DiggingViewAction` | 결과 |
+|---|---|---|
+| 발매 후보 고르기 | `.releaseCandidateTapped(id:)` | 기록에 연결하고 단서로 (DIG-006-D) |
+| 단서 고르기 | `.clueTapped(_:)` | 다른 앨범은 무작위 순서, 샘플 원곡은 곡 검색 결과 |
+| 발매 누르기 | `.releaseTapped(id:)` | 수록곡 펼치기·접기 (DIG-003-H) |
+| 곡 누르기 | `.previewTapped(trackID:)` | 30초 미리듣기 시작·정지 |
+| ＋ | `.addToCrateTapped(trackID:)` | 발견 경로와 함께 크레이트에 담기 (DIG-004, DIG-005) |
+| 다시 시도 | `.linkRetryTapped` / `.clueRetryTapped` / `.releaseRetryTapped(id:)` | 실패한 조회만 다시 |
+| 크레이트 | `.crateTapped` | ②-4 크레이트 (이 화면 위에 쌓기) |
+| 뒤로 | `.closeTapped` | 재생을 멈추고 이전 화면으로 |
+
+## ②-4 크레이트 — `Crate` (디깅 화면 위에 쌓기)
+
+디깅하다 담은 곡 (DIG-004). Example 앱은 `SharedFeatureCrateExample`.
+
+| 상태 | 표시 |
+|---|---|
+| `content` | 로딩 · 실패 · 담은 곡(최근 순). 곡마다 발견 경로, 이미 기록한 곡은 "기록됨" |
+| `preview` | 듣는 곡의 진행 시간 (COM-009-N) |
+| `removeFailureCount`, `previewUnavailableCount` | 토스트 |
+
+| 동작 | `CrateViewAction` | 결과 |
+|---|---|---|
+| 곡 누르기 | `.previewTapped(id:)` | 30초 미리듣기 시작·정지 |
+| 기록하기 | `.recordTapped(id:)` | 그 곡으로 채운 ②-1 기록 시트. 저장하면 크레이트에서 빠짐 |
+| 여기서 디깅 | `.digTapped(id:)` | 그 곡에서 시작하는 ②-3 디깅 |
+| 빼기 | `.removeTapped(id:)` | 크레이트에서 빼기 |
+| 다시 시도 | `.retryTapped` | 다시 읽기 |
+| 뒤로 | `.closeTapped` | 재생을 멈추고 ②-3으로 |
 
 ## ③ 2D 지도 — `GenreMap`
 

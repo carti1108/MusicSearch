@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 기록 시트 (`ArchiveEditor`): 새 기록·수정 모두 | `Shared/Features/ArchiveEditor`, `MusicSearch/Screens` | 2026-12-15 |
+| `확정` | 기록 시트 (`ArchiveEditor`): 새 기록·수정 모두 | `Shared/Features/ArchiveEditor`, `MusicSearch/Screens` | 2026-12-25 |
 
 ---
 
@@ -30,6 +30,7 @@
 
 ## 3. 사용자 인터랙션 및 시스템 동작
 - 확인 창은 화면 아래쪽에서 올라오는 액션 시트로 띄웁니다.
+- 바뀐 것이 있을 때 `여기서 디깅`([DIG-003-A](../DIG/DIG-003-clue-digging-flow.md))을 눌러도 같은 확인 창을 띄웁니다. `저장`은 저장한 뒤, `변경 내용 버리기`는 버린 뒤 디깅 화면으로 넘어갑니다.
 - 저장 중(저장 버튼에 로딩 표시)에는 닫기와 쓸어내리기가 모두 동작하지 않습니다.
 
 ---
@@ -62,6 +63,7 @@
 - 근거: Apple HIG Modality "When necessary, help people avoid data loss by getting confirmation before closing a modal view"
 
 ### 변경 이력
+- `2026-12-25 여기서 디깅을 누를 때도 같은 확인 창 (#124)`
 - `2026-12-15 크레이트 삭제로 미리 채워 여는 경로에서 크레이트 제외`
 - `2026-12-07 신규 제정: 기록 시트 닫기 전 확인 (HIG 점검)`
 </details>

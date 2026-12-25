@@ -5,4 +5,9 @@ public enum PlatformIDKey {
     public static func release(provider: String) -> String {
         "\(provider).release"
     }
+
+    /// 연결한 외부 발매를 낸 아티스트의 ID(DIG-006-E). 발매 ID만으로는 같은 아티스트의 다른 앨범을 조회할 수 없다.
+    public static func artist(provider: String) -> String {
+        "\(provider).artist"
+    }
 }

@@ -44,12 +44,16 @@ final class GenreMapInteractor: PresentableInteractor<any GenreMapViewContract> 
             selectedGenreID = id
             applySnapshot()
         case .sheetDismissed:
-            selectedGenreID = nil
-            applySnapshot()
+            dismissSheet()
         case .archiveItemTapped(let id):
             guard case .mine(let sheet) = viewState.sheet, let item = sheet.items.first(where: { $0.id == id }) else { return }
             listener?.didRequestEditArchiveItem(item)
         }
+    }
+
+    func dismissSheet() {
+        selectedGenreID = nil
+        applySnapshot()
     }
 
     // MARK: - 불러오기

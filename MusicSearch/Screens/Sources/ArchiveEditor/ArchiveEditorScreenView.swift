@@ -4,7 +4,7 @@ import SharedCommonDomain
 import SharedFeatureArchiveEditorInterface
 import SwiftUI
 
-/// ②-1 기록 시트(ARC-001~004, ARC-015, ARC-019, DIG-007). 입력값은 모두 Shared에 보내고, 다시 그려진 상태를 보인다.
+/// ②-1 기록 시트(ARC-001~004, ARC-015, ARC-019, DIG-003-A, DIG-005-E, DIG-007). 입력값은 모두 Shared에 보내고, 다시 그려진 상태를 보인다.
 public struct ArchiveEditorScreenView: View {
     let model: ScreenModel<ArchiveEditorViewState, ArchiveEditorViewAction>
     @Environment(\.openURL) private var openURL
@@ -83,13 +83,13 @@ public struct ArchiveEditorScreenView: View {
         }
     }
 
-    /// 닫기 확인 창(ARC-020). 저장은 저장 버튼이 켜졌을 때만 보인다.
+    /// 닫거나 디깅을 시작하기 전 확인 창(ARC-020). 저장은 저장 버튼이 켜졌을 때만 보인다.
     @ViewBuilder
     private func dismissConfirmationButtons(_ confirmation: ArchiveEditorDismissConfirmation) -> some View {
         if confirmation.canSave {
-            Button(ArchiveEditorDismissConfirmation.saveTitle) { model.send(.saveTapped) }
+            Button(ArchiveEditorDismissConfirmation.saveTitle) { model.send(confirmation.saveAction) }
         }
-        Button(ArchiveEditorDismissConfirmation.discardTitle, role: .destructive) { model.send(.discardConfirmed) }
+        Button(ArchiveEditorDismissConfirmation.discardTitle, role: .destructive) { model.send(confirmation.discardAction) }
         Button(ArchiveEditorDismissConfirmation.keepEditingTitle, role: .cancel) { model.send(.dismissConfirmationCancelled) }
     }
 
@@ -145,6 +145,9 @@ public struct ArchiveEditorScreenView: View {
             if state.canPreview {
                 previewButton(ArchiveEditorPreviewDisplay(state.preview))
             }
+            if state.canDig {
+                DSButton(ArchiveEditorDisplay.digTitle, kind: .secondary) { model.send(.digTapped) }
+            }
             field("제목") {
                 TextField("제목", text: binding(state.draft.title) { .titleChanged($0) })
                     .raisedInput()
@@ -184,6 +187,11 @@ public struct ArchiveEditorScreenView: View {
                 }
             }
             sampleSource(state.draft)
+            if let path = state.draft.discoveryPath {
+                field(DiscoveryPath.displayTitle) {
+                    Text(path.displayText).accessibilityLabel(path.accessibilityText)
+                }
+            }
             field("들은 날") {
                 DatePicker(
                     "들은 날",

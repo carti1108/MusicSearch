@@ -15,6 +15,7 @@ let networkInfrastructure: Target.Dependency = "SharedNetworkInfrastructure"
 let backendInfrastructure: Target.Dependency = "SharedBackendInfrastructure"
 let networkTesting: Target.Dependency = "SharedNetworkTesting"
 let timeTesting: Target.Dependency = "SharedTimeTesting"
+let presentation: Target.Dependency = "SharedPresentation"
 let presentationTesting: Target.Dependency = "SharedPresentationTesting"
 
 /// 업무 영역 하나의 Core 타깃(Domain·Data·Infrastructure·Testing). `hasData`가 거짓이면 Data·Infrastructure를 만들지 않는다.
@@ -138,6 +139,20 @@ let screens = [
         dependencies: ["SharedArchiveDomain"],
         testDependencies: ["SharedArchiveTesting"]
     ),
+    // 저장한 기록이나 크레이트의 곡에서 단서를 따라가 새 곡을 찾는다(DIG-003).
+    Screen(
+        name: "Digging",
+        area: search,
+        dependencies: ["SharedArchiveDomain", presentation],
+        testDependencies: ["SharedArchiveTesting"]
+    ),
+    // 디깅하다 담아 둔 곡(DIG-004). 디깅 화면에서 연다.
+    Screen(
+        name: "Crate",
+        area: archive,
+        dependencies: ["SharedSearchDomain", presentation],
+        testDependencies: ["SharedSearchTesting"]
+    ),
     Screen(
         name: "GenreMap",
         area: genreMap,
@@ -177,6 +192,8 @@ let coreTargets: [Target] = [
 ]
 
 let presentationTargets: [Target] = [
+    // 곡 목록 화면이 같이 쓰는 30초 미리듣기(COM-009).
+    .target(name: "SharedPresentation", dependencies: [commonDomain], path: "Features/Common/Sources"),
     // 화면 테스트가 같이 쓰는 RIB 도우미(부모 Router).
     .target(name: "SharedPresentationTesting", dependencies: [ribs], path: "Features/Common/Testing/Sources"),
 ]
@@ -200,7 +217,7 @@ let appTargets: [Target] = [
 /// Tuist가 모듈별로 받을 수 있도록 테스트가 아닌 타깃마다 제품을 둔다.
 let libraryNames = [
     "SharedCommonDomain", "SharedNetworkInfrastructure", "SharedBackendInfrastructure", "SharedTimeInfrastructure",
-    "SharedNetworkTesting", "SharedTimeTesting", "SharedPresentationTesting", "SharedAppRoot",
+    "SharedNetworkTesting", "SharedTimeTesting", "SharedPresentation", "SharedPresentationTesting", "SharedAppRoot",
 ] + areas.flatMap(\.libraryNames) + screens.flatMap(\.libraryNames)
 
 let package = Package(

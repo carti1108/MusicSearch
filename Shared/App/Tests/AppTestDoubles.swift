@@ -11,6 +11,10 @@ import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveFolderTesting
 import SharedFeatureArchiveInterface
 import SharedFeatureArchiveTesting
+import SharedFeatureCrateInterface
+import SharedFeatureCrateTesting
+import SharedFeatureDiggingInterface
+import SharedFeatureDiggingTesting
 import SharedFeatureGenreMapInterface
 import SharedFeatureGenreMapTesting
 import SharedFeatureMusicRecognitionInterface
@@ -34,10 +38,15 @@ import SharedTimeTesting
 @MainActor
 final class FakeRootView: RootViewControllable {
     private(set) var shown: [(child: any ViewControllable, slot: RootSlot)] = []
+    /// 뺀 순서.
+    private(set) var hidden: [any ViewControllable] = []
     private(set) var selectedTab: RootTab?
 
     func show(_ child: any ViewControllable, in slot: RootSlot) { shown.append((child, slot)) }
-    func hide(_ child: any ViewControllable) { shown.removeAll { $0.child === child } }
+    func hide(_ child: any ViewControllable) {
+        shown.removeAll { $0.child === child }
+        hidden.append(child)
+    }
     func select(_ tab: RootTab) { selectedTab = tab }
 
     func children(in slot: RootSlot) -> [any ViewControllable] { shown.filter { $0.slot == slot }.map(\.child) }
@@ -57,6 +66,8 @@ final class FakeAppViewFactory: AppViewFactory {
     let checklists = FakeMyChecklistViewFactory()
     let stats = FakeStatsViewFactory()
     let musicRecognitions = FakeMusicRecognitionViewFactory()
+    let diggings = FakeDiggingViewFactory()
+    let crates = FakeCrateViewFactory()
 
     func makeRootView() -> FakeRootView { root }
     func makeArchiveView() -> any ArchiveViewContract { archive.makeArchiveView() }
@@ -71,6 +82,8 @@ final class FakeAppViewFactory: AppViewFactory {
     func makeMyChecklistView() -> any MyChecklistViewContract { checklists.makeMyChecklistView() }
     func makeStatsView() -> any StatsViewContract { stats.makeStatsView() }
     func makeMusicRecognitionView() -> any MusicRecognitionViewContract { musicRecognitions.makeMusicRecognitionView() }
+    func makeDiggingView() -> any DiggingViewContract { diggings.makeDiggingView() }
+    func makeCrateView() -> any CrateViewContract { crates.makeCrateView() }
 }
 
 @MainActor
@@ -93,6 +106,7 @@ func makeEnvironment(
     items: [ArchiveItem] = [],
     backend: [Result<HTTPResponse, HTTPTransportError>] = [],
     iTunes: [Result<HTTPResponse, HTTPTransportError>] = [],
+    crate: InMemoryCrateRepository = InMemoryCrateRepository(),
     musicRecognizer: (any MusicRecognizer)? = nil,
     sleeper: ManualSleeper = ManualSleeper()
 ) -> (environment: AppEnvironment, repository: InMemoryArchiveRepository) {
@@ -100,6 +114,7 @@ func makeEnvironment(
     let check = StubCheckMusicAuthorizationUseCase(isAuthorized: true)
     let environment = AppEnvironment(
         archiveRepository: repository,
+        crateRepository: crate,
         backendTransport: StubTransport(backend),
         iTunesTransport: StubTransport(iTunes),
         deviceRegion: "KR",

@@ -5,13 +5,14 @@ import SharedFeatureArchiveEditorInterface
 import SharedGenreMapDomain
 import SharedSearchDomain
 
-/// 기록 추가·수정(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019, DIG-007).
+/// 기록 추가·수정(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019, DIG-004, DIG-007).
 final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorViewContract> {
     static let newTitle = "새 기록 추가"
     static let editTitle = "기록 수정"
 
     private let start: ArchiveEditorStart
     private let saveArchiveItemUseCase: any SaveArchiveItemUseCase
+    private let recordCrateItemUseCase: any RecordCrateItemUseCase
     private let suggestGenresUseCase: any SuggestGenresUseCase
     private let fetchAlbumTracksUseCase: any FetchAlbumTracksUseCase
     private let fetchGenreMapUseCase: any FetchGenreMapUseCase
@@ -22,6 +23,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     private var viewState: ArchiveEditorViewState
     /// 시트를 처음 연 상태. 미리 채운 값과 열면서 받은 장르 제안도 여기 들어간다(ARC-020).
     private var initialDraft: ArchiveItemDraft
+    /// 고치고 있는 저장된 기록. 새 기록이면 nil. 디깅의 출발점이 된다(DIG-003-A).
+    private var savedItem: ArchiveItem?
     private var genreNames: [String: String] = [:]
     private var genreNodes: [GenreMapNode] = []
     /// 다른 기록에 쓴 태그. 많이 쓴 순.
@@ -39,6 +42,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
     ) {
         self.start = start
         saveArchiveItemUseCase = dependency.saveArchiveItemUseCase
+        recordCrateItemUseCase = dependency.recordCrateItemUseCase
         suggestGenresUseCase = dependency.suggestGenresUseCase
         fetchAlbumTracksUseCase = dependency.fetchAlbumTracksUseCase
         fetchGenreMapUseCase = dependency.fetchGenreMapUseCase
@@ -52,6 +56,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         let draft = ArchiveItemDraft.starting(start, calendar: dependency.archiveCalendar)
         let isEditing = draft.editingID != nil
         initialDraft = draft
+        if case .edit(let item) = start { savedItem = item }
         viewState = ArchiveEditorViewState(
             screenTitle: isEditing ? Self.editTitle : Self.newTitle,
             draft: draft,
@@ -112,6 +117,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .alertConfirmed: confirmAlert()
         case .alertCancelled: update { $0.alert = nil }
         case .previewTapped: togglePreview()
+        case .digTapped: dig()
+        case .digConfirmed(let savesChanges): confirmDigging(savesChanges: savesChanges)
         }
     }
 
@@ -193,6 +200,28 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         update { $0.dismissConfirmation = ArchiveEditorDismissConfirmation(canSave: $0.isSaveEnabled) }
     }
 
+    // MARK: - 디깅(DIG-003-A)
+
+    /// 바뀐 내용이 있으면 저장할지 먼저 묻는다. 방금 적은 샘플 원곡도 단서가 되기 때문이다(DIG-007-D).
+    private func dig() {
+        guard let savedItem, !viewState.isSaving else { return }
+        guard viewState.hasUnsavedChanges else {
+            listener?.didRequestDigging(from: savedItem)
+            return
+        }
+        update { $0.dismissConfirmation = ArchiveEditorDismissConfirmation(canSave: $0.isSaveEnabled, startsDigging: true) }
+    }
+
+    private func confirmDigging(savesChanges: Bool) {
+        guard let savedItem else { return }
+        if savesChanges {
+            save(startsDigging: true)
+        } else {
+            update { $0.dismissConfirmation = nil }
+            listener?.didRequestDigging(from: savedItem)
+        }
+    }
+
     // MARK: - 장르
 
     private func loadGenreMap() {
@@ -260,6 +289,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .searchedAlbum(let album):
             suggestGenres(title: album.title, artist: album.artist)
             loadTracks(of: album)
+        case .crateItem(let item):
+            suggestGenres(title: item.track.title, artist: item.track.artist)
         case .new, .edit, .prefilled:
             break
         }
@@ -323,7 +354,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
 
     // MARK: - 저장
 
-    private func save() {
+    /// - Parameter startsDigging: 저장한 뒤 그 기록에서 디깅을 시작한다(DIG-003-A).
+    private func save(startsDigging: Bool = false) {
         update { $0.dismissConfirmation = nil }
         guard viewState.isSaveEnabled, !viewState.isSaving else { return }
         if let error = viewState.draft.validate() {
@@ -335,7 +367,9 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         _ = try? task { [weak self] in
             guard let self else { return }
             do {
-                let item = try await saveArchiveItemUseCase.execute(draft)
+                let item = try await store(draft)
+                // 디깅을 먼저 알린다. 저장을 먼저 알리면 이 시트만 따로 내려가, 아래에 깔린 시트를 같이 내릴 수 없다.
+                if startsDigging { listener?.didRequestDigging(from: item) }
                 listener?.didSaveArchiveItem(item)
             } catch ArchiveSaveError.duplicate(let existing) {
                 update {
@@ -351,6 +385,14 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         }
     }
 
+    /// 크레이트에서 연 새 기록은 저장하면서 크레이트에서 뺀다(DIG-004-C). 중복 안내에서 기존 기록으로 바꿨으면 그냥 고친다.
+    private func store(_ draft: ArchiveItemDraft) async throws -> ArchiveItem {
+        if draft.editingID == nil, case .crateItem(let item) = start {
+            return try await recordCrateItemUseCase.execute(draft, crateItemID: item.id)
+        }
+        return try await saveArchiveItemUseCase.execute(draft)
+    }
+
     /// 중복 안내에서 확인을 누르면 기존 기록 수정으로 바꾼다(ARC-003-C). 다른 알럿은 닫기만 한다.
     private func confirmAlert() {
         guard case .duplicate(let existing) = viewState.alert else {
@@ -359,6 +401,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         }
         let draft = ArchiveItemDraft.starting(.edit(existing), calendar: archiveCalendar)
         initialDraft = draft
+        savedItem = existing
         update {
             $0.alert = nil
             $0.screenTitle = Self.editTitle

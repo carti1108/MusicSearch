@@ -26,6 +26,10 @@ extension ArchiveItemDraft {
             var draft = ArchiveItemDraft.new(listenDate: calendar.now())
             draft.fill(from: album)
             return draft
+        case .crateItem(let item):
+            var draft = ArchiveItemDraft.new(listenDate: calendar.now())
+            draft.fill(from: item)
+            return draft
         }
     }
 }

@@ -18,7 +18,7 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
     public let albumID: ArchiveItemID?
     /// 앨범 항목의 하이라이트 수록곡 제목.
     public let highlightTrackTitles: [String]
-    public let platformIDs: [String: String]
+    public private(set) var platformIDs: [String: String]
     /// iTunes 등 외부 이미지 주소(ADR-0018).
     public let artworkURL: String?
     /// 기존 데이터의 저장된 커버 이미지 바이트.
@@ -80,6 +80,13 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         self.checkIDs = checkIDs
         self.sampleSource = sampleSource
         self.discoveryPath = discoveryPath
+    }
+
+    /// 외부 발매와 연결한 기록(DIG-006-E). 이미 있는 다른 플랫폼 ID는 그대로 둔다.
+    public func linked(to link: ReleaseLink) -> ArchiveItem {
+        var item = self
+        item.platformIDs.merge(link.platformIDs) { _, new in new }
+        return item
     }
 }
 

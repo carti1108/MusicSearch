@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 크레이트에 담은 곡, 크레이트에서 정식으로 남긴 기록 | `Shared/Core/Domain/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features`(새 피처) | 2026-12-25 |
+| `확정` | 크레이트에 담은 곡, 크레이트에서 정식으로 남긴 기록 | `Shared/Core/Domain/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Digging,Crate,ArchiveEditor}` | 2026-12-25 |
 
 ---
 
@@ -41,7 +41,8 @@
 ### 구현 근거 코드
 - 도메인(#118): `Shared/Core/Domain/Archive/Sources/Entities/DiscoveryPath.swift` (출발점 제목·아티스트와 단서를 글자로만 둠), `ArchiveItem.swift`·`CrateItem.swift` (`discoveryPath`), `ArchiveItemDraft.swift` (`fill(from: CrateItem)`으로 옮기고, 밖에서는 읽기만 함)
 - iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`discoveryOriginTitle`·`discoveryOriginArtist`·`discoveryClue`)
-- (구현 예정) 디깅 화면에서 저장, 크레이트 항목과 기록 시트에 표시 (#124)
+- 남기기(#124): `Shared/Features/Digging/Interface/Sources/DiggingOrigin.swift`의 `discoveryPath(following:)`. 단서 글자는 `DiggingClue.title`
+- 표시(#124): `MusicSearch/Screens/Sources/Common/DiscoveryPathDisplay.swift`, 크레이트 `CrateScreenView.swift`, 기록 시트 `ArchiveEditorScreenView.swift` (E)
 
 ### 주요 값 및 원문 표현식
 - `발견 경로 = 바로 전 출발점(제목, 아티스트) + 단서 하나`
@@ -49,11 +50,13 @@
 ### 검증 방법
 - `Shared/Core/Domain/Archive/Tests`: `CrateUseCaseTests`(기록으로 바꿀 때 발견 경로를 옮김), `ArchiveItemDraftTests`(수정해도 그대로)
 - `MusicSearch/Platform/Tests/Archive`: `ArchiveMigrationTests`(이전 기록은 비어 있음), `ArchiveRepositoryImplTests`(왕복)
+- `DiggingInteractorTests`(담을 때 남김, 크레이트의 곡이 출발점이 됨), `ArchiveEditorInteractorTests`(기록으로 옮김), `TrackPreviewDisplayTests`(표시 글자)
 
 ### 비고
-- `없음`
+- `표시 형식 = 출발점 제목 · 출발점 아티스트 → 단서`. 예: `Alison · Slowdive → 이 아티스트의 다른 앨범`
 
 ### 변경 이력
+- `2026-12-25 디깅에서 남기고 크레이트·기록 시트에 표시하는 화면 구현, 근거 코드 갱신. 규칙은 그대로 (#124)`
 - `2026-12-25 크레이트 항목·기록 상세에 읽기 전용 표시, 출발점을 지우거나 고쳐도 담은 시점의 글자 유지. OQ-DIG-004 해소 (#118)`
 - `2026-12-25 제정: 바로 전 출발점과 단서 하나만 저장 (#109, #117)`
 </details>
