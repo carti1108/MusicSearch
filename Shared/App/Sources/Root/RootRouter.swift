@@ -31,7 +31,7 @@ struct RootBuilders {
     let musicRecognition: (any MusicRecognitionBuildable)?
 }
 
-/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색·음악 인식·디깅·크레이트 화면, 기록 화면·아티스트 기록 목록 모달을 붙이고 뗀다.
+/// 네 탭, 아카이브 탭 위에 쌓는 폴더·검색·음악 인식 화면, 보이는 탭 위에 쌓는 디깅·크레이트 화면, 모달을 붙이고 뗀다.
 final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInteractor, RootView>, RootRouting {
     private let builders: RootBuilders
     private var archive: (any ArchiveRouting)?
@@ -43,8 +43,10 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     private var search: (any SearchRouting)?
     /// 검색 화면 위에 쌓은 음악 인식 화면(SRC-013).
     private var musicRecognition: (any ViewableRouting)?
-    /// 디깅과 크레이트 화면. 아래에서 위 순서. 담은 곡에서 다시 디깅하면 계속 쌓인다(DIG-004-D).
-    private var diggingScreens: [DiggingScreen] = []
+    /// 탭마다 쌓인 디깅과 크레이트 화면. 아래에서 위 순서. 담은 곡에서 다시 디깅하면 계속 쌓인다(DIG-004-D).
+    private var diggingScreens: [RootTab: [DiggingScreen]] = [:]
+    /// 화면은 부모를 약하게 잡으므로 여기서 들고 있는다.
+    private let diggingListeners: [RootTab: DiggingTabListener]
     private var settings: (any ViewableRouting)?
     private var checklist: (any ViewableRouting)?
     private var stats: (any StatsRouting)?
@@ -53,45 +55,52 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
 
     init(interactor: RootInteractor, viewController: RootView, builders: RootBuilders) {
         self.builders = builders
+        diggingListeners = Dictionary(uniqueKeysWithValues: RootTab.allCases.map { tab in
+            (tab, DiggingTabListener(tab: tab, interactor: interactor))
+        })
         super.init(interactor: interactor, viewController: viewController)
         interactor.router = self
     }
 
-    /// 체크리스트 → 기록 화면 → 아티스트 기록 목록 → 디깅·크레이트 맨 위 → 음악 인식 → 검색 → 쌓인 폴더 화면 맨 위 순서로 닫는다.
+    /// 모달(체크리스트 → 기록 화면 → 아티스트 기록 목록)을 먼저 닫고, 없으면 보이는 탭의 맨 위 화면을 닫는다.
+    /// 다른 탭에 쌓인 화면은 건드리지 않는다.
     override func handleBackPress() -> Bool {
+        if closeTopModal() { return true }
+        let tab = viewController.visibleTab
+        if diggingScreens[tab]?.isEmpty == false {
+            routeAwayFromTopDiggingScreen(in: tab)
+            return true
+        }
+        return tab == .archive && closeTopArchiveScreen()
+    }
+
+    private func closeTopModal() -> Bool {
         if checklist != nil {
             routeAwayFromMyChecklist()
-            return true
-        }
-        if editor != nil {
+        } else if editor != nil {
             routeAwayFromEditor()
-            return true
-        }
-        if artistFolder != nil {
+        } else if artistFolder != nil {
             routeAwayFromTopFolderDetail()
-            return true
+        } else {
+            return false
         }
-        if !diggingScreens.isEmpty {
-            routeAwayFromTopDiggingScreen()
-            return true
-        }
+        return true
+    }
+
+    /// 음악 인식 → 검색 → 폴더 상세 → 폴더 순서. 디깅·크레이트는 늘 이 화면들 위에 있다.
+    private func closeTopArchiveScreen() -> Bool {
         if musicRecognition != nil {
             routeAwayFromMusicRecognition()
-            return true
-        }
-        if search != nil {
+        } else if search != nil {
             routeAwayFromSearch()
-            return true
-        }
-        if !folderDetails.isEmpty {
+        } else if !folderDetails.isEmpty {
             routeAwayFromTopFolderDetail()
-            return true
-        }
-        if folders != nil {
+        } else if folders != nil {
             routeAwayFromFolders()
-            return true
+        } else {
+            return false
         }
-        return false
+        return true
     }
 
     func attachTabs() {
@@ -113,7 +122,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     func routeToFolders() {
         guard folders == nil else { return }
         let child = builders.folders.build(listener: interactor)
-        attach(child, in: .stack)
+        attach(child, in: .stack(.archive))
         folders = child
     }
 
@@ -127,7 +136,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
 
     func routeToFolderDetail(_ folder: FolderItem) {
         let child = builders.folderDetail.build(listener: interactor, folder: folder)
-        attach(child, in: .stack)
+        attach(child, in: .stack(.archive))
         folderDetails.append(child)
     }
 
@@ -158,7 +167,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     func routeToSearch() {
         guard search == nil else { return }
         let child = builders.search.build(listener: interactor)
-        attach(child, in: .stack)
+        attach(child, in: .stack(.archive))
         search = child
     }
 
@@ -174,7 +183,7 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
     func routeToMusicRecognition() {
         guard musicRecognition == nil, let builder = builders.musicRecognition else { return }
         let child = builder.build(listener: interactor)
-        attach(child, in: .stack)
+        attach(child, in: .stack(.archive))
         musicRecognition = child
     }
 
@@ -184,50 +193,67 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
         musicRecognition = nil
     }
 
-    /// 디깅 화면(DIG-003)을 아카이브 탭 맨 위에 쌓는다. 통계나 지도에서 열었으면 아카이브 탭으로 옮긴다.
+    /// 디깅 화면(DIG-003)을 보이는 탭의 맨 위에 쌓는다. 탭은 옮기지 않는다.
+    /// 기록이나 세부장르에서 새로 시작하면 모든 탭에 열려 있던 디깅과 크레이트를 닫는다(DIG-003-K). 닫히는 화면이 듣던 곡을 멈춘다(COM-009-M).
     /// 겹쳐 뜬 시트를 하나씩 내리면 앞 전환이 끝나기 전이라 아래 시트가 남을 수 있다.
-    /// 탭을 먼저 옮겨 셸이 한꺼번에 내리게 하고, 떼는 순서도 아래 시트부터로 한다.
-    /// 지도에서 새로 시작하면 열려 있던 디깅과 크레이트는 닫는다(MAP-002-F). 아카이브 탭이 가려져 있는 동안 빼서,
-    /// 빼는 전환과 새 화면을 쌓는 전환이 겹치지 않게 한다.
+    /// 셸이 먼저 한꺼번에 내리게 하고, 떼는 순서도 아래 시트부터로 한다.
     func routeToDigging(_ origin: DiggingOrigin) {
-        if viewController.visibleTab == .genreMap { closeDiggingScreens() }
-        viewController.select(.archive)
-        genreMap?.dismissSheet()
+        let tab = viewController.visibleTab
+        let replaced = origin.startsNewDigging ? detachAllDiggingScreens(replacingIn: tab) : nil
+        viewController.dismissSheets()
+        if tab == .genreMap { genreMap?.dismissSheet() }
         if artistFolder != nil { routeAwayFromTopFolderDetail() }
         routeAwayFromEditor()
-        let child = builders.digging.build(listener: interactor, origin: origin)
-        attach(child, in: .stack)
-        diggingScreens.append(.digging(child, returnTab: origin.returnTab))
+        guard let listener = diggingListeners[tab] else { return }
+        push(.digging(builders.digging.build(listener: listener, origin: origin)), in: tab, replacing: replaced)
     }
 
-    /// 크레이트(DIG-004)를 디깅 화면이나 아카이브 홈 위에 쌓는다. 맨 위에 이미 있으면 새로 쌓지 않는다.
+    /// 크레이트(DIG-004)를 보이는 탭의 디깅 화면이나 아카이브 홈 위에 쌓는다. 그 탭 맨 위에 이미 있으면 새로 쌓지 않는다.
     func routeToCrate() {
-        if case .crate = diggingScreens.last { return }
-        let child = builders.crate.build(listener: interactor)
-        attach(child, in: .stack)
-        diggingScreens.append(.crate(child))
+        let tab = viewController.visibleTab
+        if case .crate = diggingScreens[tab]?.last { return }
+        guard let listener = diggingListeners[tab] else { return }
+        push(.crate(builders.crate.build(listener: listener)), in: tab)
     }
 
-    func routeAwayFromTopDiggingScreen() {
-        guard let screen = diggingScreens.popLast() else { return }
-        // 떼는 전환이 돌아갈 탭을 가리지 않도록 탭을 먼저 옮긴다.
-        if let tab = screen.returnTab { viewController.select(tab) }
+    func routeAwayFromTopDiggingScreen(in tab: RootTab) {
+        guard let screen = diggingScreens[tab]?.popLast() else { return }
         detach(screen.router)
     }
 
-    /// 탭은 옮기지 않는다. 떼면서 각 화면이 듣던 곡을 멈춘다(COM-009-M).
-    private func closeDiggingScreens() {
-        while let screen = diggingScreens.popLast() { detach(screen.router) }
+    private func push(_ screen: DiggingScreen, in tab: RootTab, replacing old: (any ViewControllable)? = nil) {
+        if let old {
+            attachChild(screen.router)
+            viewController.replace(old, with: screen.router.viewControllable, in: tab)
+        } else {
+            attach(screen.router, in: .stack(tab))
+        }
+        diggingScreens[tab, default: []].append(screen)
     }
 
-    /// 아래에 쌓인 화면과 아카이브 홈의 곡 수까지 모두 맞춘다.
+    /// 모든 탭의 디깅·크레이트를 뗀다. 다른 탭의 화면은 바로 빼고, `currentTab`의 화면은 새 화면으로 바꾸도록 맨 아래 화면을 돌려준다.
+    private func detachAllDiggingScreens(replacingIn currentTab: RootTab) -> (any ViewControllable)? {
+        var replaced: (any ViewControllable)?
+        for tab in RootTab.allCases {
+            guard let screens = diggingScreens.removeValue(forKey: tab), let bottom = screens.first?.router.viewControllable else { continue }
+            for screen in screens.reversed() { detachChild(screen.router) }
+            if tab == currentTab {
+                replaced = bottom
+            } else {
+                viewController.hide(bottom)
+            }
+        }
+        return replaced
+    }
+
+    /// 모든 탭에 쌓인 화면과 아카이브 홈의 곡 수까지 맞춘다.
     func refreshAfterCrateChange() {
         archive?.refresh()
         refreshDiggingScreens()
     }
 
     private func refreshDiggingScreens() {
-        diggingScreens.forEach { $0.refresh() }
+        diggingScreens.values.joined().forEach { $0.refresh() }
     }
 
     /// 이미 열려 있으면 새로 열지 않는다.
@@ -284,39 +310,31 @@ final class RootRouter<RootView: RootViewControllable>: LaunchRouter<RootInterac
 
 /// 디깅 흐름에서 쌓는 화면.
 private enum DiggingScreen {
-    /// `returnTab`은 닫을 때 돌아갈 탭. 아카이브 탭에 남으면 nil.
-    case digging(any DiggingRouting, returnTab: RootTab?)
+    case digging(any DiggingRouting)
     case crate(any CrateRouting)
 
     var router: any ViewableRouting {
         switch self {
-        case .digging(let router, _): router
+        case .digging(let router): router
         case .crate(let router): router
-        }
-    }
-
-    var returnTab: RootTab? {
-        switch self {
-        case .digging(_, let tab): tab
-        case .crate: nil
         }
     }
 
     @MainActor
     func refresh() {
         switch self {
-        case .digging(let router, _): router.refresh()
+        case .digging(let router): router.refresh()
         case .crate(let router): router.refresh()
         }
     }
 }
 
 private extension DiggingOrigin {
-    /// 지도에서 고른 세부장르는 닫으면 지도로 돌아가 다른 장르를 고른다(MAP-002-F).
-    var returnTab: RootTab? {
+    /// 크레이트에 담은 곡에서 이어 디깅하면 쌓인 화면을 그대로 두고 그 위에 쌓는다(DIG-004-D).
+    var startsNewDigging: Bool {
         switch self {
-        case .genre: .genreMap
-        case .record, .crateItem: nil
+        case .record, .genre: true
+        case .crateItem: false
         }
     }
 }

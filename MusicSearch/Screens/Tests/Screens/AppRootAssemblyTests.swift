@@ -52,7 +52,7 @@ final class AppRootAssemblyTests {
         let shell = try #require(window.rootViewController as? RootViewController)
         #expect(shell.viewControllers?.count == 4)
         #expect(shell.selectedIndex == 0)
-        #expect(shell.archiveNavigation.viewControllers.count == 1)
+        #expect(RootTab.allCases.allSatisfy { shell.navigation(for: $0).viewControllers.count == 1 })
         root.stop()
     }
 }

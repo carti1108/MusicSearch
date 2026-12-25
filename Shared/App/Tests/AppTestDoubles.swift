@@ -41,13 +41,28 @@ final class FakeRootView: RootViewControllable {
     /// 뺀 순서.
     private(set) var hidden: [any ViewControllable] = []
     private(set) var visibleTab = RootTab.archive
+    private(set) var dismissSheetsCount = 0
+    private(set) var replaceCount = 0
 
     func show(_ child: any ViewControllable, in slot: RootSlot) { shown.append((child, slot)) }
     func hide(_ child: any ViewControllable) {
-        shown.removeAll { $0.child === child }
         hidden.append(child)
+        guard let slot = shown.first(where: { $0.child === child })?.slot else { return }
+        let siblings = children(in: slot)
+        guard case .stack = slot, let index = siblings.firstIndex(where: { $0 === child }) else {
+            shown.removeAll { $0.child === child }
+            return
+        }
+        let removed = siblings[index...]
+        shown.removeAll { item in removed.contains { $0 === item.child } }
+    }
+    func replace(_ old: any ViewControllable, with child: any ViewControllable, in tab: RootTab) {
+        replaceCount += 1
+        hide(old)
+        show(child, in: .stack(tab))
     }
     func select(_ tab: RootTab) { visibleTab = tab }
+    func dismissSheets() { dismissSheetsCount += 1 }
 
     func children(in slot: RootSlot) -> [any ViewControllable] { shown.filter { $0.slot == slot }.map(\.child) }
 }

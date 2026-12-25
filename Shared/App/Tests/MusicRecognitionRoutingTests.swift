@@ -75,7 +75,7 @@ final class MusicRecognitionRoutingTests {
         await search(.recognizeMusicTapped)
 
         // then
-        #expect(root.children(in: .stack).count == 2)
+        #expect(root.children(in: .stack(.archive)).count == 2)
         #expect(recognitionState == .listening)
     }
 
@@ -108,7 +108,7 @@ final class MusicRecognitionRoutingTests {
 
         // then
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.children(in: .stack).count == 2)
+        #expect(root.children(in: .stack(.archive)).count == 2)
     }
 
     @Test func 인식화면이열려있을때_뒤로가기를누르면_인식화면만빼는지() async {
@@ -121,7 +121,7 @@ final class MusicRecognitionRoutingTests {
 
         // then
         #expect(handled == true)
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
     }
 
     @Test func 인식화면이열려있을때_닫기를누르면_인식화면만빼는지() async {
@@ -133,7 +133,7 @@ final class MusicRecognitionRoutingTests {
         await recognition(.closeTapped)
 
         // then
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
     }
 
     @Test func 인식화면이열려있을때_검색화면을닫으면_둘다빼고듣기를멈추는지() async {
@@ -146,7 +146,7 @@ final class MusicRecognitionRoutingTests {
         await runUntil { recognizer.cancelCount == 1 }
 
         // then
-        #expect(root.children(in: .stack).isEmpty)
+        #expect(root.children(in: .stack(.archive)).isEmpty)
         #expect(recognizer.cancelCount == 1)
     }
 
@@ -159,7 +159,7 @@ final class MusicRecognitionRoutingTests {
 
         // then
         #expect(factory.searches.views.last?.state?.canRecognizeMusic != true)
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
         #expect(factory.musicRecognitions.views.isEmpty)
     }
 }

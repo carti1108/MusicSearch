@@ -6,6 +6,7 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveEditorTesting
 import SharedFeatureArchiveFolderDetailTesting
 import SharedFeatureCrateInterface
+import SharedFeatureCrateTesting
 import SharedFeatureDiggingInterface
 import SharedFeatureDiggingTesting
 import SharedNetworkInfrastructure
@@ -52,7 +53,8 @@ final class DiggingRoutingTests {
     private var previewPlayer: FakeAudioPreviewPlayer?
 
     private var root: FakeRootView { factory.root }
-    private var stackCount: Int { root.children(in: .stack).count }
+    private var stackCount: Int { stackCount(.archive) }
+    private func stackCount(_ tab: RootTab) -> Int { root.children(in: .stack(tab)).count }
     private var diggingState: DiggingViewState? { factory.diggings.views.last?.state }
     private var crateState: CrateViewState? { factory.crates.views.last?.state }
 
@@ -68,6 +70,7 @@ final class DiggingRoutingTests {
 
     /// 통계 탭에서 아티스트 기록 목록 시트를 연다(ARC-024).
     private func openArtistFolder() async {
+        root.select(.stats)
         factory.stats.views[0].onAction?(.appeared)
         await runUntil { factory.stats.views[0].state != .loading }
         factory.stats.views[0].onAction?(.artistTapped(key: ArtistName.key("Slowdive")))
@@ -131,7 +134,7 @@ final class DiggingRoutingTests {
         return entries.first
     }
 
-    @Test func 기록화면이열려있을때_여기서디깅을누르면_시트를내리고아카이브탭에디깅화면을쌓는지() async {
+    @Test func 기록화면이열려있을때_여기서디깅을누르면_시트를내리고아카이브탭스택에디깅화면을쌓는지() async {
         // given
         await start()
 
@@ -145,7 +148,7 @@ final class DiggingRoutingTests {
         #expect(diggingState?.originTitle == "Alison")
     }
 
-    @Test func 통계의아티스트기록시트에서_여기서디깅을누르면_아래시트부터모두내리고디깅화면을여는지() async {
+    @Test func 통계의아티스트기록시트에서_여기서디깅을누르면_아래시트부터모두내리고통계탭스택에쌓는지() async {
         // given
         await start()
         await openArtistFolder()
@@ -155,9 +158,11 @@ final class DiggingRoutingTests {
 
         // then
         #expect(hiddenSheets == [.artistFolder, .editor])
+        #expect(root.dismissSheetsCount == 1)
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.visibleTab == .archive)
-        #expect(stackCount == 1)
+        #expect(root.visibleTab == .stats)
+        #expect(stackCount(.stats) == 1)
+        #expect(stackCount(.archive) == 0)
     }
 
     @Test func 통계의아티스트기록시트에서고친기록을_저장하고디깅하면_아래시트부터모두내리고목록을맞추는지() async {
@@ -180,9 +185,10 @@ final class DiggingRoutingTests {
         #expect(diggingState?.originTitle == "Souvlaki Space Station")
     }
 
-    @Test func 지도의세부장르시트에서연기록일때_여기서디깅을누르면_지도시트도닫는지() async {
+    @Test func 지도의세부장르시트에서연기록일때_여기서디깅을누르면_지도시트도닫고지도탭스택에쌓는지() async {
         // given
         await start()
+        root.select(.genreMap)
         let map = factory.genreMaps.views[0]
         map.onAction?(.appeared)
         await runUntil { map.state?.genres.isEmpty == false }
@@ -196,9 +202,11 @@ final class DiggingRoutingTests {
 
         // then
         #expect(map.state?.sheet == nil)
+        #expect(root.dismissSheetsCount == 1)
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.visibleTab == .archive)
-        #expect(stackCount == 1)
+        #expect(root.visibleTab == .genreMap)
+        #expect(stackCount(.genreMap) == 1)
+        #expect(stackCount(.archive) == 0)
     }
 
     @Test func 디깅화면에서_곡을담고크레이트를열면_담은곡을보이는지() async {
@@ -301,7 +309,7 @@ final class DiggingRoutingTests {
         await runUntil { if case .clues(.genre, .releases) = diggingState?.content { true } else { false } }
     }
 
-    @Test func 지도의세부장르시트가열려있을때_디깅을누르면_시트를닫고아카이브탭에그장르의발매를보이는지() async {
+    @Test func 지도의세부장르시트가열려있을때_디깅을누르면_시트를닫고지도탭스택에그장르의발매를보이는지() async {
         // given
         await start()
 
@@ -310,8 +318,9 @@ final class DiggingRoutingTests {
 
         // then
         #expect(factory.genreMaps.views[0].state?.sheet == nil)
-        #expect(root.visibleTab == .archive)
-        #expect(stackCount == 1)
+        #expect(root.visibleTab == .genreMap)
+        #expect(stackCount(.genreMap) == 1)
+        #expect(stackCount(.archive) == 0)
         guard case .clues(.genre("Shoegaze"), .releases(let releases)) = diggingState?.content else {
             Issue.record("장르의 발매가 아니다: \(String(describing: diggingState?.content))")
             return
@@ -319,7 +328,7 @@ final class DiggingRoutingTests {
         #expect(Set(releases.map(\.album.title)) == ["Souvlaki", "Pygmalion"])
     }
 
-    @Test func 지도에서연디깅일때_닫으면_지도탭으로돌아가는지() async {
+    @Test func 지도에서연디깅일때_닫으면_지도탭첫화면에남는지() async {
         // given
         await start()
         await digShoegaze()
@@ -329,7 +338,7 @@ final class DiggingRoutingTests {
 
         // then
         #expect(root.visibleTab == .genreMap)
-        #expect(stackCount == 0)
+        #expect(stackCount(.genreMap) == 0)
     }
 
     @Test func 지도에서연디깅위에크레이트가있을때_크레이트를닫으면_디깅화면에남는지() async {
@@ -342,9 +351,9 @@ final class DiggingRoutingTests {
         await crate(.closeTapped)
 
         // then
-        #expect(root.visibleTab == .archive)
-        #expect(root.children(in: .stack).first is FakeDiggingView)
-        #expect(stackCount == 1)
+        #expect(root.visibleTab == .genreMap)
+        #expect(root.children(in: .stack(.genreMap)).first is FakeDiggingView)
+        #expect(stackCount(.genreMap) == 1)
     }
 
     @Test func 지도에서연디깅이열려있을때_지도에서다른장르로디깅하면_새디깅화면만남는지() async {
@@ -356,9 +365,10 @@ final class DiggingRoutingTests {
         await digOnMap(genreID: "dream-pop")
 
         // then
-        #expect(stackCount == 1)
-        #expect(root.children(in: .stack).first === factory.diggings.views.last)
-        #expect(root.visibleTab == .archive)
+        #expect(stackCount(.genreMap) == 1)
+        #expect(root.replaceCount == 1)
+        #expect(root.children(in: .stack(.genreMap)).first === factory.diggings.views.last)
+        #expect(root.visibleTab == .genreMap)
         guard case .clues(.genre("Dream Pop"), _) = diggingState?.content else {
             Issue.record("새로 고른 장르가 아니다: \(String(describing: diggingState?.content))")
             return
@@ -375,11 +385,12 @@ final class DiggingRoutingTests {
         await digOnMap(genreID: "shoegaze")
 
         // then
-        #expect(stackCount == 1)
-        #expect(root.children(in: .stack).first === factory.diggings.views.last)
+        #expect(stackCount(.archive) == 0)
+        #expect(stackCount(.genreMap) == 1)
+        #expect(root.children(in: .stack(.genreMap)).first === factory.diggings.views.last)
     }
 
-    @Test func 지도에서연디깅이열려있을때_지도시트의기록에서디깅하고닫으면_아카이브홈에남는지() async {
+    @Test func 지도에서연디깅이열려있을때_지도시트의기록에서디깅하고닫으면_지도탭첫화면에남는지() async {
         // given
         await start()
         await digShoegaze()
@@ -393,8 +404,8 @@ final class DiggingRoutingTests {
         await digging(.closeTapped)
 
         // then
-        #expect(stackCount == 0)
-        #expect(root.visibleTab == .archive)
+        #expect(stackCount(.genreMap) == 0)
+        #expect(root.visibleTab == .genreMap)
     }
 
     @Test func 디깅화면에서곡을듣고있을때_지도에서디깅하면_듣던곡을멈추는지() async {
@@ -410,6 +421,139 @@ final class DiggingRoutingTests {
 
         // then
         #expect(previewPlayer?.stopCount == 1)
+    }
+
+    // MARK: - 탭마다 따로 쌓는 디깅·크레이트(DIG-003-K)
+
+    /// 지도 스택에 디깅, 아카이브 스택에 크레이트를 두고 아카이브 탭을 본다.
+    private func openDiggingOnMapAndCrateOnArchive() async {
+        await digShoegaze()
+        root.select(.archive)
+        factory.archive.views[0].onAction?(.crateTapped)
+        await runCurrent()
+    }
+
+    @Test func 지도에서연디깅일때_크레이트를누르면_지도탭스택에쌓는지() async {
+        // given
+        await start()
+        await digShoegaze()
+
+        // when
+        await digging(.crateTapped)
+
+        // then
+        #expect(stackCount(.genreMap) == 2)
+        #expect(root.children(in: .stack(.genreMap)).last is FakeCrateView)
+        #expect(stackCount(.archive) == 0)
+    }
+
+    @Test func 지도탭에디깅과크레이트가쌓였을때_담은곡에서디깅하면_앞의화면을두고그위에쌓는지() async throws {
+        // given
+        try await crate.add(makeCrateItem(id: "c1"))
+        await start()
+        await digShoegaze()
+        await digging(.crateTapped)
+        await runUntil { entry != nil }
+
+        // when
+        await crate(.digTapped(id: CrateItemID("c1")))
+
+        // then
+        #expect(stackCount(.genreMap) == 3)
+        #expect(root.children(in: .stack(.genreMap)).last === factory.diggings.views.last)
+        #expect(root.visibleTab == .genreMap)
+    }
+
+    @Test func 지도에서연디깅이있을때_아카이브탭에서기록으로디깅하면_지도탭디깅을닫고새화면만남기는지() async {
+        // given
+        await start()
+        await digShoegaze()
+        root.select(.archive)
+
+        // when
+        await dig()
+
+        // then
+        #expect(stackCount(.genreMap) == 0)
+        #expect(stackCount(.archive) == 1)
+    }
+
+    @Test func 지도에서연디깅이있을때_아카이브탭에서크레이트를열면_지도탭디깅은그대로두는지() async {
+        // given
+        await start()
+        await digShoegaze()
+        root.select(.archive)
+
+        // when
+        factory.archive.views[0].onAction?(.crateTapped)
+        await runCurrent()
+
+        // then
+        #expect(stackCount(.genreMap) == 1)
+        #expect(root.children(in: .stack(.archive)).first is FakeCrateView)
+    }
+
+    /// 가장자리 쓸기 전환이 끝나기 전에 탭을 옮기면 닫힘이 다른 탭에서 도착한다.
+    @Test func 두탭에화면이쌓였을때_보이지않는탭의화면이닫히면_그탭의화면만빼는지() async {
+        // given
+        await start()
+        await openDiggingOnMapAndCrateOnArchive()
+
+        // when
+        await digging(.closeTapped)
+
+        // then
+        #expect(stackCount(.genreMap) == 0)
+        #expect(stackCount(.archive) == 1)
+    }
+
+    @Test func 두탭에화면이쌓였을때_뒤로가기를누르면_보이는탭의화면만빼는지() async {
+        // given
+        await start()
+        await openDiggingOnMapAndCrateOnArchive()
+
+        // when
+        let handled = app?.handleBackPress()
+
+        // then
+        #expect(handled == true)
+        #expect(stackCount(.archive) == 0)
+        #expect(stackCount(.genreMap) == 1)
+    }
+
+    @Test func 아카이브탭에디깅이쌓였을때_지도탭에서뒤로가기를누르면_아무화면도빼지않는지() async {
+        // given
+        await start()
+        await dig()
+        root.select(.genreMap)
+
+        // when
+        let handled = app?.handleBackPress()
+
+        // then
+        #expect(handled == false)
+        #expect(stackCount(.archive) == 1)
+    }
+
+    @Test func 두탭에화면이쌓였을때_크레이트에서곡을빼면_다른탭디깅의담긴표시도빠지는지() async throws {
+        // given
+        await start()
+        await dig()
+        await expandRelease()
+        await digging(.addToCrateTapped(trackID: trackID))
+        await runUntil { diggingState?.crateTrackIDs == [trackID] }
+        root.select(.stats)
+        await digging(.crateTapped)
+        await runUntil { entry != nil }
+
+        // when
+        await crate(.removeTapped(id: try #require(entry).id))
+        await runUntil { diggingState?.crateTrackIDs.isEmpty == true }
+
+        // then
+        #expect(stackCount(.stats) == 1)
+        #expect(stackCount(.archive) == 1)
+        #expect(diggingState?.crateTrackIDs.isEmpty == true)
     }
 
     // MARK: - 아카이브 홈에서 크레이트 열기(DIG-004-J)
@@ -457,7 +601,7 @@ final class DiggingRoutingTests {
         // then
         #expect(handled == true)
         #expect(stackCount == 1)
-        #expect(root.children(in: .stack).first is FakeDiggingView)
+        #expect(root.children(in: .stack(.archive)).first is FakeDiggingView)
     }
 
     @Test func 디깅화면에서_닫기를누르면_디깅화면을빼는지() async {

@@ -88,7 +88,7 @@ final class RootRoutingTests {
         await archive(.addTapped)
 
         // then
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
         #expect(factory.searches.views.count == 1)
         #expect(root.children(in: .modal).isEmpty)
     }
@@ -184,7 +184,7 @@ final class RootRoutingTests {
 
         // then
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
     }
 
     @Test func 검색화면에서_뒤로가기를누르면_검색화면을빼는지() async {
@@ -196,7 +196,7 @@ final class RootRoutingTests {
         await search(.closeTapped)
 
         // then
-        #expect(root.children(in: .stack).isEmpty)
+        #expect(root.children(in: .stack(.archive)).isEmpty)
     }
 
     @Test func 아카이브메인에서_항목을고르면_그항목수정화면을여는지() async {
@@ -281,7 +281,7 @@ final class RootRoutingTests {
         await folders(.folderTapped(.genre(id: "shoegaze")))
 
         // then
-        #expect(root.children(in: .stack).count == 2)
+        #expect(root.children(in: .stack(.archive)).count == 2)
         #expect(factory.folderDetails.views.count == 1)
     }
 
@@ -296,7 +296,7 @@ final class RootRoutingTests {
         await folderDetail(.closeTapped)
 
         // then
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
     }
 
     @Test func 폴더상세가쌓여있을때_폴더화면을닫으면_쌓인화면을모두빼는지() async {
@@ -310,7 +310,7 @@ final class RootRoutingTests {
         await folders(.closeTapped)
 
         // then
-        #expect(root.children(in: .stack).isEmpty)
+        #expect(root.children(in: .stack(.archive)).isEmpty)
     }
 
     @Test func 폴더상세에서_항목을고르면_그항목수정화면을여는지() async {
@@ -356,7 +356,7 @@ final class RootRoutingTests {
         // then
         #expect(handled == true)
         #expect(root.children(in: .modal).isEmpty)
-        #expect(root.children(in: .stack).count == 1)
+        #expect(root.children(in: .stack(.archive)).count == 1)
     }
 
     @Test func 폴더만쌓여있을때_뒤로가기를누르면_맨위화면을빼는지() async {
@@ -369,7 +369,7 @@ final class RootRoutingTests {
 
         // then
         #expect(handled == true)
-        #expect(root.children(in: .stack).isEmpty)
+        #expect(root.children(in: .stack(.archive)).isEmpty)
     }
 
     @Test func 설정에서_내체크리스트를누르면_체크리스트화면을모달로여는지() async {

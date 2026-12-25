@@ -4,7 +4,6 @@ import SharedFeatureArchiveEditorInterface
 import SharedFeatureArchiveFolderDetailInterface
 import SharedFeatureArchiveFolderInterface
 import SharedFeatureArchiveInterface
-import SharedFeatureCrateInterface
 import SharedFeatureDiggingInterface
 import SharedFeatureGenreMapInterface
 import SharedFeatureSearchInterface
@@ -30,7 +29,7 @@ protocol RootRouting: AnyObject {
     func refreshAfterSave()
     func routeToDigging(_ origin: DiggingOrigin)
     func routeToCrate()
-    func routeAwayFromTopDiggingScreen()
+    func routeAwayFromTopDiggingScreen(in tab: RootTab)
     func refreshAfterCrateChange()
     func routeToMyChecklist()
     func routeAwayFromMyChecklist()
@@ -41,7 +40,7 @@ protocol RootRouting: AnyObject {
 /// 자식 화면의 요청을 화면 이동으로 바꾼다(ARC-004, ARC-007, ARC-020, MAP-001, MAP-002, DIG-003, DIG-004).
 final class RootInteractor: Interactor,
     ArchiveListener, ArchiveFolderListener, ArchiveFolderDetailListener, ArchiveEditorListener, GenreMapListener, SearchListener,
-    SettingsListener, MyChecklistListener, StatsListener, MusicRecognitionListener, DiggingListener, CrateListener
+    SettingsListener, MyChecklistListener, StatsListener, MusicRecognitionListener
 {
     weak var router: (any RootRouting)?
 
@@ -125,9 +124,8 @@ final class RootInteractor: Interactor,
     /// 디깅 화면에서 담거나 크레이트 화면에서 뺐다.
     func didChangeCrate() { router?.refreshAfterCrateChange() }
 
-    func didCloseDigging() { router?.routeAwayFromTopDiggingScreen() }
-
-    func didCloseCrate() { router?.routeAwayFromTopDiggingScreen() }
+    /// 가장자리 쓸기로 닫힌 화면은 보이는 탭에 있지 않을 수 있어 쌓인 탭을 받는다.
+    func didCloseDiggingScreen(in tab: RootTab) { router?.routeAwayFromTopDiggingScreen(in: tab) }
 
     // MARK: - 장르 맵
 
