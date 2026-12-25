@@ -24,6 +24,7 @@
 | **[DIG-003-H]** | **발매의 수록곡** | 발매를 누르면 그 자리에서 **수록곡 목록이 펼쳐지고**, 다시 누르면 접힌다. 곡마다 30초 미리듣기와 크레이트 담기가 있다. 장르 지도에서 시작하면 목록 대신 커버를 넘긴다([MAP-002-C](../MAP/MAP-002-subgenre-crate-listening-and-archiving.md)) |
 | **[DIG-003-I]** | **불러오지 못했을 때** | 네트워크 실패와 요청 한도 초과는 이유를 알리는 문구와 **`다시 시도`** 버튼을 보인다. 발매 연결, 단서 갈래, 수록곡에 모두 적용한다 |
 | **[DIG-003-J]** | **보일 것이 없을 때** | 발매 0건, 샘플 원곡을 적지 않음, 빈 크레이트는 오류가 아니다. **빈 상태 문구**를 보이고 `다시 시도`는 두지 않는다 |
+| **[DIG-003-K]** | **쌓이는 탭** | 디깅과 크레이트 화면은 **시작한 탭 안에** 쌓이고 탭을 옮기지 않는다. 그 탭 위에 떠 있던 시트는 닫는다. **각 탭의 디깅·크레이트 스택은 서로 독립**이다. 기록이나 세부장르에서 **새로 시작하면** 그 탭에 열려 있던 디깅·크레이트만 새 화면으로 바꾼다. 다른 탭의 화면은 닫지 않고 듣던 미리듣기만 멈춘다([COM-009-M](../COM/COM-009-global-audio-preview.md)). 크레이트에 담은 곡에서 이어 디깅하면([DIG-004-D](./DIG-004-crate.md)) 바꾸지 않고 그 위에 쌓는다 |
 
 ### 화면 문구
 | 상황 | 제목 | 설명 | 다시 시도 |
@@ -70,7 +71,7 @@
 
 ### 구현 근거 코드
 - 디깅 화면(#124): `Shared/Features/Digging/Sources/DiggingInteractor.swift` (B·C·D·H·I·J), 문구 `MusicSearch/Screens/Sources/Digging/DiggingDisplay.swift`, 화면 `DiggingScreenView.swift`
-- 시작 버튼(#124): `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`의 `dig()`, 화면 이동 `Shared/App/Sources/Root/RootRouter.swift`의 `routeToDigging` (A). 지도·통계 위에 떠 있던 시트는 `MusicSearch/Screens/Sources/Root/RootViewController.swift`의 `select`가 탭을 옮기면서 한꺼번에 닫는다
+- 시작 버튼(#124): `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`의 `dig()`, 화면 이동 `Shared/App/Sources/Root/RootRouter.swift`의 `routeToDigging` (A·K). 지도·통계 위에 떠 있던 시트는 `MusicSearch/Screens/Sources/Root/RootViewController.swift`의 `dismissSheets`가 한꺼번에 닫는다. 화면이 쌓인 탭은 `DiggingTabListener.swift`가 닫기와 함께 알린다
 - 샘플 원곡 찾기(#124): `Shared/Core/Domain/Search/Sources/UseCases/SearchSampleSourceUseCase.swift`
 - 같은 아티스트의 다른 앨범 조회: `Shared/Core/Domain/Search/Sources/UseCases/FetchArtistAlbumsUseCaseImpl.swift`, iTunes Lookup `Shared/Core/Data/Search/Sources/ITunesMusicCatalog.swift` (#119). 응답에 섞여 오는 다른 아티스트의 피처링 발매는 뺀다. 무작위 순서(DIG-003-D)는 화면이 섞는다
 - (구현 예정) 크레딧 단서 조회 (#123)
@@ -80,7 +81,7 @@
 
 ### 검증 방법
 - `DiggingInteractorTests`: 단서 조회, 발매 후보 1개·여러 개·0개, 수록곡 펼치기, 미리듣기, 실패·한도 초과·다시 시도
-- `DiggingRoutingTests`: 기록 시트, 통계의 기록 목록 시트, 지도의 세부장르 시트에서 시작, 화면 쌓기와 뒤로 가기
+- `DiggingRoutingTests`: 기록 시트, 통계의 기록 목록 시트, 지도의 세부장르 시트에서 시작, 탭별 화면 쌓기와 뒤로 가기, 새로 시작할 때 다른 탭의 화면 유지와 미리듣기 정지
 - `DiggingDisplayTests`: 화면 문구
 - 눈으로: `SharedFeatureDiggingExample` 앱의 상황별 메뉴(가짜 카탈로그)
 
@@ -91,6 +92,7 @@
 - `문구는 #124에서 정한 기본값이다. "안내 문구와 다시 시도", "빈 상태 문구"로 나누는 규칙만 사용자가 정했다`
 
 ### 변경 이력
+- `2026-12-25 디깅·크레이트를 시작한 탭 안에 쌓고 탭마다 독립으로 둠. 새로 시작하면 그 탭의 화면만 바꾸고 다른 탭은 미리듣기만 멈춤(K)`
 - `2026-12-25 장르 지도의 세부장르에서도 시작(A), 이때는 커버 넘기기로 보임(H) (MAP-002, #110)`
 - `2026-12-25 앨범 기록에서도 시작(A), 발매를 누르면 수록곡 펼치기(H), 실패는 문구와 다시 시도(I), 0건은 빈 상태 문구(J). OQ-DIG-005 ~ OQ-DIG-007 해소 (#124)`
 - `2026-12-25 제정: 단서 갈래 3개, 무작위 순서, 추천 목록 없음. DIG-001 대체 (#109, #117)`

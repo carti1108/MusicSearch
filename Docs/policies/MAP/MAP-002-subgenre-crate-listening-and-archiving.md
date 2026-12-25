@@ -21,7 +21,7 @@
 | **[MAP-002-C]** | **커버 먼저** | 발매는 **앨범 커버만** 크게 보이고 옆으로 넘긴다. **가운데 커버를 누르면** 제목, 아티스트, 발매연도, 수록곡이 나오고, 다시 누르면 가려진다. 옆에 보이는 커버를 누르면 그 커버가 가운데로 온다. 들춘 커버는 넘겼다가 돌아와도 들춘 채로 둔다. 곡마다 30초 미리듣기([COM-009-N](../COM/COM-009-global-audio-preview.md))와 크레이트 담기가 있다 |
 | **[MAP-002-D]** | **보이는 순서** | **무작위 순서**([DIG-003-D](../DIG/DIG-003-clue-digging-flow.md)). 추천 점수나 인기순으로 정렬하지 않는다. 화면을 닫을 때까지 다시 섞지 않는다 |
 | **[MAP-002-E]** | **발견 경로** | 크레이트에 담으면 출발점은 `장르 지도`, 단서는 세부장르 이름으로 남긴다([DIG-005](../DIG/DIG-005-discovery-path.md)). 예: `장르 지도 → Shoegaze` |
-| **[MAP-002-F]** | **돌아가기** | 디깅 화면은 아카이브 탭에 쌓이고, 닫으면 **지도 탭**으로 돌아가 다른 장르를 고를 수 있다. 디깅이나 크레이트 화면을 열어 둔 채 탭바로 지도에 와서 새로 디깅하면(세부장르, 시트의 기록 모두) **열려 있던 디깅·크레이트 화면을 모두 닫고** 듣던 곡도 멈춘 뒤([COM-009-M](../COM/COM-009-global-audio-preview.md)) 새 화면 하나만 연다. 크레이트에 담은 곡은 그대로 남는다 |
+| **[MAP-002-F]** | **돌아가기** | 디깅 화면은 **지도 탭 안에** 지도 위로 쌓인다. 탭은 옮기지 않으며, 닫으면 지도가 그대로 나와 다른 장르를 고를 수 있다. 디깅 화면에서 연 크레이트도 지도 탭에 쌓인다. 지도 탭에서 새로 디깅하면(세부장르, 시트의 기록 모두) **지도 탭의 기존 디깅·크레이트를 새 화면으로 바꾸고, 다른 탭의 디깅·크레이트는 유지한다**. 다른 탭에서 듣던 곡은 멈춘다([DIG-003-K](../DIG/DIG-003-clue-digging-flow.md), [COM-009-M](../COM/COM-009-global-audio-preview.md)). 크레이트에 담은 곡은 그대로 남는다 |
 | **[MAP-002-G]** | **0건과 실패** | 0건은 오류가 아니라 빈 상태로 보인다. 다른 장르로 대신 채우지 않는다. 네트워크 실패와 요청 한도 초과는 [DIG-003-I](../DIG/DIG-003-clue-digging-flow.md)의 문구와 `다시 시도`를 보인다 |
 
 ### 화면 문구
@@ -34,7 +34,7 @@
 
 ## 3. 사용자 인터랙션 및 시스템 동작
 1. 지도에서 세부장르를 누르고 시트의 `여기서 디깅`을 누릅니다.
-2. 시트가 닫히고 장르 이름이 제목인 화면에 커버가 나옵니다.
+2. 시트가 닫히고 지도 위에 장르 이름이 제목인 화면이 쌓이며 커버가 나옵니다.
 3. 커버를 넘기다가 궁금한 커버를 누르면 제목과 수록곡이 나옵니다.
 4. 곡을 듣고 마음에 들면 크레이트에 담습니다.
 
@@ -60,7 +60,7 @@
 - 시작(A): `MusicSearch/Screens/Sources/GenreMap/GenreMapSheetView.swift`의 버튼, `Shared/Features/GenreMap/Sources/GenreMapInteractor.swift`의 `digTapped`, `Shared/App/Sources/Root/RootInteractor.swift`의 `didRequestDigging(inGenre:)`
 - 발매 찾기(B): `Shared/Core/Domain/Search/Sources/UseCases/FetchGenreReleasesUseCase.swift`, 포트 `Interfaces/Services/GenreReleaseCatalog.swift`, 구현 `Shared/Core/Data/Search/Sources/ITunesMusicCatalog.swift`. `RootComponent`의 `iTunesCatalog` 하나를 디깅·미리듣기와 같이 써서 요청 한도와 캐시도 공유한다
 - 커버 넘기기(C·D·E·G): `Shared/Features/Digging/Sources/DiggingInteractor.swift` (`DiggingOrigin.genre`, `DiggingClue.genre`), 화면 `MusicSearch/Screens/Sources/Digging/GenreCoverScreen.swift`, 문구 `DiggingDisplay.swift`
-- 돌아가기(F): `Shared/App/Sources/Root/RootRouter.swift`의 `returnTab`, 열려 있던 화면 닫기 `closeDiggingScreens`
+- 돌아가기(F): `Shared/App/Sources/Root/RootRouter.swift`의 `routeToDigging`(보이는 탭 `visibleTab`의 스택에 쌓음), 지도 탭의 기존 화면 떼기 `detachDiggingScreens`. 탭별 스택은 `RootSlot.stack(RootTab)`과 `MusicSearch/Screens/Sources/Root/RootViewController.swift`
 
 ### 주요 값 및 원문 표현식
 - `앨범 검색 최대 50장, 곡 검색을 더하는 기준 20장 미만, 곡 검색 최대 50곡`
@@ -69,7 +69,7 @@
 - `FetchGenreReleasesUseCaseTests`: 20장 경계, 곡으로 보충, 겹치는 발매(앨범 결과 안의 중복 포함), 한쪽 실패
 - `ITunesMusicCatalogTests`: 장르 이름으로 앨범·곡 검색 요청
 - `DiggingInteractorTests`: 커버 먼저, 들추기·가리기, 옆 커버, 넘기면 정지, 담을 때 발견 경로, 0건, 실패와 다시 시도
-- `GenreMapInteractorTests`(세 위계의 버튼), `DiggingRoutingTests`(시트를 닫고 열기, 닫으면 지도로, 이어서 다른 장르를 열면 앞의 화면을 닫고 재생을 멈춤), `RootViewControllerTests`(iOS 탭 이동과 쌓기 전환)
+- `GenreMapInteractorTests`(세 위계의 버튼), `DiggingRoutingTests`(시트를 닫고 지도 탭에 쌓기, 닫으면 지도 첫 화면, 이어서 다른 장르를 열면 지도 탭의 앞 화면을 바꿈, 다른 탭의 화면은 두고 재생만 멈춤), `RootViewControllerTests`(iOS 탭별 쌓기, 뒤로 제스처, 화면 바꾸기 전환)
 - `DiggingDisplayTests`, `TrackPreviewDisplayTests`: 화면 문구와 발견 경로 글자
 - 눈으로: `SharedFeatureDiggingExample` 앱의 `장르 지도에서 시작` 메뉴(가짜 카탈로그)
 
@@ -78,6 +78,7 @@
 - `커버 하나를 들출 때마다 수록곡을 한 번 조회한다. 한도를 넘으면 차례가 올 때까지 기다린다`
 
 ### 변경 이력
+- `2026-12-25 디깅을 아카이브 탭이 아니라 지도 탭에 쌓고, 닫을 때 탭을 옮기지 않음. 새로 디깅하면 지도 탭의 화면만 바꾸고 다른 탭은 유지(F)`
 - `2026-12-25 지도에서 새로 디깅하면 열려 있던 디깅·크레이트 화면을 닫음(F). 앨범 검색 결과 안의 중복도 거름(B) (#110)`
 - `2026-12-25 개정: 폐기했던 번호를 세부장르 디깅으로 다시 정함. 백엔드 크레이트 대신 iTunes Search, 앨범 커버 먼저, 무작위 순서, 추천 없음. 곡이 적은 장르에서 몇 곡밖에 안 나오던 문제(#68)는 iTunes 검색으로 줄임 (#110)`
 - `2026-12-12 폐기: 지도에서 곡을 추천하지 않기로 함(MAP-001). 가수가 적은 세부장르는 크레이트가 몇 곡밖에 안 나오던 문제(#68)도 함께 사라짐. 앱의 크레이트 진입을 뺐고, 크레이트 모듈과 백엔드 API는 별도로 지운다 (#78)`

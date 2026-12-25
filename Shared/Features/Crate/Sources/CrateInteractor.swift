@@ -125,6 +125,8 @@ final class CrateInteractor: PresentableInteractor<any CrateViewContract> {
         }
     }
 
+    func stopPreview() { previewPlayer.stop() }
+
     // MARK: - 상태
 
     private func update(_ change: (inout CrateViewState) -> Void) {
