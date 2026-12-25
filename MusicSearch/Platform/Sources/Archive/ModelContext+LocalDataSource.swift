@@ -16,10 +16,12 @@ extension ModelContext {
         }
     }
 
+    /// 저장하지 못하면 바꾼 내용을 되돌린다. 남겨 두면 다음 조회에 섞이고, 다음 저장 때 함께 저장된다.
     func saveRecords() throws(LocalDataSourceError) {
         do {
             try save()
         } catch {
+            rollback()
             logger.error("저장소에 쓰지 못했습니다: \(error.localizedDescription, privacy: .public)")
             throw .storageFailed
         }

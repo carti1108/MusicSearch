@@ -171,4 +171,15 @@ final class ArchiveLocalDataSourceImplReadOnlyTests {
             try await self.local.add(record)
         }
     }
+
+    @Test func 추가에실패했을때_불러오면_실패한기록이섞이지않는지() async throws {
+        // given
+        try? await local.add(makeRecord())
+
+        // when
+        let records = try await local.fetchItems()
+
+        // then
+        #expect(records.isEmpty)
+    }
 }
