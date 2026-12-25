@@ -2,4 +2,6 @@
 public enum ArchiveDraftError: Equatable, Sendable {
     case genreRequired
     case memoTooLong
+    /// 샘플 원곡의 아티스트나 곡 제목이 100자를 넘었다(DIG-007-F).
+    case sampleSourceTooLong
 }

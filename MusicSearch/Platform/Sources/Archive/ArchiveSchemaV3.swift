@@ -1,5 +1,4 @@
 import Foundation
-import SharedArchiveDomain
 import SwiftData
 
 /// 내 체크리스트(ARC-022)를 담는 저장 구조. V2에 `checkIDs`만 더했다. 곡 전개 값 3개는 옮긴 뒤 읽지 않는다.
@@ -53,31 +52,3 @@ public enum ArchiveSchemaV3: VersionedSchema {
         }
     }
 }
-
-/// V1 → V2는 속성 추가뿐이라 가벼운 이전이다. V2 → V3는 곡 전개 값을 기본 체크 항목 ID로 옮긴다(ARC-022).
-public enum ArchiveMigrationPlan: SchemaMigrationPlan {
-    public static var schemas: [any VersionedSchema.Type] {
-        [ArchiveSchemaV1.self, ArchiveSchemaV2.self, ArchiveSchemaV3.self]
-    }
-
-    public static var stages: [MigrationStage] {
-        [
-            .lightweight(fromVersion: ArchiveSchemaV1.self, toVersion: ArchiveSchemaV2.self),
-            .custom(fromVersion: ArchiveSchemaV2.self, toVersion: ArchiveSchemaV3.self, willMigrate: nil, didMigrate: moveProgressionToChecks),
-        ]
-    }
-
-    private static func moveProgressionToChecks(_ context: ModelContext) throws {
-        for track in try context.fetch(FetchDescriptor<ArchiveSchemaV3.SDArchivedTrack>()) {
-            track.checkIDs = [
-                track.isIntroGood ? ChecklistItemID.intro : nil,
-                track.isGoodUntilMiddle ? ChecklistItemID.untilOneMinute : nil,
-                track.isGoodUntilEnd ? ChecklistItemID.untilEnd : nil,
-            ].compactMap { $0?.rawValue }
-        }
-        try context.save()
-    }
-}
-
-/// 지금 쓰는 저장 구조.
-public typealias ArchiveRecord = ArchiveSchemaV3.SDArchivedTrack

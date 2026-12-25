@@ -5,7 +5,7 @@ import SharedFeatureArchiveEditorInterface
 import SharedGenreMapDomain
 import SharedSearchDomain
 
-/// 기록 추가·수정(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019).
+/// 기록 추가·수정(ARC-001, ARC-002, ARC-004, ARC-015, ARC-019, DIG-007).
 final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorViewContract> {
     static let newTitle = "새 기록 추가"
     static let editTitle = "기록 수정"
@@ -106,6 +106,8 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         case .tagRemoved(let tag): editDraft { $0.tags.removeAll { $0 == tag } }
         case .highlightToggled(let title): toggleHighlight(title)
         case .releaseTypeTapped(let type): toggleReleaseType(type)
+        case .sampleArtistChanged(let text): editDraft { $0.sampleArtist = text }
+        case .sampleTitleChanged(let text): editDraft { $0.sampleTitle = text }
         case .saveTapped: save()
         case .alertConfirmed: confirmAlert()
         case .alertCancelled: update { $0.alert = nil }
@@ -372,6 +374,7 @@ final class ArchiveEditorInteractor: PresentableInteractor<any ArchiveEditorView
         switch error {
         case .genreRequired: .genreRequired
         case .memoTooLong: .memoTooLong
+        case .sampleSourceTooLong: .sampleSourceTooLong
         }
     }
 

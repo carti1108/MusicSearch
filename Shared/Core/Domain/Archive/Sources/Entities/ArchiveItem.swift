@@ -29,6 +29,10 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
     public let albumType: String?
     /// 켠 체크 항목(ARC-022). 지운 항목의 ID가 남아 있을 수 있고, 목록에 없는 ID는 무시한다.
     public let checkIDs: Set<ChecklistItemID>
+    /// 사용자가 적은 샘플 원곡(DIG-007). 없으면 nil.
+    public let sampleSource: SampleSource?
+    /// 디깅으로 찾은 기록의 발견 경로(DIG-005). 디깅을 거치지 않은 기록은 nil.
+    public let discoveryPath: DiscoveryPath?
 
     public init(
         id: ArchiveItemID,
@@ -50,7 +54,9 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         albumTitle: String? = nil,
         distributor: String? = nil,
         albumType: String? = nil,
-        checkIDs: Set<ChecklistItemID> = []
+        checkIDs: Set<ChecklistItemID> = [],
+        sampleSource: SampleSource? = nil,
+        discoveryPath: DiscoveryPath? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -72,6 +78,8 @@ public struct ArchiveItem: Equatable, Identifiable, Sendable {
         self.distributor = distributor
         self.albumType = albumType
         self.checkIDs = checkIDs
+        self.sampleSource = sampleSource
+        self.discoveryPath = discoveryPath
     }
 }
 

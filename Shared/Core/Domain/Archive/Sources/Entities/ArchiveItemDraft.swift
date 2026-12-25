@@ -1,10 +1,12 @@
 import SharedCommonDomain
 
-/// 기록 화면에서 편집 중인 값(ARC-001, ARC-002, ARC-004, ARC-019).
+/// 기록 화면에서 편집 중인 값(ARC-001, ARC-002, ARC-004, ARC-019, DIG-007).
 /// 수정할 때 화면이 다루지 않는 값(태그, 연결 앨범, 플랫폼 ID, 커버)은 그대로 들고 있다가 저장한다.
 public struct ArchiveItemDraft: Equatable, Sendable {
     public static let defaultRating = 3.0
     public static let memoLimit = 500
+    /// 샘플 원곡의 아티스트와 곡 제목 각각의 글자 수 제한(DIG-007-F).
+    public static let sampleSourceLimit = 100
     public static let ratingRange = 0.0...5.0
     public static let ratingStep = 0.5
 
@@ -31,6 +33,11 @@ public struct ArchiveItemDraft: Equatable, Sendable {
     public var releaseType: ReleaseType?
     /// 켠 체크 항목(ARC-022). 새 기록은 비어 있다(ARC-002).
     public var checkIDs: Set<ChecklistItemID>
+    /// 샘플 원곡 두 칸(DIG-007). 선택 입력이라 비어 있을 수 있다.
+    public var sampleArtist: String
+    public var sampleTitle: String
+    /// 앱이 남긴 값이라 화면은 읽기만 한다(DIG-005-E).
+    public private(set) var discoveryPath: DiscoveryPath?
 
     /// 새 기록. ARC-002 기본값으로 채운다.
     public static func new(listenDate: Timestamp) -> ArchiveItemDraft {
@@ -57,6 +64,9 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         distributor = item.distributor
         releaseType = item.releaseType
         checkIDs = item.checkIDs
+        sampleArtist = item.sampleSource?.artist ?? ""
+        sampleTitle = item.sampleSource?.title ?? ""
+        discoveryPath = item.discoveryPath
     }
 
     private init(editingID: ArchiveItemID?, kind: ArchiveKind, listenDate: Timestamp) {
@@ -80,6 +90,24 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         distributor = nil
         releaseType = nil
         checkIDs = []
+        sampleArtist = ""
+        sampleTitle = ""
+        discoveryPath = nil
+    }
+
+    /// 크레이트에서 고른 곡으로 채운다(DIG-004-F). 발견 경로도 기록으로 옮긴다(DIG-005-C).
+    public mutating func fill(from crateItem: CrateItem) {
+        let track = crateItem.track
+        kind = .track
+        title = track.title
+        artist = track.artist
+        albumTitle = track.albumTitle.map(ReleaseType.removingSuffix(from:))
+        artworkURL = track.artworkURL
+        releaseDate = track.releaseDate
+        platformIDs = track.platformIDs
+        highlightTrackTitles = []
+        releaseType = nil
+        discoveryPath = crateItem.discoveryPath
     }
 
     /// 제목과 아티스트가 공백 제외 1자 이상이어야 저장 버튼을 켠다(ARC-001).
@@ -87,10 +115,11 @@ public struct ArchiveItemDraft: Equatable, Sendable {
         !Self.isBlank(title) && !Self.isBlank(artist)
     }
 
-    /// 저장을 막는 첫 위반. 장르 미선택 → 메모 길이 순(ARC-001).
+    /// 저장을 막는 첫 위반. 장르 미선택 → 메모 길이 → 샘플 원곡 길이 순(ARC-001).
     public func validate() -> ArchiveDraftError? {
         if genreIDs.isEmpty { return .genreRequired }
         if memo.count > Self.memoLimit { return .memoTooLong }
+        if max(sampleArtist.count, sampleTitle.count) > Self.sampleSourceLimit { return .sampleSourceTooLong }
         return nil
     }
 
@@ -106,7 +135,8 @@ public struct ArchiveItemDraft: Equatable, Sendable {
             memo: memo.isEmpty ? nil : memo, listenDate: listenDate, releaseDate: releaseDate.map(calendar.startOfDay),
             albumID: albumID, highlightTrackTitles: highlightTrackTitles, platformIDs: platformIDs,
             artworkURL: artworkURL, coverImage: coverImage, label: label, albumTitle: albumTitle,
-            distributor: distributor, albumType: kind == .album ? releaseType?.rawValue : nil, checkIDs: checkIDs
+            distributor: distributor, albumType: kind == .album ? releaseType?.rawValue : nil, checkIDs: checkIDs,
+            sampleSource: SampleSource(artist: sampleArtist, title: sampleTitle), discoveryPath: discoveryPath
         )
     }
 

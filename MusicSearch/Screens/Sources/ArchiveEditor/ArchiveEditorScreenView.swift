@@ -4,7 +4,7 @@ import SharedCommonDomain
 import SharedFeatureArchiveEditorInterface
 import SwiftUI
 
-/// ②-1 기록 시트(ARC-001~004, ARC-015, ARC-019). 입력값은 모두 Shared에 보내고, 다시 그려진 상태를 보인다.
+/// ②-1 기록 시트(ARC-001~004, ARC-015, ARC-019, DIG-007). 입력값은 모두 Shared에 보내고, 다시 그려진 상태를 보인다.
 public struct ArchiveEditorScreenView: View {
     let model: ScreenModel<ArchiveEditorViewState, ArchiveEditorViewAction>
     @Environment(\.openURL) private var openURL
@@ -183,6 +183,7 @@ public struct ArchiveEditorScreenView: View {
                     }
                 }
             }
+            sampleSource(state.draft)
             field("들은 날") {
                 DatePicker(
                     "들은 날",
@@ -285,6 +286,24 @@ public struct ArchiveEditorScreenView: View {
                 .buttonStyle(DSPressStyle())
                 .accessibilityLabel("\(tag.name) 태그 달기")
             }
+        }
+    }
+
+    /// 샘플 원곡(DIG-007). 선택 입력이라 비워 둘 수 있다.
+    private func sampleSource(_ draft: ArchiveItemDraft) -> some View {
+        field(ArchiveEditorDisplay.sampleSourceTitle) {
+            TextField(
+                ArchiveEditorDisplay.sampleArtistPlaceholder,
+                text: binding(draft.sampleArtist) { .sampleArtistChanged($0) }
+            )
+            .raisedInput()
+            .accessibilityLabel("\(ArchiveEditorDisplay.sampleSourceTitle) \(ArchiveEditorDisplay.sampleArtistPlaceholder)")
+            TextField(
+                ArchiveEditorDisplay.sampleTitlePlaceholder,
+                text: binding(draft.sampleTitle) { .sampleTitleChanged($0) }
+            )
+            .raisedInput()
+            .accessibilityLabel("\(ArchiveEditorDisplay.sampleSourceTitle) \(ArchiveEditorDisplay.sampleTitlePlaceholder)")
         }
     }
 

@@ -37,6 +37,9 @@ public enum ArchiveEditorViewAction: Equatable, Sendable {
     case highlightToggled(title: String)
     /// 앨범 발매 형태를 고른다. 고른 형태를 다시 누르면 비운다(ARC-019).
     case releaseTypeTapped(ReleaseType)
+    /// 샘플 원곡의 아티스트·곡 제목 칸(DIG-007).
+    case sampleArtistChanged(String)
+    case sampleTitleChanged(String)
     case saveTapped
     case alertConfirmed
     /// 취소 버튼이 있는 알럿(ARC-003-C 중복 안내)에서 취소.

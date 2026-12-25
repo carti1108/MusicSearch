@@ -15,7 +15,8 @@ public func makeItem(
     albumID: ArchiveItemID? = nil,
     highlightTrackTitles: [String] = [],
     platformIDs: [String: String] = [:],
-    checkIDs: Set<ChecklistItemID> = []
+    checkIDs: Set<ChecklistItemID> = [],
+    sampleSource: SampleSource? = nil
 ) -> ArchiveItem {
     ArchiveItem(
         id: ArchiveItemID(id),
@@ -30,7 +31,23 @@ public func makeItem(
         albumID: albumID,
         highlightTrackTitles: highlightTrackTitles,
         platformIDs: platformIDs,
-        checkIDs: checkIDs
+        checkIDs: checkIDs,
+        sampleSource: sampleSource
+    )
+}
+
+/// 테스트용 크레이트 항목. 필요한 값만 바꿔 쓴다.
+public func makeCrateItem(
+    id: String,
+    track: CrateTrack? = nil,
+    discoveryPath: DiscoveryPath = DiscoveryPath(originTitle: "origin", originArtist: "origin-artist", clue: "clue"),
+    addedAt: Timestamp = Timestamp(secondsSince1970: 0)
+) -> CrateItem {
+    CrateItem(
+        id: CrateItemID(id),
+        track: track ?? CrateTrack(title: "title-\(id)", artist: "artist"),
+        discoveryPath: discoveryPath,
+        addedAt: addedAt
     )
 }
 

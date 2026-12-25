@@ -21,19 +21,21 @@
 | **[DIG-004-E]** | **다시 듣기** | 담은 곡을 30초 미리듣기로 다시 듣는다([COM-009](../COM/COM-009-global-audio-preview.md)) |
 | **[DIG-004-F]** | **정식 기록** | 기존 기록 시트에서 저장한다. 크레이트에서 바로 저장하지 않는다. 필수 입력값([ARC-001](../ARC/ARC-001-new-track-input-validation.md)), 기본값([ARC-002](../ARC/ARC-002-default-metadata-values.md)), 같은 기록 검사([ARC-003-C](../ARC/ARC-003-duplicate-save-and-unlimited-quota.md))는 다른 새 기록과 같다 |
 | **[DIG-004-G]** | **아카이브와 구분** | 크레이트의 곡은 기록이 아니다. 아카이브 목록, 스마트 폴더, 통계, 취향 지도에 넣지 않는다 |
+| **[DIG-004-H]** | **같은 곡 담기** | 이미 크레이트에 있는 곡은 다시 담지 않는다. **처음 담은 항목과 발견 경로를 그대로 둔다.** 같은 곡은 곡 기록과 같은 기준(제목 + 아티스트 + 앨범 이름, 대소문자·공백 무시, [ARC-003-A](../ARC/ARC-003-duplicate-save-and-unlimited-quota.md))으로 가린다 |
+| **[DIG-004-I]** | **이미 기록한 곡** | 아카이브에 있는 곡도 담을 수 있다. 크레이트에서 **"기록됨"**으로 표시한다 |
 
 ---
 
 ## 3. 사용자 인터랙션 및 시스템 동작
 - 크레이트에서 곡을 골라 기록하면 그 곡으로 채운 기록 시트가 열립니다.
 - 저장하면 그 곡이 크레이트에서 빠집니다. 저장하지 않고 시트를 닫으면 크레이트에 그대로 남습니다.
+- "기록됨" 곡을 다시 기록하려고 저장하면 같은 기록 안내([ARC-003-C](../ARC/ARC-003-duplicate-save-and-unlimited-quota.md))가 뜨고, 저장되지 않으므로 크레이트에 그대로 남습니다.
 
 ---
 
 ## 4. 예외 및 연관 정책
 - **예외 사항**: 없음
 - **연관 정책 / 안건**:
-- [OQ-DIG-003: 크레이트에 같은 곡 담기](../open-questions.md)
 - [DIG-005: 발견 경로](./DIG-005-discovery-path.md) — 담을 때 남기고, 기록할 때 넘긴다
 
 ---
@@ -42,18 +44,22 @@
 <summary><b>🛠️ 개발 구현 및 검증 세부사항 (클릭하여 펼치기)</b></summary>
 
 ### 구현 근거 코드
-- (구현 예정) 크레이트 저장 모델(`ArchiveSchemaV4`)과 담기·빼기·목록·정식 기록 유스케이스 (#118)
-- (구현 예정) 크레이트 화면 (#124)
+- 도메인(#118): `Shared/Core/Domain/Archive/Sources/Entities/CrateItem.swift` (`CrateItem`, `CrateTrack`, `CrateEntry.isRecorded`), `Interfaces/Repositories/CrateRepository.swift`, `UseCases/AddCrateItemUseCase.swift` (H), `RemoveCrateItemUseCase.swift` (C), `FetchCrateUseCase.swift` (I), `RecordCrateItemUseCase.swift` (C, F: 저장한 뒤 크레이트에서 뺌), 기록 값 채우기 `Entities/ArchiveItemDraft.swift` (`fill(from: CrateItem)`)
+- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`SDCrateTrack`, 기록과 다른 모델), `CrateRepositoryImpl.swift`
+- (구현 예정) 크레이트 화면과 앱 조립(`AppEnvironment`, `RootComponent`) (#124)
 
 ### 주요 값 및 원문 표현식
 - `크레이트 1개, 곡 수 제한 없음, 자동 삭제 없음`
 
 ### 검증 방법
-- (구현 예정) 담기·빼기·기록 전환 유스케이스 테스트 (#118)
+- `Shared/Core/Domain/Archive/Tests/CrateUseCaseTests`: 담기, 같은 곡은 처음 항목 유지, 앨범이 다르면 따로 담기, 빼기, 최근에 담은 순 목록, 기록됨 표시, 정식 기록 전환, 중복이면 크레이트에 남음
+- `MusicSearch/Platform/Tests/Archive/CrateRepositoryImplTests`: 모든 필드 왕복, 아카이브 기록과 섞이지 않음, 중복·없는·잘못된 ID
 
 ### 비고
-- `없음`
+- `목록 유스케이스는 최근에 담은 순으로 돌려준다. 화면에 보이는 순서는 #124에서 정한다`
+- `기록은 저장됐는데 크레이트에서 빼지 못하면 저장 실패로 알리지 않는다. 그 곡은 "기록됨"으로 남아 직접 뺄 수 있다`
 
 ### 변경 이력
+- `2026-12-25 같은 곡은 처음 담은 항목 유지, 이미 기록한 곡도 담고 "기록됨" 표시. OQ-DIG-003 해소 (#118)`
 - `2026-12-25 제정: 크레이트 하나, 개수 제한·자동 삭제 없음, 기록하거나 직접 빼면 사라짐 (#109, #117)`
 </details>

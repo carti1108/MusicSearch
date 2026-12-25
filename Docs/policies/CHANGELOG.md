@@ -5,6 +5,11 @@
 ---
 
 ## 2026-12-25
+- **`DIG-004` 수정: 이미 크레이트에 있는 곡은 처음 담은 항목과 발견 경로를 유지, 이미 기록한 곡도 담고 "기록됨"으로 표시** ([DIG-004](./DIG/DIG-004-crate.md), #118)
+- **`DIG-005` 수정: 크레이트 항목·기록 상세에 읽기 전용 표시, 출발점 기록을 지우거나 고쳐도 담은 시점의 글자 유지** ([DIG-005](./DIG/DIG-005-discovery-path.md), #118)
+- **`DIG-007` 수정: 샘플 원곡은 아티스트·곡 제목 두 칸(각 100자), 기록마다 하나, 곡·앨범 기록 모두** ([DIG-007](./DIG/DIG-007-sample-source-input.md), #118)
+- **`ARC-001`·`ARC-014` 수정: 샘플 원곡 100자 초과 검사와 알럿 문구 추가** ([ARC-001](./ARC/ARC-001-new-track-input-validation.md), [ARC-014](./ARC/ARC-014-archive-system-alerts-and-texts.md), #118)
+- **`OQ-DIG-002` ~ `OQ-DIG-004` 해소** (#118)
 - **`SRC-013` 제정: 검색 화면 마이크 버튼으로 음악 인식(최대 15초), 후보에서 고른 곡으로 기록 시트 열기, 못 찾음·권한 거부·네트워크 실패 문구, 인식 기록 남기지 않음, 인식기가 없으면 버튼 숨김** ([SRC-013](./SRC/SRC-013-music-recognition.md), #116)
 - **`ARC-003` 수정: 음악 인식 후보에서 고를 때도 같은 기록이 있으면 기존 기록을 엶(ARC-003-B)** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md), #116)
 - **`OQ-SRC-005` ~ `OQ-SRC-008` 등록: 음악 인식 진입 위치, 15초의 경계, 인식 기록, 카탈로그에 없는 곡** ([open-questions.md](./open-questions.md), #116)

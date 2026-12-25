@@ -883,4 +883,80 @@ final class ArchiveEditorInteractorTests {
         #expect(player.playedURLs.isEmpty)
     }
 
+
+    // MARK: - 샘플 원곡(DIG-007)
+
+    @Test func 새기록에샘플원곡을적었을때_저장하면_기록에함께저장되는지() async throws {
+        // given
+        await open()
+        await fillValidTrack()
+        await send(.sampleArtistChanged("James Brown"))
+        await send(.sampleTitleChanged("Funky Drummer"))
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        let saved = try await repository.fetchItems().last
+        #expect(saved?.title == "Alison")
+        #expect(saved?.sampleSource == SampleSource(artist: "James Brown", title: "Funky Drummer"))
+    }
+
+    @Test func 샘플원곡을비워두었을때_저장하면_샘플원곡없이저장되는지() async throws {
+        // given
+        await open()
+        await fillValidTrack()
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        let saved = try await repository.fetchItems().last
+        #expect(saved?.title == "Alison")
+        #expect(saved?.sampleSource == nil)
+    }
+
+    @Test func 샘플원곡이있는기록을열었을때_곡제목을고쳐저장하면_바뀐값으로덮어쓰는지() async throws {
+        // given
+        let item = makeItem(id: "s1", sampleSource: SampleSource(artist: "James Brown", title: "Funky Drummer"))
+        try await repository.add(item)
+        await open(.edit(item))
+
+        // when
+        await send(.sampleTitleChanged("The Payback"))
+        await send(.saveTapped)
+
+        // then
+        let saved = try await repository.fetchItems().first { $0.id == item.id }
+        #expect(saved?.sampleSource == SampleSource(artist: "James Brown", title: "The Payback"))
+    }
+
+    @Test func 샘플원곡이100자를넘을때_저장하면_입력오류알럿을띄우고저장하지않는지() async throws {
+        // given
+        await open()
+        await fillValidTrack()
+        await send(.sampleTitleChanged(String(repeating: "가", count: 101)))
+
+        // when
+        await send(.saveTapped)
+
+        // then
+        #expect(state.alert == .sampleSourceTooLong)
+        #expect(state.alert?.title == "입력 오류")
+        #expect(state.isSaving == false)
+        #expect(try await repository.fetchItems() == [savedItem])
+    }
+
+    @Test func 저장된기록에서샘플원곡만적었을때_닫기를누르면_확인창을띄우는지() async {
+        // given
+        await open(.edit(savedItem))
+        await send(.sampleArtistChanged("James Brown"))
+
+        // when
+        await send(.closeTapped)
+
+        // then
+        #expect(state.dismissConfirmation == ArchiveEditorDismissConfirmation(canSave: true))
+        #expect(listener.closeCount == 0)
+    }
 }
