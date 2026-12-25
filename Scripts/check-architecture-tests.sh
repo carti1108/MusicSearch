@@ -133,6 +133,54 @@ accepts MusicSearch/Screens/Sources/Root/RootViewController.swift 'import Shared
 accepts MusicSearch/Screens/Examples/GenreMap/Sources/A.swift 'import SharedFeatureGenreMap'
 accepts MusicSearch/Screens/Examples/GenreMap/Sources/A.swift 'import SharedGenreMapTesting'
 
+# --- iOS 운영 코드는 테스트 프레임워크와 테스트 대역을 쓰지 않는다. 시스템 프레임워크를 허용해도 Testing·XCTest는 막는다
+rejects MusicSearch/App/Sources/A.swift 'import Testing' Testing
+rejects MusicSearch/App/Sources/A.swift 'import XCTest' XCTest
+rejects MusicSearch/App/Sources/A.swift 'import SharedArchiveTesting' SharedArchiveTesting
+rejects MusicSearch/App/Sources/A.swift 'import SharedFeatureArchiveTesting' SharedFeatureArchiveTesting
+rejects MusicSearch/App/Sources/A.swift 'import MSTesting' MSTesting
+rejects MusicSearch/Platform/Sources/A.swift 'import Testing' Testing
+rejects MusicSearch/Platform/Sources/A.swift 'import XCTest' XCTest
+rejects MusicSearch/Platform/Sources/A.swift 'import SharedArchiveTesting' SharedArchiveTesting
+rejects MusicSearch/Screens/Sources/IOSViewFactory.swift 'import Testing' Testing
+rejects MusicSearch/Screens/Sources/Root/RootViewController.swift 'import XCTest' XCTest
+rejects MusicSearch/Screens/Sources/Archive/A.swift 'import Testing' Testing
+rejects MusicSearch/Screens/Sources/Archive/A.swift 'import XCTest' XCTest
+rejects MusicSearch/Screens/Sources/Archive/A.swift 'import SharedArchiveTesting' SharedArchiveTesting
+rejects MusicSearch/Screens/Examples/Common/A.swift 'import XCTest' XCTest
+rejects MusicSearch/Screens/Examples/GenreMap/Sources/A.swift 'import Testing' Testing
+rejects MusicSearch/Core/DesignSystem/Sources/A.swift 'import Testing' Testing
+rejects MusicSearch/Core/DesignSystem/Example/Sources/A.swift 'import XCTest' XCTest
+rejects MusicSearch/Core/Util/A.swift 'import XCTest' XCTest
+rejects MusicSearch/Core/Domain/Entities/A.swift 'import Testing' Testing
+rejects MusicSearch/Core/Infrastructure/Spotify/A.swift 'import Testing' Testing
+rejects MusicSearch/Core/Testing/Sources/A.swift 'import Testing' Testing
+rejects MusicSearch/Core/Testing/Sources/A.swift 'import XCTest' XCTest
+accepts MusicSearch/App/Tests/A.swift 'import Testing'
+accepts MusicSearch/App/Tests/A.swift 'import SharedArchiveTesting'
+accepts MusicSearch/Platform/Tests/A.swift 'import Testing'
+accepts MusicSearch/Platform/Tests/A.swift 'import XCTest'
+accepts MusicSearch/Screens/Tests/A.swift 'import Testing'
+accepts MusicSearch/Core/DesignSystem/Tests/A.swift 'import Testing'
+accepts MusicSearch/Core/DesignSystem/Tests/A.swift '@testable import MSDesignSystem'
+accepts MusicSearch/Core/DesignSystem/Example/Sources/A.swift 'import MSDesignSystem'
+accepts MusicSearch/Core/Domain/Tests/A.swift 'import Testing'
+accepts MusicSearch/Core/Infrastructure/Spotify/Tests/A.swift 'import Testing'
+accepts MusicSearch/Core/Testing/Sources/A.swift 'import MSDomain'
+# DEBUG 목 기록 시드 한 파일만 Example과 같은 목 기록을 쓴다
+accepts MusicSearch/App/Sources/Debug/MockArchiveSeed.swift 'import SharedArchiveTesting'
+rejects MusicSearch/App/Sources/Debug/MockArchiveSeed.swift 'import Testing' Testing
+rejects MusicSearch/App/Sources/Debug/MockArchiveSeed.swift 'import SharedSearchTesting' SharedSearchTesting
+
+# --- 저장소 규칙은 Data가, 저장 엔진은 Platform만 안다
+rejects Shared/Core/Data/Archive/Sources/A.swift 'import SwiftData' SwiftData
+rejects Shared/Core/Data/Archive/Sources/A.swift 'import SharedArchiveTesting' SharedArchiveTesting
+accepts Shared/Core/Data/Archive/Tests/A.swift 'import SharedArchiveTesting'
+accepts Shared/Core/Testing/Archive/Sources/A.swift 'import SharedArchiveData'
+rejects Shared/Core/Testing/Archive/Sources/A.swift 'import SharedSearchData' SharedSearchData
+accepts MusicSearch/Platform/Sources/A.swift 'import SharedArchiveData'
+rejects MusicSearch/Platform/Sources/A.swift 'import SharedArchiveInfrastructure' SharedArchiveInfrastructure
+
 # --- import 문의 여러 모양
 rejects Shared/Features/Archive/Sources/A.swift '@testable import SharedArchiveData' SharedArchiveData
 rejects Shared/Features/Archive/Sources/A.swift '@preconcurrency public import SharedArchiveData' SharedArchiveData

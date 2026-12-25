@@ -1,5 +1,6 @@
 import Foundation
 import IOSPlatform
+import SharedArchiveData
 import SharedArchiveDomain
 import SharedCommonDomain
 import SwiftData
@@ -22,7 +23,9 @@ final class ArchiveMigrationTests {
         try writeV1Record(id: id)
 
         // when
-        let repository = ArchiveRepositoryImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        let repository = ArchiveRepositoryImpl(
+            local: ArchiveLocalDataSourceImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        )
         let items = try await repository.fetchItems()
 
         // then
@@ -56,7 +59,9 @@ final class ArchiveMigrationTests {
         try writeV2Records([(checked, true, false, true), (unchecked, false, false, false)])
 
         // when
-        let repository = ArchiveRepositoryImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        let repository = ArchiveRepositoryImpl(
+            local: ArchiveLocalDataSourceImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        )
         let items = try await repository.fetchItems()
 
         // then
@@ -71,7 +76,9 @@ final class ArchiveMigrationTests {
         try writeV3Album(id: id)
 
         // when
-        let repository = ArchiveRepositoryImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        let repository = ArchiveRepositoryImpl(
+            local: ArchiveLocalDataSourceImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        )
         let items = try await repository.fetchItems()
 
         // then
@@ -107,7 +114,9 @@ final class ArchiveMigrationTests {
         // given
         try FileManager.default.createDirectory(at: storeURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try writeV3Album(id: UUID())
-        let crate = CrateRepositoryImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        let crate = CrateRepositoryImpl(
+            local: CrateLocalDataSourceImpl(modelContainer: try ArchiveModelContainer.make(url: storeURL))
+        )
         let before = try await crate.fetchItems()
         let item = CrateItem(
             id: CrateItemID(UUID().uuidString),

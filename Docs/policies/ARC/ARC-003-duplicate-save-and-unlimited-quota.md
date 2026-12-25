@@ -47,7 +47,8 @@
 - 검색(B, D): `Shared/Features/Search/Sources/SearchInteractor.swift` (`select`, `toggleHeart`, `markSavedResults`), 검색 결과 → 기록 값 `Shared/Core/Domain/Search/Sources/Entities/ArchiveItemDraft+Catalog.swift`, 화면 `MusicSearch/Screens/Sources/Search/SearchScreenView.swift` `resultRow`
 - 음악 인식 후보(B): `Shared/Features/MusicRecognition/Sources/MusicRecognitionInteractor.swift` (`select`)
 - 기존 기록 열기 연결: `Shared/App/Sources/Root/RootInteractor.swift` `didSelectExistingRecord`, 저장 뒤 검색 하트 갱신 `RootRouter.refreshAfterSave`
-- iOS 셸(#43): `MusicSearch/Platform/Sources/Archive/ArchiveRepositoryImpl.swift` (UUID ID, 같은 ID를 다시 추가하면 `duplicateID`, UUID가 아닌 ID는 `ArchiveStoreError.invalidID`). 개수 제한 없음
+- 저장소: `Shared/Core/Data/Archive/Sources/ArchiveRepositoryImpl.swift` (기기 저장소 오류를 `ArchiveRepositoryError`로 바꿈: 같은 ID `duplicateID`, 저장소가 받지 않는 ID `invalidID`, 없는 ID `itemNotFound`, 읽기·쓰기 실패 `storageFailed`)
+- iOS 저장(#43): `MusicSearch/Platform/Sources/Archive/ArchiveLocalDataSourceImpl.swift` (ID는 UUID만 받음). 개수 제한 없음
 - 앨범 제목 접미사 떼기(#80), 곡의 앨범 이름 비교: `ArchiveRecordIndex.swift`의 `ArchiveRecordKey.init`, 검색 결과 곡의 앨범 이름 `ArchiveItemDraft+Catalog.swift` `ArchiveRecordKey(track:)`
 
 ### 주요 값 및 원문 표현식
@@ -56,10 +57,12 @@
 
 ### 검증 방법
 - Shared: `ArchiveRecordIndexTests`(대소문자·공백 무시, 종류 구분, 최근 들은 기록, 자신 제외), `SaveArchiveItemUseCaseTests`(새 기록·수정 중 중복 오류), `ArchiveEditorInteractorTests`(중복 안내, 기존 기록 열기, 취소), `SearchInteractorTests`(고르면 기존 기록, 채운 하트, 바로 저장, 제안 없으면 새 기록, 다시 누르면 삭제, 새로 고침), `RootRoutingTests`(검색에서 기존 기록 수정 화면, 저장 뒤 검색 하트)
-- `MusicSearch/Platform/Tests/Archive/ArchiveRepositoryImplTests`: 중복 ID, UUID가 아닌 ID, 수정·삭제의 없는 ID
+- `Shared/Core/Data/Archive/Tests/ArchiveRepositoryImplTests`: 기기 저장소 오류를 도메인 오류로 바꿈
+- `MusicSearch/Platform/Tests/Archive/ArchiveLocalDataSourceImplTests`: 중복 ID, UUID가 아닌 ID, 수정·삭제의 없는 ID, 쓸 수 없는 저장소
 - `ArchiveRecordIndexTests`: 접미사가 붙은 앨범을 접미사 없는 이름으로 찾음, 곡은 떼지 않음 (#80). 곡은 앨범 이름이 다르면 다른 기록, 앨범 이름 대소문자·공백 무시
 
 ### 변경 이력
+- `2026-12-26 저장소 규칙이 iOS에서 Shared Data로 옮겨져 근거 코드·검증 방법 갱신 (규칙 변경 없음)`
 - `2026-12-25 음악 인식 후보에서 고를 때도 ARC-003-B 적용 (#116)`
 - `2026-12-16 검색 결과 하트 저장·삭제 토스트 문구 추가 (#105)`
 - `2026-12-15 곡의 같은 기록 판단에 앨범 이름 추가: 다른 앨범·라이브 앨범의 같은 제목 곡은 다른 기록. 미리듣기 기준 비고를 COM-009-H로 바로잡음`

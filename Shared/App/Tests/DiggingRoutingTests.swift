@@ -1,5 +1,6 @@
 import RIBs
 import SharedAppRoot
+import SharedArchiveData
 import SharedArchiveDomain
 import SharedArchiveTesting
 import SharedFeatureArchiveEditorInterface
@@ -48,7 +49,8 @@ private let songsJSON = """
 @MainActor
 final class DiggingRoutingTests {
     private let factory = FakeAppViewFactory()
-    private let crate = InMemoryCrateRepository()
+    private let crateLocal = InMemoryCrateLocalDataSource()
+    private var crate: CrateRepositoryImpl { CrateRepositoryImpl(local: crateLocal) }
     private var app: AppRoot<FakeAppViewFactory>?
     private var previewPlayer: FakeAudioPreviewPlayer?
 
@@ -59,7 +61,7 @@ final class DiggingRoutingTests {
     private var crateState: CrateViewState? { factory.crates.views.last?.state }
 
     private func start(iTunes: [Result<HTTPResponse, HTTPTransportError>] = [response(200, albumsJSON), response(200, tracksJSON)]) async {
-        let (environment, _) = makeEnvironment(items: [alison], iTunes: iTunes, crate: crate)
+        let (environment, _) = makeEnvironment(items: [alison], iTunes: iTunes, crate: crateLocal)
         previewPlayer = environment.audioPreviewPlayer as? FakeAudioPreviewPlayer
         let app = AppRoot(viewFactory: factory, environment: environment)
         app.start(host: FakeHost())

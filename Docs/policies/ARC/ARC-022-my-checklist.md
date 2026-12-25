@@ -51,7 +51,7 @@
 ### 구현 근거 코드
 - Shared Domain: `Shared/Core/Domain/Archive/Sources/Entities/Checklist.swift` (기본 항목, 이름 1~20자·중복 규칙, 추가·이름 바꾸기·옮기기·지우기, `keepingKnown`), `ArchiveItem.swift`·`ArchiveItemDraft.swift` (`checkIDs`), `ArchiveListFilter.swift` (`togglingCheck`, AND, `keepingChecks(in:)`), `Interfaces/Services/ChecklistPreference.swift`, `UseCases/FetchChecklistUseCase.swift` (저장값 없으면 기본 항목), `UseCases/SaveChecklistUseCase.swift`
 - Shared 화면: `Shared/Features/MyChecklist/` (내 체크리스트 RIB, 바꿀 때마다 저장), `Shared/Features/Settings/Sources/SettingsInteractor.swift` (`checklistTapped`), `Shared/App/Sources/Root/RootRouter.swift` (`routeToMyChecklist`, 시트), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (`checkToggled`, 목록에 없는 항목은 무시), `Shared/Features/Archive/Sources/ArchiveInteractor.swift` (화면이 보일 때마다 목록을 읽고 지운 항목 조건을 뺌)
-- iOS 저장: `MusicSearch/Platform/Sources/Archive/ChecklistPreferenceImpl.swift` (UserDefaults JSON, 읽을 수 없으면 저장값 없음), `ArchiveSchemaV3.swift` (`checkIDs` 추가, V2 → V3 이전에서 곡 전개 값을 기본 항목 ID로 옮김), `ArchiveRecord+ArchiveItem.swift`
+- iOS 저장: `MusicSearch/Platform/Sources/Archive/ChecklistPreferenceImpl.swift` (UserDefaults JSON, 읽을 수 없으면 저장값 없음), `ArchiveSchemaV3.swift` (`checkIDs` 추가, V2 → V3 이전에서 곡 전개 값을 기본 항목 ID로 옮김), `ArchiveRecord+DTO.swift`
 - iOS 화면: `MusicSearch/Screens/Sources/MyChecklist/` (미리알림처럼 줄을 누르면 그 자리에서 고치고 맨 아래 새 줄에 바로 쓰는 목록, 지우기 확인), `Settings/SettingsScreenView.swift` ('기록' 구역의 내 체크리스트 줄), `ArchiveEditor/ArchiveEditorScreenView.swift` (체크 칩, 여러 줄), `Archive/ArchiveScreenView.swift` (필터 시트 체크 칩)
 - 지운 항목: 기록에 남은 ID를 바로 지우지 않고, 목록에 없는 ID는 기록 시트·필터에서 보이지도 걸리지도 않게 한다. 새 항목 ID는 매번 새로 만들어 지운 ID가 다시 살아나지 않는다
 
@@ -72,6 +72,7 @@
 - 시뮬레이터: `SharedFeatureMyChecklistExample`에서 기본 항목 3개 목록, 줄을 눌러 그 자리에서 고치기, 이름을 지우고 완료하면 원래 이름 유지, 새 줄에 쓰고 완료하면 추가되고 다음 새 줄이 열리는 것을 확인
 
 ### 변경 이력
+- `2026-12-26 저장 변환 파일 이름이 바뀌어 근거 코드 갱신 (규칙 변경 없음)`
 - `2026-12-15 제정: 곡 전개 평가 3개를 사용자 체크리스트로 대체, 설정 탭에서 관리, 개수 제한 없음`
 - `2026-12-15 수정: 이름 입력을 알럿에서 목록 줄 안 입력으로 바꿈(완료로 저장·다음 새 줄, 빈 이름은 닫기, 20자 안내 문구 추가)`
 

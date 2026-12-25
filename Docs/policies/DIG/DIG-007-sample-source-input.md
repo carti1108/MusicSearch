@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 기록 시트 (새 기록·수정) | `Shared/Core/Domain/Archive`, `Shared/Features/ArchiveEditor`, `MusicSearch/Screens/Sources/ArchiveEditor`, `MusicSearch/Platform/Sources/Archive` | 2026-12-25 |
+| `확정` | 기록 시트 (새 기록·수정) | `Shared/Core/Domain/Archive`, `Shared/Core/Data/Archive`, `Shared/Features/ArchiveEditor`, `MusicSearch/Screens/Sources/ArchiveEditor`, `MusicSearch/Platform/Sources/Archive` | 2026-12-25 |
 
 ---
 
@@ -47,7 +47,7 @@
 ### 구현 근거 코드
 - 도메인(#118): `Shared/Core/Domain/Archive/Sources/Entities/SampleSource.swift` (앞뒤 공백을 빼고, 두 칸이 모두 비면 없음), `ArchiveItemDraft.swift` (`sampleArtist`·`sampleTitle`, `sampleSourceLimit`, `validate()`)
 - 기록 시트(#118): `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (`sampleArtistChanged`·`sampleTitleChanged`), `Interface/Sources/ArchiveEditorAlert.swift` (`sampleSourceTooLong`), `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift`
-- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`sampleArtist`·`sampleTitle`)
+- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`sampleArtist`·`sampleTitle`). 도메인 변환은 `Shared/Core/Data/Archive/Sources/DTO/ArchiveItemRecordDTO+Domain.swift`
 
 ### 주요 값 및 원문 표현식
 - `칸 이름 = 샘플 원곡, 입력칸 = 아티스트 / 곡 제목, 각 100자 이하`
@@ -55,12 +55,14 @@
 ### 검증 방법
 - `Shared/Core/Domain/Archive/Tests`: `SampleSourceTests`(빈 칸, 한 칸만, 공백 정리), `ArchiveItemDraftTests`(곡·앨범 저장, 지우기, 100·101자 경계)
 - `Shared/Features/ArchiveEditor/Tests/ArchiveEditorInteractorTests`: 저장, 비워 두고 저장, 수정, 100자 초과 알럿, 닫기 확인
-- `MusicSearch/Platform/Tests/Archive`: `ArchiveMigrationTests`(이전 기록은 그대로이고 샘플 원곡 없음), `ArchiveRepositoryImplTests`(왕복, 비워서 수정)
+- `MusicSearch/Platform/Tests/Archive`: `ArchiveMigrationTests`(이전 기록은 그대로이고 샘플 원곡 없음), `ArchiveLocalDataSourceImplTests`(왕복, 비워서 수정)
+- `Shared/Core/Data/Archive/Tests/ArchiveRepositoryImplTests`: 도메인 변환, 한 칸만 적은 샘플 원곡
 
 ### 비고
 - `없음`
 
 ### 변경 이력
+- `2026-12-26 도메인 변환이 iOS에서 Shared Data로 옮겨져 근거 코드·검증 방법 갱신 (규칙 변경 없음)`
 - `2026-12-25 아티스트·곡 제목 두 칸, 각 100자, 기록마다 하나, 곡·앨범 기록 모두. OQ-DIG-002 해소 (#118)`
 - `2026-12-25 제정: 기록 시트에 샘플 원곡 칸, 자동 조회·LLM 없음 (#109, #117)`
 </details>

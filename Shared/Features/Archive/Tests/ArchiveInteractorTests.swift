@@ -341,9 +341,7 @@ final class ArchiveInteractorTests {
 }
 
 private struct FailingCrateRepository: CrateRepository {
-    private struct Failure: Error {}
-
-    func fetchItems() async throws -> [CrateItem] { throw Failure() }
-    func add(_ item: CrateItem) async throws { throw Failure() }
-    func remove(id: CrateItemID) async throws { throw Failure() }
+    func fetchItems() async throws(CrateRepositoryError) -> [CrateItem] { throw .storageFailed }
+    func add(_ item: CrateItem) async throws(CrateRepositoryError) { throw .storageFailed }
+    func remove(id: CrateItemID) async throws(CrateRepositoryError) { throw .storageFailed }
 }

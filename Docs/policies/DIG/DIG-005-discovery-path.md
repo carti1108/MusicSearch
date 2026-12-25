@@ -2,7 +2,7 @@
 
 | 상태 | 적용 범위 | 대상 모듈 | 최종 갱신 |
 | :---: | :---: | :---: | :---: |
-| `확정` | 크레이트에 담은 곡, 크레이트에서 정식으로 남긴 기록 | `Shared/Core/Domain/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Digging,Crate,ArchiveEditor}` | 2026-12-25 |
+| `확정` | 크레이트에 담은 곡, 크레이트에서 정식으로 남긴 기록 | `Shared/Core/Domain/Archive`, `Shared/Core/Data/Archive`, `MusicSearch/Platform/Sources/Archive`, `Shared/Features/{Digging,Crate,ArchiveEditor}` | 2026-12-25 |
 
 ---
 
@@ -40,7 +40,7 @@
 
 ### 구현 근거 코드
 - 도메인(#118): `Shared/Core/Domain/Archive/Sources/Entities/DiscoveryPath.swift` (출발점 제목·아티스트와 단서를 글자로만 둠), `ArchiveItem.swift`·`CrateItem.swift` (`discoveryPath`), `ArchiveItemDraft.swift` (`fill(from: CrateItem)`으로 옮기고, 밖에서는 읽기만 함)
-- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`discoveryOriginTitle`·`discoveryOriginArtist`·`discoveryClue`)
+- iOS 저장(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift` (`discoveryOriginTitle`·`discoveryOriginArtist`·`discoveryClue`). 도메인 변환은 `Shared/Core/Data/Archive/Sources/DTO/ArchiveItemRecordDTO+Domain.swift`
 - 남기기(#124): `Shared/Features/Digging/Interface/Sources/DiggingOrigin.swift`의 `discoveryPath(following:)`. 단서 글자는 `DiggingClue.title`
 - 표시(#124): `MusicSearch/Screens/Sources/Common/DiscoveryPathDisplay.swift`, 크레이트 `CrateScreenView.swift`, 기록 시트 `ArchiveEditorScreenView.swift` (E)
 
@@ -49,13 +49,15 @@
 
 ### 검증 방법
 - `Shared/Core/Domain/Archive/Tests`: `CrateUseCaseTests`(기록으로 바꿀 때 발견 경로를 옮김), `ArchiveItemDraftTests`(수정해도 그대로)
-- `MusicSearch/Platform/Tests/Archive`: `ArchiveMigrationTests`(이전 기록은 비어 있음), `ArchiveRepositoryImplTests`(왕복)
+- `MusicSearch/Platform/Tests/Archive`: `ArchiveMigrationTests`(이전 기록은 비어 있음), `ArchiveLocalDataSourceImplTests`(왕복)
+- `Shared/Core/Data/Archive/Tests/ArchiveRepositoryImplTests`: 도메인 변환, 값이 일부만 있으면 발견 경로 없음
 - `DiggingInteractorTests`(담을 때 남김, 크레이트의 곡이 출발점이 됨), `ArchiveEditorInteractorTests`(기록으로 옮김), `TrackPreviewDisplayTests`(표시 글자)
 
 ### 비고
 - `표시 형식 = 출발점 제목 · 출발점 아티스트 → 단서`. 예: `Alison · Slowdive → 이 아티스트의 다른 앨범`. 아티스트가 비어 있으면 가운뎃점 없이 `장르 지도 → Shoegaze`
 
 ### 변경 이력
+- `2026-12-26 도메인 변환이 iOS에서 Shared Data로 옮겨져 근거 코드·검증 방법 갱신 (규칙 변경 없음)`
 - `2026-12-25 장르 지도에서 시작한 경로의 값과 표시 형식 추가(A) (MAP-002, #110)`
 - `2026-12-25 디깅에서 남기고 크레이트·기록 시트에 표시하는 화면 구현, 근거 코드 갱신. 규칙은 그대로 (#124)`
 - `2026-12-25 크레이트 항목·기록 상세에 읽기 전용 표시, 출발점을 지우거나 고쳐도 담은 시점의 글자 유지. OQ-DIG-004 해소 (#118)`

@@ -49,7 +49,8 @@
 - (구현 예정) iOS 저장소·마이그레이션 `Features/Archive` (#43)
 - 목록 필터 화면 로직: `Shared/Features/Archive/Sources/ArchiveInteractor.swift`, `Shared/Core/Domain/Archive/Sources/Entities/ArchiveListFilter.swift` (전체·앨범·곡) (#41)
 - 기록 화면: `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift` (앨범 수록곡을 하이라이트 후보로), `Shared/Core/Domain/Search/Sources/UseCases/FetchAlbumTracksUseCase.swift` (#41)
-- iOS 저장(#43): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV1.swift`(기존 `SDArchivedTrack`), `ArchiveSchemaV2.swift`(`kind`·`tags`·`isAnchor`·`albumID`·`highlightTrackTitles`·`artworkURL` 추가, 가벼운 이전. `isAnchor`는 2026-12-08부터 읽지 않음), `ArchiveRecord+ArchiveItem.swift`(무손실 변환), `ArchiveModelContainer.swift`
+- iOS 저장(#43): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV1.swift`(기존 `SDArchivedTrack`), `ArchiveSchemaV2.swift`(`kind`·`tags`·`isAnchor`·`albumID`·`highlightTrackTitles`·`artworkURL` 추가, 가벼운 이전. `isAnchor`는 2026-12-08부터 읽지 않음), `ArchiveLocalDataSourceImpl.swift`, `ArchiveRecord+DTO.swift`(저장 모델 ↔ DTO), `ArchiveModelContainer.swift`
+- 저장 기록 ↔ 도메인 무손실 변환: `Shared/Core/Data/Archive/Sources/DTO/ArchiveItemRecordDTO+Domain.swift`, `ArchiveRepositoryImpl.swift`
 - iOS 화면(#43): `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift` (앨범 기록의 하이라이트 곡 토글)
 - 발매 형태(#80): `Shared/Core/Domain/Archive/Sources/Entities/ReleaseType.swift`(추정 규칙, 접미사 떼기, `ArchiveItem.releaseType`), `ArchiveItemDraft.swift`(`releaseType`, 앨범일 때만 `albumType`에 저장), `Shared/Core/Domain/Search/Sources/Entities/ArchiveItemDraft+Catalog.swift`(검색에서 채울 때 추정·접미사 떼기), `Shared/Features/ArchiveEditor/Sources/ArchiveEditorInteractor.swift`(`releaseTypeTapped`), `MusicSearch/Screens/Sources/ArchiveEditor/ArchiveEditorScreenView.swift`(형태 칩). 저장은 기존 SwiftData `albumType` 열을 그대로 쓴다
 - iOS 저장 V4(#118): `MusicSearch/Platform/Sources/Archive/ArchiveSchemaV4.swift`(샘플 원곡 DIG-007, 발견 경로 DIG-005, 크레이트 모델 DIG-004 추가), `ArchiveMigrationPlan.swift`(V1 → V4 이전 단계, V3 → V4는 가벼운 이전)
@@ -59,7 +60,7 @@
 - `발매 형태 저장 값 single / ep / full. 이 셋이 아닌 값은 비어 있는 것으로 읽는다`
 
 ### 검증 방법
-- `Shared/Core/Domain/Archive/Tests`: `ArchiveItemTests`(앨범-곡 연결, 기존 필드 수용), `ArchiveFilterTests`, `InMemoryArchiveRepositoryTests`. `MusicSearch/Platform/Tests/Archive/ArchiveMigrationTests`(V1 기록 → 곡으로 무손실, V3 앨범 기록 → V4 무손실), `ArchiveRepositoryImplTests`(모든 필드 왕복) (#43)
+- `Shared/Core/Domain/Archive/Tests`: `ArchiveItemTests`(앨범-곡 연결, 기존 필드 수용), `ArchiveFilterTests`, `InMemoryArchiveRepositoryTests`. `MusicSearch/Platform/Tests/Archive/ArchiveMigrationTests`(V1 기록 → 곡으로 무손실, V3 앨범 기록 → V4 무손실), `ArchiveLocalDataSourceImplTests`(모든 필드 왕복) (#43). `Shared/Core/Data/Archive/Tests/ArchiveRepositoryImplTests`(DTO ↔ 도메인 변환)
 - `Shared/Features/Archive/Tests/ArchiveInteractorTests`: 종류 필터 적용
 - 발매 형태(#80): `ReleaseTypeTests`(접미사 우선, 곡 수 경계 3·4·6·7, 예전 값은 비어 있음), `ArchiveItemDraftTests`(앨범일 때만 저장), `Shared/Core/Domain/Search/Tests/ArchiveItemDraftCatalogTests`, `ArchiveEditorInteractorTests`(고르기·다시 눌러 비우기·곡 기록은 무시)
 
@@ -69,6 +70,7 @@
 - `기존 ArchivedTrack 단독 모델에서 확장`
 
 ### 변경 이력
+- `2026-12-26 도메인 변환이 iOS에서 Shared Data로 옮겨져 근거 코드·검증 방법 갱신 (규칙 변경 없음)`
 - `2026-12-25 iOS SwiftData V4 스키마·이전 근거 코드·검증 방법 추가 (규칙 변경 없음, #118)`
 - `2026-12-15 앨범 발매 형태(싱글·EP·정규) 추가: 이름 접미사·곡 수로 자동 추정, 기록 시트에서 고치기, 검색에서 채울 때 이름 접미사 떼기 (#80)`
 - `2026-12-08 종류 필터를 홈 칩 줄에서 필터 시트로 옮김 (ARC-009)`

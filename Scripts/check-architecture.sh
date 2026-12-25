@@ -16,6 +16,7 @@ import_statement='^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*((public|package|intern
 } | awk '
 # rule(폴더, 허용 모듈, 시스템 프레임워크 허용 여부, 허용 모듈에서 뺄 모듈). 먼저 적은 규칙이 이긴다.
 # 폴더의 * 자리 이름(영역 또는 화면)이 허용 모듈의 <name>에 들어간다.
+# Testing·XCTest는 시스템 프레임워크로 치지 않는다. 테스트 폴더의 규칙에만 TEST_FRAMEWORKS로 적는다.
 function rule(folder, modules, system_frameworks, except) {
     rule_count++
     folders[rule_count] = folder
@@ -29,6 +30,7 @@ BEGIN {
     NONE = "-"
     DOMAIN = "Shared[A-Za-z]+Domain"
     TESTING = "Shared[A-Za-z]+Testing"
+    TEST_FRAMEWORKS = "Testing|XCTest"
     CORE_TEST = "Testing|Foundation|SharedCommonDomain|SharedArchiveDomain|Shared<name>Domain|Shared(Archive|Network|Time|<name>)Testing"
     FOUNDATION = "Foundation|FoundationEssentials|FoundationNetworking"
     SCREEN = "RIBs|" DOMAIN "|SharedFeature[A-Za-z]+Interface|SharedPresentation"
@@ -60,24 +62,28 @@ BEGIN {
     rule("Shared/Core/Infrastructure/*/Tests/", CORE_TEST "|Shared<name>Infrastructure|" INFRASTRUCTURE)
     rule("Shared/Core/Testing/*/Sources/", DOMAIN "|Shared<name>Data|Shared(Network|Time)Infrastructure")
 
-    # iOS: 앱(MusicSearch/App)만 모두 안다.
-    rule("MusicSearch/App/", ANY, 1)
+    # iOS: 앱(MusicSearch/App)만 모두 안다. 운영 코드에서 테스트 대역은 쓰지 않는다.
+    rule("MusicSearch/App/Tests/", ANY, 1)
+    # DEBUG 실행 인자로 넣는 목 기록(ArchiveItem.mocks)만 Example과 같은 대역을 쓴다.
+    rule("MusicSearch/App/Sources/Debug/MockArchiveSeed.swift", "IOSPlatform|SharedArchive(Domain|Data|Testing)", 1)
+    rule("MusicSearch/App/Sources/", ANY, 1, TEST_FRAMEWORKS "|MSTesting|" TESTING)
     rule("MusicSearch/Platform/Sources/", DOMAIN "|Shared[A-Za-z]+Data|SharedNetworkInfrastructure|MSDomain", 1)
-    rule("MusicSearch/Platform/Tests/", DOMAIN "|Shared[A-Za-z]+Data|SharedNetworkInfrastructure|MSDomain|IOSPlatform|" TESTING, 1)
+    rule("MusicSearch/Platform/Tests/", DOMAIN "|Shared[A-Za-z]+Data|SharedNetworkInfrastructure|MSDomain|IOSPlatform|" TESTING "|" TEST_FRAMEWORKS, 1)
     # AppRoot가 요구하는 화면 팩토리(AppViewFactory)와 루트 뷰(RootViewControllable)를 구현하는 두 파일만 앱 계약을 안다.
     rule("MusicSearch/Screens/Sources/IOSViewFactory.swift", IOS_SCREEN "|SharedAppRoot", 1)
     rule("MusicSearch/Screens/Sources/Root/RootViewController.swift", IOS_SCREEN "|SharedAppRoot", 1)
     rule("MusicSearch/Screens/Sources/", IOS_SCREEN, 1)
-    rule("MusicSearch/Screens/Tests/", IOS_SCREEN "|SharedAppRoot|IOSScreens|" TESTING, 1)
+    rule("MusicSearch/Screens/Tests/", IOS_SCREEN "|SharedAppRoot|IOSScreens|" TESTING "|" TEST_FRAMEWORKS, 1)
     rule("MusicSearch/Screens/Examples/Common/", NONE, 1)
     # Example은 대역을 꽂는다. 실제 구현은 디바운스를 재는 시계(SharedTimeInfrastructure)만 쓴다.
     rule("MusicSearch/Screens/Examples/*/", IOS_SCREEN "|IOSScreens|SharedFeature<name>|SharedTimeInfrastructure|" TESTING, 1)
     rule("MusicSearch/Core/DesignSystem/Sources/", NONE, 1)
-    rule("MusicSearch/Core/DesignSystem/", "MSDesignSystem", 1)
+    rule("MusicSearch/Core/DesignSystem/Tests/", "MSDesignSystem|" TEST_FRAMEWORKS, 1)
+    rule("MusicSearch/Core/DesignSystem/Example/", "MSDesignSystem", 1)
     rule("MusicSearch/Core/Util/", NONE, 1)
-    rule("MusicSearch/Core/Domain/Tests/", "MSDomain|MSTesting|MSUtil", 1)
+    rule("MusicSearch/Core/Domain/Tests/", "MSDomain|MSTesting|MSUtil|" TEST_FRAMEWORKS, 1)
     rule("MusicSearch/Core/Domain/", "MSUtil|Foundation")
-    rule("MusicSearch/Core/Infrastructure/*/Tests/", "MSDomain|MSUtil|MSInfrastructure|MSTesting|NetworkLayer", 1)
+    rule("MusicSearch/Core/Infrastructure/*/Tests/", "MSDomain|MSUtil|MSInfrastructure|MSTesting|NetworkLayer|" TEST_FRAMEWORKS, 1)
     rule("MusicSearch/Core/Infrastructure/", "MSDomain|MSUtil|NetworkLayer", 1)
     rule("MusicSearch/Core/Testing/", "MSDomain|MSUtil|NetworkLayer", 1)
 }
@@ -100,7 +106,7 @@ function rule_for(path,    i, parts, prefix, rest) {
 }
 
 function is_system_framework(module) {
-    return module !~ /^(Shared|MS|IOS)[A-Z]/ && module !~ /^(RIBs|RIBsUIKit|NetworkLayer|Kingfisher)$/
+    return module !~ /^(Shared|MS|IOS)[A-Z]/ && module !~ /^(RIBs|RIBsUIKit|NetworkLayer|Kingfisher|Testing|XCTest)$/
 }
 
 {

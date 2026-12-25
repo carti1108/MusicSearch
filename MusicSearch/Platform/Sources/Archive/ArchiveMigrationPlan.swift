@@ -28,6 +28,6 @@ public enum ArchiveMigrationPlan: SchemaMigrationPlan {
     }
 }
 
-/// 지금 쓰는 저장 구조.
-public typealias ArchiveRecord = ArchiveSchemaV4.SDArchivedTrack
-public typealias CrateRecord = ArchiveSchemaV4.SDCrateTrack
+/// 지금 쓰는 저장 구조. LocalDataSource 구현만 쓴다.
+typealias ArchiveRecord = ArchiveSchemaV4.SDArchivedTrack
+typealias CrateRecord = ArchiveSchemaV4.SDCrateTrack

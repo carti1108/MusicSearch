@@ -5,6 +5,7 @@
 ---
 
 ## 2026-12-26
+- **`ARC-003`·`ARC-019`·`ARC-022`·`DIG-004`·`DIG-005`·`DIG-007` 근거 코드 갱신: 아카이브·크레이트 저장소 규칙(도메인 변환, 오류)이 iOS에서 Shared Data로 이동하고 iOS는 SwiftData 저장만 맡음(규칙 변경 없음)** ([ARC-003](./ARC/ARC-003-duplicate-save-and-unlimited-quota.md), [ARC-019](./ARC/ARC-019-album-track-archive-and-anchor.md), [ARC-022](./ARC/ARC-022-my-checklist.md), [DIG-004](./DIG/DIG-004-crate.md), [DIG-005](./DIG/DIG-005-discovery-path.md), [DIG-007](./DIG/DIG-007-sample-source-input.md))
 - **`ARC-011`·`ARC-012` 근거 코드 갱신: 내보내기 규칙(ID 우선, 100곡 묶음, 실패 집계)이 iOS에서 Shared Domain으로 이동(규칙 변경 없음)** ([ARC-011](./ARC/ARC-011-spotify-exclusive-playlist-export.md), [ARC-012](./ARC/ARC-012-playlist-naming-and-batch-chunks.md))
 - **`SET-002`·`SET-003` 근거 코드 갱신: 설정 화면의 읽기·저장을 UseCase로 감쌈(규칙 변경 없음)** ([SET-002](./SET/SET-002-music-app-selection.md), [SET-003](./SET/SET-003-appearance-mode.md))
 

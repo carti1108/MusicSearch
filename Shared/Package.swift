@@ -36,7 +36,12 @@ struct Area {
     var targets: [Target] {
         var targets: [Target] = [
             .target(name: domain, dependencies: [commonDomain] + domainDependencies, path: "Core/Domain/\(name)/Sources"),
-            .target(name: testing, dependencies: [commonDomain, .target(name: domain)], path: "Core/Testing/\(name)/Sources"),
+            // 대역은 영역마다 한 모듈에 둔다. DataSource 대역도 담으므로 Data를 안다.
+            .target(
+                name: testing,
+                dependencies: [commonDomain, .target(name: domain)] + (hasData ? [.target(name: data)] : []),
+                path: "Core/Testing/\(name)/Sources"
+            ),
         ]
         if hasDomainTests {
             targets.append(.testTarget(
@@ -47,10 +52,11 @@ struct Area {
         }
         if hasData {
             // Data는 Infrastructure를 모른다. DataSource 프로토콜을 Data가 선언하고 Infrastructure가 구현한다.
+            // 기기 저장소(LocalDataSource)는 저장 엔진이 플랫폼마다 달라 플랫폼이 구현한다.
             targets.append(.target(name: data, dependencies: [commonDomain, .target(name: domain)], path: "Core/Data/\(name)/Sources"))
             targets.append(.testTarget(
                 name: "\(data)Tests",
-                dependencies: [commonDomain, .target(name: domain), .target(name: data)],
+                dependencies: [commonDomain, .target(name: domain), .target(name: data), .target(name: testing)],
                 path: "Core/Data/\(name)/Tests"
             ))
             targets.append(.target(

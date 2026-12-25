@@ -44,7 +44,7 @@ MusicSearch/                     # 저장소 루트
 ├── MusicSearch/                 # iOS 앱 (Tuist)
 │   ├── App/                     # 진입점(SceneDelegate), iOS 포트 조립(IOSAppEnvironment)
 │   ├── Screens/                 # IOSScreens: SwiftUI 화면, IOSViewFactory, Example 앱
-│   ├── Platform/                # IOSPlatform: SwiftData 저장소, 30초 미리듣기, Spotify 어댑터
+│   ├── Platform/                # IOSPlatform: SwiftData LocalDataSource, 30초 미리듣기, Spotify 어댑터
 │   └── Core/                    # MSDesignSystem, Spotify 로그인·내보내기(MSDomain·MSInfrastructure), MSUtil
 ├── Scripts/                     # 모듈 경계(import) 검사
 ├── Back/                        # 백엔드 (Kotlin/Spring Boot)
@@ -67,6 +67,7 @@ graph LR
 
 - `AppRoot`는 화면 Interactor와 Router를 Shared에서 만들고, 화면 자체는 `IOSViewFactory`가 SwiftUI로 만든다. 화면과 Interactor는 `ViewAction`·`ViewState`로만 주고받는다.
 - 저장소·오디오·Spotify처럼 플랫폼에 기대는 기능은 Shared에 프로토콜(포트)로 두고 `IOSPlatform`이 구현한다.
+- 기록과 크레이트는 `IOSPlatform`의 LocalDataSource(SwiftData) → Shared Data의 `RepositoryImpl`(DTO ↔ Entity, 도메인 오류) → UseCase 순으로 조립한다. SwiftData 모델과 오류는 `IOSPlatform` 밖으로 나가지 않는다.
 
 ### Micro-Feature 분할
 Shared의 각 화면은 4개 타깃으로 나눈다.
