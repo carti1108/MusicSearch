@@ -87,8 +87,21 @@ accepts Shared/Core/Infrastructure/Archive/Sources/A.swift 'import SharedArchive
 accepts Shared/Core/Infrastructure/Archive/Sources/A.swift 'import SharedNetworkInfrastructure'
 accepts Shared/Core/Infrastructure/Network/Sources/A.swift 'import FoundationEssentials'
 
-# --- 조립 모듈은 모두 안다
+# --- 조립 모듈은 모두 안다. Shared/App은 시스템 프레임워크를, 운영 코드에서는 테스트 대역도 쓰지 않는다
+rejects Shared/App/Sources/A.swift 'import Foundation' Foundation
+rejects Shared/App/Sources/A.swift 'import UIKit' UIKit
+rejects Shared/App/Sources/A.swift 'import Testing' Testing
+rejects Shared/App/Sources/A.swift 'import SharedArchiveTesting' SharedArchiveTesting
+rejects Shared/App/Sources/A.swift 'import SharedFeatureArchiveTesting' SharedFeatureArchiveTesting
+rejects Shared/App/Sources/A.swift 'import MSDomain' MSDomain
+rejects Shared/App/Tests/A.swift 'import UIKit' UIKit
 accepts Shared/App/Sources/A.swift 'import SharedArchiveInfrastructure'
+accepts Shared/App/Sources/A.swift 'import SharedArchiveData'
+accepts Shared/App/Sources/A.swift 'import SharedFeatureArchive'
+accepts Shared/App/Sources/A.swift 'import RIBs'
+accepts Shared/App/Tests/A.swift 'import Testing'
+accepts Shared/App/Tests/A.swift '@testable import SharedAppRoot'
+accepts Shared/App/Tests/A.swift 'import SharedFeatureArchiveTesting'
 accepts MusicSearch/App/Sources/A.swift 'import SharedAppRoot'
 
 # --- iOS: Platform과 화면은 앱을 거꾸로 알지 않고, 서로의 구현도 모른다

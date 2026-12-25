@@ -14,13 +14,14 @@ import_statement='^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*((public|package|intern
         -not -path '*/.build/*' -not -path '*/Derived/*' -not -name Package.swift -not -name Project.swift -print0 |
         xargs -0 grep -nHE "$import_statement" /dev/null || true
 } | awk '
-# rule(폴더, 허용 모듈, 시스템 프레임워크 허용 여부). 먼저 적은 규칙이 이긴다.
+# rule(폴더, 허용 모듈, 시스템 프레임워크 허용 여부, 허용 모듈에서 뺄 모듈). 먼저 적은 규칙이 이긴다.
 # 폴더의 * 자리 이름(영역 또는 화면)이 허용 모듈의 <name>에 들어간다.
-function rule(folder, modules, system_frameworks) {
+function rule(folder, modules, system_frameworks, except) {
     rule_count++
     folders[rule_count] = folder
     allowed[rule_count] = modules
     system_allowed[rule_count] = system_frameworks
+    excepted[rule_count] = except
 }
 
 BEGIN {
@@ -34,7 +35,9 @@ BEGIN {
     IOS_SCREEN = SCREEN "|RIBsUIKit|MSDesignSystem"
 
     # Shared: 멀티플랫폼이라 시스템 프레임워크를 쓰지 않는다. Foundation은 Infrastructure와 테스트만 쓴다.
-    rule("Shared/App/", ANY)
+    # 조립 모듈은 Shared 모듈을 모두 알지만, 운영 코드에서 테스트 대역은 쓰지 않는다.
+    rule("Shared/App/Sources/", "RIBs|Shared[A-Za-z]+", 0, TESTING)
+    rule("Shared/App/Tests/", "RIBs|Shared[A-Za-z]+|Testing|Foundation")
     rule("Shared/Features/Common/Sources/", DOMAIN)
     rule("Shared/Features/Common/Testing/", "RIBs|" DOMAIN)
     # ViewState가 Interface에 있어 Interface도 SharedPresentation을 쓴다.
@@ -121,9 +124,11 @@ function is_system_framework(module) {
     }
     modules = allowed[id]
     gsub(/<name>/, wildcard, modules)
-    if (module ~ ("^(" modules ")$")) next
+    is_excepted = excepted[id] != "" && module ~ ("^(" excepted[id] ")$")
+    if (!is_excepted && module ~ ("^(" modules ")$")) next
     if (system_allowed[id] && is_system_framework(module)) next
     if (system_allowed[id]) modules = modules "|시스템 프레임워크"
+    if (excepted[id] != "") modules = modules " (제외: " excepted[id] ")"
     printf "%s:%s: %s import 금지. 허용: %s\n", path, line, module, modules
     violation_count++
 }
